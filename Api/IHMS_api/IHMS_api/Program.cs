@@ -1,4 +1,6 @@
+using IHMS_api.Services;
 using Scalar.AspNetCore;
+
 
 namespace IHMS_api
 {
@@ -6,7 +8,14 @@ namespace IHMS_api
     {
         public static void Main(string[] args)
         {
+            // intialize Firebase
+            FirebaseInitializer.Initialize();
+
             var builder = WebApplication.CreateBuilder(args);
+
+            // Register Services
+            builder.Services.AddHttpClient<FirebaseAuthService>();
+            builder.Services.AddScoped<FirebaseAuthService>();
 
             // Add services to the container.
 
@@ -14,8 +23,8 @@ namespace IHMS_api
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+
             var app = builder.Build();
-            app.UseStaticFiles();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -28,6 +37,9 @@ namespace IHMS_api
             }
 
             app.UseHttpsRedirection();
+
+            // Register Middleware
+            app.UseMiddleware<FirebaseAuthMiddleware>();
 
             app.UseAuthorization();
 
