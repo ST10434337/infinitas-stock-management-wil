@@ -1,3 +1,4 @@
+using Scalar.AspNetCore;
 
 namespace IHMS_api
 {
@@ -14,17 +15,21 @@ namespace IHMS_api
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
+            app.UseStaticFiles();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
+                app.MapScalarApiReference(options =>
+                {
+                    options.Title = "IHMS Api";                    
+                });
             }
 
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
