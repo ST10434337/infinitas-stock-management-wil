@@ -1,25 +1,54 @@
 # IHMS
-Invinitas Health Management System
 
-Download VS Code (for Development)
-Use SDK 54 
-For Testing on a Android Phone: Google Play Store => Expo Go
+**Infinitas Health Management System**
 
-Firebase Setup
+## Prerequisites
 
-The project uses Firebase Authentication (Email/Password) for user authentication and Firebase SQL Connect (PostgreSQL) as the database backend.
+Before getting started, install the following:
 
-Current Status
-✅ Firebase project created
-✅ Firebase Authentication configured (Email/Password)
-✅ Firebase SQL Connect configured
-✅ Initial database schema created
-Connecting Your Application
-Install the Firebase SDK.
+* Visual Studio Code
+* Node.js (Latest LTS)
+* Expo SDK **54**
+* **Expo Go** (Android/iOS) for testing on a physical device
+
+## Firebase
+
+The project uses:
+
+* **Firebase Authentication** (Email/Password)
+* **Firebase SQL Connect** (PostgreSQL)
+
+### Current Status
+
+* ✅ Firebase project created
+* ✅ Firebase Authentication configured
+* ✅ Firebase SQL Connect configured
+* ✅ Initial database schema created
+
+### Connecting Your Application
+
+1. Install the Firebase SDK.
+
+```bash
 npm install firebase
-Register your application in the Firebase Console (Project Settings → Your Apps) and copy the Firebase configuration.
-Initialize Firebase in your application.
+```
+
+2. Register your application in **Firebase Console → Project Settings → Your Apps**.
+
+3. Copy the generated Firebase configuration into your application.
+
+4. Initialize Firebase.
+
+```ts
 import { initializeApp } from "firebase/app";
 
 const app = initializeApp(firebaseConfig);
-Configure the generated SQL Connect SDK after running firebase init dataconnect and generating the client for your application.
+```
+
+5. Configure the SQL Connect SDK.
+
+```bash
+firebase init dataconnect
+```
+
+Generate the client SDK after defining or updating the GraphQL schema and operations.
