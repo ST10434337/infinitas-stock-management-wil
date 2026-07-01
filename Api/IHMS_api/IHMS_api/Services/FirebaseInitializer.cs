@@ -6,11 +6,18 @@ namespace IHMS_api.Services
 {
     public class FirebaseInitializer
     {
-        public static void Initialize()
+        
+        public static void Initialize(IConfiguration _config)
         {
+            var keyPath = _config["Firebase:KeyPath"];
+
+            var credential = CredentialFactory
+            .FromFile< ServiceAccountCredential>(keyPath)
+            .ToGoogleCredential();
+
             var app = FirebaseApp.Create(new AppOptions()
             {
-                Credential = GoogleCredential.FromFile("infinitas-firebase-key.json")
+                Credential = credential
             });
 
             Console.WriteLine(app.Options.ProjectId);

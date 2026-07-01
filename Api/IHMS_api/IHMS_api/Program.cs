@@ -7,11 +7,11 @@ namespace IHMS_api
     public class Program
     {
         public static void Main(string[] args)
-        {
-            // intialize Firebase
-            FirebaseInitializer.Initialize();
-
+        {      
             var builder = WebApplication.CreateBuilder(args);
+
+            // intialize Firebase
+            FirebaseInitializer.Initialize(builder.Configuration);
 
             // Register Services
             builder.Services.AddHttpClient<FirebaseAuthService>();
