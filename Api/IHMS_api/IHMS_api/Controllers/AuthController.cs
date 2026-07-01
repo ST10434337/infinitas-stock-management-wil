@@ -39,7 +39,7 @@ namespace IHMS_api.Controllers
                 Password = dto.Password,
                 DisplayName = dto.Name
             };
-            Console.WriteLine($"Firebase Project: {FirebaseApp.DefaultInstance.Options.ProjectId}");
+
             try
             {
                 var user = await FirebaseAuth.DefaultInstance.CreateUserAsync(userArgs);
@@ -75,14 +75,6 @@ namespace IHMS_api.Controllers
                 name = user.DisplayName,
                 emailVerified = user.EmailVerified
             });
-
-            //var email = HttpContext.Items["Email"];
-
-            //return Ok(new
-            //{
-            //    userId,
-            //    email
-            //});
         }
 
         public async Task<string?> ValidateToken(string token)

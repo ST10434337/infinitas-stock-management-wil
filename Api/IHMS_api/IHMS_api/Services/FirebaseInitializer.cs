@@ -20,7 +20,6 @@ namespace IHMS_api.Services
                 Credential = credential
             });
 
-            Console.WriteLine(app.Options.ProjectId);
         }
     }
 }
