@@ -1,4 +1,5 @@
-﻿using FirebaseAdmin.Auth;
+﻿using FirebaseAdmin;
+using FirebaseAdmin.Auth;
 using IHMS_api.Models;
 using IHMS_api.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -38,14 +39,22 @@ namespace IHMS_api.Controllers
                 Password = dto.Password,
                 DisplayName = dto.Name
             };
-
-            var user = await FirebaseAuth.DefaultInstance.CreateUserAsync(userArgs);
-
-            return Ok(new
+            Console.WriteLine($"Firebase Project: {FirebaseApp.DefaultInstance.Options.ProjectId}");
+            try
             {
-                user.Uid,
-                user.Email
-            });
+                var user = await FirebaseAuth.DefaultInstance.CreateUserAsync(userArgs);
+
+                return Ok(new
+                {
+                    user.Uid,
+                    user.Email
+                });
+            }
+            catch (Exception ex)
+            {
+                return Conflict("User Exists Already");
+            }
+            
         }
 
         [HttpGet("me")]

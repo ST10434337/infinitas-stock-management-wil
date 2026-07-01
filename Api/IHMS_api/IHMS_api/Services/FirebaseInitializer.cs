@@ -1,4 +1,5 @@
 ﻿using FirebaseAdmin;
+using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
 
 namespace IHMS_api.Services
@@ -7,10 +8,12 @@ namespace IHMS_api.Services
     {
         public static void Initialize()
         {
-            FirebaseApp.Create(new AppOptions()
+            var app = FirebaseApp.Create(new AppOptions()
             {
-                Credential = GoogleCredential.FromFile("firebasekey.json")
+                Credential = GoogleCredential.FromFile("infinitas-firebase-key.json")
             });
+
+            Console.WriteLine(app.Options.ProjectId);
         }
     }
 }
