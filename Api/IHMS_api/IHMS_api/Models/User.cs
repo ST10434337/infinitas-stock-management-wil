@@ -1,19 +1,21 @@
-﻿namespace IHMS_api.Models
+﻿using Google.Cloud.Firestore;
+
+namespace IHMS_api.Models
 {
+    [FirestoreData]
     public class User
     {
-        public string Uid { get; set; } = string.Empty;
+        [FirestoreProperty]
+        public string Uid { get; set; } = string.Empty;     // Prime
+        [FirestoreProperty]
         public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
+        [FirestoreProperty]
         public string Name { get; set; } = string.Empty;
-        public string RoleId { get; set; } = "standard";
+        [FirestoreProperty]
+        public string RoleId { get; set; } = "standard";    // Foreign
+        [FirestoreProperty]
         public string Status { get; set; } = "Inactive";
     }
 
-    public class User
-    {
-        public string email { get; set; } = string.Empty;
-        public string password { get; set; } = string.Empty;
-        public string name { get; set; } = string.Empty;
-    }
+    
 }

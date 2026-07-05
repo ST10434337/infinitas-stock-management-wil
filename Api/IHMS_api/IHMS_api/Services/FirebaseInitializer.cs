@@ -6,18 +6,19 @@ namespace IHMS_api.Services
 {
     public class FirebaseInitializer
     {
-        
+        public static GoogleCredential Credential { get; private set; } = null!;
+
         public static void Initialize(IConfiguration _config)
         {
             var keyPath = _config["Firebase:KeyPath"];
 
-            var credential = CredentialFactory
+            Credential = CredentialFactory
             .FromFile< ServiceAccountCredential>(keyPath)
             .ToGoogleCredential();
 
             var app = FirebaseApp.Create(new AppOptions()
             {
-                Credential = credential
+                Credential = Credential
             });
 
         }

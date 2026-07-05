@@ -1,3 +1,5 @@
+using Google.Cloud.Firestore;
+using Google.Cloud.Firestore.V1;
 using IHMS_api.Services;
 using Scalar.AspNetCore;
 
@@ -18,6 +20,16 @@ namespace IHMS_api
             builder.Services.AddScoped<FirebaseAuthService>();
 
             // Add services to the container.
+
+            // Firestore
+            var client = new FirestoreClientBuilder
+            {
+                Credential = FirebaseInitializer.Credential
+            }.Build();
+
+            builder.Services.AddSingleton(
+                 FirestoreDb.Create(builder.Configuration["Firebase:ProjectId"],client)
+            );
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
