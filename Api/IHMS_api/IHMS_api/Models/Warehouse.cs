@@ -1,9 +1,15 @@
-﻿namespace IHMS_api.Models
+﻿using Google.Cloud.Firestore;
+
+namespace IHMS_api.Models
 {
+    [FirestoreData]
     public class Warehouse
     {
-        public string Id { get; set; } = new Guid().ToString(); // Prime
+        [FirestoreProperty]
+        public string Id { get; set; } = string.Empty; // Prime
+        [FirestoreProperty]
         public string Name { get; set; } = string.Empty;
+        [FirestoreProperty]
         public string Location { get; set; } = string.Empty;
     }
 }
