@@ -1,4 +1,5 @@
 ﻿using FirebaseAdmin.Auth;
+using System.Security.Claims;
 
 namespace IHMS_api.Services
 {
@@ -20,7 +21,8 @@ namespace IHMS_api.Services
                 path.StartsWithSegments("/openapi") ||
                 path.StartsWithSegments("/swagger") ||
                 path.StartsWithSegments("/api/auth/login") ||
-                path.StartsWithSegments("/api/auth/register"))
+                path.StartsWithSegments("/api/auth/register") ||
+                path.StartsWithSegments("/api/auth/refresh"))
             {
                 await _next(context);
                 return;
@@ -47,13 +49,42 @@ namespace IHMS_api.Services
 
                 var decoded = await FirebaseAuth.DefaultInstance.VerifyIdTokenAsync(token);
 
+                var claims = new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, decoded.Uid),
+                    new Claim("uid", decoded.Uid),
+                    new Claim(ClaimTypes.Email, decoded.Claims["email"]?.ToString() ?? "")
+                };
+
+                context.User = new ClaimsPrincipal(
+                    new ClaimsIdentity(claims, "Firebase"));
+
                 context.Items["UserId"] = decoded.Uid;
             }
-            catch
+            catch (FirebaseAuthException ex)
+            {
+                if (ex.AuthErrorCode == AuthErrorCode.ExpiredIdToken)
+                {
+                    context.Response.StatusCode = 401;
+
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        error = "token_expired"
+                    });
+
+                    return;
+                }
+
+                context.Response.StatusCode = 401;
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    error = "invalid_token"
+                });
+            }catch
             {
                 context.Response.StatusCode = 401;
-                await context.Response.WriteAsync("Invalid token");
-                return;
+                await context.Response.WriteAsync("Authentication Error");
             }
 
             await _next(context); // ✅ MUST ALWAYS REACH HERE

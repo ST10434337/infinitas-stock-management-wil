@@ -3,8 +3,11 @@ using FirebaseAdmin.Auth;
 using Google.Cloud.Firestore;
 using IHMS_api.Models;
 using IHMS_api.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 
 namespace IHMS_api.Controllers
 {
@@ -25,12 +28,12 @@ namespace IHMS_api.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto dto)
         {
-            var token = await _authService.Login(dto.Email, dto.Password);
+            var responce = await _authService.Login(dto.Email, dto.Password);
 
-            if (token == null)
+            if (responce == null)
                 return Unauthorized("Invalid login");
 
-            return Ok(new { token });
+            return Ok(responce);
         }
 
         [HttpPost("register")]
@@ -95,12 +98,12 @@ namespace IHMS_api.Controllers
         [HttpGet("me")]
         public async Task<IActionResult> MeAsync()
         {
-            var userId = HttpContext.Items["UserId"]?.ToString();
+            //var userId = HttpContext.Items["UserId"]?.ToString();
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (userId == null)
                 return Unauthorized();
 
-            //var user = await FirebaseAuth.DefaultInstance.GetUserAsync(userId);
             DocumentReference userDocRef = _firestore
                 .Collection("users")
                 .Document(userId);
@@ -112,14 +115,26 @@ namespace IHMS_api.Controllers
 
             var user = snapshot.ConvertTo<User>();
             return Ok(user);
+        }
 
-            //return Ok(new
-            //{
-            //    userId = user.Uid,
-            //    email = user.Email,
-            //    name = user.DisplayName,
-            //    emailVerified = user.EmailVerified
-            //});
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh(RefreshTokenDto dto)
+        {
+            // Ensure the client actually sent a refresh token.
+            if (string.IsNullOrWhiteSpace(dto.RefreshToken))
+                return BadRequest("Refresh token is required.");
+
+            var refresh = await _authService.Refresh(dto.RefreshToken);
+
+            if (refresh == null)
+                return Unauthorized(new
+                {
+                    Error = "invalid_refresh_token",
+                    Message = "Your session has expired. Please sign in again."
+                });
+
+
+            return Ok(refresh);
         }
 
         public async Task<string?> ValidateToken(string token)

@@ -5,12 +5,12 @@
 The API uses **Bearer Tokens** for authentication.
 
 - Tokens expire after **1 hour**.
-- Tokens are **not automatically refreshed**.
-- Once a token expires, the user must log in again to obtain a new token.
+- Expired Tokens will send a **token_exprired** error responce.
+- Once a token expires, call the refresh endpoint.
 
 ## Authorization
 
-All endpoints **except** `/api/Auth/login` and `/api/Auth/register` require authentication.
+All endpoints **except** `/api/Auth/login`, `/api/Auth/register` and `/api/Auth/refresh` require authentication.
 
 Include the following header with every authenticated request:
 
@@ -40,8 +40,40 @@ The token is returned by the **Login** endpoint.
 ### Response
 
 ```json
+{ 
+  "idToken": "...",
+  "refreshToken": "...",
+  "expiresIn": "3600",
+  "localId": "abc123"
+}
+```
+
+---
+
+## Refresh
+
+**POST** `/api/Auth/refresh`
+
+### Request Body
+
+```json
 {
-  "token": "your_jwt_token"
+  "refreshToken": "refreshToken"  
+}
+```
+
+### Response
+
+```json
+{
+  "success": true,
+  "token": {
+    "idToken": "",
+    "refreshToken": "",
+    "expiresIn": "3600",
+    "localId": ""
+  },
+  "error": ""
 }
 ```
 
@@ -55,11 +87,16 @@ The token is returned by the **Login** endpoint.
 
 ```json
 {
-  "email": "user@example.com",
-  "password": "your_password",
-  "name": "John Doe"
+  "email": "",
+  "password": "",
+  "name": "",
+  "roleId": "",
+  "status": ""
 }
 ```
+- Saves user information into users table (Except Password)
+- Role Id defaults to Standard if empty
+- Status defaults to inactive if empty
 
 ### Response
 
@@ -88,9 +125,10 @@ Authorization: Bearer {token}
 
 ```json
 {
-  "userId": "user_id",
+  "uid": "user_id",
   "email": "user@example.com",
   "name": "John Doe",
-  "emailVerified": true
+  "role": "standard",
+  "status": "Active"
 }
 ```
