@@ -62,7 +62,6 @@ namespace IHMS_api.Controllers
         {
             var userId = HttpContext.Items["UserId"]?.ToString();
 
-
             if (userId == null)
                 return Unauthorized();
 
