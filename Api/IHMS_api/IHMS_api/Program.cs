@@ -1,5 +1,6 @@
 using Google.Cloud.Firestore;
 using Google.Cloud.Firestore.V1;
+using IHMS_api.Models;
 using IHMS_api.Services;
 using Scalar.AspNetCore;
 
@@ -18,6 +19,9 @@ namespace IHMS_api
             // Register Services
             builder.Services.AddHttpClient<FirebaseAuthService>();
             builder.Services.AddScoped<FirebaseAuthService>();
+            builder.Services.Configure<Collections>(
+                builder.Configuration.GetSection("Collections")
+                );
 
             // Add services to the container.
 

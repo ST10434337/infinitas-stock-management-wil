@@ -1,6 +1,7 @@
 ﻿using Google.Cloud.Firestore;
 using IHMS_api.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -11,12 +12,15 @@ namespace IHMS_api.Controllers
     public class WarehouseController : ControllerBase
     {
         private readonly FirestoreDb _firestore;
+        private readonly Collections _col;
+
         private readonly string _collection = "warehouses";
 
 
-        public WarehouseController(FirestoreDb firestore)
+        public WarehouseController(FirestoreDb firestore, IOptions<Collections> col)
         {
             _firestore = firestore;
+            _col = col.Value;
         }
 
         // GET: api/<WarehouseController>
@@ -24,7 +28,7 @@ namespace IHMS_api.Controllers
         public async Task<IActionResult> Get()
         {
             QuerySnapshot snapshot = await _firestore
-                .Collection(_collection)
+                .Collection(_col.Warehouse)
                 .GetSnapshotAsync();
 
             List<Warehouse> warehouses = snapshot.Documents
