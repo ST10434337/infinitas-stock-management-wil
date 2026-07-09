@@ -1,6 +1,7 @@
 ﻿using Google.Cloud.Firestore;
 using Google.Cloud.Firestore.V1;
 using IHMS_api.Models;
+using IHMS_api.Services;
 using Microsoft.AspNetCore.Mvc;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -14,11 +15,13 @@ namespace IHMS_api.Controllers
 
         private readonly FirestoreDb _firestore;
         private readonly Collections _col;
+        private readonly FirestoreService _store;
 
         public HospitalController(FirestoreDb firestore, Collections col)
         {
             _firestore = firestore;
             _col = col;
+            _store = new FirestoreService(_firestore);
         }
 
         // GET: api/<HospitalController>
