@@ -3,7 +3,7 @@
 namespace IHMS_api.Models
 {
     [FirestoreData]
-    public class Hospital
+    public class Hospital: IEntity
     {
         [FirestoreProperty]
         public string Id { get; set; } = new Guid().ToString();     // Prime

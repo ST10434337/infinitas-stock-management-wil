@@ -3,7 +3,7 @@
 namespace IHMS_api.Models
 {
     [FirestoreData]
-    public class Manufacturer
+    public class Manufacturer : IEntity
     {
         [FirestoreProperty]
         public string Id { get; set; } = new Guid().ToString();     // Prime

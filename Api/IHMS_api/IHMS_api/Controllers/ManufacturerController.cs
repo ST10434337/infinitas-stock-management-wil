@@ -1,7 +1,9 @@
 ﻿using Google.Cloud.Firestore;
 using Google.Cloud.Firestore.V1;
 using IHMS_api.Models;
+using IHMS_api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using static Grpc.Core.Metadata;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -14,24 +16,20 @@ namespace IHMS_api.Controllers
     {
         private readonly FirestoreDb _firestore;
         private readonly Collections _col;
+        private readonly FirestoreService _store;
 
-        public ManufacturerController(FirestoreDb firestore,Collections col)
+        public ManufacturerController(FirestoreDb firestore, IOptions<Collections> col)
         {
             _firestore = firestore;
-            _col = col;
+            _col = col.Value;
+            _store = new FirestoreService(firestore);
         }
 
         // GET: api/<ManufacturerController>
         [HttpGet]
         public async Task<IActionResult> Get()
-        {
-            var snapshot = await _firestore
-                .Collection(_col.Manufacturer)
-                .GetSnapshotAsync();
-
-            List<Manufacturer> list = snapshot
-                .Select(x => x.ConvertTo<Manufacturer>())
-                .ToList();
+        {            
+            List<Manufacturer> list = await _store.Get<Manufacturer>(_col.Manufacturer);
 
             return Ok(list);
         }
@@ -40,10 +38,7 @@ namespace IHMS_api.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(string id)
         {
-            var snapshot = await _firestore
-                .Collection(_col.Manufacturer)
-                .Document(id)
-                .GetSnapshotAsync();
+            var snapshot = await _store.Get<Manufacturer>(_col.Manufacturer, id);
 
             if (!snapshot.Exists)
                 return NotFound();
@@ -57,10 +52,7 @@ namespace IHMS_api.Controllers
         {
             entity.Id = Guid.NewGuid().ToString();
 
-            await _firestore
-                .Collection(_col.Hospital)
-                .Document(entity.Id)
-                .SetAsync(entity);
+            await _store.Post<Manufacturer>(_col.Manufacturer, entity);
 
             return CreatedAtAction(nameof(Get),
                 new { id = entity.Id },
@@ -71,17 +63,14 @@ namespace IHMS_api.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(string id, Manufacturer entity)
         {
-            var doc = _firestore
-                .Collection(_col.Hospital)
-                .Document(id);
-            var snapshot = await doc.GetSnapshotAsync();
+            var snapshot = await _store.Get<Manufacturer>(_col.Manufacturer,id);
 
             if (!snapshot.Exists)
                 return NotFound();
 
             entity.Id = id;
 
-            await doc.SetAsync(entity);
+            await _store.Put<Manufacturer>(_col.Manufacturer,entity);
 
             return CreatedAtAction(nameof(Get),
                 new { id = entity.Id },
@@ -90,18 +79,14 @@ namespace IHMS_api.Controllers
 
         // DELETE api/<ManufacturerController>/5
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(string id)
         {
-            var doc = _firestore
-                .Collection(_col.Hospital)
-                .Document(_col.Hospital);
-
-            var snapshot = await doc.GetSnapshotAsync();
+            var snapshot = await _store.Get<Manufacturer>(_col.Manufacturer, id);
 
             if (!snapshot.Exists)
                 return NotFound();
 
-            await doc.DeleteAsync();
+            await _store.Delete(_col.Manufacturer,id);
             return NoContent();
         }
     }

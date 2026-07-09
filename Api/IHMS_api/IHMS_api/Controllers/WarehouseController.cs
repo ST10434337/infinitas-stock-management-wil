@@ -1,5 +1,6 @@
 ﻿using Google.Cloud.Firestore;
 using IHMS_api.Models;
+using IHMS_api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using static Grpc.Core.Metadata;
@@ -14,27 +15,22 @@ namespace IHMS_api.Controllers
     {
         private readonly FirestoreDb _firestore;
         private readonly Collections _col;
+        private readonly FirestoreService _store;
 
-        private readonly string _collection = "warehouses";
 
 
-        public WarehouseController(FirestoreDb firestore, IOptions<Collections> col)
+        public WarehouseController(FirestoreDb firestore,  IOptions<Collections> col)
         {
             _firestore = firestore;
             _col = col.Value;
+            _store = new FirestoreService(firestore);
         }
 
         // GET: api/<WarehouseController>
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            QuerySnapshot snapshot = await _firestore
-                .Collection(_col.Warehouse)
-                .GetSnapshotAsync();
-
-            List<Warehouse> warehouses = snapshot.Documents
-                .Select(x => x.ConvertTo<Warehouse>())
-                .ToList();
+            List<Warehouse> warehouses = await _store.Get<Warehouse>(_col.Warehouse);
 
             return Ok(warehouses);
         }
@@ -43,69 +39,55 @@ namespace IHMS_api.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(string id)
         {
-            var snapshot = await _firestore
-                .Collection(_collection)
-                .Document(id)
-                .GetSnapshotAsync();
+            var snapshot = await _store.Get<Warehouse>(_col.Warehouse, id);
 
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
-            return Ok(snapshot.ConvertTo<Warehouse>());
+            return Ok(snapshot);
         }
 
         // POST api/<WarehouseController>
         [HttpPost]
-        public async Task<IActionResult> Post(Warehouse warehouse)
+        public async Task<IActionResult> Post(Warehouse entity)
         {
-            warehouse.Id = Guid.NewGuid().ToString();
+            entity.Id = Guid.NewGuid().ToString();
 
-            await _firestore
-                .Collection(_col.Warehouse)
-                .Document(warehouse.Id)
-                .SetAsync(warehouse);
+            await _store.Post<Warehouse>(_col.Warehouse,entity);
 
             return CreatedAtAction(nameof(Get),
-                new { id = warehouse.Id },
-                warehouse);
+                new { id = entity.Id },
+                entity);
         }
 
         // PUT api/<WarehouseController>/5
         [HttpPut("{id}")]
-        public async Task<IActionResult> Put(string id, Warehouse warehouse)
+        public async Task<IActionResult> Put(string id, Warehouse entity)
         {
-            var doc = _firestore
-                .Collection(_collection)
-                .Document(id);
+            var snapshot = await _store.Get<Warehouse>(_col.Warehouse,id);
 
-            var snapshot = await doc.GetSnapshotAsync();
-
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
-            warehouse.Id = id;
+            entity.Id = id;
 
-            await doc.SetAsync(warehouse);
+            await _store.Put<Warehouse>(_col.Warehouse,entity);
 
             return CreatedAtAction(nameof(Get),
-                new { id = warehouse.Id },
-                warehouse);
+                new { id = entity.Id },
+                entity);
         }
 
         // DELETE api/<WarehouseController>/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
-            var doc = _firestore
-                .Collection(_collection)
-                .Document(id);
+            var snapshot = await _store.Get<Warehouse>(_col.Warehouse,id);
 
-            var snapshot = await doc.GetSnapshotAsync();
-
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
-            await doc.DeleteAsync();
+            await _store.Delete(_col.Warehouse,id);
 
             return NoContent();
         }

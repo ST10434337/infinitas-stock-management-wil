@@ -3,6 +3,7 @@ using Google.Cloud.Firestore.V1;
 using IHMS_api.Models;
 using IHMS_api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -17,10 +18,10 @@ namespace IHMS_api.Controllers
         private readonly Collections _col;
         private readonly FirestoreService _store;
 
-        public HospitalController(FirestoreDb firestore, Collections col)
+        public HospitalController(FirestoreDb firestore, IOptions<Collections> col)
         {
             _firestore = firestore;
-            _col = col;
+            _col = col.Value ;
             _store = new FirestoreService(_firestore);
         }
 
@@ -28,12 +29,7 @@ namespace IHMS_api.Controllers
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            var snapshot = await _firestore
-                .Collection(_col.Hospital)
-                .GetSnapshotAsync();
-            List<Hospital> hospitals = snapshot.Documents
-                .Select(x => x.ConvertTo<Hospital>())
-                .ToList();
+            List<Hospital> hospitals = await _store.Get<Hospital>(_col.Hospital);
 
             return Ok(hospitals);
         }
@@ -42,12 +38,9 @@ namespace IHMS_api.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(string id)
         {
-            var snapshot = await _firestore
-                .Collection(_col.Hospital)
-                .Document(id)
-                .GetSnapshotAsync();
+            var snapshot = await _store.Get<Hospital>(_col.Hospital, id);
 
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
             return Ok(snapshot);
@@ -59,10 +52,7 @@ namespace IHMS_api.Controllers
         {
             entity.Id = Guid.NewGuid().ToString();
 
-            await _firestore
-                .Collection(_col.Hospital)
-                .Document(entity.Id)
-                .SetAsync(entity);
+            await _store.Post<Hospital>(_col.Hospital, entity);
 
             return CreatedAtAction(nameof(Get),
                 new { id = entity.Id },
@@ -73,17 +63,14 @@ namespace IHMS_api.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Put(string id, Hospital entity)
         {
-            var doc = _firestore
-                .Collection(_col.Hospital)
-                .Document(id);
-            var snapshot = await doc.GetSnapshotAsync();
+            var snapshot = await _store.Get<Hospital>(_col.Hospital, id);
 
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
             entity.Id = id;
 
-            await doc.SetAsync(entity);
+            await _store.Put<Hospital>(_col.Hospital, entity);
 
             return CreatedAtAction(nameof(Get),
                 new { id = entity.Id },
@@ -94,16 +81,12 @@ namespace IHMS_api.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
-            var doc = _firestore
-                .Collection(_col.Hospital)
-                .Document(_col.Hospital);
+            var snapshot = await _store.Get<Hospital>(_col.Hospital, id);
 
-            var snapshot = await doc.GetSnapshotAsync();
-
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
-            await doc.DeleteAsync();
+            await _store.Delete(_col.Hospital, id);
             return NoContent();
         }
     }

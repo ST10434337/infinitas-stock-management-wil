@@ -3,7 +3,7 @@
 namespace IHMS_api.Models
 {
     [FirestoreData]
-    public class Warehouse
+    public class Warehouse : IEntity
     {
         [FirestoreProperty]
         public string Id { get; set; } = string.Empty; // Prime
