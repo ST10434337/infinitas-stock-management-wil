@@ -3,7 +3,7 @@ using IHMS_api.Models;
 using IHMS_api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using static Grpc.Core.Metadata;
+
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 

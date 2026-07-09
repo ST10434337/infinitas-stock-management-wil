@@ -4,7 +4,7 @@ using System.Data.SqlTypes;
 namespace IHMS_api.Models
 {
     [FirestoreData]
-    public class BatchInventory
+    public class BatchInventory : IEntity
     {
         [FirestoreProperty]
         public string Id { get; set; } = new Guid().ToString();  // Prime

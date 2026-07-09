@@ -1,5 +1,6 @@
 ﻿using Google.Cloud.Firestore;
 using IHMS_api.Models;
+using IHMS_api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using static Grpc.Core.Metadata;
@@ -14,24 +15,20 @@ namespace IHMS_api.Controllers
     {
         private readonly FirestoreDb _firestore;
         private readonly Collections _col;
+        private readonly FirestoreService _store;
 
         public BatchInventoryController(FirestoreDb firestore, IOptions<Collections> col)
         {
             _firestore = firestore;
             _col = col.Value;
+            _store = new FirestoreService(firestore);
         }
 
         // GET: api/<BatchInventoryController>
         [HttpGet]
         public async Task<IActionResult> GetAsync()
         {
-            QuerySnapshot snapshot = await _firestore
-                .Collection(_col.BatchInventory)
-                .GetSnapshotAsync();
-
-            List<BatchInventory> docs = snapshot.Documents
-                .Select(x => x.ConvertTo<BatchInventory>())
-                .ToList();
+            List<BatchInventory> docs = await _store.Get<BatchInventory>(_col.BatchInventory);
 
             return Ok(docs);
         }
@@ -40,15 +37,12 @@ namespace IHMS_api.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(string id)
         {
-            var snapshot = await _firestore
-                .Collection(_col.BatchInventory)
-                .Document(id)
-                .GetSnapshotAsync();
+            var snapshot = await _store.Get<BatchInventory>(_col.BatchInventory,id);
 
-            if (!snapshot.Exists) 
+            if (snapshot == null) 
                 return NotFound();
 
-            return Ok(snapshot.ConvertTo<BatchInventory>());
+            return Ok(snapshot);
         }
 
         // POST api/<BatchInventoryController>
@@ -57,30 +51,20 @@ namespace IHMS_api.Controllers
         {
             // Find Foreigns 
             // Batch
-            var batch = await _firestore
-                .Collection(_col.Batch)
-                .Document(entity.BatchId)
-                .GetSnapshotAsync();
+            var batch = await _store.Get<ProductBatch>(_col.Batch,entity.BatchId);
 
-            if (!batch.Exists)
+            if (batch == null)
                 return NotFound("Batch Not Found");
             // Warehouse
-            var warehouse = await _firestore
-                .Collection(_col.Warehouse)
-                .Document(entity.WarehouseId)
-                .GetSnapshotAsync();
+            var warehouse = await _store.Get<Warehouse>(_col.Warehouse,entity.WarehouseId);
 
-            if (!warehouse.Exists)
+            if (warehouse == null)
                 return NotFound("Warehouse Not Found");
-
 
             entity.Id = Guid.NewGuid().ToString();
 
 
-            await _firestore
-                .Collection(_col.BatchInventory)
-                .Document(entity.Id)
-                .SetAsync(entity);
+            await _store.Post<BatchInventory>(_col.BatchInventory,entity);
 
             return CreatedAtAction(nameof(Get),
                 new { id = entity.Id },
@@ -94,49 +78,40 @@ namespace IHMS_api.Controllers
 
             // Find Foreigns 
             // Batch
-            var batch = await _firestore
-                .Collection(_col.Batch)
-                .Document(entity.BatchId)
-                .GetSnapshotAsync();
+            var batch = await _store.Get<ProductBatch>(_col.Batch, entity.BatchId);
 
-            if (!batch.Exists)
+            if (batch == null)
                 return NotFound("Batch Not Found");
             // Warehouse
-            var warehouse = await _firestore
-                .Collection(_col.Warehouse)
-                .Document(entity.WarehouseId)
-                .GetSnapshotAsync();
+            var warehouse = await _store.Get<Warehouse>(_col.Warehouse, entity.WarehouseId);
 
-            if (!warehouse.Exists)
+            if (warehouse == null)
                 return NotFound("Warehouse Not Found");
+                        
+            var snapshot = await _store.Get<BatchInventory>(_col.BatchInventory,id);
 
-            var doc = _firestore
-                .Collection(_col.BatchInventory)
-                .Document(id);
-
-            var snapshot = doc.GetSnapshotAsync();
+            if (snapshot == null)
+                return NotFound();
 
             entity.Id = id;
 
-            await doc.SetAsync(entity);
+            await _store.Put<BatchInventory>(_col.BatchInventory,entity);
 
-            return Ok(entity);
+            return CreatedAtAction(nameof(Get),
+                new { id = entity.Id },
+                entity);
         }
 
         // DELETE api/<BatchInventoryController>/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
-            var doc = _firestore
-                .Collection(_col.BatchInventory)
-                .Document(id);
+            var snapshot = await _store.Get<BatchInventory>(_col.BatchInventory,id);
 
-            var snapshot = await doc.GetSnapshotAsync();
-
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
-            await doc.DeleteAsync();
+            await _store.Delete(_col.BatchInventory,id);
 
             return NoContent();
         }
