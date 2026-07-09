@@ -2,6 +2,7 @@
 using IHMS_api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using static Grpc.Core.Metadata;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -60,7 +61,7 @@ namespace IHMS_api.Controllers
             warehouse.Id = Guid.NewGuid().ToString();
 
             await _firestore
-                .Collection(_collection)
+                .Collection(_col.Warehouse)
                 .Document(warehouse.Id)
                 .SetAsync(warehouse);
 
@@ -86,7 +87,9 @@ namespace IHMS_api.Controllers
 
             await doc.SetAsync(warehouse);
 
-            return Ok(warehouse);
+            return CreatedAtAction(nameof(Get),
+                new { id = warehouse.Id },
+                warehouse);
         }
 
         // DELETE api/<WarehouseController>/5
