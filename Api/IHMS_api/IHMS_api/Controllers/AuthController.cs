@@ -5,6 +5,7 @@ using IHMS_api.Models;
 using IHMS_api.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
@@ -18,11 +19,15 @@ namespace IHMS_api.Controllers
     {
         private readonly FirebaseAuthService _authService;
         private readonly FirestoreDb _firestore;
+        private readonly Collections _col;
+        private readonly FirestoreService _store;
 
-        public AuthController(FirebaseAuthService authService, FirestoreDb firestore)
+        public AuthController(FirebaseAuthService authService, FirestoreDb firestore, IOptions<Collections> col)
         {
             _authService = authService;
             _firestore = firestore;
+            _col = col.Value;
+            _store = new FirestoreService(_firestore);
         }
 
         [HttpPost("login")]
@@ -62,17 +67,19 @@ namespace IHMS_api.Controllers
                 try
                 {
                     var user = new User { 
-                        Uid = firebaseUser.Uid,
+                        Id = firebaseUser.Uid,
                         Email = dto.Email,
                         Name = dto.Name,
                         RoleId = dto.RoleId,
                         Status = dto.Status
                     };
 
-                    await _firestore
-                        .Collection("users")
-                        .Document(firebaseUser.Uid)
-                        .SetAsync(user);
+                    await _store.Post<User>(_col.User,user);
+
+                    //await _firestore
+                    //    .Collection("users")
+                    //    .Document(firebaseUser.Uid)
+                    //    .SetAsync(user);
                 }
                 catch (Exception ex)
                 {
@@ -104,17 +111,19 @@ namespace IHMS_api.Controllers
             if (userId == null)
                 return Unauthorized();
 
-            DocumentReference userDocRef = _firestore
-                .Collection("users")
-                .Document(userId);
+            //DocumentReference userDocRef = _firestore
+            //    .Collection("users")
+            //    .Document(userId);
 
-            DocumentSnapshot snapshot = await userDocRef.GetSnapshotAsync();
+            //DocumentSnapshot snapshot = await userDocRef.GetSnapshotAsync();
 
-            if (!snapshot.Exists)
+            var snapshot = await _store.Get<User>(_col.User, userId);
+
+            if (snapshot == null)
                 return NotFound("User Not Found");
 
-            var user = snapshot.ConvertTo<User>();
-            return Ok(user);
+            //var user = snapshot.ConvertTo<User>();
+            return Ok(snapshot);
         }
 
         [HttpPost("refresh")]
@@ -132,7 +141,6 @@ namespace IHMS_api.Controllers
                     Error = "invalid_refresh_token",
                     Message = "Your session has expired. Please sign in again."
                 });
-
 
             return Ok(refresh);
         }

@@ -40,7 +40,7 @@ namespace IHMS_api.Controllers
         {
             var snapshot = await _store.Get<Manufacturer>(_col.Manufacturer, id);
 
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
             return Ok(snapshot);
@@ -65,7 +65,7 @@ namespace IHMS_api.Controllers
         {
             var snapshot = await _store.Get<Manufacturer>(_col.Manufacturer,id);
 
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
             entity.Id = id;
@@ -83,7 +83,7 @@ namespace IHMS_api.Controllers
         {
             var snapshot = await _store.Get<Manufacturer>(_col.Manufacturer, id);
 
-            if (!snapshot.Exists)
+            if (snapshot == null)
                 return NotFound();
 
             await _store.Delete(_col.Manufacturer,id);

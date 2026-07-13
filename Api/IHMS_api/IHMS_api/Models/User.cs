@@ -3,10 +3,10 @@
 namespace IHMS_api.Models
 {
     [FirestoreData]
-    public class User
+    public class User : IEntity
     {
         [FirestoreProperty]
-        public string Uid { get; set; } = string.Empty;     // Prime
+        public string Id { get; set; } = string.Empty;     // Prime
         [FirestoreProperty]
         public string Email { get; set; } = string.Empty;
         [FirestoreProperty]
