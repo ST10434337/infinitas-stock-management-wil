@@ -1,6 +1,7 @@
 ﻿using FirebaseAdmin;
 using FirebaseAdmin.Auth;
 using Google.Cloud.Firestore;
+using Humanizer;
 using IHMS_api.Models;
 using IHMS_api.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -40,6 +41,126 @@ namespace IHMS_api.Controllers
 
             return Ok(responce);
         }
+        [HttpPut("updateEmail/{id}")]
+        public async Task<IActionResult> UpdateEmail(string id, string email)
+        {
+            var user = await _store.Get<User>(_col.User, id);
+            if (user == null)
+                return NotFound("User not found");
+
+            try
+            {
+                var firebaseUser = await FirebaseAuth.DefaultInstance.UpdateUserAsync(new UserRecordArgs()
+                {
+                    Uid = id,
+                    Email = email
+                });
+
+                try
+                {
+                    var newUser = user;
+
+                    newUser.Email = email;
+
+                    await _store.Put<User>(_col.User, user);
+                }
+                catch (Exception ex)
+                {
+                    return UnprocessableEntity(ex.Message);
+                }
+
+                return Ok(new
+                {
+                    message = "Username updated successfully.",
+                    uid = firebaseUser.Uid,
+                    displayName = firebaseUser.DisplayName
+                });
+            }
+            catch (FirebaseAuthException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpPut("updateUsername/{id}")]
+        public async Task<IActionResult> UpdateUsername(string id, string Username)
+        {
+            var user = await _store.Get<User>(_col.User,id);
+            if (user == null)
+                return NotFound("User not found");
+
+            try
+            {
+                var firebaseUser = await FirebaseAuth.DefaultInstance.UpdateUserAsync(new UserRecordArgs()
+                {
+                    Uid = id,
+                    DisplayName = Username
+                });
+
+                try
+                {
+                    var newUser = user;
+
+                    newUser.Name = Username;
+
+                    await _store.Put<User>(_col.User, user);
+                }
+                catch (Exception ex)
+                {
+                    return UnprocessableEntity(ex.Message);
+                }
+
+                return Ok(new
+                {
+                    message = "Username updated successfully.",
+                    uid = firebaseUser.Uid,
+                    displayName = firebaseUser.DisplayName
+                });
+            }
+            catch (FirebaseAuthException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpPut("updatePass/{id}")]
+        public async Task<IActionResult> PasswordUpdate(string id, string password)
+        {
+            var user = await _store.Get<User>(_col.User,id);
+            if (user == null)
+                return NotFound("User not found");
+
+            try
+            {
+                var firebaseUser = await FirebaseAuth.DefaultInstance.UpdateUserAsync(new UserRecordArgs()
+                {
+                    Uid = id,
+                    Password = password
+                });
+
+                return Ok(new
+                {
+                    message = "Password Successfully Updated",
+                    firebaseUser.Uid
+                });
+            }
+            catch (FirebaseAuthException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto dto)
@@ -51,7 +172,6 @@ namespace IHMS_api.Controllers
                 return UnprocessableEntity("Missing Password");
             if (dto.Name == null)
                 return UnprocessableEntity("Missing Username");
-
 
             var userArgs = new UserRecordArgs()
             {
@@ -75,11 +195,6 @@ namespace IHMS_api.Controllers
                     };
 
                     await _store.Post<User>(_col.User,user);
-
-                    //await _firestore
-                    //    .Collection("users")
-                    //    .Document(firebaseUser.Uid)
-                    //    .SetAsync(user);
                 }
                 catch (Exception ex)
                 {
@@ -105,24 +220,16 @@ namespace IHMS_api.Controllers
         [HttpGet("me")]
         public async Task<IActionResult> MeAsync()
         {
-            //var userId = HttpContext.Items["UserId"]?.ToString();
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (userId == null)
                 return Unauthorized();
-
-            //DocumentReference userDocRef = _firestore
-            //    .Collection("users")
-            //    .Document(userId);
-
-            //DocumentSnapshot snapshot = await userDocRef.GetSnapshotAsync();
 
             var snapshot = await _store.Get<User>(_col.User, userId);
 
             if (snapshot == null)
                 return NotFound("User Not Found");
 
-            //var user = snapshot.ConvertTo<User>();
             return Ok(snapshot);
         }
 
@@ -143,6 +250,27 @@ namespace IHMS_api.Controllers
                 });
 
             return Ok(refresh);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> RemoveUser(string id)
+        {
+            try
+            {
+                await FirebaseAuth.DefaultInstance.DeleteUserAsync(id);
+                await _store.Delete(_col.User, id);
+            }
+            catch (FirebaseAuthException ex)
+            {
+                return Conflict(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+
+            return Ok();
+
         }
 
         public async Task<string?> ValidateToken(string token)

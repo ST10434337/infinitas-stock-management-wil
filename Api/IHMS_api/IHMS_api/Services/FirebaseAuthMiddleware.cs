@@ -30,11 +30,11 @@ namespace IHMS_api.Services
 
             var header = context.Request.Headers["Authorization"].FirstOrDefault();
 
-            Console.WriteLine("HEADERS:");
-            foreach (var h in context.Request.Headers)
-            {
-                Console.WriteLine($"{h.Key}: {h.Value}");
-            }
+            //Console.WriteLine("HEADERS:");
+            //foreach (var h in context.Request.Headers)
+            //{
+            //    Console.WriteLine($"{h.Key}: {h.Value}");
+            //}
 
             if (string.IsNullOrEmpty(header) || !header.StartsWith("Bearer "))
             {

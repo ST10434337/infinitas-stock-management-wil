@@ -81,6 +81,8 @@ namespace IHMS_api.Services
             result.Token = tokenResult;
             return result;
         }
+
+        
     }
     public class FirebaseLoginResponse
     {
@@ -89,8 +91,6 @@ namespace IHMS_api.Services
         public string ExpiresIn {  get; set; } = string.Empty;
         public string LocalId {  get; set; } = string.Empty;
     }
-
-
     public class RefreshResult
     {
         public bool Success { get; set; } = false;
