@@ -4,7 +4,6 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import CustomDrawer from "./CustomDrawer";
 import AnalyticsScreen from "../screens/AnalyticsScreen";
 import RolesScreen from "../screens/RolesScreen";
-
 import InventoryScreen from "../screens/InventoryScreen";
 import OrdersScreen from "../screens/OrdersScreen";
 import QuotationsScreen from "../screens/QuotationsScreen";
@@ -16,6 +15,7 @@ import ValuationReportScreen from "../screens/ValuationReportScreen";
 import UserManagementScreen from "../screens/UserManagementScreen";
 import HomeScreen from "../screens/HomeScreen";
 import CaptureScreen from "../screens/CaptureScreen";
+
 
 const Drawer = createDrawerNavigator();
 
@@ -119,7 +119,7 @@ drawerContent={(props)=>(
   options={{
     drawerIcon: ({ color, size }) => (
       <MaterialCommunityIcons
-        name="barcode-scan"
+        name="barcode"
         color={color}
         size={size}
       />

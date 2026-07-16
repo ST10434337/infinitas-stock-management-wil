@@ -3,8 +3,8 @@ import {
   View,
   Text,
   Image,
-  StyleSheet,
   TouchableOpacity,
+  StyleSheet,
 } from "react-native";
 
 import {
@@ -27,7 +27,7 @@ const SECTIONS = [
       {
         label: "Orders",
         route: "Orders",
-        icon: "cart",
+        icon: "cart-outline",
       },
     ],
   },
@@ -90,20 +90,13 @@ const SECTIONS = [
 
   {
     title: "ADMIN",
-    icon: "account-group",
+    icon: "shield-account",
     items: [
       {
         label: "User Management",
         route: "User Management",
         icon: "account-group",
       },
-    ],
-  },
-
-  {
-    title: "ROLES",
-    icon: "shield-account",
-    items: [
       {
         label: "Roles",
         route: "Roles",
@@ -114,91 +107,119 @@ const SECTIONS = [
 ];
 
 export default function CustomDrawer(props) {
+
   const [expandedSections, setExpandedSections] = useState({
     OPERATIONS: true,
     FINANCIAL: false,
     TRACEABILITY: false,
     ANALYTICS: false,
     ADMIN: false,
-    ROLES: false,
   });
 
+  const currentRoute =
+    props.state.routeNames[props.state.index];
+
   const toggleSection = (section) => {
-    setExpandedSections((previous) => ({
-      ...previous,
-      [section]: !previous[section],
+    setExpandedSections((prev) => ({
+      ...prev,
+      [section]: !prev[section],
     }));
   };
 
   return (
     <View style={styles.container}>
-      <DrawerContentScrollView {...props}>
+
+      <DrawerContentScrollView
+        {...props}
+        showsVerticalScrollIndicator={false}
+      >
+
+        {/* HEADER */}
+
         <View style={styles.header}>
+
           <Image
             source={require("../assets/ihms_logo.png")}
             style={styles.logo}
           />
 
-          <Text style={styles.title}>IHMS</Text>
+          <Text style={styles.title}>
+            IHMS
+          </Text>
 
           <Text style={styles.subtitle}>
             Inventory Management System
           </Text>
+
         </View>
 
         {/* HOME */}
 
         <DrawerItem
           label="Home"
+          style={styles.drawerItem}
           labelStyle={styles.drawerLabel}
-          activeTintColor="#E53935"
+          activeTintColor="#C62828"
           inactiveTintColor="#FFFFFF"
-          icon={({ color, size }) => (
+          icon={({ color }) => (
             <MaterialCommunityIcons
               name="home"
+              size={22}
               color={color}
-              size={size}
             />
           )}
-          onPress={() => props.navigation.navigate("Home")}
+          focused={currentRoute === "Home"}
+          onPress={() =>
+            props.navigation.navigate("Home")
+          }
         />
 
         {/* CAPTURE */}
 
         <DrawerItem
           label="Capture"
+          style={styles.drawerItem}
           labelStyle={styles.drawerLabel}
-          activeTintColor="#E53935"
+          activeTintColor="#C62828"
           inactiveTintColor="#FFFFFF"
-          icon={({ color, size }) => (
+          icon={({ color }) => (
             <MaterialCommunityIcons
               name="barcode-scan"
+              size={22}
               color={color}
-              size={size}
             />
           )}
-          onPress={() => props.navigation.navigate("Capture")}
+          focused={currentRoute === "Capture"}
+          onPress={() =>
+            props.navigation.navigate("Capture")
+          }
         />
 
         <View style={styles.separator} />
 
         {SECTIONS.map((section) => (
+
           <View key={section.title}>
+
             <TouchableOpacity
               style={styles.sectionHeader}
-              onPress={() => toggleSection(section.title)}
+              onPress={() =>
+                toggleSection(section.title)
+              }
             >
+
               <View style={styles.sectionTitleContainer}>
+
                 <MaterialCommunityIcons
                   name={section.icon}
                   size={22}
-                  color="#FFFFFF"
-                  style={{ marginRight: 10 }}
+                  color="#A8A8A8"
                 />
 
                 <Text style={styles.heading}>
                   {section.title}
                 </Text>
+
               </View>
 
               <MaterialCommunityIcons
@@ -207,45 +228,74 @@ export default function CustomDrawer(props) {
                     ? "chevron-up"
                     : "chevron-down"
                 }
-                size={24}
-                color="#FFFFFF"
+                size={20}
+                color="#888888"
               />
+
             </TouchableOpacity>
 
             {expandedSections[section.title] &&
               section.items.map((item) => (
+
                 <DrawerItem
                   key={item.route}
-                  label={item.label}
-                  labelStyle={styles.drawerLabel}
-                  activeTintColor="#E53935"
+
+                  style={[
+                    styles.drawerItem,
+                    styles.submenuItem,
+                    currentRoute === item.route &&
+                      styles.activeDrawerItem,
+                  ]}
+
+                  labelStyle={[
+                    styles.drawerLabel,
+                    currentRoute === item.route &&
+                      styles.activeDrawerLabel,
+                  ]}
+
+                  activeTintColor="#FFFFFF"
                   inactiveTintColor="#FFFFFF"
-                  icon={({ color, size }) => (
+
+                  label={item.label}
+
+                  icon={({ color }) => (
                     <MaterialCommunityIcons
                       name={item.icon}
+                      size={20}
                       color={color}
-                      size={size}
                     />
                   )}
+
+                  focused={currentRoute === item.route}
+
                   onPress={() =>
                     props.navigation.navigate(item.route)
                   }
+
                 />
+
               ))}
+
           </View>
+
         ))}
+
       </DrawerContentScrollView>
 
-      <View style={styles.footer}>
+      {/* FOOTER */}
+
+      <View style={styles.logoutContainer}>
+
         <DrawerItem
           label="Logout"
+          style={styles.drawerItem}
           labelStyle={styles.drawerLabel}
           inactiveTintColor="#FFFFFF"
-          icon={({ color, size }) => (
+          icon={({ color }) => (
             <MaterialCommunityIcons
               name="logout"
+              size={22}
               color={color}
-              size={size}
             />
           )}
           onPress={() => console.log("Logout")}
@@ -254,57 +304,78 @@ export default function CustomDrawer(props) {
         <Text style={styles.version}>
           Version 1.0
         </Text>
+
       </View>
+
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+
+  /* Entire Drawer */
+
   container: {
     flex: 1,
-    backgroundColor: "#111111",
+    backgroundColor: "#121212",
   },
+
+  /* ==========================
+     Header
+     ========================== */
 
   header: {
     alignItems: "center",
-    paddingTop: 25,
-    paddingBottom: 18,
-    paddingHorizontal: 20,
+    paddingTop: 30,
+    paddingBottom: 24,
+    paddingHorizontal: 24,
   },
 
   logo: {
     width: "100%",
-    height: 90,
+    height: 85,
     resizeMode: "contain",
-    marginBottom: 15,
+    marginBottom: 22,
   },
 
   title: {
     color: "#FFFFFF",
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: "700",
     letterSpacing: 1,
   },
 
   subtitle: {
-    color: "#888888",
+    color: "#8F8F8F",
     fontSize: 13,
-    marginTop: 2,
+    marginTop: 6,
+    letterSpacing: 0.5,
   },
+
+  /* ==========================
+     Divider
+     ========================== */
 
   separator: {
     height: 1,
-    backgroundColor: "#2A2A2A",
-    marginVertical: 12,
+    backgroundColor: "#2E2E2E",
     marginHorizontal: 18,
+    marginVertical: 18,
   },
+
+  /* ==========================
+     Section Headings
+     ========================== */
 
   sectionHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 18,
-    paddingVertical: 8,
+
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+
+    marginTop: 12,
   },
 
   sectionTitleContainer: {
@@ -313,29 +384,97 @@ const styles = StyleSheet.create({
   },
 
   heading: {
-    color: "#FFFFFF",
-    fontSize: 15,
+    color: "#A8A8A8",
+    fontSize: 13,
     fontWeight: "700",
-    letterSpacing: 1.5,
+    letterSpacing: 1.6,
+    marginLeft: 10,
+    textTransform: "uppercase",
+  },
+
+  /* ==========================
+     Sub Menu Items
+     ========================== */
+
+  drawerItem: {
+    marginLeft: 34,          // <<< Nice indentation
+    marginRight: 12,
+
+    borderRadius: 12,
+
+    marginVertical: 2,
+
+    paddingVertical: 2,
   },
 
   drawerLabel: {
-    color: "#FFFFFF",
+    color: "#F5F5F5",
     fontSize: 15,
     fontWeight: "500",
+    marginLeft: 6,
   },
 
-  footer: {
+  /* Active Menu */
+
+  activeItem: {
+    backgroundColor: "#242424",
+
+    borderLeftWidth: 4,
+    borderLeftColor: "#C62828",
+
+    borderRadius: 10,
+  },
+
+  activeLabel: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+
+  /* ==========================
+     Logout
+     ========================== */
+
+  logoutContainer: {
+    marginTop: 28,
+    marginHorizontal: 18,
+
+    paddingTop: 18,
+
     borderTopWidth: 1,
-    borderColor: "#2A2A2A",
-    paddingVertical: 10,
+    borderTopColor: "#2E2E2E",
+  },
+
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+
+    borderRadius: 12,
+  },
+
+  logoutLabel: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "600",
+    marginLeft: 14,
+  },
+
+  /* ==========================
+     Footer
+     ========================== */
+
+  footer: {
+    paddingTop: 12,
+    paddingBottom: 20,
+    alignItems: "center",
   },
 
   version: {
-    color: "#777777",
-    textAlign: "center",
-    fontSize: 12,
-    marginTop: 5,
-    marginBottom: 10,
+    color: "#666666",
+    fontSize: 11,
+    letterSpacing: 0.5,
   },
-}); 
+
+});

@@ -8,41 +8,99 @@ import {
   TouchableOpacity,
 } from "react-native";
 
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import {MaterialCommunityIcons,Ionicons,} from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
+import BottomNavigation from "../components/BottomNavigation";
 
 const inventory = [
   {
     id: 1,
-    name: "Dell Latitude 7440",
-    sku: "LT-001",
-    warehouse: "Warehouse A",
+    productName: "Coronary Drug-Eluting Stent",
+    category: "Cardiology",
+    manufacturer: "Medtronic",
+    nappiCode: "1234567001",
+    sku: "CARD-001",
+    warehouse: "Johannesburg Warehouse",
     quantity: 125,
+    minimumStock: 20,
+    unitPrice: 2850.00,
+    expiryDate: "31 Dec 2028",
+    description: "Drug-eluting coronary stent used during angioplasty procedures.",
     status: "In Stock",
     color: "#4CAF50",
   },
+
   {
     id: 2,
-    name: "HP EliteBook 850",
-    sku: "HP-015",
-    warehouse: "Warehouse B",
+    productName: "Central Venous Catheter Kit",
+    category: "Critical Care",
+    manufacturer: "BD Medical",
+    nappiCode: "1234567002",
+    sku: "CVC-015",
+    warehouse: "Cape Town Warehouse",
     quantity: 8,
+    minimumStock: 15,
+    unitPrice: 975.00,
+    expiryDate: "15 Aug 2027",
+    description: "Triple lumen central venous catheter insertion kit.",
     status: "Low Stock",
-    color: "#FF9800",
+    color: "#FFC107",
   },
+
   {
     id: 3,
-    name: "Lenovo ThinkPad X1",
-    sku: "LN-210",
-    warehouse: "Warehouse A",
+    productName: "Orthopaedic Bone Cement",
+    category: "Orthopaedics",
+    manufacturer: "Zimmer Biomet",
+    nappiCode: "1234567003",
+    sku: "ORTH-210",
+    warehouse: "Durban Warehouse",
     quantity: 0,
+    minimumStock: 10,
+    unitPrice: 1485.00,
+    expiryDate: "10 Nov 2027",
+    description: "PMMA bone cement for joint replacement procedures.",
     status: "Out of Stock",
     color: "#F44336",
+  },
+
+  {
+    id: 4,
+    productName: "Pacemaker Lead",
+    category: "Cardiology",
+    manufacturer: "Abbott",
+    nappiCode: "1234567004",
+    sku: "PACE-120",
+    warehouse: "Johannesburg Warehouse",
+    quantity: 42,
+    minimumStock: 12,
+    unitPrice: 6420.00,
+    expiryDate: "30 Jan 2029",
+    description: "Active fixation pacing lead for implantable pacemakers.",
+    status: "In Stock",
+    color: "#4CAF50",
+  },
+
+  {
+    id: 5,
+    productName: "Guidewire 0.035\"",
+    category: "Interventional",
+    manufacturer: "Boston Scientific",
+    nappiCode: "1234567005",
+    sku: "GW-035",
+    warehouse: "Pretoria Warehouse",
+    quantity: 18,
+    minimumStock: 20,
+    unitPrice: 780.00,
+    expiryDate: "12 Jul 2028",
+    description: "Hydrophilic guidewire for vascular interventions.",
+    status: "Low Stock",
+    color: "#FFC107",
   },
 ];
 
 
-export default function InventoryScreen() {
+export default function InventoryScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
 
@@ -55,6 +113,22 @@ export default function InventoryScreen() {
         <Text style={styles.subtitle}>
           Manage inventory items
         </Text>
+
+        <TouchableOpacity
+          style={styles.addInventoryButton}
+          onPress={() => navigation.navigate("Create Inventory")}
+        >
+          <Ionicons
+            name="add-circle-outline"
+            size={22}
+            color="#FFFFFF"
+          />
+
+          <Text style={styles.addInventoryText}>
+            Add Inventory Item
+          </Text>
+
+        </TouchableOpacity>
 
         {/* Search */}
 
@@ -218,12 +292,10 @@ export default function InventoryScreen() {
     activeOpacity={0.9}
   >
 
-    {/* Header */}
-
     <View style={styles.cardHeader}>
 
       <Text style={styles.itemName}>
-        {item.name}
+        {item.productName}
       </Text>
 
       <View
@@ -232,7 +304,6 @@ export default function InventoryScreen() {
           { backgroundColor: item.color },
         ]}
       >
-
         <Text style={styles.statusText}>
           {item.status}
         </Text>
@@ -242,24 +313,55 @@ export default function InventoryScreen() {
     </View>
 
     <Text style={styles.itemDetail}>
-      SKU: {item.sku}
+      Category: {item.category}
+    </Text>
+
+    <Text style={styles.itemDetail}>
+      Manufacturer: {item.manufacturer}
     </Text>
 
     <Text style={styles.itemDetail}>
       Warehouse: {item.warehouse}
     </Text>
 
+    <Text style={styles.itemDetail}>
+      SKU: {item.sku}
+    </Text>
+
     <View style={styles.bottomRow}>
 
-      <Text style={styles.quantity}>
-        Qty: {item.quantity}
-      </Text>
+      <View>
 
-      <MaterialCommunityIcons
-        name="chevron-right"
-        size={26}
-        color="#AAAAAA"
-      />
+        <Text style={styles.quantity}>
+          Qty: {item.quantity}
+        </Text>
+
+        <Text style={styles.stockInfo}>
+          Minimum: {item.minimumStock}
+        </Text>
+
+      </View>
+
+      <TouchableOpacity
+        style={styles.viewButton}
+        onPress={() =>
+          navigation.navigate("View Inventory", {
+            product: item,
+          })
+        }
+      >
+
+        <Text style={styles.viewButtonText}>
+          View Details
+        </Text>
+
+        <MaterialCommunityIcons
+          name="chevron-right"
+          size={22}
+          color="#FFFFFF"
+        />
+
+      </TouchableOpacity>
 
     </View>
 
@@ -267,23 +369,26 @@ export default function InventoryScreen() {
 
 ))}
 
-
-
 <TouchableOpacity
     style={styles.fab}
-    activeOpacity={0.8}
+    onPress={() => navigation.navigate("Create Inventory")}
 >
-
-    <MaterialCommunityIcons
-        name="plus"
-        size={34}
+  
+    <Ionicons
+        name="add"
+        size={32}
         color="#FFFFFF"
-    />
+    />   
 
 </TouchableOpacity>
 
     </ScrollView>
 
+<BottomNavigation
+      navigation={navigation}
+      currentScreen="Inventory"
+    />
+    
 </SafeAreaView>
   );
 }
@@ -370,16 +475,22 @@ const styles = StyleSheet.create({
   alertBanner: {
     flexDirection: "row",
     alignItems: "center",
+
     backgroundColor: "#FFF3CD",
+
     borderRadius: 14,
     borderLeftWidth: 6,
     borderLeftColor: "#FFC107",
+
     paddingVertical: 16,
     paddingHorizontal: 16,
-    marginBottom: 22,
+
+    marginTop: 10,
+    marginBottom: 28,
+
     elevation: 3,
   },
-
+  
   alertTitle: {
     color: "#5F370E",
     fontSize: 16,
@@ -434,21 +545,31 @@ const styles = StyleSheet.create({
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
+    alignItems: "flex-start",
+    marginBottom: 18,
   },
 
   itemName: {
     color: "#FFFFFF",
-    fontSize: 18,
+    fontSize: 21,
     fontWeight: "700",
     flex: 1,
+    marginRight: 15,
+    lineHeight: 28,
   },
 
   statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 18,
+  minWidth: 90,
+
+  alignItems: "center",
+  justifyContent: "center",
+
+  paddingHorizontal: 12,
+  paddingVertical: 6,
+
+  borderRadius: 20,
+
+  marginLeft: 15,
   },
 
   statusText: {
@@ -476,27 +597,55 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  /* Floating Action Button */
+  stockInfo: {
+    color: "#888888",
+    fontSize: 13,
+    marginTop: 3,
+  },
 
-  fab: {
-    position: "absolute",
-    right: 24,
-    bottom: 115,
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    backgroundColor: "#D32F2F",
+  viewButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+
+    backgroundColor: "#2B2B2B",
+
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+
+    borderRadius: 10,
+
+    borderWidth: 1,
+    borderColor: "#3A3A3A",
+},
+
+viewButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+    marginRight: 6,
+},
+
+addInventoryButton: {
+    marginTop: 30,
+    marginBottom: 30,
+
+    backgroundColor: "#1DA1F2",
+
+    height: 56,
+    borderRadius: 14,
+
     justifyContent: "center",
     alignItems: "center",
-    elevation: 10,
+    flexDirection: "row",
+},
 
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-  },
+addInventoryText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "700",
+    marginLeft: 10,
+},
+
 
 });

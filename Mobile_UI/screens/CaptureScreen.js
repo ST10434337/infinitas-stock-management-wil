@@ -9,8 +9,9 @@ import {
 } from "react-native";
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import BottomNavigation from "../components/BottomNavigation";
 
-export default function CaptureScreen() {
+export default function CaptureScreen({ navigation })  {
   return (
     <ScrollView
       style={styles.container}
@@ -219,6 +220,11 @@ export default function CaptureScreen() {
         </Text>
 
       </TouchableOpacity>
+
+      <BottomNavigation
+        navigation={navigation}
+        currentScreen="Capture"
+      />
 
     </ScrollView>
   );

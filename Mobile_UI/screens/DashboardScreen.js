@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import GlobalStyles from "../styles/GlobalStyles";
+import BottomNavigation from "../components/BottomNavigation";
 
 const MENU_ITEMS = [
   {

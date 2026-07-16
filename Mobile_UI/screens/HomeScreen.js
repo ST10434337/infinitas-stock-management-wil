@@ -114,11 +114,9 @@ export default function HomeScreen({ navigation }) {
       </View>
 
       <BottomNavigation
-    page={1}
-    totalPages={9}
-    onPrevious={() => {}}
-    onNext={() => navigation.navigate("Capture")}
-/>
+        navigation={navigation}
+        currentScreen="Home"
+      />
 
     </SafeAreaView>
   );

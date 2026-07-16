@@ -10,103 +10,87 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import BottomNavigation from "../components/BottomNavigation";
 
-const orders = [
+
+const quotations = [
   {
     id: "1",
-    orderNumber: "ORD-2026-001",
+    quoteNumber: "QUO-2026-001",
     hospital: "Groote Schuur Hospital",
-    date: "01 Jun 2026",
-    status: "Delivered",
-    items: 8,
-    total: "R285 278",
+    issued: "28 May 2026",
+    validUntil: "28 Jun 2026",
+    status: "Accepted",
+    amount: "R285 278",
     salesRep: "Sarah Johnson",
   },
   {
     id: "2",
-    orderNumber: "ORD-2026-002",
-    hospital: "Charlotte Maxeke Hospital",
-    date: "02 Jun 2026",
-    status: "Shipped",
-    items: 12,
-    total: "R531 887",
-    salesRep: "Michael Chen",
-  },
-  {
-    id: "3",
-    orderNumber: "ORD-2026-003",
-    hospital: "Steve Biko Academic Hospital",
-    date: "03 Jun 2026",
-    status: "Processing",
-    items: 5,
-    total: "R181 305",
-    salesRep: "Sarah Johnson",
-  },
-  {
-    id: "4",
-    orderNumber: "ORD-2026-004",
+    quoteNumber: "QUO-2026-002",
     hospital: "Inkosi Albert Luthuli Hospital",
-    date: "04 Jun 2026",
-    status: "Pending",
-    items: 15,
-    total: "R836 200",
+    issued: "01 Jun 2026",
+    validUntil: "01 Jul 2026",
+    status: "Sent",
+    amount: "R836 200",
     salesRep: "David Martinez",
   },
   {
-    id: "5",
-    orderNumber: "ORD-2026-005",
+    id: "3",
+    quoteNumber: "QUO-2026-003",
+    hospital: "Steve Biko Academic Hospital",
+    issued: "03 Jun 2026",
+    validUntil: "03 Jul 2026",
+    status: "Draft",
+    amount: "R408 963",
+    salesRep: "Michael Chen",
+  },
+  {
+    id: "4",
+    quoteNumber: "QUO-2026-004",
     hospital: "Tygerberg Hospital",
-    date: "05 Jun 2026",
-    status: "Delivered",
-    items: 10,
-    total: "R624 110",
+    issued: "20 May 2026",
+    validUntil: "20 Jun 2026",
+    status: "Rejected",
+    amount: "R342 250",
     salesRep: "Sarah Johnson",
   },
 ];
 
-export default function OrdersScreen({ navigation }) {
+export default function QuotationsScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
-  const [search, setSearch] = useState("");
 
   const onRefresh = () => {
     setRefreshing(true);
 
     setTimeout(() => {
       setRefreshing(false);
-    }, 1200);
+    }, 1500);
   };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Delivered":
-        return "#16A34A";
+      case "Accepted":
+        return "#22C55E";
 
-      case "Shipped":
-        return "#2563EB";
+      case "Sent":
+        return "#3B82F6";
 
-      case "Processing":
+      case "Draft":
         return "#F59E0B";
 
-      case "Pending":
-        return "#6B7280";
+      case "Rejected":
+        return "#EF4444";
 
       default:
         return "#6B7280";
     }
   };
 
-  const filteredOrders = orders.filter((order) => {
-    return (
-      order.orderNumber.toLowerCase().includes(search.toLowerCase()) ||
-      order.hospital.toLowerCase().includes(search.toLowerCase())
-    );
-  });
-
-  const renderOrder = ({ item }) => (
-    <View style={styles.orderCard}>
+  const renderQuotation = ({ item }) => (
+    <View style={styles.quoteCard}>
       <View style={styles.cardHeader}>
-        <Text style={styles.orderNumber}>
-          {item.orderNumber}
+        <Text style={styles.quoteNumber}>
+          {item.quoteNumber}
         </Text>
 
         <View
@@ -133,19 +117,21 @@ export default function OrdersScreen({ navigation }) {
           size={18}
           color="#AAAAAA"
         />
+
         <Text style={styles.infoText}>
-          {item.date}
+          Issued: {item.issued}
         </Text>
       </View>
 
       <View style={styles.infoRow}>
         <Ionicons
-          name="cube-outline"
+          name="time-outline"
           size={18}
           color="#AAAAAA"
         />
+
         <Text style={styles.infoText}>
-          {item.items} Items
+          Valid Until: {item.validUntil}
         </Text>
       </View>
 
@@ -155,6 +141,7 @@ export default function OrdersScreen({ navigation }) {
           size={18}
           color="#AAAAAA"
         />
+
         <Text style={styles.infoText}>
           {item.salesRep}
         </Text>
@@ -166,42 +153,51 @@ export default function OrdersScreen({ navigation }) {
           size={18}
           color="#22C55E"
         />
+
         <Text style={styles.totalText}>
-          {item.total}
+          {item.amount}
         </Text>
       </View>
 
       <View style={styles.divider} />
 
-      <TouchableOpacity
-        style={styles.viewButton}
-        onPress={() =>
-          navigation.navigate("Order Details", {
-            order: item,
-          })
-        }
-      >
-        <Text style={styles.viewButtonText}>
-          View Details
-        </Text>
+      
 
-        <Ionicons
-          name="arrow-forward"
-          size={18}
-          color="#4DA3FF"
-        />
-      </TouchableOpacity>
+      <TouchableOpacity
+    style={styles.viewButton}
+    onPress={() =>
+        navigation.navigate("View Quotation", {
+            quotation: item,
+        })
+    }
+>
+    <Ionicons
+        name="document-text-outline"
+        size={20}
+        color="#FFFFFF"
+    />
+
+    <Text style={styles.viewButtonText}>
+        View Quote
+    </Text>
+
+    <Ionicons
+        name="arrow-forward"
+        size={20}
+        color="#FFFFFF"
+    />
+</TouchableOpacity>
+
     </View>
   );
 
-   return (
+  return (
     <View style={{ flex: 1 }}>
-
       <FlatList
         style={styles.container}
-        data={filteredOrders}
+        data={quotations}
         keyExtractor={(item) => item.id}
-        renderItem={renderOrder}
+        renderItem={renderQuotation}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -213,50 +209,57 @@ export default function OrdersScreen({ navigation }) {
 
         ListHeaderComponent={
           <>
-            {/* Header */}
+                      {/* Header */}
 
             <View style={styles.header}>
 
-              <View style={{ flex: 1 }}>
-                <Text style={styles.title}>
-                  Orders Management
-                </Text>
+    <Text style={styles.title}>
+        Quotations
+    </Text>
 
-                <Text style={styles.subtitle}>
-                  Manage hospital orders and fulfilment
-                </Text>
-              </View>
+    <Text style={styles.subtitle}>
+        Manage customer quotations
+    </Text>
 
-              <TouchableOpacity style={styles.addButton}>
-                <Ionicons
-                  name="add"
-                  size={28}
-                  color="#FFFFFF"
-                />
-              </TouchableOpacity>
+    <TouchableOpacity
+        style={styles.addQuotationButton}
+        onPress={() => navigation.navigate("Create Quotation")}
+    >
 
-            </View>
+        <Ionicons
+            name="add-circle-outline"
+            size={22}
+            color="#FFFFFF"
+        />
+
+        <Text style={styles.addQuotationText}>
+            Add New Quote
+        </Text>
+
+    </TouchableOpacity>
+
+</View>
 
             {/* Dashboard Cards */}
 
             <View style={styles.statCard}>
 
               <Ionicons
-                name="clipboard-outline"
+                name="document-text-outline"
                 size={28}
                 color="#3B82F6"
               />
 
               <Text style={styles.statTitle}>
-                Active Orders
+                Active Quotations
               </Text>
 
               <Text style={styles.statValue}>
-                3
+                4
               </Text>
 
               <Text style={styles.statSubtitle}>
-                Pending • Processing • Shipped
+                Draft • Sent • Accepted
               </Text>
 
             </View>
@@ -270,15 +273,15 @@ export default function OrdersScreen({ navigation }) {
               />
 
               <Text style={styles.statTitle}>
-                Revenue
+                Quotation Value
               </Text>
 
               <Text style={styles.statValueGreen}>
-                R513 767
+                R1 872 691
               </Text>
 
               <Text style={styles.statSubtitle}>
-                Delivered Orders
+                Total Active Quotations
               </Text>
 
             </View>
@@ -286,21 +289,21 @@ export default function OrdersScreen({ navigation }) {
             <View style={styles.statCard}>
 
               <Ionicons
-                name="cube-outline"
+                name="checkmark-done-outline"
                 size={28}
                 color="#A855F7"
               />
 
               <Text style={styles.statTitle}>
-                Total Orders
+                Accepted
               </Text>
 
               <Text style={styles.statValue}>
-                6
+                1
               </Text>
 
               <Text style={styles.statSubtitle}>
-                Current Period
+                Awaiting Order Creation
               </Text>
 
             </View>
@@ -316,11 +319,9 @@ export default function OrdersScreen({ navigation }) {
               />
 
               <TextInput
-                placeholder="Search Orders..."
-                placeholderTextColor="#777777"
                 style={styles.searchInput}
-                value={search}
-                onChangeText={setSearch}
+                placeholder="Search quotations..."
+                placeholderTextColor="#777777"
               />
 
               <Ionicons
@@ -354,31 +355,23 @@ export default function OrdersScreen({ navigation }) {
           padding: 20,
           paddingBottom: 120,
         }}
-
       />
 
-      {/* Floating Action Button */}
+      
 
-      <TouchableOpacity
-        style={styles.fab}
-        onPress={() => navigation.navigate("Create Order")}
-      >
-
-        <Ionicons
-          name="add"
-          size={32}
-          color="#FFFFFF"
+        <BottomNavigation
+          navigation={navigation}
+          currentScreen="Quotations"
         />
 
-      </TouchableOpacity>
-
     </View>
+
   );
+
 }
 
-const styles = StyleSheet.create({
-
-  container: {
+  const styles = StyleSheet.create({
+      container: {
     flex: 1,
     backgroundColor: "#111111",
   },
@@ -386,32 +379,41 @@ const styles = StyleSheet.create({
   /* ---------- Header ---------- */
 
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 28,
+    marginTop: 35,
+    marginBottom: 30,
   },
 
   title: {
     color: "#FFFFFF",
-    fontSize: 30,
+    fontSize: 32,
     fontWeight: "700",
   },
 
   subtitle: {
     color: "#9E9E9E",
-    fontSize: 15,
+    fontSize: 16,
     marginTop: 6,
+    marginBottom: 22,
   },
 
-  addButton: {
-    width: 58,
+  addQuotationButton: {
+    backgroundColor: "#18C7FF",
     height: 58,
-    borderRadius: 29,
-    backgroundColor: "#D32F2F",
+    borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
-    elevation: 6,
+    flexDirection: "row",
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 5,
+  },
+
+  addQuotationText: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "700",
+    marginLeft: 10,
   },
 
   /* ---------- Dashboard Cards ---------- */
@@ -493,16 +495,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  /* ---------- Order Card ---------- */
+  /* ---------- Quote Card ---------- */
 
-  orderCard: {
+  quoteCard: {
     backgroundColor: "#1E1E1E",
     borderRadius: 18,
     padding: 18,
     marginBottom: 18,
     borderWidth: 1,
     borderColor: "#2F2F2F",
-    elevation: 4,
+    elevation: 3,
   },
 
   cardHeader: {
@@ -512,12 +514,11 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
-  orderNumber: {
+  quoteNumber: {
     color: "#FFFFFF",
     fontSize: 18,
     fontWeight: "700",
     flex: 1,
-    marginRight: 10,
   },
 
   hospital: {
@@ -565,17 +566,26 @@ const styles = StyleSheet.create({
   },
 
   viewButton: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+    marginTop: 8,
+    height: 54,
+    borderRadius: 14,
 
-  viewButtonText: {
-    color: "#4DA3FF",
-    fontSize: 16,
+    backgroundColor: "#2A2A2A",
+
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+
+    paddingHorizontal: 20,
+},
+
+viewButtonText: {
+    flex: 1,
+    color: "#FFFFFF",
+    fontSize: 17,
     fontWeight: "600",
-    marginRight: 8,
-  },
+    marginLeft: 14,
+},
 
   /* ---------- Floating Action Button ---------- */
 
@@ -583,25 +593,27 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 24,
     bottom: 30,
-
     width: 64,
     height: 64,
     borderRadius: 32,
-
     backgroundColor: "#D32F2F",
-
     justifyContent: "center",
     alignItems: "center",
-
-    elevation: 10,
+    elevation: 8,
 
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 4,
     },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
   },
 
+  
+
 });
+          
+          
+          
+        
