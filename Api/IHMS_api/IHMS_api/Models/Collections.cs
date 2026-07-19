@@ -1,5 +1,6 @@
 ﻿namespace IHMS_api.Models
 {
+#pragma warning disable CS1591
     public class Collections
     {
         public string Batch { get; set; } = string.Empty;
@@ -16,4 +17,5 @@
         public string User { get; set; } = string.Empty;
         public string Warehouse { get; set; } = string.Empty;
     }
+#pragma warning restore CS1591
 }

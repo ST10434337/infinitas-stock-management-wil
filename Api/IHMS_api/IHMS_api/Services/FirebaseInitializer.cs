@@ -4,6 +4,7 @@ using Google.Apis.Auth.OAuth2;
 
 namespace IHMS_api.Services
 {
+#pragma warning disable CS1591 
     public class FirebaseInitializer
     {
         public static GoogleCredential Credential { get; private set; } = null!;
@@ -23,4 +24,5 @@ namespace IHMS_api.Services
 
         }
     }
+#pragma warning restore CS1591 
 }

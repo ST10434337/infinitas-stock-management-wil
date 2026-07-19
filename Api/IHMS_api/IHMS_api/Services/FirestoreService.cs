@@ -3,6 +3,8 @@ using IHMS_api.Models;
 
 namespace IHMS_api.Services
 {
+#pragma warning disable CS1591 
+
     public class FirestoreService
     {
         private readonly FirestoreDb _firestore;
@@ -24,7 +26,7 @@ namespace IHMS_api.Services
             return list;
         }
 
-        public async Task<T> Get<T>(string col, string id) where T : class, IEntity
+        public async Task<T?> Get<T>(string col, string id) where T : class, IEntity
         {
             var snapshot = await _firestore
                 .Collection(col)
@@ -61,4 +63,6 @@ namespace IHMS_api.Services
                 .DeleteAsync();
         }
     }
+#pragma warning restore CS1591 
+
 }

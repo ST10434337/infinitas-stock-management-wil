@@ -4,6 +4,7 @@ using System.Security.Claims;
 
 namespace IHMS_api.Controllers
 {
+#pragma warning disable CS1591
     [ApiController]
     [Route("[controller]")]
     public class WeatherForecastController : ControllerBase
@@ -25,4 +26,5 @@ namespace IHMS_api.Controllers
             .ToArray();
         }
     }
+#pragma warning restore CS1591
 }

@@ -3,6 +3,7 @@ using System.Security.Claims;
 
 namespace IHMS_api.Services
 {
+#pragma warning disable CS1591
     public class FirebaseAuthMiddleware
     {
         private readonly RequestDelegate _next;
@@ -90,4 +91,6 @@ namespace IHMS_api.Services
             await _next(context); // ✅ MUST ALWAYS REACH HERE
         }
     }
+#pragma warning restore CS1591
+
 }
