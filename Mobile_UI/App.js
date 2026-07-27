@@ -1,3 +1,8 @@
+import "./src/firebase/firebase";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const queryClient = new QueryClient();
+
 import React from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -20,8 +25,9 @@ import ViewInvoiceDetailsScreen from "./screens/ViewInvoiceDetailsScreen";
 const Stack = createNativeStackNavigator();
 
 export default function App() {
-  return (
-    <NavigationContainer>
+return (
+    <QueryClientProvider client={queryClient}>
+        <NavigationContainer>
       <Stack.Navigator
         initialRouteName="Main"
         screenOptions={{
@@ -100,6 +106,7 @@ export default function App() {
         />
 
       </Stack.Navigator>
-    </NavigationContainer>
-  );
+        </NavigationContainer>
+    </QueryClientProvider>
+);
 }

@@ -1,0 +1,23 @@
+[debug] [2026-07-27T08:42:40.554Z] ----------------------------------------------------------------------
+[debug] [2026-07-27T08:42:40.557Z] Command:       G:\Program Files\nodejs\node.exe C:\Users\admin1\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js dataconnect:compile
+[debug] [2026-07-27T08:42:40.557Z] CLI Version:   15.24.0
+[debug] [2026-07-27T08:42:40.557Z] Platform:      win32
+[debug] [2026-07-27T08:42:40.557Z] Node Version:  v24.16.0
+[debug] [2026-07-27T08:42:40.558Z] Detected Agent: unknown
+[debug] [2026-07-27T08:42:40.558Z] Time:          Mon Jul 27 2026 10:42:40 GMT+0200 (South Africa Standard Time)
+[debug] [2026-07-27T08:42:40.558Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-07-27T08:42:42.130Z] defaultcredentials: writing to file C:\Users\admin1\AppData\Roaming\firebase\regardt_e.malan_gmail.com_application_default_credentials.json
+[debug] [2026-07-27T08:42:44.204Z] W0727 10:42:44.140239   20132 deployed.go:102] resource is not found: https://firebasedataconnect.googleapis.com/v1/projects/infinitas-health/locations/europe-west1/services/infinitas-health-service/connectors/example
+I0727 10:42:44.173030   20132 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 6a54] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"W0727 10:42:44.140239   20132 deployed.go:102] resource is not found: https://firebasedataconnect.googleapis.com/v1/projects/infinitas-health/locations/europe-west1/services/infinitas-health-service/connectors/example\nI0727 10:42:44.173030   20132 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 6a54] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: \n"}}
+[debug] [2026-07-27T08:42:44.205Z] defaultcredentials: writing to file C:\Users\admin1\AppData\Roaming\firebase\regardt_e.malan_gmail.com_application_default_credentials.json
+[debug] [2026-07-27T08:42:44.258Z] Error: Command failed with exit code 1
+    at ChildProcess.<anonymous> (C:\Users\admin1\AppData\Roaming\npm\node_modules\firebase-tools\lib\emulator\dataconnectEmulator.js:171:32)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5)
+[error] 
+[error] Error: An unexpected error has occurred.
