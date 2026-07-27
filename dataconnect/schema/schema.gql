@@ -1,0 +1,290 @@
+enum UserRole {
+  ADMIN
+  MANAGER
+  SALES_REP
+  INVENTORY_CLERK
+  SUPPLIER_COORDINATOR
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum MovementType {
+  INTAKE
+  ADJUSTMENT
+  SHIPMENT
+  RETURN
+  EXPIRED
+}
+
+enum BatchStatus {
+  AVAILABLE
+  RESERVED
+  DISPATCHED
+  EXPIRED
+  RECALLED
+}
+
+enum EntityType {
+  PRODUCT
+  PRODUCT_BATCH
+  INVENTORY
+  ORDER
+  QUOTE
+  USER
+  HOSPITAL
+  SUPPLIER
+  MANUFACTURER
+}
+
+type User @table(key: ["id"]) {
+  id: String! @default(expr: "auth.uid")
+
+  role: UserRole!
+
+  firstName: String!
+  lastName: String!
+
+  email: String! @unique @index
+
+  active: Boolean! @default(value: true)
+
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp!
+}
+
+type Manufacturer @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  name: String!
+
+  country: String
+
+  email: String
+
+  phone: String
+
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp!
+}
+
+type Supplier @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  manufacturer: Manufacturer
+
+  name: String!
+
+  currency: String
+
+  email: String
+
+  phone: String
+
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp!
+}
+
+type Product @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  manufacturer: Manufacturer!
+
+  sku: String! @unique @index
+
+  nappiCode: String @index
+
+  name: String!
+
+  description: String
+
+  unit: String
+
+  minimumStock: Int
+
+  active: Boolean! @default(value: true)
+
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp!
+}
+
+type ExchangeRate @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  currency: String! @index
+
+  rate: Float! @col(dataType: "numeric")
+
+  effectiveDate: Date! @index
+}
+
+type ProductBatch @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  product: Product!
+
+  supplier: Supplier!
+
+  exchangeRate: ExchangeRate
+
+  batchNumber: String!
+
+  status: BatchStatus!
+
+  manufactureDate: Date
+
+  expiryDate: Date @index
+
+  quantityReceived: Int!
+
+  purchasePrice: Float! @col(dataType: "numeric")
+
+  courierCost: Float @col(dataType: "numeric")
+
+  bankFee: Float @col(dataType: "numeric")
+
+  landedCost: Float @col(dataType: "numeric")
+
+  receivedDate: Date! @index
+
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp!
+}
+
+type InventoryLocation @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  name: String!
+
+  description: String
+}
+
+type Inventory @table(key: ["batch", "location"]) {
+  batch: ProductBatch!
+
+  location: InventoryLocation!
+
+  quantity: Int!
+}
+
+type Hospital @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  customerCode: String! @unique
+
+  name: String!
+
+  address: String
+
+  phone: String
+
+  email: String
+}
+
+type Quote @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  hospital: Hospital!
+
+  createdBy: User!
+
+  status: QuoteStatus! @index
+
+  subtotal: Float! @col(dataType: "numeric")
+
+  tax: Float! @col(dataType: "numeric")
+
+  total: Float! @col(dataType: "numeric")
+
+  createdAt: Timestamp! @default(expr: "request.time")
+
+  updatedAt: Timestamp!
+}
+
+type Order @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  hospital: Hospital!
+
+  createdBy: User!
+
+  quote: Quote
+
+  status: OrderStatus! @index
+
+  subtotal: Float! @col(dataType: "numeric")
+
+  tax: Float! @col(dataType: "numeric")
+
+  total: Float! @col(dataType: "numeric")
+
+  createdAt: Timestamp! @default(expr: "request.time")
+
+  updatedAt: Timestamp!
+}
+
+type OrderItem @table(key: ["order", "batch"]) {
+  order: Order!
+
+  batch: ProductBatch!
+
+  quantity: Int!
+
+  unitPrice: Float! @col(dataType: "numeric")
+}
+
+type StockMovement @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  batch: ProductBatch!
+
+  location: InventoryLocation
+
+  user: User!
+
+  movementType: MovementType! @index
+
+  quantity: Int!
+
+  notes: String
+
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type AuditLog @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  user: User
+
+  entity: EntityType!
+
+  entityId: UUID @index
+
+  action: String!
+
+  details: String
+
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+type QuoteItem @table(key: ["quote", "product"]) {
+  quote: Quote!
+
+  product: Product!
+
+  quantity: Int!
+
+  unitPrice: Float! @col(dataType: "numeric")
+}
