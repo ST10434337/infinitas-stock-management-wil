@@ -1,0 +1,151 @@
+[debug] [2026-07-27T08:37:09.997Z] [Firebase Plugin] Activating Firebase extension.
+[debug] [2026-07-27T08:37:11.669Z] [Firebase Plugin] requireAuthWrapper
+[debug] [2026-07-27T08:37:11.680Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-07-27T08:37:11.681Z] > authorizing via signed-in user (regardt.e.malan@gmail.com)
+[debug] [2026-07-27T08:37:11.684Z] Checked if tokens are valid: false, expires at: 1785141102596
+[debug] [2026-07-27T08:37:11.684Z] Checked if tokens are valid: false, expires at: 1785141102596
+[debug] [2026-07-27T08:37:11.685Z] > refreshing access token with scopes: []
+[debug] [2026-07-27T08:37:11.686Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-07-27T08:37:11.687Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-07-27T08:37:11.715Z] [Firebase Plugin] VSCode notification server listening on port 40001
+[info] [Firebase Plugin] Starting SQL Connect toolkit (version 3.4.16) on port 50001
+[debug] [2026-07-27T08:37:12.048Z] W0727 10:37:12.043766    6348 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service d204] connector "example" has errors: example\queries.gql:2:4: inventory one of (id, key, first) must be set
+
+sources: example\queries.gql [353B] 
+I0727 10:37:12.043766    6348 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service d204] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: example\queries.gql [353B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"W0727 10:37:12.043766    6348 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service d204] connector \"example\" has errors: example\\queries.gql:2:4: inventory one of (id, key, first) must be set\n\nsources: example\\queries.gql [353B] \nI0727 10:37:12.043766    6348 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service d204] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: example\\queries.gql [353B] \n"}}
+[debug] [2026-07-27T08:37:12.049Z] Ignoring unsupported arg: auto_download {"metadata":{"emulator":{"name":"dataconnect"},"message":"Ignoring unsupported arg: auto_download"}}
+[debug] [2026-07-27T08:37:12.049Z] Ignoring unsupported arg: port {"metadata":{"emulator":{"name":"dataconnect"},"message":"Ignoring unsupported arg: port"}}
+[debug] [2026-07-27T08:37:12.050Z] Starting SQL Connect Emulator with command {"binary":"C:\\Users\\admin1\\.cache\\firebase\\emulators\\dataconnect-emulator-3.4.16.exe","args":["--logtostderr","-v=2","dev","--listen=localhost:50001","--config_dir=g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect","--enable_output_schema_extensions=true","--enable_output_generated_sdk=true"],"optionalArgs":["listen","config_dir","enable_output_schema_extensions","enable_output_generated_sdk"],"joinArgs":true,"shell":false,"port":9399} {"metadata":{"emulator":{"name":"dataconnect"},"message":"Starting SQL Connect Emulator with command {\"binary\":\"C:\\\\Users\\\\admin1\\\\.cache\\\\firebase\\\\emulators\\\\dataconnect-emulator-3.4.16.exe\",\"args\":[\"--logtostderr\",\"-v=2\",\"dev\",\"--listen=localhost:50001\",\"--config_dir=g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\",\"--enable_output_schema_extensions=true\",\"--enable_output_generated_sdk=true\"],\"optionalArgs\":[\"listen\",\"config_dir\",\"enable_output_schema_extensions\",\"enable_output_generated_sdk\"],\"joinArgs\":true,\"shell\":false,\"port\":9399}"}}
+[info] i  dataconnect: SQL Connect Emulator logging to dataconnect-debug.log {"metadata":{"emulator":{"name":"dataconnect"},"message":"SQL Connect Emulator logging to \u001b[1mdataconnect-debug.log\u001b[22m"}}
+[debug] [2026-07-27T08:37:12.093Z] I0727 10:37:12.091454    3792 load.go:31] Reloading schema and connectors...
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:37:12.091454    3792 load.go:31] Reloading schema and connectors...\n"}}
+[debug] [2026-07-27T08:37:12.147Z] W0727 10:37:12.146976    3792 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service 5bae] connector "example" has errors: example\queries.gql:2:4: inventory one of (id, key, first) must be set
+
+sources: example\queries.gql [353B] 
+I0727 10:37:12.146976    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 5bae] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: example\queries.gql [353B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"W0727 10:37:12.146976    3792 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service 5bae] connector \"example\" has errors: example\\queries.gql:2:4: inventory one of (id, key, first) must be set\n\nsources: example\\queries.gql [353B] \nI0727 10:37:12.146976    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 5bae] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: example\\queries.gql [353B] \n"}}
+[debug] [2026-07-27T08:37:12.154Z] E0727 10:37:12.153982    3792 load.go:73] Could not load sources: 
+Errors: example\queries.gql:2:4: inventory one of (id, key, first) must be set
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"E0727 10:37:12.153982    3792 load.go:73] Could not load sources: \nErrors: example\\queries.gql:2:4: inventory one of (id, key, first) must be set\n"}}
+[debug] [2026-07-27T08:37:12.189Z] I0727 10:37:12.188571    3792 collector.go:107] schema extensions wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect\\.dataconnect\\schema"
+Generated sources: main\query.gql [19209B] main\mutation.gql [52147B] prelude.gql [84995B] main\implicit.gql [5225B] main\input.gql [197911B] main\relation.gql [92926B] 
+I0727 10:37:12.189113    3792 load.go:74] Finished reloading
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:37:12.188571    3792 collector.go:107] schema extensions wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\\\\.dataconnect\\\\schema\"\nGenerated sources: main\\query.gql [19209B] main\\mutation.gql [52147B] prelude.gql [84995B] main\\implicit.gql [5225B] main\\input.gql [197911B] main\\relation.gql [92926B] \nI0727 10:37:12.189113    3792 load.go:74] Finished reloading\n"}}
+[debug] [2026-07-27T08:37:12.205Z] I0727 10:37:12.205062    3792 dev.go:101] Listening on address (HTTP + gRPC): 127.0.0.1:50001
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:37:12.205062    3792 dev.go:101] Listening on address (HTTP + gRPC): 127.0.0.1:50001\n"}}
+[debug] [2026-07-27T08:37:12.277Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2026-07-27T08:37:12.277Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-07-27T08:37:12.322Z] [Firebase Plugin] User found:  regardt.e.malan@gmail.com
+[info] [Firebase Plugin] (Core:Project) New user detected, fetching projects
+[debug] [2026-07-27T08:37:12.324Z] Checked if tokens are valid: true, expires at: 1785145031278
+[debug] [2026-07-27T08:37:12.325Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects pageSize=1000
+[debug] [2026-07-27T08:37:12.424Z] I0727 10:37:12.424025    3792 engine.go:209] [projects/emulator/locations/emulator/services/infinitas-health-service 5bae] ExecuteGraphqlRead query IntrospectionQuery: succeeded. 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:37:12.424025    3792 engine.go:209] [projects/emulator/locations/emulator/services/infinitas-health-service 5bae] ExecuteGraphqlRead query IntrospectionQuery: succeeded. \n"}}
+[debug] [2026-07-27T08:37:13.578Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects 200
+[debug] [2026-07-27T08:37:13.579Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects [omitted]
+[debug] [2026-07-27T08:37:52.192Z] I0727 10:37:52.191117    3792 load.go:31] Reloading schema and connectors...
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:37:52.191117    3792 load.go:31] Reloading schema and connectors...\n"}}
+[debug] [2026-07-27T08:37:52.219Z] I0727 10:37:52.219387    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 4a82] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:37:52.219387    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 4a82] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: \n"}}
+[debug] [2026-07-27T08:37:52.250Z] E0727 10:37:52.250095    3792 load.go:95] Errors generating SDK: [connector "example"]: invalid Data Connect Connector no query found in connector
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"E0727 10:37:52.250095    3792 load.go:95] Errors generating SDK: [connector \"example\"]: invalid Data Connect Connector no query found in connector\n"}}
+[debug] [2026-07-27T08:37:52.253Z] I0727 10:37:52.253094    3792 collector.go:107] schema extensions wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect\\.dataconnect\\schema"
+Generated sources: prelude.gql [84995B] main\implicit.gql [5225B] main\input.gql [197911B] main\relation.gql [92926B] main\query.gql [19209B] main\mutation.gql [52147B] 
+I0727 10:37:52.253094    3792 load.go:109] Finished reloading
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:37:52.253094    3792 collector.go:107] schema extensions wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\\\\.dataconnect\\\\schema\"\nGenerated sources: prelude.gql [84995B] main\\implicit.gql [5225B] main\\input.gql [197911B] main\\relation.gql [92926B] main\\query.gql [19209B] main\\mutation.gql [52147B] \nI0727 10:37:52.253094    3792 load.go:109] Finished reloading\n"}}
+[debug] [2026-07-27T08:44:32.192Z] I0727 10:44:32.192305    3792 load.go:31] Reloading schema and connectors...
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:44:32.192305    3792 load.go:31] Reloading schema and connectors...\n"}}
+[debug] [2026-07-27T08:44:32.219Z] W0727 10:44:32.218847    3792 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service e7ac] connector "example" has errors: example\Inventory_read.gql:5:3: Cannot query field "inventorys" on type "Query". Did you mean "inventory" or "inventories"?
+
+sources: example\Inventory_read.gql [1070B] 
+I0727 10:44:32.218847    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service e7ac] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: example\Inventory_read.gql [1070B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"W0727 10:44:32.218847    3792 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service e7ac] connector \"example\" has errors: example\\Inventory_read.gql:5:3: Cannot query field \"inventorys\" on type \"Query\". Did you mean \"inventory\" or \"inventories\"?\n\nsources: example\\Inventory_read.gql [1070B] \nI0727 10:44:32.218847    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service e7ac] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: example\\Inventory_read.gql [1070B] \n"}}
+[debug] [2026-07-27T08:44:32.223Z] E0727 10:44:32.223394    3792 load.go:73] Could not load sources: 
+Errors: example\Inventory_read.gql:5:3: Cannot query field "inventorys" on type "Query". Did you mean "inventory" or "inventories"?
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"E0727 10:44:32.223394    3792 load.go:73] Could not load sources: \nErrors: example\\Inventory_read.gql:5:3: Cannot query field \"inventorys\" on type \"Query\". Did you mean \"inventory\" or \"inventories\"?\n"}}
+[debug] [2026-07-27T08:44:32.226Z] I0727 10:44:32.225958    3792 collector.go:107] schema extensions wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect\\.dataconnect\\schema"
+Generated sources: main\implicit.gql [5225B] main\input.gql [197911B] main\relation.gql [92926B] main\query.gql [19209B] prelude.gql [84995B] main\mutation.gql [52147B] 
+I0727 10:44:32.225958    3792 load.go:74] Finished reloading
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:44:32.225958    3792 collector.go:107] schema extensions wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\\\\.dataconnect\\\\schema\"\nGenerated sources: main\\implicit.gql [5225B] main\\input.gql [197911B] main\\relation.gql [92926B] main\\query.gql [19209B] prelude.gql [84995B] main\\mutation.gql [52147B] \nI0727 10:44:32.225958    3792 load.go:74] Finished reloading\n"}}
+[debug] [2026-07-27T08:45:22.191Z] I0727 10:45:22.191817    3792 load.go:31] Reloading schema and connectors...
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:22.191817    3792 load.go:31] Reloading schema and connectors...\n"}}
+[debug] [2026-07-27T08:45:22.218Z] W0727 10:45:22.218331    3792 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service 88ee] connector "example" has errors: example\Inventory_read.gql:4:1: operation name is required in connector directories (Hint: For testing, use files outside connector directories)
+
+sources: example\Inventory_read.gql [1071B] 
+I0727 10:45:22.218331    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 88ee] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: example\Inventory_read.gql [1071B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"W0727 10:45:22.218331    3792 control.go:74] [projects/emulator/locations/emulator/services/infinitas-health-service 88ee] connector \"example\" has errors: example\\Inventory_read.gql:4:1: operation name is required in connector directories (Hint: For testing, use files outside connector directories)\n\nsources: example\\Inventory_read.gql [1071B] \nI0727 10:45:22.218331    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 88ee] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: example\\Inventory_read.gql [1071B] \n"}}
+[debug] [2026-07-27T08:45:22.222Z] E0727 10:45:22.222891    3792 load.go:73] Could not load sources: 
+Errors: example\Inventory_read.gql:4:1: operation name is required in connector directories (Hint: For testing, use files outside connector directories)
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"E0727 10:45:22.222891    3792 load.go:73] Could not load sources: \nErrors: example\\Inventory_read.gql:4:1: operation name is required in connector directories (Hint: For testing, use files outside connector directories)\n"}}
+[debug] [2026-07-27T08:45:22.224Z] I0727 10:45:22.224893    3792 collector.go:107] schema extensions wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect\\.dataconnect\\schema"
+Generated sources: main\query.gql [19209B] main\mutation.gql [52147B] main\implicit.gql [5225B] prelude.gql [84995B] main\input.gql [197911B] main\relation.gql [92926B] 
+I0727 10:45:22.224893    3792 load.go:74] Finished reloading
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:22.224893    3792 collector.go:107] schema extensions wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\\\\.dataconnect\\\\schema\"\nGenerated sources: main\\query.gql [19209B] main\\mutation.gql [52147B] main\\implicit.gql [5225B] prelude.gql [84995B] main\\input.gql [197911B] main\\relation.gql [92926B] \nI0727 10:45:22.224893    3792 load.go:74] Finished reloading\n"}}
+[debug] [2026-07-27T08:45:42.191Z] I0727 10:45:42.192305    3792 load.go:31] Reloading schema and connectors...
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:42.192305    3792 load.go:31] Reloading schema and connectors...\n"}}
+[debug] [2026-07-27T08:45:42.218Z] I0727 10:45:42.219031    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 6a91] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: example\Inventory_read.gql [1086B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:42.219031    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service 6a91] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: example\\Inventory_read.gql [1086B] \n"}}
+[debug] [2026-07-27T08:45:42.252Z] I0727 10:45:42.253407    3792 codegen.go:101] [connector "example" javascriptSdk] Generating sources into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\Mobile_UI\\src\\dataconnect-generated"
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:42.253407    3792 codegen.go:101] [connector \"example\" javascriptSdk] Generating sources into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\Mobile_UI\\\\src\\\\dataconnect-generated\"\n"}}
+[debug] [2026-07-27T08:45:42.268Z] I0727 10:45:42.268434    3792 collector.go:107] schema extensions wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect\\.dataconnect\\schema"
+Generated sources: main\query.gql [19209B] main\mutation.gql [52147B] prelude.gql [84995B] main\implicit.gql [5225B] main\input.gql [197911B] main\relation.gql [92926B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:42.268434    3792 collector.go:107] schema extensions wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\\\\.dataconnect\\\\schema\"\nGenerated sources: main\\query.gql [19209B] main\\mutation.gql [52147B] prelude.gql [84995B] main\\implicit.gql [5225B] main\\input.gql [197911B] main\\relation.gql [92926B] \n"}}
+[debug] [2026-07-27T08:45:42.278Z] I0727 10:45:42.278442    3792 collector.go:107] connector "example" javascriptSdk wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\Mobile_UI\\src\\dataconnect-generated"
+Generated sources: esm\package.json [17B] react\index.d.ts [626B] .guides/setup.md [1682B] .guides/config.json [236B] react\package.json [460B] react\esm\package.json [17B] react\index.cjs.js [556B] react\README.md [13223B] .guides/usage.md [1504B] esm\index.esm.js [944B] package.json [853B] README.md [8821B] index.d.ts [4025B] index.cjs.js [1086B] react\esm\index.esm.js [528B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:42.278442    3792 collector.go:107] connector \"example\" javascriptSdk wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\Mobile_UI\\\\src\\\\dataconnect-generated\"\nGenerated sources: esm\\package.json [17B] react\\index.d.ts [626B] .guides/setup.md [1682B] .guides/config.json [236B] react\\package.json [460B] react\\esm\\package.json [17B] react\\index.cjs.js [556B] react\\README.md [13223B] .guides/usage.md [1504B] esm\\index.esm.js [944B] package.json [853B] README.md [8821B] index.d.ts [4025B] index.cjs.js [1086B] react\\esm\\index.esm.js [528B] \n"}}
+[debug] [2026-07-27T08:45:42.293Z] I0727 10:45:42.293795    3792 installsdk.go:86] Running command: G:\Program Files\nodejs\npm.cmd install file:src\dataconnect-generated
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:45:42.293795    3792 installsdk.go:86] Running command: G:\\Program Files\\nodejs\\npm.cmd install file:src\\dataconnect-generated\n"}}
+[debug] [2026-07-27T08:45:48.491Z] E0727 10:45:48.491903    3792 installsdk.go:88] Failed to install package: exit status 0xc000013a
+I0727 10:45:48.492408    3792 load.go:109] Finished reloading
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"E0727 10:45:48.491903    3792 installsdk.go:88] Failed to install package: exit status 0xc000013a\nI0727 10:45:48.492408    3792 load.go:109] Finished reloading\n"}}
+[debug] [2026-07-27T08:46:42.191Z] I0727 10:46:42.191864    3792 load.go:31] Reloading schema and connectors...
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:46:42.191864    3792 load.go:31] Reloading schema and connectors...\n"}}
+[debug] [2026-07-27T08:46:42.223Z] I0727 10:46:42.223918    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service e9b0] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: example\Inventory_read.gql [1105B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:46:42.223918    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service e9b0] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: example\\Inventory_read.gql [1105B] \n"}}
+[debug] [2026-07-27T08:46:42.256Z] I0727 10:46:42.256992    3792 codegen.go:101] [connector "example" javascriptSdk] Generating sources into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\Mobile_UI\\src\\dataconnect-generated"
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:46:42.256992    3792 codegen.go:101] [connector \"example\" javascriptSdk] Generating sources into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\Mobile_UI\\\\src\\\\dataconnect-generated\"\n"}}
+[debug] [2026-07-27T08:46:42.266Z] I0727 10:46:42.266839    3792 collector.go:107] schema extensions wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect\\.dataconnect\\schema"
+Generated sources: main\mutation.gql [52147B] prelude.gql [84995B] main\implicit.gql [5225B] main\input.gql [197911B] main\relation.gql [92926B] main\query.gql [19209B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:46:42.266839    3792 collector.go:107] schema extensions wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\\\\.dataconnect\\\\schema\"\nGenerated sources: main\\mutation.gql [52147B] prelude.gql [84995B] main\\implicit.gql [5225B] main\\input.gql [197911B] main\\relation.gql [92926B] main\\query.gql [19209B] \n"}}
+[debug] [2026-07-27T08:46:42.273Z] I0727 10:46:42.274021    3792 collector.go:107] connector "example" javascriptSdk wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\Mobile_UI\\src\\dataconnect-generated"
+Generated sources: .guides/setup.md [1682B] .guides/config.json [236B] index.cjs.js [1086B] package.json [853B] README.md [8821B] react\index.d.ts [626B] react\package.json [460B] .guides/usage.md [1504B] esm\index.esm.js [944B] esm\package.json [17B] react\esm\package.json [17B] react\index.cjs.js [556B] react\esm\index.esm.js [528B] react\README.md [13223B] index.d.ts [4025B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:46:42.274021    3792 collector.go:107] connector \"example\" javascriptSdk wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\Mobile_UI\\\\src\\\\dataconnect-generated\"\nGenerated sources: .guides/setup.md [1682B] .guides/config.json [236B] index.cjs.js [1086B] package.json [853B] README.md [8821B] react\\index.d.ts [626B] react\\package.json [460B] .guides/usage.md [1504B] esm\\index.esm.js [944B] esm\\package.json [17B] react\\esm\\package.json [17B] react\\index.cjs.js [556B] react\\esm\\index.esm.js [528B] react\\README.md [13223B] index.d.ts [4025B] \n"}}
+[debug] [2026-07-27T08:46:42.286Z] I0727 10:46:42.286392    3792 installsdk.go:86] Running command: G:\Program Files\nodejs\npm.cmd install file:src\dataconnect-generated
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 10:46:42.286392    3792 installsdk.go:86] Running command: G:\\Program Files\\nodejs\\npm.cmd install file:src\\dataconnect-generated\n"}}
+[debug] [2026-07-27T08:46:43.775Z] E0727 10:46:43.775843    3792 installsdk.go:88] Failed to install package: exit status 0xc000013a
+I0727 10:46:43.776499    3792 load.go:109] Finished reloading
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"E0727 10:46:43.775843    3792 installsdk.go:88] Failed to install package: exit status 0xc000013a\nI0727 10:46:43.776499    3792 load.go:109] Finished reloading\n"}}
+[debug] [2026-07-27T09:38:12.191Z] I0727 11:38:12.191935    3792 load.go:31] Reloading schema and connectors...
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 11:38:12.191935    3792 load.go:31] Reloading schema and connectors...\n"}}
+[debug] [2026-07-27T09:38:12.223Z] I0727 11:38:12.223761    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service a740] UpdateResources(): done
+Main schema: sources: schema\schema.gql [4413B] 
+Connector "example": sources: example\Inventory_read.gql [1107B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 11:38:12.223761    3792 control.go:100] [projects/emulator/locations/emulator/services/infinitas-health-service a740] UpdateResources(): done\nMain schema: sources: schema\\schema.gql [4413B] \nConnector \"example\": sources: example\\Inventory_read.gql [1107B] \n"}}
+[debug] [2026-07-27T09:38:12.259Z] I0727 11:38:12.259384    3792 codegen.go:101] [connector "example" javascriptSdk] Generating sources into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\Mobile_UI\\src\\dataconnect-generated"
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 11:38:12.259384    3792 codegen.go:101] [connector \"example\" javascriptSdk] Generating sources into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\Mobile_UI\\\\src\\\\dataconnect-generated\"\n"}}
+[debug] [2026-07-27T09:38:12.285Z] I0727 11:38:12.285353    3792 collector.go:107] schema extensions wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\dataconnect\\.dataconnect\\schema"
+Generated sources: main\mutation.gql [52147B] main\implicit.gql [5225B] main\input.gql [197911B] main\relation.gql [92926B] prelude.gql [84995B] main\query.gql [19209B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 11:38:12.285353    3792 collector.go:107] schema extensions wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\dataconnect\\\\.dataconnect\\\\schema\"\nGenerated sources: main\\mutation.gql [52147B] main\\implicit.gql [5225B] main\\input.gql [197911B] main\\relation.gql [92926B] prelude.gql [84995B] main\\query.gql [19209B] \n"}}
+[debug] [2026-07-27T09:38:12.296Z] I0727 11:38:12.297230    3792 collector.go:107] connector "example" javascriptSdk wrote into "g:\\Users\\admin1\\Documents\\GitHub\\IHMS\\Mobile_UI\\src\\dataconnect-generated"
+Generated sources: index.d.ts [4025B] react\index.d.ts [626B] react\package.json [460B] react\README.md [13223B] .guides/usage.md [1504B] esm\package.json [17B] index.cjs.js [1086B] package.json [853B] react\index.cjs.js [556B] react\esm\index.esm.js [528B] .guides/setup.md [1682B] esm\index.esm.js [944B] README.md [8821B] react\esm\package.json [17B] .guides/config.json [236B] 
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 11:38:12.297230    3792 collector.go:107] connector \"example\" javascriptSdk wrote into \"g:\\\\Users\\\\admin1\\\\Documents\\\\GitHub\\\\IHMS\\\\Mobile_UI\\\\src\\\\dataconnect-generated\"\nGenerated sources: index.d.ts [4025B] react\\index.d.ts [626B] react\\package.json [460B] react\\README.md [13223B] .guides/usage.md [1504B] esm\\package.json [17B] index.cjs.js [1086B] package.json [853B] react\\index.cjs.js [556B] react\\esm\\index.esm.js [528B] .guides/setup.md [1682B] esm\\index.esm.js [944B] README.md [8821B] react\\esm\\package.json [17B] .guides/config.json [236B] \n"}}
+[debug] [2026-07-27T09:38:12.304Z] I0727 11:38:12.304465    3792 installsdk.go:55] Package @dataconnect/generated is already installed. Skipping installation
+I0727 11:38:12.304465    3792 load.go:109] Finished reloading
+ {"metadata":{"emulator":{"name":"dataconnect"},"message":"I0727 11:38:12.304465    3792 installsdk.go:55] Package @dataconnect/generated is already installed. Skipping installation\nI0727 11:38:12.304465    3792 load.go:109] Finished reloading\n"}}
+[info] [Firebase Plugin] Stopping SQL Connect toolkit
+[warn] !  SQL Connect Emulator has exited upon receiving signal: SIGINT 

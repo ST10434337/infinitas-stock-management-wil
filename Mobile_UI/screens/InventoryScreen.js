@@ -11,96 +11,72 @@ import {
 import {MaterialCommunityIcons,Ionicons,} from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNavigation from "../components/BottomNavigation";
-
-const inventory = [
-  {
-    id: 1,
-    productName: "Coronary Drug-Eluting Stent",
-    category: "Cardiology",
-    manufacturer: "Medtronic",
-    nappiCode: "1234567001",
-    sku: "CARD-001",
-    warehouse: "Johannesburg Warehouse",
-    quantity: 125,
-    minimumStock: 20,
-    unitPrice: 2850.00,
-    expiryDate: "31 Dec 2028",
-    description: "Drug-eluting coronary stent used during angioplasty procedures.",
-    status: "In Stock",
-    color: "#4CAF50",
-  },
-
-  {
-    id: 2,
-    productName: "Central Venous Catheter Kit",
-    category: "Critical Care",
-    manufacturer: "BD Medical",
-    nappiCode: "1234567002",
-    sku: "CVC-015",
-    warehouse: "Cape Town Warehouse",
-    quantity: 8,
-    minimumStock: 15,
-    unitPrice: 975.00,
-    expiryDate: "15 Aug 2027",
-    description: "Triple lumen central venous catheter insertion kit.",
-    status: "Low Stock",
-    color: "#FFC107",
-  },
-
-  {
-    id: 3,
-    productName: "Orthopaedic Bone Cement",
-    category: "Orthopaedics",
-    manufacturer: "Zimmer Biomet",
-    nappiCode: "1234567003",
-    sku: "ORTH-210",
-    warehouse: "Durban Warehouse",
-    quantity: 0,
-    minimumStock: 10,
-    unitPrice: 1485.00,
-    expiryDate: "10 Nov 2027",
-    description: "PMMA bone cement for joint replacement procedures.",
-    status: "Out of Stock",
-    color: "#F44336",
-  },
-
-  {
-    id: 4,
-    productName: "Pacemaker Lead",
-    category: "Cardiology",
-    manufacturer: "Abbott",
-    nappiCode: "1234567004",
-    sku: "PACE-120",
-    warehouse: "Johannesburg Warehouse",
-    quantity: 42,
-    minimumStock: 12,
-    unitPrice: 6420.00,
-    expiryDate: "30 Jan 2029",
-    description: "Active fixation pacing lead for implantable pacemakers.",
-    status: "In Stock",
-    color: "#4CAF50",
-  },
-
-  {
-    id: 5,
-    productName: "Guidewire 0.035\"",
-    category: "Interventional",
-    manufacturer: "Boston Scientific",
-    nappiCode: "1234567005",
-    sku: "GW-035",
-    warehouse: "Pretoria Warehouse",
-    quantity: 18,
-    minimumStock: 20,
-    unitPrice: 780.00,
-    expiryDate: "12 Jul 2028",
-    description: "Hydrophilic guidewire for vascular interventions.",
-    status: "Low Stock",
-    color: "#FFC107",
-  },
-];
-
+import { useListInventory } from "@dataconnect/generated/react";
 
 export default function InventoryScreen({ navigation }) {
+ const {
+        data,
+        isPending,
+        error
+    } = useListInventory();
+
+    const inventory =
+        data?.inventories.map(item => ({
+            id: item.batch.batchNumber,
+
+            productName: item.batch.product.name,
+
+            manufacturer: item.batch.product.manufacturer.name,
+
+            nappiCode: item.batch.product.nappiCode ?? "-",
+
+            sku: item.batch.product.sku,
+
+            warehouse: item.location.name,
+
+            quantity: item.quantity,
+
+            minimumStock: item.batch.product.minimumStock ?? 0,
+
+            unitPrice: item.batch.landedCost ?? 0,
+
+            expiryDate: item.batch.expiryDate ?? "-",
+
+            description: item.batch.product.description ?? "",
+
+            status:
+                item.quantity === 0
+                    ? "Out of Stock"
+                    : item.quantity <= (item.batch.product.minimumStock ?? 0)
+                        ? "Low Stock"
+                        : "In Stock",
+
+            color:
+                item.quantity === 0
+                    ? "#F44336"
+                    : item.quantity <= (item.batch.product.minimumStock ?? 0)
+                        ? "#FFC107"
+                        : "#4CAF50"
+        })) ?? [];
+
+    if (isPending) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={{ color: "#fff" }}>Loading...</Text>
+            </SafeAreaView>
+        );
+    }
+
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={{ color: "red" }}>
+                    {error.message}
+                </Text>
+            </SafeAreaView>
+        );
+    }
+
   return (
     <SafeAreaView style={styles.container}>
 
@@ -311,10 +287,6 @@ export default function InventoryScreen({ navigation }) {
       </View>
 
     </View>
-
-    <Text style={styles.itemDetail}>
-      Category: {item.category}
-    </Text>
 
     <Text style={styles.itemDetail}>
       Manufacturer: {item.manufacturer}

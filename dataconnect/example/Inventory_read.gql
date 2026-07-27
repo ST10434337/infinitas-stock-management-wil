@@ -1,0 +1,66 @@
+
+# This is a file for you to write an un-named query.
+# Only one un-named query is allowed per file.
+query ListInventory @auth(level: PUBLIC) {
+  inventories {
+    batch {
+      product {
+        manufacturer {
+          name
+          country
+          email
+          phone
+          createdAt
+          updatedAt
+        }
+        sku
+        nappiCode
+        name
+        description
+        unit
+        minimumStock
+        active
+        createdAt
+        updatedAt
+      }
+      supplier {
+        manufacturer {
+          name
+          country
+          email
+          phone
+          createdAt
+          updatedAt
+        }
+        name
+        currency
+        email
+        phone
+        createdAt
+        updatedAt
+      }
+      exchangeRate {
+        currency
+        rate
+        effectiveDate
+      }
+      batchNumber
+      status
+      manufactureDate
+      expiryDate
+      quantityReceived
+      purchasePrice
+      courierCost
+      bankFee
+      landedCost
+      receivedDate
+      createdAt
+      updatedAt
+    }
+    location {
+      name
+      description
+    }
+    quantity
+  }
+}
