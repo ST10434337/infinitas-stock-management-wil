@@ -21,7 +21,7 @@ The project uses:
 
 ## Documentation
 
-- [Mobile Data Connect Guide](docs/MOBILE_DATA_CONNECT_GUIDE.md)
+- [Mobile Data Connect Guide](docs/MOBILE-DATA-CONNECT-GUIDE.md)
 - Web Development Guide *(Coming Soon)*
 - Backend Guide *(Coming Soon)*
 - Deployment Guide *(Coming Soon)*
