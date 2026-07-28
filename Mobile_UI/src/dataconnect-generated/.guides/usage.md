@@ -12,10 +12,12 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useListInventory } from '@dataconnect/generated/react';
+import { useListInventory, useGetProductByGtin } from '@dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useListInventory();
+
+const { data, isPending, isSuccess, isError, error } = useGetProductByGtin(getProductByGtinVars);
 
 ```
 
@@ -54,11 +56,14 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { listInventory } from '@dataconnect/generated';
+import { listInventory, getProductByGtin } from '@dataconnect/generated';
 
 
 // Operation ListInventory: 
 const { data } = await ListInventory(dataConnect);
+
+// Operation GetProductByGtin:  For variables, look at type GetProductByGtinVars in ../index.d.ts
+const { data } = await GetProductByGtin(dataConnect, getProductByGtinVars);
 
 
 ```

@@ -1,0 +1,15 @@
+query GetProductByGtin($gtin: String!) @auth(level: PUBLIC) {
+  products(where: { gtin: { eq: $gtin } }) {
+    id
+    name
+    sku
+    gtin
+    nappiCode
+    category
+    unit
+    manufacturer {
+      id
+      name
+    }
+  }
+}

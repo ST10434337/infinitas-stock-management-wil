@@ -16,9 +16,34 @@ export interface AuditLog_Key {
   __typename?: 'AuditLog_Key';
 }
 
+export interface BarcodeScan_Key {
+  id: UUIDString;
+  __typename?: 'BarcodeScan_Key';
+}
+
 export interface ExchangeRate_Key {
   id: UUIDString;
   __typename?: 'ExchangeRate_Key';
+}
+
+export interface GetProductByGtinData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+  } & Product_Key)[];
+}
+
+export interface GetProductByGtinVariables {
+  gtin: string;
 }
 
 export interface Hospital_Key {
@@ -164,4 +189,16 @@ export const listInventoryRef: ListInventoryRef;
 
 export function listInventory(options?: ExecuteQueryOptions): QueryPromise<ListInventoryData, undefined>;
 export function listInventory(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListInventoryData, undefined>;
+
+interface GetProductByGtinRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductByGtinVariables): QueryRef<GetProductByGtinData, GetProductByGtinVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetProductByGtinVariables): QueryRef<GetProductByGtinData, GetProductByGtinVariables>;
+  operationName: string;
+}
+export const getProductByGtinRef: GetProductByGtinRef;
+
+export function getProductByGtin(vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
+export function getProductByGtin(dc: DataConnect, vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
 

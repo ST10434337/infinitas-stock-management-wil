@@ -9,6 +9,15 @@ extend type Mutation {
     data: AuditLog_Data!
   ): AuditLog_KeyOutput! @fdc_generated(from: "AuditLog", purpose: INSERT_SINGLE)
   """
+  ✨ Insert a single `BarcodeScan` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  barcodeScan_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: BarcodeScan_Data!
+  ): BarcodeScan_KeyOutput! @fdc_generated(from: "BarcodeScan", purpose: INSERT_SINGLE)
+  """
   ✨ Insert a single `ExchangeRate` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
   """
   exchangeRate_insert(
@@ -143,6 +152,15 @@ extend type Mutation {
     """
     data: [AuditLog_Data!]!
   ): [AuditLog_KeyOutput!]! @fdc_generated(from: "AuditLog", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `BarcodeScan` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  barcodeScan_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [BarcodeScan_Data!]!
+  ): [BarcodeScan_KeyOutput!]! @fdc_generated(from: "BarcodeScan", purpose: INSERT_MULTIPLE)
   """
   ✨ Insert `ExchangeRate` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
   """
@@ -279,6 +297,15 @@ extend type Mutation {
     data: AuditLog_Data!
   ): AuditLog_KeyOutput! @fdc_generated(from: "AuditLog", purpose: UPSERT_SINGLE)
   """
+  ✨ Insert or update a single `BarcodeScan` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `BarcodeScan`.
+  """
+  barcodeScan_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: BarcodeScan_Data!
+  ): BarcodeScan_KeyOutput! @fdc_generated(from: "BarcodeScan", purpose: UPSERT_SINGLE)
+  """
   ✨ Insert or update a single `ExchangeRate` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `ExchangeRate`.
   """
   exchangeRate_upsert(
@@ -413,6 +440,15 @@ extend type Mutation {
     """
     data: [AuditLog_Data!]!
   ): [AuditLog_KeyOutput!]! @fdc_generated(from: "AuditLog", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `BarcodeScan` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `BarcodeScan`.
+  """
+  barcodeScan_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [BarcodeScan_Data!]!
+  ): [BarcodeScan_KeyOutput!]! @fdc_generated(from: "BarcodeScan", purpose: UPSERT_MULTIPLE)
   """
   ✨ Insert or update `ExchangeRate` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `ExchangeRate`.
   """
@@ -563,6 +599,30 @@ extend type Mutation {
     """
     data: AuditLog_Data!
   ): AuditLog_KeyOutput @fdc_generated(from: "AuditLog", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `BarcodeScan` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `BarcodeScan` or `null` if not found.
+  """
+  barcodeScan_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: BarcodeScan_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: BarcodeScan_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: BarcodeScan_Data!
+  ): BarcodeScan_KeyOutput @fdc_generated(from: "BarcodeScan", purpose: UPDATE_SINGLE)
   """
   ✨ Update a single `ExchangeRate` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `ExchangeRate` or `null` if not found.
   """
@@ -909,6 +969,25 @@ extend type Mutation {
     data: AuditLog_Data!
   ): Int! @fdc_generated(from: "AuditLog", purpose: UPDATE_MULTIPLE)
   """
+  ✨ Update `BarcodeScan` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  barcodeScan_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: BarcodeScan_Data!
+  ): Int! @fdc_generated(from: "BarcodeScan", purpose: UPDATE_MULTIPLE)
+  """
   ✨ Update `ExchangeRate` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
   """
   exchangeRate_updateMany(
@@ -1194,6 +1273,25 @@ extend type Mutation {
     first: AuditLog_FirstRow
   ): AuditLog_KeyOutput @fdc_generated(from: "AuditLog", purpose: DELETE_SINGLE)
   """
+  ✨ Delete a single `BarcodeScan` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  barcodeScan_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: BarcodeScan_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: BarcodeScan_FirstRow
+  ): BarcodeScan_KeyOutput @fdc_generated(from: "BarcodeScan", purpose: DELETE_SINGLE)
+  """
   ✨ Delete a single `ExchangeRate` based on `id`, `key` or `first` and return its key (or `null` if not found).
   """
   exchangeRate_delete(
@@ -1463,6 +1561,20 @@ extend type Mutation {
     """
     all: Boolean = false
   ): Int! @fdc_generated(from: "AuditLog", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `BarcodeScan` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  barcodeScan_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan", purpose: DELETE_MULTIPLE)
   """
   ✨ Delete `ExchangeRate` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
   """

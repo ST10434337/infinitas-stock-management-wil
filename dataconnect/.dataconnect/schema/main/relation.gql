@@ -83,6 +83,100 @@ extend type AuditLog {
   """
   _id: ID! @fdc_generated(from: "AuditLog.id", purpose: ENTITY_ID)
 }
+extend type BarcodeScan {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "BarcodeScan", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table.
+  """
+  _count: Int! @fdc_generated(from: "BarcodeScan.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `batchId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  batchId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.batchId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `deviceName` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  deviceName_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.deviceName", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `rawBarcode` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  rawBarcode_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.rawBarcode", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `scannedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  scannedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.scannedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `scanner` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  scanner_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.scanner", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `successful` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  successful_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.successful", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  userId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.userId", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `scannedAt` field in the `BarcodeScan` table.
+  """
+  scannedAt_min: Timestamp @fdc_generated(from: "BarcodeScan.scannedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `scannedAt` field in the `BarcodeScan` table.
+  """
+  scannedAt_max: Timestamp @fdc_generated(from: "BarcodeScan.scannedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "BarcodeScan.id", purpose: ENTITY_ID)
+}
 extend type ExchangeRate {
   """
   ✨ List `ProductBatch` objects in a one-to-many relationship (where `ProductBatch`.`exchangeRate` is this object).
@@ -1197,6 +1291,15 @@ extend type Product {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Product.active", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Product` table where the `category` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  category_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.category", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Product` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   createdAt_count(
@@ -1215,6 +1318,15 @@ extend type Product {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Product.description", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Product` table where the `gtin` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  gtin_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.gtin", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Product` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   id_count(
@@ -1224,6 +1336,15 @@ extend type Product {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Product.id", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Product` table where the `imageUrl` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  imageUrl_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.imageUrl", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Product` table where the `manufacturerId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   manufacturerId_count(
@@ -1232,6 +1353,15 @@ extend type Product {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Product.manufacturerId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `manufacturerReference` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  manufacturerReference_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.manufacturerReference", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `Product` table where the `minimumStock` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
@@ -1334,6 +1464,40 @@ extend type Product {
   _id: ID! @fdc_generated(from: "Product.id", purpose: ENTITY_ID)
 }
 extend type ProductBatch {
+  """
+  ✨ List `BarcodeScan` objects in a one-to-many relationship (where `BarcodeScan`.`batch` is this object).
+  """
+  barcodeScans_on_batch(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [BarcodeScan_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: BarcodeScan_Having
+  ): [BarcodeScan!]! @fdc_generated(from: "BarcodeScan.batch", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
   """
   ✨ List `Inventory` objects in a one-to-many relationship (where `Inventory`.`batch` is this object).
   """
@@ -1629,6 +1793,15 @@ extend type ProductBatch {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "ProductBatch.receivedDate", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `serialNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  serialNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.serialNumber", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `ProductBatch` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
@@ -2515,6 +2688,40 @@ extend type User {
     """
     having: AuditLog_Having
   ): [AuditLog!]! @fdc_generated(from: "AuditLog.user", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `BarcodeScan` objects in a one-to-many relationship (where `BarcodeScan`.`user` is this object).
+  """
+  barcodeScans_on_user(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [BarcodeScan_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: BarcodeScan_Having
+  ): [BarcodeScan!]! @fdc_generated(from: "BarcodeScan.user", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
   """
   ✨ List `Order` objects in a one-to-many relationship (where `Order`.`createdBy` is this object).
   """

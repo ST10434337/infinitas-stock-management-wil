@@ -11,6 +11,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*Connecting to the local Emulator*](#connecting-to-the-local-emulator)
 - [**Queries**](#queries)
   - [*ListInventory*](#listinventory)
+  - [*GetProductByGtin*](#getproductbygtin)
 - [**Mutations**](#mutations)
 
 # Accessing the connector
@@ -206,6 +207,127 @@ console.log(data.inventories);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.inventories);
+});
+```
+
+## GetProductByGtin
+You can execute the `GetProductByGtin` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getProductByGtin(vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
+
+interface GetProductByGtinRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductByGtinVariables): QueryRef<GetProductByGtinData, GetProductByGtinVariables>;
+}
+export const getProductByGtinRef: GetProductByGtinRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getProductByGtin(dc: DataConnect, vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
+
+interface GetProductByGtinRef {
+  ...
+  (dc: DataConnect, vars: GetProductByGtinVariables): QueryRef<GetProductByGtinData, GetProductByGtinVariables>;
+}
+export const getProductByGtinRef: GetProductByGtinRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getProductByGtinRef:
+```typescript
+const name = getProductByGtinRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetProductByGtin` query requires an argument of type `GetProductByGtinVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetProductByGtinVariables {
+  gtin: string;
+}
+```
+### Return Type
+Recall that executing the `GetProductByGtin` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetProductByGtinData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetProductByGtinData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+  } & Product_Key)[];
+}
+```
+### Using `GetProductByGtin`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getProductByGtin, GetProductByGtinVariables } from '@dataconnect/generated';
+
+// The `GetProductByGtin` query requires an argument of type `GetProductByGtinVariables`:
+const getProductByGtinVars: GetProductByGtinVariables = {
+  gtin: ..., 
+};
+
+// Call the `getProductByGtin()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getProductByGtin(getProductByGtinVars);
+// Variables can be defined inline as well.
+const { data } = await getProductByGtin({ gtin: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getProductByGtin(dataConnect, getProductByGtinVars);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+getProductByGtin(getProductByGtinVars).then((response) => {
+  const data = response.data;
+  console.log(data.products);
+});
+```
+
+### Using `GetProductByGtin`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getProductByGtinRef, GetProductByGtinVariables } from '@dataconnect/generated';
+
+// The `GetProductByGtin` query requires an argument of type `GetProductByGtinVariables`:
+const getProductByGtinVars: GetProductByGtinVariables = {
+  gtin: ..., 
+};
+
+// Call the `getProductByGtinRef()` function to get a reference to the query.
+const ref = getProductByGtinRef(getProductByGtinVars);
+// Variables can be defined inline as well.
+const ref = getProductByGtinRef({ gtin: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getProductByGtinRef(dataConnect, getProductByGtinVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.products);
 });
 ```
 
