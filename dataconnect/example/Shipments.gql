@@ -1,0 +1,12 @@
+query ListShipments @auth(level: USER) {
+  shipments {
+    id
+    shipmentNumber
+    carrier
+    status
+    estimatedDelivery
+    hospital {
+      name
+    }
+  }
+}

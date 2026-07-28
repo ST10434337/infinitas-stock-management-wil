@@ -1,0 +1,16 @@
+query SearchProductTraceability @auth(level: USER) {
+  productBatches {
+    id
+    batchNumber
+    lotNumber
+    status
+    expiryDate
+    product {
+      name
+      nappiCode
+    }
+    supplier {
+      name
+    }
+  }
+}

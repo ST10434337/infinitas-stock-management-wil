@@ -1,0 +1,18 @@
+query ListQuotes @auth(level: PUBLIC, insecureReason: "Temporary UI development") {
+  quotes {
+    id
+    status
+    subtotal
+    tax
+    total
+    createdAt
+    updatedAt
+    hospital {
+      name
+    }
+    createdBy {
+      firstName
+      lastName
+    }
+  }
+}
