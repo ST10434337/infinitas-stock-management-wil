@@ -50,6 +50,40 @@ enum BatchStatus {
   RECALLED
 }
 
+<<<<<<< Updated upstream
+=======
+
+enum EntityType {
+  PRODUCT
+  PRODUCT_BATCH
+  INVENTORY
+  ORDER
+  QUOTE
+  USER
+  HOSPITAL
+  SUPPLIER
+  MANUFACTURER
+  INVOICE
+  SHIPMENT
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum ShipmentStatus {
+  PREPARING
+  IN_TRANSIT
+  DELIVERED
+  DELAYED
+  CANCELLED
+}
+
+>>>>>>> Stashed changes
 type User @table(key: ["id"]) {
   id: String! @default(expr: "auth.uid")
 
@@ -57,7 +91,7 @@ type User @table(key: ["id"]) {
 
   firstName: String!
   lastName: String!
-
+  username: String @unique
   email: String! @unique @index
 
   active: Boolean! @default(value: true)
@@ -150,7 +184,13 @@ type ProductBatch @table(key: ["id"]) {
 
   batchNumber: String! @index
 
+<<<<<<< Updated upstream
   serialNumber: String @unique @index
+=======
+  lotNumber: String
+
+  status: BatchStatus!
+>>>>>>> Stashed changes
 
   manufactureDate: Date
 
@@ -318,3 +358,34 @@ type QuoteItem @table(key: ["quote", "product"]) {
   unitPrice: Float! @col(dataType: "numeric")
 }
 
+<<<<<<< Updated upstream
+=======
+type Invoice @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+  invoiceNumber: String! @unique @index
+  order: Order
+  hospital: Hospital!
+  createdBy: User!
+  status: InvoiceStatus! @index
+  dueDate: Date
+  subtotal: Float! @col(dataType: "numeric")
+  tax: Float! @col(dataType: "numeric")
+  total: Float! @col(dataType: "numeric")
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp!
+}
+
+type Shipment @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+  shipmentNumber: String! @unique @index
+  order: Order!
+  hospital: Hospital!
+  carrier: String!
+  trackingNumber: String
+  status: ShipmentStatus! @index
+  estimatedDelivery: Date
+  actualDelivery: Timestamp
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp!
+}
+>>>>>>> Stashed changes
