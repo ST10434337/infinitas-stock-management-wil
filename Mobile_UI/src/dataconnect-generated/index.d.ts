@@ -16,6 +16,11 @@ export interface AuditLog_Key {
   __typename?: 'AuditLog_Key';
 }
 
+export interface BarcodeScan_Key {
+  id: UUIDString;
+  __typename?: 'BarcodeScan_Key';
+}
+
 export interface ExchangeRate_Key {
   id: UUIDString;
   __typename?: 'ExchangeRate_Key';

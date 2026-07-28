@@ -43,7 +43,7 @@ const cards = [
   },
   {
     title: "Traceability",
-    icon: "barcode-search",
+    icon: "barcode-scan",
     screen: "Product Traceability",
     color: "#262626",
   },

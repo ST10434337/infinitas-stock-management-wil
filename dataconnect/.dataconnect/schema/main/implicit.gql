@@ -4,6 +4,16 @@ extend type AuditLog {
   """
   userId: String @fdc_generated(from: "AuditLog.user", purpose: IMPLICIT_REF_FIELD)
 }
+extend type BarcodeScan {
+  """
+  ✨ Implicit foreign key field based on `BarcodeScan`.`batch`. It must match the value of `ProductBatch`.`id`. See `@ref` for how to customize it.
+  """
+  batchId: UUID @fdc_generated(from: "BarcodeScan.batch", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `BarcodeScan`.`user`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  userId: String @fdc_generated(from: "BarcodeScan.user", purpose: IMPLICIT_REF_FIELD)
+}
 extend type Inventory {
   """
   ✨ Implicit foreign key field based on `Inventory`.`batch`. It must match the value of `ProductBatch`.`id`. See `@ref` for how to customize it.

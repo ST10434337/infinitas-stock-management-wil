@@ -6,6 +6,19 @@ enum UserRole {
   SUPPLIER_COORDINATOR
 }
 
+enum EntityType {
+  PRODUCT
+  PRODUCT_BATCH
+  INVENTORY
+  ORDER
+  QUOTE
+  USER
+  HOSPITAL
+  SUPPLIER
+  MANUFACTURER
+  BARCODE_SCAN
+}
+
 enum OrderStatus {
   PENDING
   CONFIRMED
@@ -35,18 +48,6 @@ enum BatchStatus {
   DISPATCHED
   EXPIRED
   RECALLED
-}
-
-enum EntityType {
-  PRODUCT
-  PRODUCT_BATCH
-  INVENTORY
-  ORDER
-  QUOTE
-  USER
-  HOSPITAL
-  SUPPLIER
-  MANUFACTURER
 }
 
 type User @table(key: ["id"]) {
@@ -104,13 +105,21 @@ type Product @table(key: ["id"]) {
 
   sku: String! @unique @index
 
+  gtin: String @unique @index
+
+  manufacturerReference: String @index
+
   nappiCode: String @index
 
-  name: String!
+  name: String! @index
 
   description: String
 
+  category: String
+
   unit: String
+
+  imageUrl: String
 
   minimumStock: Int
 
@@ -139,13 +148,15 @@ type ProductBatch @table(key: ["id"]) {
 
   exchangeRate: ExchangeRate
 
-  batchNumber: String!
+  batchNumber: String! @index
 
-  status: BatchStatus!
+  serialNumber: String @unique @index
 
   manufactureDate: Date
 
   expiryDate: Date @index
+
+  status: BatchStatus!
 
   quantityReceived: Int!
 
@@ -161,6 +172,24 @@ type ProductBatch @table(key: ["id"]) {
 
   createdAt: Timestamp! @default(expr: "request.time")
   updatedAt: Timestamp!
+}
+
+type BarcodeScan @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  batch: ProductBatch
+
+  user: User @index
+
+  rawBarcode: String!
+
+  scanner: String
+
+  deviceName: String
+
+  successful: Boolean! @default(value: true)
+
+  scannedAt: Timestamp! @default(expr: "request.time") @index
 }
 
 type InventoryLocation @table(key: ["id"]) {
@@ -184,7 +213,7 @@ type Hospital @table(key: ["id"]) {
 
   customerCode: String! @unique
 
-  name: String!
+  name: String! @index
 
   address: String
 
@@ -248,11 +277,11 @@ type OrderItem @table(key: ["order", "batch"]) {
 type StockMovement @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
 
-  batch: ProductBatch!
+  batch: ProductBatch! @index
 
-  location: InventoryLocation
+  location: InventoryLocation @index
 
-  user: User!
+  user: User! @index
 
   movementType: MovementType! @index
 
@@ -260,7 +289,7 @@ type StockMovement @table(key: ["id"]) {
 
   notes: String
 
-  createdAt: Timestamp! @default(expr: "request.time")
+  createdAt: Timestamp! @default(expr: "request.time") @index
 }
 
 type AuditLog @table(key: ["id"]) {
@@ -288,3 +317,4 @@ type QuoteItem @table(key: ["quote", "product"]) {
 
   unitPrice: Float! @col(dataType: "numeric")
 }
+

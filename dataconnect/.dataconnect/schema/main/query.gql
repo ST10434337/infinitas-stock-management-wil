@@ -19,6 +19,25 @@ extend type Query {
     first: AuditLog_FirstRow
   ): AuditLog @fdc_generated(from: "AuditLog", purpose: QUERY_SINGLE)
   """
+  ✨ Look up a single `BarcodeScan` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  barcodeScan(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: BarcodeScan_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: BarcodeScan_FirstRow
+  ): BarcodeScan @fdc_generated(from: "BarcodeScan", purpose: QUERY_SINGLE)
+  """
   ✨ Look up a single `ExchangeRate` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
   """
   exchangeRate(
@@ -308,6 +327,40 @@ extend type Query {
     """
     having: AuditLog_Having
   ): [AuditLog!]! @fdc_generated(from: "AuditLog", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `BarcodeScan` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  barcodeScans(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [BarcodeScan_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: BarcodeScan_Having
+  ): [BarcodeScan!]! @fdc_generated(from: "BarcodeScan", purpose: QUERY_MULTIPLE)
   """
   ✨ List `ExchangeRate` objects in the table and return selected fields, optionally filtered by `where` conditions
   """
