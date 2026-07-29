@@ -54,6 +54,15 @@ extend type Mutation {
     data: InventoryLocation_Data!
   ): InventoryLocation_KeyOutput! @fdc_generated(from: "InventoryLocation", purpose: INSERT_SINGLE)
   """
+  ✨ Insert a single `Invoice` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  invoice_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Invoice_Data!
+  ): Invoice_KeyOutput! @fdc_generated(from: "Invoice", purpose: INSERT_SINGLE)
+  """
   ✨ Insert a single `Manufacturer` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
   """
   manufacturer_insert(
@@ -116,6 +125,15 @@ extend type Mutation {
     """
     data: QuoteItem_Data!
   ): QuoteItem_KeyOutput! @fdc_generated(from: "QuoteItem", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Shipment` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  shipment_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Shipment_Data!
+  ): Shipment_KeyOutput! @fdc_generated(from: "Shipment", purpose: INSERT_SINGLE)
   """
   ✨ Insert a single `StockMovement` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
   """
@@ -198,6 +216,15 @@ extend type Mutation {
     data: [InventoryLocation_Data!]!
   ): [InventoryLocation_KeyOutput!]! @fdc_generated(from: "InventoryLocation", purpose: INSERT_MULTIPLE)
   """
+  ✨ Insert `Invoice` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  invoice_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Invoice_Data!]!
+  ): [Invoice_KeyOutput!]! @fdc_generated(from: "Invoice", purpose: INSERT_MULTIPLE)
+  """
   ✨ Insert `Manufacturer` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
   """
   manufacturer_insertMany(
@@ -260,6 +287,15 @@ extend type Mutation {
     """
     data: [QuoteItem_Data!]!
   ): [QuoteItem_KeyOutput!]! @fdc_generated(from: "QuoteItem", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Shipment` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  shipment_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Shipment_Data!]!
+  ): [Shipment_KeyOutput!]! @fdc_generated(from: "Shipment", purpose: INSERT_MULTIPLE)
   """
   ✨ Insert `StockMovement` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
   """
@@ -342,6 +378,15 @@ extend type Mutation {
     data: InventoryLocation_Data!
   ): InventoryLocation_KeyOutput! @fdc_generated(from: "InventoryLocation", purpose: UPSERT_SINGLE)
   """
+  ✨ Insert or update a single `Invoice` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Invoice`.
+  """
+  invoice_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Invoice_Data!
+  ): Invoice_KeyOutput! @fdc_generated(from: "Invoice", purpose: UPSERT_SINGLE)
+  """
   ✨ Insert or update a single `Manufacturer` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Manufacturer`.
   """
   manufacturer_upsert(
@@ -404,6 +449,15 @@ extend type Mutation {
     """
     data: QuoteItem_Data!
   ): QuoteItem_KeyOutput! @fdc_generated(from: "QuoteItem", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Shipment` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Shipment`.
+  """
+  shipment_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Shipment_Data!
+  ): Shipment_KeyOutput! @fdc_generated(from: "Shipment", purpose: UPSERT_SINGLE)
   """
   ✨ Insert or update a single `StockMovement` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `StockMovement`.
   """
@@ -486,6 +540,15 @@ extend type Mutation {
     data: [InventoryLocation_Data!]!
   ): [InventoryLocation_KeyOutput!]! @fdc_generated(from: "InventoryLocation", purpose: UPSERT_MULTIPLE)
   """
+  ✨ Insert or update `Invoice` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Invoice`.
+  """
+  invoice_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Invoice_Data!]!
+  ): [Invoice_KeyOutput!]! @fdc_generated(from: "Invoice", purpose: UPSERT_MULTIPLE)
+  """
   ✨ Insert or update `Manufacturer` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Manufacturer`.
   """
   manufacturer_upsertMany(
@@ -548,6 +611,15 @@ extend type Mutation {
     """
     data: [QuoteItem_Data!]!
   ): [QuoteItem_KeyOutput!]! @fdc_generated(from: "QuoteItem", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Shipment` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Shipment`.
+  """
+  shipment_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Shipment_Data!]!
+  ): [Shipment_KeyOutput!]! @fdc_generated(from: "Shipment", purpose: UPSERT_MULTIPLE)
   """
   ✨ Insert or update `StockMovement` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `StockMovement`.
   """
@@ -715,6 +787,30 @@ extend type Mutation {
     data: InventoryLocation_Data!
   ): InventoryLocation_KeyOutput @fdc_generated(from: "InventoryLocation", purpose: UPDATE_SINGLE)
   """
+  ✨ Update a single `Invoice` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Invoice` or `null` if not found.
+  """
+  invoice_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Invoice_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Invoice_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Invoice_Data!
+  ): Invoice_KeyOutput @fdc_generated(from: "Invoice", purpose: UPDATE_SINGLE)
+  """
   ✨ Update a single `Manufacturer` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Manufacturer` or `null` if not found.
   """
   manufacturer_update(
@@ -872,6 +968,30 @@ extend type Mutation {
     """
     data: QuoteItem_Data!
   ): QuoteItem_KeyOutput @fdc_generated(from: "QuoteItem", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Shipment` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Shipment` or `null` if not found.
+  """
+  shipment_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Shipment_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Shipment_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Shipment_Data!
+  ): Shipment_KeyOutput @fdc_generated(from: "Shipment", purpose: UPDATE_SINGLE)
   """
   ✨ Update a single `StockMovement` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `StockMovement` or `null` if not found.
   """
@@ -1064,6 +1184,25 @@ extend type Mutation {
     data: InventoryLocation_Data!
   ): Int! @fdc_generated(from: "InventoryLocation", purpose: UPDATE_MULTIPLE)
   """
+  ✨ Update `Invoice` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  invoice_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Invoice_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Invoice_Data!
+  ): Int! @fdc_generated(from: "Invoice", purpose: UPDATE_MULTIPLE)
+  """
   ✨ Update `Manufacturer` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
   """
   manufacturer_updateMany(
@@ -1196,6 +1335,25 @@ extend type Mutation {
     """
     data: QuoteItem_Data!
   ): Int! @fdc_generated(from: "QuoteItem", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Shipment` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  shipment_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Shipment_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Shipment_Data!
+  ): Int! @fdc_generated(from: "Shipment", purpose: UPDATE_MULTIPLE)
   """
   ✨ Update `StockMovement` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
   """
@@ -1363,6 +1521,25 @@ extend type Mutation {
     first: InventoryLocation_FirstRow
   ): InventoryLocation_KeyOutput @fdc_generated(from: "InventoryLocation", purpose: DELETE_SINGLE)
   """
+  ✨ Delete a single `Invoice` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  invoice_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Invoice_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Invoice_FirstRow
+  ): Invoice_KeyOutput @fdc_generated(from: "Invoice", purpose: DELETE_SINGLE)
+  """
   ✨ Delete a single `Manufacturer` based on `id`, `key` or `first` and return its key (or `null` if not found).
   """
   manufacturer_delete(
@@ -1485,6 +1662,25 @@ extend type Mutation {
     """
     first: QuoteItem_FirstRow
   ): QuoteItem_KeyOutput @fdc_generated(from: "QuoteItem", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Shipment` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  shipment_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Shipment_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Shipment_FirstRow
+  ): Shipment_KeyOutput @fdc_generated(from: "Shipment", purpose: DELETE_SINGLE)
   """
   ✨ Delete a single `StockMovement` based on `id`, `key` or `first` and return its key (or `null` if not found).
   """
@@ -1632,6 +1828,20 @@ extend type Mutation {
     all: Boolean = false
   ): Int! @fdc_generated(from: "InventoryLocation", purpose: DELETE_MULTIPLE)
   """
+  ✨ Delete `Invoice` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  invoice_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Invoice_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice", purpose: DELETE_MULTIPLE)
+  """
   ✨ Delete `Manufacturer` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
   """
   manufacturer_deleteMany(
@@ -1729,6 +1939,20 @@ extend type Mutation {
     """
     all: Boolean = false
   ): Int! @fdc_generated(from: "QuoteItem", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Shipment` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  shipment_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Shipment_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment", purpose: DELETE_MULTIPLE)
   """
   ✨ Delete `StockMovement` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
   """
