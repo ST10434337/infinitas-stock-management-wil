@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import GS1Parser from "../src/services/GS1Parser";
+import { GS1Parser } from "@ihms/barcode";
 
 import {
   View,
