@@ -24,6 +24,20 @@ extend type Inventory {
   """
   locationId: UUID! @fdc_generated(from: "Inventory.location", purpose: IMPLICIT_REF_FIELD)
 }
+extend type Invoice {
+  """
+  ✨ Implicit foreign key field based on `Invoice`.`createdBy`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  createdById: String! @fdc_generated(from: "Invoice.createdBy", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Invoice`.`hospital`. It must match the value of `Hospital`.`id`. See `@ref` for how to customize it.
+  """
+  hospitalId: UUID! @fdc_generated(from: "Invoice.hospital", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Invoice`.`order`. It must match the value of `Order`.`id`. See `@ref` for how to customize it.
+  """
+  orderId: UUID! @fdc_generated(from: "Invoice.order", purpose: IMPLICIT_REF_FIELD)
+}
 extend type Order {
   """
   ✨ Implicit foreign key field based on `Order`.`createdBy`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
@@ -87,6 +101,16 @@ extend type QuoteItem {
   ✨ Implicit foreign key field based on `QuoteItem`.`product`. It must match the value of `Product`.`id`. See `@ref` for how to customize it.
   """
   productId: UUID! @fdc_generated(from: "QuoteItem.product", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Shipment {
+  """
+  ✨ Implicit foreign key field based on `Shipment`.`hospital`. It must match the value of `Hospital`.`id`. See `@ref` for how to customize it.
+  """
+  hospitalId: UUID! @fdc_generated(from: "Shipment.hospital", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Shipment`.`order`. It must match the value of `Order`.`id`. See `@ref` for how to customize it.
+  """
+  orderId: UUID! @fdc_generated(from: "Shipment.order", purpose: IMPLICIT_REF_FIELD)
 }
 extend type StockMovement {
   """

@@ -109,6 +109,25 @@ extend type Query {
     first: InventoryLocation_FirstRow
   ): InventoryLocation @fdc_generated(from: "InventoryLocation", purpose: QUERY_SINGLE)
   """
+  ✨ Look up a single `Invoice` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  invoice(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Invoice_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Invoice_FirstRow
+  ): Invoice @fdc_generated(from: "Invoice", purpose: QUERY_SINGLE)
+  """
   ✨ Look up a single `Manufacturer` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
   """
   manufacturer(
@@ -231,6 +250,25 @@ extend type Query {
     """
     first: QuoteItem_FirstRow
   ): QuoteItem @fdc_generated(from: "QuoteItem", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Shipment` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  shipment(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Shipment_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Shipment_FirstRow
+  ): Shipment @fdc_generated(from: "Shipment", purpose: QUERY_SINGLE)
   """
   ✨ Look up a single `StockMovement` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
   """
@@ -498,6 +536,40 @@ extend type Query {
     having: InventoryLocation_Having
   ): [InventoryLocation!]! @fdc_generated(from: "InventoryLocation", purpose: QUERY_MULTIPLE)
   """
+  ✨ List `Invoice` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  invoices(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Invoice_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Invoice_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Invoice_Having
+  ): [Invoice!]! @fdc_generated(from: "Invoice", purpose: QUERY_MULTIPLE)
+  """
   ✨ List `Manufacturer` objects in the table and return selected fields, optionally filtered by `where` conditions
   """
   manufacturers(
@@ -735,6 +807,40 @@ extend type Query {
     """
     having: QuoteItem_Having
   ): [QuoteItem!]! @fdc_generated(from: "QuoteItem", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Shipment` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  shipments(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Shipment_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Shipment_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Shipment_Having
+  ): [Shipment!]! @fdc_generated(from: "Shipment", purpose: QUERY_MULTIPLE)
   """
   ✨ List `StockMovement` objects in the table and return selected fields, optionally filtered by `where` conditions
   """

@@ -47,6 +47,18 @@ It has the same format as `InventoryLocation_Key`, but is only used as mutation 
 """
 scalar InventoryLocation_KeyOutput
 """
+✨ `Invoice_KeyOutput` returns the primary key fields of table type `Invoice`.
+
+It has the same format as `Invoice_Key`, but is only used as mutation return value.
+"""
+scalar Invoice_KeyOutput
+"""
+✨ `InvoiceStatus_Expr` is a server value variant of enum type `InvoiceStatus`.
+
+It accepts a CEL expression.
+"""
+scalar InvoiceStatus_Expr
+"""
 ✨ `Manufacturer_KeyOutput` returns the primary key fields of table type `Manufacturer`.
 
 It has the same format as `Manufacturer_Key`, but is only used as mutation return value.
@@ -106,6 +118,18 @@ scalar QuoteItem_KeyOutput
 It accepts a CEL expression.
 """
 scalar QuoteStatus_Expr
+"""
+✨ `Shipment_KeyOutput` returns the primary key fields of table type `Shipment`.
+
+It has the same format as `Shipment_Key`, but is only used as mutation return value.
+"""
+scalar Shipment_KeyOutput
+"""
+✨ `ShipmentStatus_Expr` is a server value variant of enum type `ShipmentStatus`.
+
+It accepts a CEL expression.
+"""
+scalar ShipmentStatus_Expr
 """
 ✨ `StockMovement_KeyOutput` returns the primary key fields of table type `StockMovement`.
 
@@ -1280,6 +1304,10 @@ input Hospital_Data {
   """
   phone_expr: String_Expr @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Hospital`.`invoices_on_hospital` of type `[Invoice!]!`
+  """
+  invoices_on_hospital: [Invoice_Data!]
+  """
   ✨ Generated from Field `Hospital`.`orders_on_hospital` of type `[Order!]!`
   """
   orders_on_hospital: [Order_Data!]
@@ -1287,6 +1315,10 @@ input Hospital_Data {
   ✨ Generated from Field `Hospital`.`quotes_on_hospital` of type `[Quote!]!`
   """
   quotes_on_hospital: [Quote_Data!]
+  """
+  ✨ Generated from Field `Hospital`.`shipments_on_hospital` of type `[Shipment!]!`
+  """
+  shipments_on_hospital: [Shipment_Data!]
 }
 """
 ✨ Generated filter input type for table 'Hospital'. This input allows filtering objects using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
@@ -1329,6 +1361,10 @@ input Hospital_Filter {
   """
   phone: String_Filter
   """
+  ✨ Generated from Field `Hospital`.`invoices_on_hospital` of type `[Invoice!]!`
+  """
+  invoices_on_hospital: Invoice_ListFilter
+  """
   ✨ Generated from Field `Hospital`.`orders_on_hospital` of type `[Order!]!`
   """
   orders_on_hospital: Order_ListFilter
@@ -1336,6 +1372,10 @@ input Hospital_Filter {
   ✨ Generated from Field `Hospital`.`quotes_on_hospital` of type `[Quote!]!`
   """
   quotes_on_hospital: Quote_ListFilter
+  """
+  ✨ Generated from Field `Hospital`.`shipments_on_hospital` of type `[Shipment!]!`
+  """
+  shipments_on_hospital: Shipment_ListFilter
 }
 """
 ✨ Generated first-row input type for table 'Hospital'. This input selects the first row matching the filter criteria, ordered according to the specified conditions.
@@ -1905,6 +1945,707 @@ input InventoryLocation_Order {
   name_count: OrderDirection
 }
 """
+✨ Generated data input type for table 'Invoice'. It includes all necessary fields for creating or upserting rows into table.
+"""
+input Invoice_Data {
+  """
+  ✨ Generated from Field `Invoice`.`id` of type `UUID!`
+  """
+  id: UUID
+  """
+  ✨ `_expr` server value variant of `id` (✨ Generated from Field `Invoice`.`id` of type `UUID!`)
+  """
+  id_expr: UUID_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`createdById` of type `String!`
+  """
+  createdById: String
+  """
+  ✨ `_expr` server value variant of `createdById` (✨ Generated from Field `Invoice`.`createdById` of type `String!`)
+  """
+  createdById_expr: String_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`hospitalId` of type `UUID!`
+  """
+  hospitalId: UUID
+  """
+  ✨ `_expr` server value variant of `hospitalId` (✨ Generated from Field `Invoice`.`hospitalId` of type `UUID!`)
+  """
+  hospitalId_expr: UUID_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`orderId` of type `UUID!`
+  """
+  orderId: UUID
+  """
+  ✨ `_expr` server value variant of `orderId` (✨ Generated from Field `Invoice`.`orderId` of type `UUID!`)
+  """
+  orderId_expr: UUID_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`createdBy` of type `User!`
+  """
+  createdBy: User_Key @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`hospital` of type `Hospital!`
+  """
+  hospital: Hospital_Key @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`order` of type `Order!`
+  """
+  order: Order_Key @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`createdAt` of type `Timestamp!`
+  """
+  createdAt: Timestamp
+  """
+  ✨ `_expr` server value variant of `createdAt` (✨ Generated from Field `Invoice`.`createdAt` of type `Timestamp!`)
+  """
+  createdAt_expr: Timestamp_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_time` server value variant of `createdAt` (✨ Generated from Field `Invoice`.`createdAt` of type `Timestamp!`)
+  """
+  createdAt_time: Timestamp_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `createdAt` (✨ Generated from Field `Invoice`.`createdAt` of type `Timestamp!`)
+  """
+  createdAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`dueDate` of type `Date`
+  """
+  dueDate: Date
+  """
+  ✨ `_date` server value variant of `dueDate` (✨ Generated from Field `Invoice`.`dueDate` of type `Date`)
+  """
+  dueDate_date: Date_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_expr` server value variant of `dueDate` (✨ Generated from Field `Invoice`.`dueDate` of type `Date`)
+  """
+  dueDate_expr: Date_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `dueDate` (✨ Generated from Field `Invoice`.`dueDate` of type `Date`)
+  """
+  dueDate_update: [Date_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`invoiceNumber` of type `String!`
+  """
+  invoiceNumber: String
+  """
+  ✨ `_expr` server value variant of `invoiceNumber` (✨ Generated from Field `Invoice`.`invoiceNumber` of type `String!`)
+  """
+  invoiceNumber_expr: String_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`status` of type `InvoiceStatus!`
+  """
+  status: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `status` (✨ Generated from Field `Invoice`.`status` of type `InvoiceStatus!`)
+  """
+  status_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`subtotal` of type `Float!`
+  """
+  subtotal: Float
+  """
+  ✨ `_expr` server value variant of `subtotal` (✨ Generated from Field `Invoice`.`subtotal` of type `Float!`)
+  """
+  subtotal_expr: Float_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `subtotal` (✨ Generated from Field `Invoice`.`subtotal` of type `Float!`)
+  """
+  subtotal_update: [Float_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`tax` of type `Float!`
+  """
+  tax: Float
+  """
+  ✨ `_expr` server value variant of `tax` (✨ Generated from Field `Invoice`.`tax` of type `Float!`)
+  """
+  tax_expr: Float_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `tax` (✨ Generated from Field `Invoice`.`tax` of type `Float!`)
+  """
+  tax_update: [Float_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`total` of type `Float!`
+  """
+  total: Float
+  """
+  ✨ `_expr` server value variant of `total` (✨ Generated from Field `Invoice`.`total` of type `Float!`)
+  """
+  total_expr: Float_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `total` (✨ Generated from Field `Invoice`.`total` of type `Float!`)
+  """
+  total_update: [Float_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt` of type `Timestamp!`
+  """
+  updatedAt: Timestamp
+  """
+  ✨ `_expr` server value variant of `updatedAt` (✨ Generated from Field `Invoice`.`updatedAt` of type `Timestamp!`)
+  """
+  updatedAt_expr: Timestamp_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_time` server value variant of `updatedAt` (✨ Generated from Field `Invoice`.`updatedAt` of type `Timestamp!`)
+  """
+  updatedAt_time: Timestamp_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `updatedAt` (✨ Generated from Field `Invoice`.`updatedAt` of type `Timestamp!`)
+  """
+  updatedAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
+}
+"""
+✨ Generated filter input type for table 'Invoice'. This input allows filtering objects using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
+"""
+input Invoice_Filter {
+  """
+  Apply multiple filter conditions using `AND` logic.
+  """
+  _and: [Invoice_Filter!]
+  """
+  Negate the result of the provided filter condition.
+  """
+  _not: Invoice_Filter
+  """
+  Apply multiple filter conditions using `OR` logic.
+  """
+  _or: [Invoice_Filter!]
+  """
+  ✨ Generated from Field `Invoice`.`id` of type `UUID!`
+  """
+  id: UUID_Filter
+  """
+  ✨ Generated from Field `Invoice`.`createdById` of type `String!`
+  """
+  createdById: String_Filter
+  """
+  ✨ Generated from Field `Invoice`.`hospitalId` of type `UUID!`
+  """
+  hospitalId: UUID_Filter
+  """
+  ✨ Generated from Field `Invoice`.`orderId` of type `UUID!`
+  """
+  orderId: UUID_Filter
+  """
+  ✨ Generated from Field `Invoice`.`createdBy` of type `User!`
+  """
+  createdBy: User_Filter
+  """
+  ✨ Generated from Field `Invoice`.`hospital` of type `Hospital!`
+  """
+  hospital: Hospital_Filter
+  """
+  ✨ Generated from Field `Invoice`.`order` of type `Order!`
+  """
+  order: Order_Filter
+  """
+  ✨ Generated from Field `Invoice`.`createdAt` of type `Timestamp!`
+  """
+  createdAt: Timestamp_Filter
+  """
+  ✨ Generated from Field `Invoice`.`dueDate` of type `Date`
+  """
+  dueDate: Date_Filter
+  """
+  ✨ Generated from Field `Invoice`.`invoiceNumber` of type `String!`
+  """
+  invoiceNumber: String_Filter
+  """
+  ✨ Generated from Field `Invoice`.`status` of type `InvoiceStatus!`
+  """
+  status: InvoiceStatus_Filter
+  """
+  ✨ Generated from Field `Invoice`.`subtotal` of type `Float!`
+  """
+  subtotal: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`tax` of type `Float!`
+  """
+  tax: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`total` of type `Float!`
+  """
+  total: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt` of type `Timestamp!`
+  """
+  updatedAt: Timestamp_Filter
+}
+"""
+✨ Generated first-row input type for table 'Invoice'. This input selects the first row matching the filter criteria, ordered according to the specified conditions.
+"""
+input Invoice_FirstRow {
+  """
+  Order the result by the specified fields.
+  """
+  orderBy: [Invoice_Order!]
+  """
+  Filters rows based on the specified conditions.
+  """
+  where: Invoice_Filter
+}
+"""
+✨ Generated having input type for table 'Invoice'. This input allows you to filter groups during aggregate queries using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
+"""
+input Invoice_Having {
+  """
+  Apply multiple Having conditions using `AND` logic.
+  """
+  _and: [Invoice_Having!]
+  """
+  Whether to apply DISTINCT to the aggregate function.
+  """
+  _distinct: Boolean
+  """
+  Negate the result of the provided Having condition.
+  """
+  _not: Invoice_Having
+  """
+  Apply multiple Having conditions using `OR` logic.
+  """
+  _or: [Invoice_Having!]
+  """
+  ✨ Generated from Field `Invoice`.`_count` of type `Int!`
+  """
+  _count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`createdAt_count` of type `Int!`
+  """
+  createdAt_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`createdById_count` of type `Int!`
+  """
+  createdById_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`dueDate_count` of type `Int!`
+  """
+  dueDate_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`hospitalId_count` of type `Int!`
+  """
+  hospitalId_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`id_count` of type `Int!`
+  """
+  id_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`invoiceNumber_count` of type `Int!`
+  """
+  invoiceNumber_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`orderId_count` of type `Int!`
+  """
+  orderId_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`status_count` of type `Int!`
+  """
+  status_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_count` of type `Int!`
+  """
+  subtotal_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`tax_count` of type `Int!`
+  """
+  tax_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`total_count` of type `Int!`
+  """
+  total_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt_count` of type `Int!`
+  """
+  updatedAt_count: Int_Filter
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_sum` of type `Float`
+  """
+  subtotal_sum: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`tax_sum` of type `Float`
+  """
+  tax_sum: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`total_sum` of type `Float`
+  """
+  total_sum: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_avg` of type `Float`
+  """
+  subtotal_avg: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`tax_avg` of type `Float`
+  """
+  tax_avg: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`total_avg` of type `Float`
+  """
+  total_avg: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`createdAt_min` of type `Timestamp`
+  """
+  createdAt_min: Timestamp_Filter
+  """
+  ✨ Generated from Field `Invoice`.`dueDate_min` of type `Date`
+  """
+  dueDate_min: Date_Filter
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_min` of type `Float`
+  """
+  subtotal_min: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`tax_min` of type `Float`
+  """
+  tax_min: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`total_min` of type `Float`
+  """
+  total_min: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt_min` of type `Timestamp`
+  """
+  updatedAt_min: Timestamp_Filter
+  """
+  ✨ Generated from Field `Invoice`.`createdAt_max` of type `Timestamp`
+  """
+  createdAt_max: Timestamp_Filter
+  """
+  ✨ Generated from Field `Invoice`.`dueDate_max` of type `Date`
+  """
+  dueDate_max: Date_Filter
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_max` of type `Float`
+  """
+  subtotal_max: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`tax_max` of type `Float`
+  """
+  tax_max: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`total_max` of type `Float`
+  """
+  total_max: Float_Filter
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt_max` of type `Timestamp`
+  """
+  updatedAt_max: Timestamp_Filter
+}
+"""
+✨ Generated key input type for table 'Invoice'. It represents the primary key fields used to uniquely identify a row in the table.
+"""
+input Invoice_Key {
+  """
+  ✨ Generated from Field `Invoice`.`id` of type `UUID!`
+  """
+  id: UUID
+  """
+  ✨ `_expr` server value variant of `id` (✨ Generated from Field `Invoice`.`id` of type `UUID!`)
+  """
+  id_expr: UUID_Expr @fdc_forbiddenInVariables
+}
+"""
+✨ Generated list filter input type for table 'Invoice'. This input applies filtering logic based on the count or existence of related objects that matches certain criteria.
+"""
+input Invoice_ListFilter {
+  """
+  The desired number of objects that match the condition (defaults to at least one).
+  """
+  count: Int_Filter = {gt:0}
+  """
+  Condition of the related objects to filter for.
+  """
+  exist: Invoice_Filter
+}
+"""
+✨ Generated order input type for table 'Invoice'. This input defines the sorting order of rows in query results based on one or more fields.
+"""
+input Invoice_Order {
+  """
+  ✨ Generated from Field `Invoice`.`id` of type `UUID!`
+  """
+  id: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`createdById` of type `String!`
+  """
+  createdById: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`hospitalId` of type `UUID!`
+  """
+  hospitalId: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`orderId` of type `UUID!`
+  """
+  orderId: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`createdBy` of type `User!`
+  """
+  createdBy: User_Order
+  """
+  ✨ Generated from Field `Invoice`.`hospital` of type `Hospital!`
+  """
+  hospital: Hospital_Order
+  """
+  ✨ Generated from Field `Invoice`.`order` of type `Order!`
+  """
+  order: Order_Order
+  """
+  ✨ Generated from Field `Invoice`.`createdAt` of type `Timestamp!`
+  """
+  createdAt: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`dueDate` of type `Date`
+  """
+  dueDate: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`invoiceNumber` of type `String!`
+  """
+  invoiceNumber: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`status` of type `InvoiceStatus!`
+  """
+  status: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`subtotal` of type `Float!`
+  """
+  subtotal: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`tax` of type `Float!`
+  """
+  tax: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`total` of type `Float!`
+  """
+  total: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt` of type `Timestamp!`
+  """
+  updatedAt: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`_count` of type `Int!`
+  """
+  _count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`createdAt_count` of type `Int!`
+  """
+  createdAt_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`createdById_count` of type `Int!`
+  """
+  createdById_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`dueDate_count` of type `Int!`
+  """
+  dueDate_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`hospitalId_count` of type `Int!`
+  """
+  hospitalId_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`id_count` of type `Int!`
+  """
+  id_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`invoiceNumber_count` of type `Int!`
+  """
+  invoiceNumber_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`orderId_count` of type `Int!`
+  """
+  orderId_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`status_count` of type `Int!`
+  """
+  status_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_count` of type `Int!`
+  """
+  subtotal_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`tax_count` of type `Int!`
+  """
+  tax_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`total_count` of type `Int!`
+  """
+  total_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt_count` of type `Int!`
+  """
+  updatedAt_count: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_sum` of type `Float`
+  """
+  subtotal_sum: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`tax_sum` of type `Float`
+  """
+  tax_sum: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`total_sum` of type `Float`
+  """
+  total_sum: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_avg` of type `Float`
+  """
+  subtotal_avg: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`tax_avg` of type `Float`
+  """
+  tax_avg: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`total_avg` of type `Float`
+  """
+  total_avg: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`createdAt_min` of type `Timestamp`
+  """
+  createdAt_min: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`dueDate_min` of type `Date`
+  """
+  dueDate_min: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_min` of type `Float`
+  """
+  subtotal_min: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`tax_min` of type `Float`
+  """
+  tax_min: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`total_min` of type `Float`
+  """
+  total_min: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt_min` of type `Timestamp`
+  """
+  updatedAt_min: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`createdAt_max` of type `Timestamp`
+  """
+  createdAt_max: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`dueDate_max` of type `Date`
+  """
+  dueDate_max: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`subtotal_max` of type `Float`
+  """
+  subtotal_max: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`tax_max` of type `Float`
+  """
+  tax_max: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`total_max` of type `Float`
+  """
+  total_max: OrderDirection
+  """
+  ✨ Generated from Field `Invoice`.`updatedAt_max` of type `Timestamp`
+  """
+  updatedAt_max: OrderDirection
+}
+"""
+✨ Generated filter input type for table 'InvoiceStatus'. This input allows filtering objects using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
+"""
+input InvoiceStatus_Filter {
+  """
+  Match if field is exactly equal to provided value.
+  """
+  eq: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `eq` (Match if field is exactly equal to provided value.)
+  """
+  eq_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field is not equal to provided value.
+  """
+  ne: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `ne` (Match if field is not equal to provided value.)
+  """
+  ne_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  When true, match if field `IS NULL`. When false, match if field is `NOT NULL`.
+  """
+  isNull: Boolean
+  """
+  Match if field value is among the provided list of values.
+  """
+  in: [InvoiceStatus!]
+  """
+  Match if field value is not among the provided list of values.
+  """
+  nin: [InvoiceStatus!]
+  """
+  Match if field value is greater than the provided value, based on index ordering of supported enum values.
+  """
+  gt: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `gt` (Match if field value is greater than the provided value, based on index ordering of supported enum values.)
+  """
+  gt_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field is greater than or equal to the provided value.
+  """
+  ge: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `ge` (Match if field is greater than or equal to the provided value.)
+  """
+  ge_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field value is less than the provided value, based on index ordering of supported enum values.
+  """
+  lt: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `lt` (Match if field value is less than the provided value, based on index ordering of supported enum values.)
+  """
+  lt_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field is less than or equal to the provided value, based on index ordering of supported enum values.
+  """
+  le: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `le` (Match if field is less than or equal to the provided value, based on index ordering of supported enum values.)
+  """
+  le_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+}
+"""
+✨ Generated list filter input type for table 'InvoiceStatus'. This input applies filtering logic based on the count or existence of related objects that matches certain criteria.
+"""
+input InvoiceStatus_ListFilter {
+  """
+  Match if list field contains the provided value as a member.
+  """
+  includes: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `includes` (Match if list field contains the provided value as a member.)
+  """
+  includes_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if list field contains all of the provided values as members.
+  """
+  includesAll: [InvoiceStatus!]
+  """
+  Match if list field does not contain the provided value as a member.
+  """
+  excludes: InvoiceStatus
+  """
+  ✨ `_expr` server value variant of `excludes` (Match if list field does not contain the provided value as a member.)
+  """
+  excludes_expr: InvoiceStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if list field does not contain any of the provided values as members.
+  """
+  excludesAll: [InvoiceStatus!]
+  """
+  The desired number of enum values that match the condition (defaults to at least one).
+  """
+  count: Int_Filter = {gt:0}
+  """
+  Condition of the related objects to filter for.
+  """
+  exist: InvoiceStatus_Filter
+}
+"""
 ✨ Generated data input type for table 'Manufacturer'. It includes all necessary fields for creating or upserting rows into table.
 """
 input Manufacturer_Data {
@@ -2458,9 +3199,17 @@ input Order_Data {
   """
   updatedAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Order`.`invoices_on_order` of type `[Invoice!]!`
+  """
+  invoices_on_order: [Invoice_Data!]
+  """
   ✨ Generated from Field `Order`.`orderItems_on_order` of type `[OrderItem!]!`
   """
   orderItems_on_order: [OrderItem_Data!]
+  """
+  ✨ Generated from Field `Order`.`shipments_on_order` of type `[Shipment!]!`
+  """
+  shipments_on_order: [Shipment_Data!]
 }
 """
 ✨ Generated filter input type for table 'Order'. This input allows filtering objects using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
@@ -2531,9 +3280,17 @@ input Order_Filter {
   """
   updatedAt: Timestamp_Filter
   """
+  ✨ Generated from Field `Order`.`invoices_on_order` of type `[Invoice!]!`
+  """
+  invoices_on_order: Invoice_ListFilter
+  """
   ✨ Generated from Field `Order`.`orderItems_on_order` of type `[OrderItem!]!`
   """
   orderItems_on_order: OrderItem_ListFilter
+  """
+  ✨ Generated from Field `Order`.`shipments_on_order` of type `[Shipment!]!`
+  """
+  shipments_on_order: Shipment_ListFilter
   """
   ✨ Generated from Field `Order`.`productBatches_via_OrderItem` of type `[ProductBatch!]!`
   """
@@ -5628,6 +6385,587 @@ input QuoteStatus_ListFilter {
   exist: QuoteStatus_Filter
 }
 """
+✨ Generated data input type for table 'Shipment'. It includes all necessary fields for creating or upserting rows into table.
+"""
+input Shipment_Data {
+  """
+  ✨ Generated from Field `Shipment`.`id` of type `UUID!`
+  """
+  id: UUID
+  """
+  ✨ `_expr` server value variant of `id` (✨ Generated from Field `Shipment`.`id` of type `UUID!`)
+  """
+  id_expr: UUID_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`hospitalId` of type `UUID!`
+  """
+  hospitalId: UUID
+  """
+  ✨ `_expr` server value variant of `hospitalId` (✨ Generated from Field `Shipment`.`hospitalId` of type `UUID!`)
+  """
+  hospitalId_expr: UUID_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`orderId` of type `UUID!`
+  """
+  orderId: UUID
+  """
+  ✨ `_expr` server value variant of `orderId` (✨ Generated from Field `Shipment`.`orderId` of type `UUID!`)
+  """
+  orderId_expr: UUID_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`hospital` of type `Hospital!`
+  """
+  hospital: Hospital_Key @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`order` of type `Order!`
+  """
+  order: Order_Key @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery` of type `Timestamp`
+  """
+  actualDelivery: Timestamp
+  """
+  ✨ `_expr` server value variant of `actualDelivery` (✨ Generated from Field `Shipment`.`actualDelivery` of type `Timestamp`)
+  """
+  actualDelivery_expr: Timestamp_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_time` server value variant of `actualDelivery` (✨ Generated from Field `Shipment`.`actualDelivery` of type `Timestamp`)
+  """
+  actualDelivery_time: Timestamp_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `actualDelivery` (✨ Generated from Field `Shipment`.`actualDelivery` of type `Timestamp`)
+  """
+  actualDelivery_update: [Timestamp_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`carrier` of type `String!`
+  """
+  carrier: String
+  """
+  ✨ `_expr` server value variant of `carrier` (✨ Generated from Field `Shipment`.`carrier` of type `String!`)
+  """
+  carrier_expr: String_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`createdAt` of type `Timestamp!`
+  """
+  createdAt: Timestamp
+  """
+  ✨ `_expr` server value variant of `createdAt` (✨ Generated from Field `Shipment`.`createdAt` of type `Timestamp!`)
+  """
+  createdAt_expr: Timestamp_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_time` server value variant of `createdAt` (✨ Generated from Field `Shipment`.`createdAt` of type `Timestamp!`)
+  """
+  createdAt_time: Timestamp_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `createdAt` (✨ Generated from Field `Shipment`.`createdAt` of type `Timestamp!`)
+  """
+  createdAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery` of type `Date`
+  """
+  estimatedDelivery: Date
+  """
+  ✨ `_date` server value variant of `estimatedDelivery` (✨ Generated from Field `Shipment`.`estimatedDelivery` of type `Date`)
+  """
+  estimatedDelivery_date: Date_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_expr` server value variant of `estimatedDelivery` (✨ Generated from Field `Shipment`.`estimatedDelivery` of type `Date`)
+  """
+  estimatedDelivery_expr: Date_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `estimatedDelivery` (✨ Generated from Field `Shipment`.`estimatedDelivery` of type `Date`)
+  """
+  estimatedDelivery_update: [Date_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`shipmentNumber` of type `String!`
+  """
+  shipmentNumber: String
+  """
+  ✨ `_expr` server value variant of `shipmentNumber` (✨ Generated from Field `Shipment`.`shipmentNumber` of type `String!`)
+  """
+  shipmentNumber_expr: String_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`status` of type `ShipmentStatus!`
+  """
+  status: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `status` (✨ Generated from Field `Shipment`.`status` of type `ShipmentStatus!`)
+  """
+  status_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`trackingNumber` of type `String`
+  """
+  trackingNumber: String
+  """
+  ✨ `_expr` server value variant of `trackingNumber` (✨ Generated from Field `Shipment`.`trackingNumber` of type `String`)
+  """
+  trackingNumber_expr: String_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt` of type `Timestamp!`
+  """
+  updatedAt: Timestamp
+  """
+  ✨ `_expr` server value variant of `updatedAt` (✨ Generated from Field `Shipment`.`updatedAt` of type `Timestamp!`)
+  """
+  updatedAt_expr: Timestamp_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_time` server value variant of `updatedAt` (✨ Generated from Field `Shipment`.`updatedAt` of type `Timestamp!`)
+  """
+  updatedAt_time: Timestamp_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `updatedAt` (✨ Generated from Field `Shipment`.`updatedAt` of type `Timestamp!`)
+  """
+  updatedAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
+}
+"""
+✨ Generated filter input type for table 'Shipment'. This input allows filtering objects using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
+"""
+input Shipment_Filter {
+  """
+  Apply multiple filter conditions using `AND` logic.
+  """
+  _and: [Shipment_Filter!]
+  """
+  Negate the result of the provided filter condition.
+  """
+  _not: Shipment_Filter
+  """
+  Apply multiple filter conditions using `OR` logic.
+  """
+  _or: [Shipment_Filter!]
+  """
+  ✨ Generated from Field `Shipment`.`id` of type `UUID!`
+  """
+  id: UUID_Filter
+  """
+  ✨ Generated from Field `Shipment`.`hospitalId` of type `UUID!`
+  """
+  hospitalId: UUID_Filter
+  """
+  ✨ Generated from Field `Shipment`.`orderId` of type `UUID!`
+  """
+  orderId: UUID_Filter
+  """
+  ✨ Generated from Field `Shipment`.`hospital` of type `Hospital!`
+  """
+  hospital: Hospital_Filter
+  """
+  ✨ Generated from Field `Shipment`.`order` of type `Order!`
+  """
+  order: Order_Filter
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery` of type `Timestamp`
+  """
+  actualDelivery: Timestamp_Filter
+  """
+  ✨ Generated from Field `Shipment`.`carrier` of type `String!`
+  """
+  carrier: String_Filter
+  """
+  ✨ Generated from Field `Shipment`.`createdAt` of type `Timestamp!`
+  """
+  createdAt: Timestamp_Filter
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery` of type `Date`
+  """
+  estimatedDelivery: Date_Filter
+  """
+  ✨ Generated from Field `Shipment`.`shipmentNumber` of type `String!`
+  """
+  shipmentNumber: String_Filter
+  """
+  ✨ Generated from Field `Shipment`.`status` of type `ShipmentStatus!`
+  """
+  status: ShipmentStatus_Filter
+  """
+  ✨ Generated from Field `Shipment`.`trackingNumber` of type `String`
+  """
+  trackingNumber: String_Filter
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt` of type `Timestamp!`
+  """
+  updatedAt: Timestamp_Filter
+}
+"""
+✨ Generated first-row input type for table 'Shipment'. This input selects the first row matching the filter criteria, ordered according to the specified conditions.
+"""
+input Shipment_FirstRow {
+  """
+  Order the result by the specified fields.
+  """
+  orderBy: [Shipment_Order!]
+  """
+  Filters rows based on the specified conditions.
+  """
+  where: Shipment_Filter
+}
+"""
+✨ Generated having input type for table 'Shipment'. This input allows you to filter groups during aggregate queries using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
+"""
+input Shipment_Having {
+  """
+  Apply multiple Having conditions using `AND` logic.
+  """
+  _and: [Shipment_Having!]
+  """
+  Whether to apply DISTINCT to the aggregate function.
+  """
+  _distinct: Boolean
+  """
+  Negate the result of the provided Having condition.
+  """
+  _not: Shipment_Having
+  """
+  Apply multiple Having conditions using `OR` logic.
+  """
+  _or: [Shipment_Having!]
+  """
+  ✨ Generated from Field `Shipment`.`_count` of type `Int!`
+  """
+  _count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery_count` of type `Int!`
+  """
+  actualDelivery_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`carrier_count` of type `Int!`
+  """
+  carrier_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`createdAt_count` of type `Int!`
+  """
+  createdAt_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery_count` of type `Int!`
+  """
+  estimatedDelivery_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`hospitalId_count` of type `Int!`
+  """
+  hospitalId_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`id_count` of type `Int!`
+  """
+  id_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`orderId_count` of type `Int!`
+  """
+  orderId_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`shipmentNumber_count` of type `Int!`
+  """
+  shipmentNumber_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`status_count` of type `Int!`
+  """
+  status_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`trackingNumber_count` of type `Int!`
+  """
+  trackingNumber_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt_count` of type `Int!`
+  """
+  updatedAt_count: Int_Filter
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery_min` of type `Timestamp`
+  """
+  actualDelivery_min: Timestamp_Filter
+  """
+  ✨ Generated from Field `Shipment`.`createdAt_min` of type `Timestamp`
+  """
+  createdAt_min: Timestamp_Filter
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery_min` of type `Date`
+  """
+  estimatedDelivery_min: Date_Filter
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt_min` of type `Timestamp`
+  """
+  updatedAt_min: Timestamp_Filter
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery_max` of type `Timestamp`
+  """
+  actualDelivery_max: Timestamp_Filter
+  """
+  ✨ Generated from Field `Shipment`.`createdAt_max` of type `Timestamp`
+  """
+  createdAt_max: Timestamp_Filter
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery_max` of type `Date`
+  """
+  estimatedDelivery_max: Date_Filter
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt_max` of type `Timestamp`
+  """
+  updatedAt_max: Timestamp_Filter
+}
+"""
+✨ Generated key input type for table 'Shipment'. It represents the primary key fields used to uniquely identify a row in the table.
+"""
+input Shipment_Key {
+  """
+  ✨ Generated from Field `Shipment`.`id` of type `UUID!`
+  """
+  id: UUID
+  """
+  ✨ `_expr` server value variant of `id` (✨ Generated from Field `Shipment`.`id` of type `UUID!`)
+  """
+  id_expr: UUID_Expr @fdc_forbiddenInVariables
+}
+"""
+✨ Generated list filter input type for table 'Shipment'. This input applies filtering logic based on the count or existence of related objects that matches certain criteria.
+"""
+input Shipment_ListFilter {
+  """
+  The desired number of objects that match the condition (defaults to at least one).
+  """
+  count: Int_Filter = {gt:0}
+  """
+  Condition of the related objects to filter for.
+  """
+  exist: Shipment_Filter
+}
+"""
+✨ Generated order input type for table 'Shipment'. This input defines the sorting order of rows in query results based on one or more fields.
+"""
+input Shipment_Order {
+  """
+  ✨ Generated from Field `Shipment`.`id` of type `UUID!`
+  """
+  id: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`hospitalId` of type `UUID!`
+  """
+  hospitalId: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`orderId` of type `UUID!`
+  """
+  orderId: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`hospital` of type `Hospital!`
+  """
+  hospital: Hospital_Order
+  """
+  ✨ Generated from Field `Shipment`.`order` of type `Order!`
+  """
+  order: Order_Order
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery` of type `Timestamp`
+  """
+  actualDelivery: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`carrier` of type `String!`
+  """
+  carrier: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`createdAt` of type `Timestamp!`
+  """
+  createdAt: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery` of type `Date`
+  """
+  estimatedDelivery: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`shipmentNumber` of type `String!`
+  """
+  shipmentNumber: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`status` of type `ShipmentStatus!`
+  """
+  status: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`trackingNumber` of type `String`
+  """
+  trackingNumber: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt` of type `Timestamp!`
+  """
+  updatedAt: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`_count` of type `Int!`
+  """
+  _count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery_count` of type `Int!`
+  """
+  actualDelivery_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`carrier_count` of type `Int!`
+  """
+  carrier_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`createdAt_count` of type `Int!`
+  """
+  createdAt_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery_count` of type `Int!`
+  """
+  estimatedDelivery_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`hospitalId_count` of type `Int!`
+  """
+  hospitalId_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`id_count` of type `Int!`
+  """
+  id_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`orderId_count` of type `Int!`
+  """
+  orderId_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`shipmentNumber_count` of type `Int!`
+  """
+  shipmentNumber_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`status_count` of type `Int!`
+  """
+  status_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`trackingNumber_count` of type `Int!`
+  """
+  trackingNumber_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt_count` of type `Int!`
+  """
+  updatedAt_count: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery_min` of type `Timestamp`
+  """
+  actualDelivery_min: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`createdAt_min` of type `Timestamp`
+  """
+  createdAt_min: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery_min` of type `Date`
+  """
+  estimatedDelivery_min: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt_min` of type `Timestamp`
+  """
+  updatedAt_min: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`actualDelivery_max` of type `Timestamp`
+  """
+  actualDelivery_max: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`createdAt_max` of type `Timestamp`
+  """
+  createdAt_max: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`estimatedDelivery_max` of type `Date`
+  """
+  estimatedDelivery_max: OrderDirection
+  """
+  ✨ Generated from Field `Shipment`.`updatedAt_max` of type `Timestamp`
+  """
+  updatedAt_max: OrderDirection
+}
+"""
+✨ Generated filter input type for table 'ShipmentStatus'. This input allows filtering objects using various conditions. Use `_or`, `_and`, and `_not` to compose complex filters.
+"""
+input ShipmentStatus_Filter {
+  """
+  Match if field is exactly equal to provided value.
+  """
+  eq: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `eq` (Match if field is exactly equal to provided value.)
+  """
+  eq_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field is not equal to provided value.
+  """
+  ne: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `ne` (Match if field is not equal to provided value.)
+  """
+  ne_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  When true, match if field `IS NULL`. When false, match if field is `NOT NULL`.
+  """
+  isNull: Boolean
+  """
+  Match if field value is among the provided list of values.
+  """
+  in: [ShipmentStatus!]
+  """
+  Match if field value is not among the provided list of values.
+  """
+  nin: [ShipmentStatus!]
+  """
+  Match if field value is greater than the provided value, based on index ordering of supported enum values.
+  """
+  gt: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `gt` (Match if field value is greater than the provided value, based on index ordering of supported enum values.)
+  """
+  gt_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field is greater than or equal to the provided value.
+  """
+  ge: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `ge` (Match if field is greater than or equal to the provided value.)
+  """
+  ge_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field value is less than the provided value, based on index ordering of supported enum values.
+  """
+  lt: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `lt` (Match if field value is less than the provided value, based on index ordering of supported enum values.)
+  """
+  lt_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if field is less than or equal to the provided value, based on index ordering of supported enum values.
+  """
+  le: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `le` (Match if field is less than or equal to the provided value, based on index ordering of supported enum values.)
+  """
+  le_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+}
+"""
+✨ Generated list filter input type for table 'ShipmentStatus'. This input applies filtering logic based on the count or existence of related objects that matches certain criteria.
+"""
+input ShipmentStatus_ListFilter {
+  """
+  Match if list field contains the provided value as a member.
+  """
+  includes: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `includes` (Match if list field contains the provided value as a member.)
+  """
+  includes_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if list field contains all of the provided values as members.
+  """
+  includesAll: [ShipmentStatus!]
+  """
+  Match if list field does not contain the provided value as a member.
+  """
+  excludes: ShipmentStatus
+  """
+  ✨ `_expr` server value variant of `excludes` (Match if list field does not contain the provided value as a member.)
+  """
+  excludes_expr: ShipmentStatus_Expr @fdc_forbiddenInVariables
+  """
+  Match if list field does not contain any of the provided values as members.
+  """
+  excludesAll: [ShipmentStatus!]
+  """
+  The desired number of enum values that match the condition (defaults to at least one).
+  """
+  count: Int_Filter = {gt:0}
+  """
+  Condition of the related objects to filter for.
+  """
+  exist: ShipmentStatus_Filter
+}
+"""
 ✨ Generated data input type for table 'StockMovement'. It includes all necessary fields for creating or upserting rows into table.
 """
 input StockMovement_Data {
@@ -6458,6 +7796,10 @@ input User_Data {
   """
   barcodeScans_on_user: [BarcodeScan_Data!]
   """
+  ✨ Generated from Field `User`.`invoices_on_createdBy` of type `[Invoice!]!`
+  """
+  invoices_on_createdBy: [Invoice_Data!]
+  """
   ✨ Generated from Field `User`.`orders_on_createdBy` of type `[Order!]!`
   """
   orders_on_createdBy: [Order_Data!]
@@ -6526,6 +7868,10 @@ input User_Filter {
   ✨ Generated from Field `User`.`barcodeScans_on_user` of type `[BarcodeScan!]!`
   """
   barcodeScans_on_user: BarcodeScan_ListFilter
+  """
+  ✨ Generated from Field `User`.`invoices_on_createdBy` of type `[Invoice!]!`
+  """
+  invoices_on_createdBy: Invoice_ListFilter
   """
   ✨ Generated from Field `User`.`orders_on_createdBy` of type `[Order!]!`
   """

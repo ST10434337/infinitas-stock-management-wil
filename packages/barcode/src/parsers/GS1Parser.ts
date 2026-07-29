@@ -1,5 +1,5 @@
-import { APPLICATION_IDENTIFIERS } from "./ApplicationIdentifiers";
-import { GS1Data, ApplicationIdentifier } from "./types";
+import { APPLICATION_IDENTIFIERS } from "../identifiers/ApplicationIdentifiers";
+import { GS1Data, ApplicationIdentifier } from "../types";
 
 export class GS1Parser {
   static parse(raw: string): GS1Data {

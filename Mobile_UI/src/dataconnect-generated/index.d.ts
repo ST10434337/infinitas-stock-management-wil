@@ -62,6 +62,11 @@ export interface Inventory_Key {
   __typename?: 'Inventory_Key';
 }
 
+export interface Invoice_Key {
+  id: UUIDString;
+  __typename?: 'Invoice_Key';
+}
+
 export interface ListInventoryData {
   inventories: ({
     batch: {
@@ -161,6 +166,11 @@ export interface QuoteItem_Key {
 export interface Quote_Key {
   id: UUIDString;
   __typename?: 'Quote_Key';
+}
+
+export interface Shipment_Key {
+  id: UUIDString;
+  __typename?: 'Shipment_Key';
 }
 
 export interface StockMovement_Key {

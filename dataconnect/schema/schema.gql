@@ -17,6 +17,24 @@ enum EntityType {
   SUPPLIER
   MANUFACTURER
   BARCODE_SCAN
+  INVOICE
+  SHIPMENT
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum ShipmentStatus {
+  PREPARING
+  IN_TRANSIT
+  DELIVERED
+  DELAYED
+  CANCELLED
 }
 
 enum OrderStatus {
@@ -316,5 +334,55 @@ type QuoteItem @table(key: ["quote", "product"]) {
   quantity: Int!
 
   unitPrice: Float! @col(dataType: "numeric")
+}
+
+type Invoice @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  invoiceNumber: String! @unique @index
+
+  order: Order! @index
+
+  hospital: Hospital! @index
+
+  createdBy: User! @index
+
+  status: InvoiceStatus! @index
+
+  dueDate: Date
+
+  subtotal: Float! @col(dataType: "numeric")
+
+  tax: Float! @col(dataType: "numeric")
+
+  total: Float! @col(dataType: "numeric")
+
+  createdAt: Timestamp! @default(expr: "request.time")
+
+  updatedAt: Timestamp!
+}
+
+type Shipment @table(key: ["id"]) {
+  id: UUID! @default(expr: "uuidV4()")
+
+  shipmentNumber: String! @unique @index
+
+  order: Order!
+
+  hospital: Hospital! @index
+
+  carrier: String!
+
+  trackingNumber: String
+
+  status: ShipmentStatus! @index
+
+  estimatedDelivery: Date
+
+  actualDelivery: Timestamp
+
+  createdAt: Timestamp! @default(expr: "request.time") 
+
+  updatedAt: Timestamp!
 }
 
