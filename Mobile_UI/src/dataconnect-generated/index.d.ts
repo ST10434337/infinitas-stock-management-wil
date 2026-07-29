@@ -9,6 +9,53 @@ export type Int64String = string;
 export type DateString = string;
 
 
+export enum BatchStatus {
+  AVAILABLE = "AVAILABLE",
+  RESERVED = "RESERVED",
+  DISPATCHED = "DISPATCHED",
+  EXPIRED = "EXPIRED",
+  RECALLED = "RECALLED",
+};
+
+export enum InvoiceStatus {
+  DRAFT = "DRAFT",
+  PENDING = "PENDING",
+  PAID = "PAID",
+  OVERDUE = "OVERDUE",
+  CANCELLED = "CANCELLED",
+};
+
+export enum OrderStatus {
+  PENDING = "PENDING",
+  CONFIRMED = "CONFIRMED",
+  SHIPPED = "SHIPPED",
+  DELIVERED = "DELIVERED",
+  CANCELLED = "CANCELLED",
+};
+
+export enum QuoteStatus {
+  DRAFT = "DRAFT",
+  SENT = "SENT",
+  ACCEPTED = "ACCEPTED",
+  REJECTED = "REJECTED",
+};
+
+export enum ShipmentStatus {
+  PREPARING = "PREPARING",
+  IN_TRANSIT = "IN_TRANSIT",
+  DELIVERED = "DELIVERED",
+  DELAYED = "DELAYED",
+  CANCELLED = "CANCELLED",
+};
+
+export enum UserRole {
+  ADMIN = "ADMIN",
+  MANAGER = "MANAGER",
+  SALES_REP = "SALES_REP",
+  INVENTORY_CLERK = "INVENTORY_CLERK",
+  SUPPLIER_COORDINATOR = "SUPPLIER_COORDINATOR",
+};
+
 
 
 export interface AuditLog_Key {
@@ -131,6 +178,79 @@ export interface ListInventoryData {
   })[];
 }
 
+export interface ListInvoicesData {
+  invoices: ({
+    id: UUIDString;
+    invoiceNumber: string;
+    status: InvoiceStatus;
+    total: number;
+    createdAt: TimestampString;
+    dueDate?: DateString | null;
+    hospital: {
+      name: string;
+    };
+  } & Invoice_Key)[];
+}
+
+export interface ListOrdersData {
+  orders: ({
+    id: UUIDString;
+    status: OrderStatus;
+    total: number;
+    createdAt: TimestampString;
+    hospital: {
+      name: string;
+    };
+    createdBy: {
+      firstName: string;
+      lastName: string;
+    };
+  } & Order_Key)[];
+}
+
+export interface ListQuotesData {
+  quotes: ({
+    id: UUIDString;
+    status: QuoteStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    updatedAt: TimestampString;
+    hospital: {
+      name: string;
+    };
+    createdBy: {
+      firstName: string;
+      lastName: string;
+    };
+  } & Quote_Key)[];
+}
+
+export interface ListShipmentsData {
+  shipments: ({
+    id: UUIDString;
+    shipmentNumber: string;
+    carrier: string;
+    status: ShipmentStatus;
+    estimatedDelivery?: DateString | null;
+    hospital: {
+      name: string;
+    };
+  } & Shipment_Key)[];
+}
+
+export interface ListUsersData {
+  users: ({
+    id: string;
+    firstName: string;
+    lastName: string;
+    username?: string | null;
+    role: UserRole;
+    active: boolean;
+  } & User_Key)[];
+}
+
 export interface Manufacturer_Key {
   id: UUIDString;
   __typename?: 'Manufacturer_Key';
@@ -168,6 +288,23 @@ export interface Quote_Key {
   __typename?: 'Quote_Key';
 }
 
+export interface SearchProductTraceabilityData {
+  productBatches: ({
+    id: UUIDString;
+    batchNumber: string;
+    lotNumber?: string | null;
+    status: BatchStatus;
+    expiryDate?: DateString | null;
+    product: {
+      name: string;
+      nappiCode?: string | null;
+    };
+    supplier: {
+      name: string;
+    };
+  } & ProductBatch_Key)[];
+}
+
 export interface Shipment_Key {
   id: UUIDString;
   __typename?: 'Shipment_Key';
@@ -199,6 +336,78 @@ export const listInventoryRef: ListInventoryRef;
 
 export function listInventory(options?: ExecuteQueryOptions): QueryPromise<ListInventoryData, undefined>;
 export function listInventory(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListInventoryData, undefined>;
+
+interface ListInvoicesRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListInvoicesData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListInvoicesData, undefined>;
+  operationName: string;
+}
+export const listInvoicesRef: ListInvoicesRef;
+
+export function listInvoices(options?: ExecuteQueryOptions): QueryPromise<ListInvoicesData, undefined>;
+export function listInvoices(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListInvoicesData, undefined>;
+
+interface ListOrdersRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListOrdersData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListOrdersData, undefined>;
+  operationName: string;
+}
+export const listOrdersRef: ListOrdersRef;
+
+export function listOrders(options?: ExecuteQueryOptions): QueryPromise<ListOrdersData, undefined>;
+export function listOrders(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListOrdersData, undefined>;
+
+interface ListQuotesRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListQuotesData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListQuotesData, undefined>;
+  operationName: string;
+}
+export const listQuotesRef: ListQuotesRef;
+
+export function listQuotes(options?: ExecuteQueryOptions): QueryPromise<ListQuotesData, undefined>;
+export function listQuotes(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListQuotesData, undefined>;
+
+interface ListShipmentsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListShipmentsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListShipmentsData, undefined>;
+  operationName: string;
+}
+export const listShipmentsRef: ListShipmentsRef;
+
+export function listShipments(options?: ExecuteQueryOptions): QueryPromise<ListShipmentsData, undefined>;
+export function listShipments(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListShipmentsData, undefined>;
+
+interface SearchProductTraceabilityRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<SearchProductTraceabilityData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<SearchProductTraceabilityData, undefined>;
+  operationName: string;
+}
+export const searchProductTraceabilityRef: SearchProductTraceabilityRef;
+
+export function searchProductTraceability(options?: ExecuteQueryOptions): QueryPromise<SearchProductTraceabilityData, undefined>;
+export function searchProductTraceability(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<SearchProductTraceabilityData, undefined>;
+
+interface ListUsersRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListUsersData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListUsersData, undefined>;
+  operationName: string;
+}
+export const listUsersRef: ListUsersRef;
+
+export function listUsers(options?: ExecuteQueryOptions): QueryPromise<ListUsersData, undefined>;
+export function listUsers(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListUsersData, undefined>;
 
 interface GetProductByGtinRef {
   /* Allow users to create refs without passing in DataConnect */

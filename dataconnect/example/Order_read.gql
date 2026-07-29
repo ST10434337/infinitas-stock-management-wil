@@ -1,0 +1,15 @@
+query ListOrders @auth(level: PUBLIC, insecureReason: "Temporary UI development") {
+  orders {
+    id
+    status
+    total
+    createdAt
+    hospital {
+      name
+    }
+    createdBy {
+      firstName
+      lastName
+    }
+  }
+}

@@ -75,7 +75,7 @@ type User @table(key: ["id"]) {
 
   firstName: String!
   lastName: String!
-
+  username: String @unique
   email: String! @unique @index
 
   active: Boolean! @default(value: true)
@@ -168,7 +168,9 @@ type ProductBatch @table(key: ["id"]) {
 
   batchNumber: String! @index
 
-  serialNumber: String @unique @index
+  lotNumber: String
+
+  status: BatchStatus!
 
   manufactureDate: Date
 
@@ -338,51 +340,29 @@ type QuoteItem @table(key: ["quote", "product"]) {
 
 type Invoice @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
-
   invoiceNumber: String! @unique @index
-
-  order: Order! @index
-
-  hospital: Hospital! @index
-
-  createdBy: User! @index
-
+  order: Order
+  hospital: Hospital!
+  createdBy: User!
   status: InvoiceStatus! @index
-
   dueDate: Date
-
   subtotal: Float! @col(dataType: "numeric")
-
   tax: Float! @col(dataType: "numeric")
-
   total: Float! @col(dataType: "numeric")
-
   createdAt: Timestamp! @default(expr: "request.time")
-
   updatedAt: Timestamp!
 }
 
 type Shipment @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
-
   shipmentNumber: String! @unique @index
-
   order: Order!
-
-  hospital: Hospital! @index
-
+  hospital: Hospital!
   carrier: String!
-
   trackingNumber: String
-
   status: ShipmentStatus! @index
-
   estimatedDelivery: Date
-
   actualDelivery: Timestamp
-
-  createdAt: Timestamp! @default(expr: "request.time") 
-
+  createdAt: Timestamp! @default(expr: "request.time")
   updatedAt: Timestamp!
 }
-

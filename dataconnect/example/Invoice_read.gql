@@ -1,0 +1,13 @@
+query ListInvoices @auth(level: USER) {
+  invoices {
+    id
+    invoiceNumber
+    status
+    total
+    createdAt
+    dueDate
+    hospital {
+      name
+    }
+  }
+}

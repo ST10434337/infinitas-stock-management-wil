@@ -1,0 +1,14 @@
+query ListUsers @auth(level: USER) {
+  users {
+    id
+    firstName
+    lastName
+    username
+    role
+    active
+  }
+}
+
+mutation UpdateUserStatus($id: String!, $active: Boolean!) @auth(level: ADMIN) {
+  user_update(id: $id, data: { active: $active })
+}
