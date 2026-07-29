@@ -1,5 +1,5 @@
-import DateParser from "./DateParser";
-import { ApplicationIdentifier } from "./types";
+import DateParser from "../parsers/DateParser";
+import { ApplicationIdentifier } from "../types";
 
 export const APPLICATION_IDENTIFIERS: Record<string, ApplicationIdentifier> = {
 
