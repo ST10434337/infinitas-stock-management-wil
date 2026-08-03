@@ -176,8 +176,6 @@ type ProductBatch @table(key: ["id"]) {
 
   expiryDate: Date @index
 
-  status: BatchStatus!
-
   quantityReceived: Int!
 
   purchasePrice: Float! @col(dataType: "numeric")
