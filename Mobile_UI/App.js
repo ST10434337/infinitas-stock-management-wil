@@ -29,7 +29,7 @@ return (
     <QueryClientProvider client={queryClient}>
         <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Main"
+        initialRouteName="Login"
         screenOptions={{
           headerShown: false,
         }}

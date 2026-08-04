@@ -9,6 +9,6 @@ query ListUsers @auth(level: USER) {
   }
 }
 
-mutation UpdateUserStatus($id: String!, $active: Boolean!) @auth(level: ADMIN) {
+mutation UpdateUserStatus($id: String!, $active: Boolean!) @auth(level: USER) {
   user_update(id: $id, data: { active: $active })
 }
