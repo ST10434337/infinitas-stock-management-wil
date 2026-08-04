@@ -27,12 +27,11 @@ export default function LoginScreen({ navigation }) {
       setLoading(true);
 
       await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password
+          auth,
+          email.trim(),
+          password
       );
-
-      navigation.replace("Main");
+      
     } catch (error) {
       alert("Login failed. Please check your email and password.");
     } finally {

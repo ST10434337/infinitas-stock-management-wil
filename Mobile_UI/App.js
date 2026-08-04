@@ -3,7 +3,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClient = new QueryClient();
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "./src/firebase/firebase";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -25,88 +27,110 @@ import ViewInvoiceDetailsScreen from "./screens/ViewInvoiceDetailsScreen";
 const Stack = createNativeStackNavigator();
 
 export default function App() {
+const [user, setUser] = useState(null);
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    setUser(currentUser);
+    setLoading(false);
+  });
+
+  return unsubscribe;
+}, []);
+
+if (loading) {
+  return null;
+}
 return (
-    <QueryClientProvider client={queryClient}>
-        <NavigationContainer>
+  <QueryClientProvider client={queryClient}>
+    <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Login"
         screenOptions={{
           headerShown: false,
         }}
       >
-        <Stack.Screen
-          name="Login"
-          component={LoginScreen}
-        />
+        {user ? (
+          <>
+            {/* I show these screens only after the user has signed in. */}
 
-        <Stack.Screen
-          name="Create Invoice"
-          component={CreateInvoiceScreen}
-        />
+            <Stack.Screen
+              name="Main"
+              component={DrawerNavigator}
+            />
 
-        <Stack.Screen
-          name="View Invoice Details"
-          component={ViewInvoiceDetailsScreen}
-        />
+            <Stack.Screen
+              name="Create Invoice"
+              component={CreateInvoiceScreen}
+            />
 
-        <Stack.Screen
-          name="Main"
-          component={DrawerNavigator}
-        />
+            <Stack.Screen
+              name="View Invoice Details"
+              component={ViewInvoiceDetailsScreen}
+            />
 
-        <Stack.Screen
-          name="Create Quotation"
-          component={CreateQuotationScreen}
-        />
+            <Stack.Screen
+              name="Create Quotation"
+              component={CreateQuotationScreen}
+            />
 
-        <Stack.Screen
-          name="View Quotation"
-          component={ViewQuotationsScreen}
-        />
+            <Stack.Screen
+              name="View Quotation"
+              component={ViewQuotationsScreen}
+            />
 
-        <Stack.Screen
-          name="Order Details"
-          component={ViewOrderDetailsScreen}
-        />
+            <Stack.Screen
+              name="Order Details"
+              component={ViewOrderDetailsScreen}
+            />
 
-        <Stack.Screen
-          name="Create Inventory"
-          component={CreateInventoryScreen}
-        />
+            <Stack.Screen
+              name="Create Inventory"
+              component={CreateInventoryScreen}
+            />
 
-        <Stack.Screen
-          name="Roles"
-          component={RolesScreen}
-        />
+            <Stack.Screen
+              name="Roles"
+              component={RolesScreen}
+            />
 
-        <Stack.Screen
-          name="User Management"
-          component={UserManagementScreen}
-        />
+            <Stack.Screen
+              name="User Management"
+              component={UserManagementScreen}
+            />
 
-        <Stack.Screen
-          name="Shipment Tracking"
-          component={ShipmentTrackingScreen}
-        />
+            <Stack.Screen
+              name="Shipment Tracking"
+              component={ShipmentTrackingScreen}
+            />
 
-        <Stack.Screen
-          name="Orders"
-          component={OrdersScreen}
-        />
+            <Stack.Screen
+              name="Orders"
+              component={OrdersScreen}
+            />
 
-        <Stack.Screen
-          name="CreateOrders"
-          component={CreateOrdersScreen}
-          options={{ headerShown: false }}
-        />
+            <Stack.Screen
+              name="CreateOrders"
+              component={CreateOrdersScreen}
+            />
 
-        <Stack.Screen
-          name="View Inventory"
-          component={ViewInventoryScreen}
-        />
+            <Stack.Screen
+              name="View Inventory"
+              component={ViewInventoryScreen}
+            />
+          </>
+        ) : (
+          <>
+            {/* I only show authentication screens while the user is signed out. */}
 
+            <Stack.Screen
+              name="Login"
+              component={LoginScreen}
+            />
+          </>
+        )}
       </Stack.Navigator>
-        </NavigationContainer>
-    </QueryClientProvider>
+    </NavigationContainer>
+  </QueryClientProvider>
 );
 }
