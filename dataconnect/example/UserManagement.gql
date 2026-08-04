@@ -1,3 +1,19 @@
+query GetCurrentUser @auth(level: USER) {
+  users(
+    where: {
+      id: { eq_expr: "auth.uid" }
+    }
+  ) {
+    id
+    firstName
+    lastName
+    username
+    email
+    role
+    active
+  }
+}
+
 query ListUsers @auth(level: USER) {
   users {
     id

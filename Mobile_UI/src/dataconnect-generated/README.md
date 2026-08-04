@@ -16,6 +16,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*ListQuotes*](#listquotes)
   - [*ListShipments*](#listshipments)
   - [*SearchProductTraceability*](#searchproducttraceability)
+  - [*GetCurrentUser*](#getcurrentuser)
   - [*ListUsers*](#listusers)
   - [*GetProductByGtin*](#getproductbygtin)
 - [**Mutations**](#mutations)
@@ -728,6 +729,105 @@ console.log(data.productBatches);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.productBatches);
+});
+```
+
+## GetCurrentUser
+You can execute the `GetCurrentUser` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getCurrentUser(options?: ExecuteQueryOptions): QueryPromise<GetCurrentUserData, undefined>;
+
+interface GetCurrentUserRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetCurrentUserData, undefined>;
+}
+export const getCurrentUserRef: GetCurrentUserRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getCurrentUser(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetCurrentUserData, undefined>;
+
+interface GetCurrentUserRef {
+  ...
+  (dc: DataConnect): QueryRef<GetCurrentUserData, undefined>;
+}
+export const getCurrentUserRef: GetCurrentUserRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getCurrentUserRef:
+```typescript
+const name = getCurrentUserRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetCurrentUser` query has no variables.
+### Return Type
+Recall that executing the `GetCurrentUser` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetCurrentUserData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetCurrentUserData {
+  users: ({
+    id: string;
+    firstName: string;
+    lastName: string;
+    username?: string | null;
+    email: string;
+    role: UserRole;
+    active: boolean;
+  } & User_Key)[];
+}
+```
+### Using `GetCurrentUser`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getCurrentUser } from '@dataconnect/generated';
+
+
+// Call the `getCurrentUser()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getCurrentUser();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getCurrentUser(dataConnect);
+
+console.log(data.users);
+
+// Or, you can use the `Promise` API.
+getCurrentUser().then((response) => {
+  const data = response.data;
+  console.log(data.users);
+});
+```
+
+### Using `GetCurrentUser`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getCurrentUserRef } from '@dataconnect/generated';
+
+
+// Call the `getCurrentUserRef()` function to get a reference to the query.
+const ref = getCurrentUserRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getCurrentUserRef(dataConnect);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.users);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.users);
 });
 ```
 

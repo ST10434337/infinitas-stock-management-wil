@@ -4,10 +4,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const queryClient = new QueryClient();
 
 import React, { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./src/firebase/firebase";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import {getCurrentUser,} from "@dataconnect/generated";
 
 import LoginScreen from "./screens/LoginScreen";
 import DrawerNavigator from "./navigation/DrawerNavigator";
@@ -29,14 +30,62 @@ const Stack = createNativeStackNavigator();
 export default function App() {
 const [user, setUser] = useState(null);
 const [loading, setLoading] = useState(true);
+const [role, setRole] = useState(null);
 
 useEffect(() => {
-  const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-    setUser(currentUser);
-    setLoading(false);
+  const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+
+    if (!firebaseUser) {
+      // I clear the authenticated user when nobody is signed in.
+      setUser(null);
+      setRole(null);
+      setLoading(false);
+      return;
+    }
+
+    try {
+
+      // I load the user's application profile.
+      const result = await getCurrentUser();
+
+      // I stop the login process if the account does not exist in IHMS.
+      if (result.data.users.length === 0) {
+
+        await signOut(auth);
+
+        alert(
+          "This account has not been created by an administrator."
+        );
+
+      return;
+    }
+
+      // I store the authenticated Firebase user.
+      setUser(firebaseUser);
+
+      // I store the application role.
+      setRole(result.data.users[0].role);
+
+    } catch (error) {
+
+      console.error(error);
+
+      await signOut(auth);
+
+      alert(
+        "Unable to load your IHMS profile. Please contact an administrator."
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
+
   });
 
   return unsubscribe;
+
 }, []);
 
 if (loading) {
