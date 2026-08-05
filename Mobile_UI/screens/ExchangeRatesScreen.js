@@ -47,7 +47,7 @@ const getInfo = async (from) => {
       trend = "Stable";
       break;
     default: 
-      color = "#e68506";
+      color = "#FF9800";
       trend = "Error";
   }
 
@@ -56,6 +56,7 @@ const getInfo = async (from) => {
 
 export default function ExchangeRatesScreen({ navigation }) {
 
+  // Currencies to be shown
   const currencies = [
   { currency: "US Dollar", code: "USD" },
   { currency: "Euro", code: "EUR" },
