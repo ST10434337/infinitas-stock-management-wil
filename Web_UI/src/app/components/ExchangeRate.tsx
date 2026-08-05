@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TrendingUp, TrendingDown, RefreshCw, ArrowRightLeft } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+
+import { getLatestExchangeRate, getDatedExchangeRate, currencies } from "../../exchange/exchangeApi";
 
 interface ExchangeRate {
   currency: string;
@@ -10,6 +12,23 @@ interface ExchangeRate {
   changeAmt: number;
   lastUpdated: string;
   flag: string;
+}
+
+interface Rate {
+  id: number;
+  currency: string;
+  code: string;
+  change: number;
+  changeAmt: number;
+  date: string;
+  rate: number;
+  trend: string;
+  color: string;
+  flag: string;
+}
+interface usdZarHistory{
+  date:string;
+  rate:number;
 }
 
 const exchangeRates: ExchangeRate[] = [
@@ -30,10 +49,81 @@ const usdZarHistory = [
   { date: "15 Jun", rate: 18.52 },
 ];
 
+
+const getInfo = async (from : string) => {
+  const response = await getLatestExchangeRate(from.toLowerCase());
+
+  const rate = response.data[from.toLowerCase()].zar ?? 0;
+  const date = response.data.date;
+
+  // Previous Days Date
+  const temp = new Date(date);
+  temp.setDate(temp.getDate() - 1);
+  const prevDate = temp.toISOString().split("T")[0];
+
+  // Previous Days Rates
+  const oldRateRespose = await getDatedExchangeRate(prevDate,from.toLowerCase());
+  const oldRate = oldRateRespose.data[from.toLowerCase()].zar ?? 0;
+
+  const changeAmt = rate - oldRate;
+  const change = ((rate - oldRate)/oldRate) * 100;
+
+  // Trend and Color 
+  let color;
+  let trend;
+  
+  switch (true){
+    case rate > oldRate:
+      color = "#D32F2F";
+      trend = "Up";
+      break;
+    case rate < oldRate:
+      color = "#4CAF50";
+      trend = "Down";
+      break;
+    case rate === oldRate:
+      color = "#42A5F5";
+      trend = "Stable";
+      break;
+    default: 
+      color = "#FF9800";
+      trend = "Error";
+  }
+
+ return {rate, date, color, trend, changeAmt,change};
+}
+
+const getUsdZarHistory = async () => {
+  const history = await Promise.all(
+    Array.from({ length: 6 }, async (_, index) => {
+      const d = new Date();
+
+      // 5 days ago -> today
+      d.setDate(d.getDate() - (5 - index));
+
+      const apiDate = d.toISOString().split("T")[0];
+
+      const response = await getDatedExchangeRate(apiDate, "usd");
+
+      return {
+        date: d.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+        }),
+        rate: response.data.usd.zar,
+      };
+    })
+  );
+
+  return history;
+}
+
 export default function ExchangeRate() {
   const [fromCurrency, setFromCurrency] = useState("USD");
   const [toCurrency, setToCurrency] = useState("ZAR");
   const [amount, setAmount] = useState("10000");
+
+  
 
   const getRate = (from: string, to: string): number => {
     if (from === "ZAR" && to !== "ZAR") {
@@ -48,6 +138,54 @@ export default function ExchangeRate() {
     const toRate = exchangeRates.find((r) => r.code === to)?.zarRate || 1;
     return fromRate / toRate;
   };
+
+  // Added
+
+  const [usdZarHistory, setUsdZarHistory] = useState<usdZarHistory[]>([]);
+
+  useEffect(() => {
+    async function loadHistory() {
+      const history = await getUsdZarHistory();
+      setUsdZarHistory(history);
+    }
+
+    loadHistory();
+  }, []);
+  const [rates, setRates] = useState<Rate[]>([]);
+
+  const histRate = usdZarHistory.map(item => item.rate);
+
+  const highestRate = Math.max(...histRate) + 0.5;
+  const lowestRate = Math.min(...histRate) - 0.5;
+
+  useEffect(() => {
+    async function loadRates(){
+      const data = await Promise.all(
+        currencies.map(async (item, index) =>{
+          const info = await getInfo(item.code);
+
+          return {
+            id: index + 1,
+            currency: item.currency,
+            code: item.code,
+            change: info.change,
+            changeAmt: info.changeAmt,
+            date: info.date,
+            rate: info.rate,
+            trend: info.trend,
+            color: info.color,
+            flag:item.flag
+          };
+        })
+      );
+
+      setRates(data);
+    }
+
+    loadRates();
+  },[]);
+
+console.log(rates);
 
   const convertedAmount = (parseFloat(amount) || 0) * getRate(fromCurrency, toCurrency);
   const allCurrencies = [{ code: "ZAR", currency: "South African Rand", flag: "🇿🇦" }, ...exchangeRates];
@@ -78,7 +216,8 @@ export default function ExchangeRate() {
 
       {/* Rate Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {exchangeRates.map((rate) => (
+        {rates.map((rate) => (
+          
           <div key={rate.code} className="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-sm transition-all">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-2.5">
@@ -94,7 +233,7 @@ export default function ExchangeRate() {
               </div>
             </div>
             <div className="mb-2">
-              <p className="text-2xl font-bold text-slate-900">R {rate.zarRate.toFixed(4)}</p>
+              <p className="text-2xl font-bold text-slate-900">R {rate.rate.toFixed(4)}</p>
               <p className="text-xs text-slate-500 mt-0.5">per 1 {rate.code}</p>
             </div>
             <div className="flex items-center gap-1.5 text-xs">
@@ -119,7 +258,7 @@ export default function ExchangeRate() {
             <LineChart data={usdZarHistory}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-              <YAxis domain={[17.8, 18.8]} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={40} />
+              <YAxis domain={[lowestRate, highestRate]} tickFormatter={(value) => value.toFixed(2)} tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} width={40} />
               <Tooltip
                 formatter={(v: number) => [`R ${v.toFixed(4)}`, "USD/ZAR"]}
                 contentStyle={{ borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "12px" }}

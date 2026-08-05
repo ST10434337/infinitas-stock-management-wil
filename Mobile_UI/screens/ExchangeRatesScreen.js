@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 
-import { getLatestExchangeRate,getDatedExchangeRate } from "../src/exchange/exchangeApi";
+import { getLatestExchangeRate,getDatedExchangeRate, currencies } from "../src/exchange/exchangeApi";
 
 const getInfo = async (from) => {
   // Cusrrent Days Rates
@@ -57,12 +57,7 @@ const getInfo = async (from) => {
 export default function ExchangeRatesScreen({ navigation }) {
 
   // Currencies to be shown
-  const currencies = [
-  { currency: "US Dollar", code: "USD" },
-  { currency: "Euro", code: "EUR" },
-  { currency: "Great British Pound", code: "GBP" },
-  { currency: "Japanese Yen", code: "JPY" },
-];
+  
 
 const [exchangeRates, setExchangeRates] = useState([]);
 

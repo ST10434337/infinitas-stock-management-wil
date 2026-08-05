@@ -28,3 +28,12 @@ export const getDatedExchangeRate = async (date,from) =>
 
     return await api.get(url);
 }
+
+export const currencies = [
+  { currency: "US Dollar", code: "USD" },
+  { currency: "Euro", code: "EUR" },
+  { currency: "Great British Pound", code: "GBP" },
+  { currency: "Chinese Yuan", code: "CNY"},
+  { currency: "Japanese Yen", code: "JPY" },
+  { currency: "Swiss Franc", code: "CHF"},
+];
