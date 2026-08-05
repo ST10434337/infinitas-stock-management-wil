@@ -15,21 +15,23 @@ import BottomNavigation from "../components/BottomNavigation";
 import { getLatestExchangeRate,getDatedExchangeRate } from "../src/exchange/exchangeApi";
 
 const getInfo = async (from) => {
+  // Cusrrent Days Rates
   const response = await getLatestExchangeRate(from.toLowerCase());
   const rate = response.data[from.toLowerCase()].zar ?? 0;
   const date = response.data.date;
 
-  // Previous Days Rates
+  // Previous Days Date
   const temp = new Date(date);
   temp.setDate(temp.getDate() - 1);
   const prevDate = temp.toISOString().split("T")[0];
 
-
+  // Previous Days Rates
   const oldRateRespose = await getDatedExchangeRate(prevDate,from.toLowerCase());
   const oldRate = oldRateRespose.data[from.toLowerCase()].zar ?? 0;
 
-  let color = "#e68506";
-  let trend = "Error";
+  // Trend and Color 
+  let color;
+  let trend;
   
   switch (true){
     case rate > oldRate:
@@ -54,54 +56,39 @@ const getInfo = async (from) => {
 
 export default function ExchangeRatesScreen({ navigation }) {
 
+  const currencies = [
+  { currency: "US Dollar", code: "USD" },
+  { currency: "Euro", code: "EUR" },
+  { currency: "Great British Pound", code: "GBP" },
+  { currency: "Japanese Yen", code: "JPY" },
+];
+
 const [exchangeRates, setExchangeRates] = useState([]);
 
   useEffect(() => {
-    async function loadRates() {
-      const rates = [
-        {
-          id: 1,
-          currency: "US Dollar",
-          code: "USD",
-          date: (await getInfo("usd")).date,
-          rate: (await getInfo("usd")).rate,
-          trend: (await getInfo("usd")).trend,
-          color: (await getInfo("usd")).color,
-        },
-        {
-          id: 2,
-          currency: "Euro",
-          code: "EUR",
-          date: (await getInfo("eur")).date,
-          rate: (await getInfo("eur")).rate,
-          trend: (await getInfo("eur")).trend,
-          color: (await getInfo("eur")).color,
-        },
-        {
-          id: 3,
-          currency: "British Pound",
-          code: "GBP",
-          date: (await getInfo("gbp")).date,
-          rate: (await getInfo("gbp")).rate,
-          trend: (await getInfo("gbp")).trend,
-          color: (await getInfo("gbp")).color,
-        },
-        {
-          id: 4,
-          currency: "Japanese Yen",
-          code: "JPY",
-          date: (await getInfo("jpy")).date,
-          rate: (await getInfo("jpy")).rate,
-          trend: (await getInfo("jpy")).trend,
-          color: (await getInfo("jpy")).color,
-        }
-        ];
+    async function loadRates(){
+      const rates = await Promise.all(
+        currencies.map(async (item, index) =>{
+          const info = await getInfo(item.code);
+
+          return {
+            id: index + 1,
+            currency: item.currency,
+            code: index.code,
+            date: info.date,
+            rate: info.rate,
+            trend: info.trend,
+            color: info.color
+          };
+        })
+      );
 
       setExchangeRates(rates);
     }
 
     loadRates();
-  }, []);
+  },[]);
+
 
 
   return (
@@ -208,7 +195,7 @@ const [exchangeRates, setExchangeRates] = useState([]);
             </Text>
 
             <Text style={styles.rate}>
-              R {item.rate}
+              R {(item.rate).toFixed(4)}
             </Text>
             <Text style={styles.label}>
               updated: {item.date}
