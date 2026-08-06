@@ -1,4 +1,4 @@
-import { ConnectorConfig, DataConnect, QueryRef, QueryPromise, ExecuteQueryOptions, DataConnectSettings } from 'firebase/data-connect';
+import { ConnectorConfig, DataConnect, QueryRef, QueryPromise, ExecuteQueryOptions, MutationRef, MutationPromise, DataConnectSettings } from 'firebase/data-connect';
 
 export const connectorConfig: ConnectorConfig;
 export const dataConnectSettings: DataConnectSettings;
@@ -71,6 +71,18 @@ export interface BarcodeScan_Key {
 export interface ExchangeRate_Key {
   id: UUIDString;
   __typename?: 'ExchangeRate_Key';
+}
+
+export interface GetCurrentUserData {
+  users: ({
+    id: string;
+    firstName: string;
+    lastName: string;
+    username?: string | null;
+    email: string;
+    role: UserRole;
+    active: boolean;
+  } & User_Key)[];
 }
 
 export interface GetProductByGtinData {
@@ -320,6 +332,15 @@ export interface Supplier_Key {
   __typename?: 'Supplier_Key';
 }
 
+export interface UpdateUserStatusData {
+  user_update?: User_Key | null;
+}
+
+export interface UpdateUserStatusVariables {
+  id: string;
+  active: boolean;
+}
+
 export interface User_Key {
   id: string;
   __typename?: 'User_Key';
@@ -397,6 +418,18 @@ export const searchProductTraceabilityRef: SearchProductTraceabilityRef;
 export function searchProductTraceability(options?: ExecuteQueryOptions): QueryPromise<SearchProductTraceabilityData, undefined>;
 export function searchProductTraceability(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<SearchProductTraceabilityData, undefined>;
 
+interface GetCurrentUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetCurrentUserData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<GetCurrentUserData, undefined>;
+  operationName: string;
+}
+export const getCurrentUserRef: GetCurrentUserRef;
+
+export function getCurrentUser(options?: ExecuteQueryOptions): QueryPromise<GetCurrentUserData, undefined>;
+export function getCurrentUser(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetCurrentUserData, undefined>;
+
 interface ListUsersRef {
   /* Allow users to create refs without passing in DataConnect */
   (): QueryRef<ListUsersData, undefined>;
@@ -408,6 +441,18 @@ export const listUsersRef: ListUsersRef;
 
 export function listUsers(options?: ExecuteQueryOptions): QueryPromise<ListUsersData, undefined>;
 export function listUsers(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListUsersData, undefined>;
+
+interface UpdateUserStatusRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateUserStatusVariables): MutationRef<UpdateUserStatusData, UpdateUserStatusVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateUserStatusVariables): MutationRef<UpdateUserStatusData, UpdateUserStatusVariables>;
+  operationName: string;
+}
+export const updateUserStatusRef: UpdateUserStatusRef;
+
+export function updateUserStatus(vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
+export function updateUserStatus(dc: DataConnect, vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
 
 interface GetProductByGtinRef {
   /* Allow users to create refs without passing in DataConnect */

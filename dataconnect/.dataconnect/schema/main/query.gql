@@ -1,0 +1,946 @@
+extend type Query {
+  """
+  ✨ Look up a single `AuditLog` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  auditLog(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: AuditLog_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: AuditLog_FirstRow
+  ): AuditLog @fdc_generated(from: "AuditLog", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `BarcodeScan` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  barcodeScan(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: BarcodeScan_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: BarcodeScan_FirstRow
+  ): BarcodeScan @fdc_generated(from: "BarcodeScan", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `ExchangeRate` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  exchangeRate(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: ExchangeRate_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: ExchangeRate_FirstRow
+  ): ExchangeRate @fdc_generated(from: "ExchangeRate", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Hospital` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  hospital(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Hospital_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Hospital_FirstRow
+  ): Hospital @fdc_generated(from: "Hospital", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Inventory` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  inventory(
+    """
+    The key used to identify the object.
+    """
+    key: Inventory_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Inventory_FirstRow
+  ): Inventory @fdc_generated(from: "Inventory", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `InventoryLocation` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  inventoryLocation(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: InventoryLocation_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: InventoryLocation_FirstRow
+  ): InventoryLocation @fdc_generated(from: "InventoryLocation", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Invoice` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  invoice(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Invoice_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Invoice_FirstRow
+  ): Invoice @fdc_generated(from: "Invoice", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Manufacturer` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  manufacturer(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Manufacturer_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Manufacturer_FirstRow
+  ): Manufacturer @fdc_generated(from: "Manufacturer", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Order` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  order(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Order_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Order_FirstRow
+  ): Order @fdc_generated(from: "Order", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `OrderItem` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  orderItem(
+    """
+    The key used to identify the object.
+    """
+    key: OrderItem_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: OrderItem_FirstRow
+  ): OrderItem @fdc_generated(from: "OrderItem", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Product` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  product(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Product_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Product_FirstRow
+  ): Product @fdc_generated(from: "Product", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `ProductBatch` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  productBatch(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: ProductBatch_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: ProductBatch_FirstRow
+  ): ProductBatch @fdc_generated(from: "ProductBatch", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Quote` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  quote(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Quote_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Quote_FirstRow
+  ): Quote @fdc_generated(from: "Quote", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `QuoteItem` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  quoteItem(
+    """
+    The key used to identify the object.
+    """
+    key: QuoteItem_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: QuoteItem_FirstRow
+  ): QuoteItem @fdc_generated(from: "QuoteItem", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Shipment` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  shipment(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Shipment_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Shipment_FirstRow
+  ): Shipment @fdc_generated(from: "Shipment", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `StockMovement` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  stockMovement(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: StockMovement_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: StockMovement_FirstRow
+  ): StockMovement @fdc_generated(from: "StockMovement", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Supplier` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  supplier(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Supplier_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Supplier_FirstRow
+  ): Supplier @fdc_generated(from: "Supplier", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `User` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  user(
+    """
+    The unique ID of the object.
+    """
+    id: String
+
+    """
+    ✨ `_expr` server value variant of `id` (The unique ID of the object.)
+    """
+    id_expr: String_Expr
+
+    """
+    The key used to identify the object.
+    """
+    key: User_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: User_FirstRow
+  ): User @fdc_generated(from: "User", purpose: QUERY_SINGLE)
+  """
+  ✨ List `AuditLog` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  auditLogs(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: AuditLog_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [AuditLog_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: AuditLog_Having
+  ): [AuditLog!]! @fdc_generated(from: "AuditLog", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `BarcodeScan` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  barcodeScans(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [BarcodeScan_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: BarcodeScan_Having
+  ): [BarcodeScan!]! @fdc_generated(from: "BarcodeScan", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `ExchangeRate` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  exchangeRates(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: ExchangeRate_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [ExchangeRate_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: ExchangeRate_Having
+  ): [ExchangeRate!]! @fdc_generated(from: "ExchangeRate", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Hospital` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  hospitals(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Hospital_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Hospital_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Hospital_Having
+  ): [Hospital!]! @fdc_generated(from: "Hospital", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Inventory` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  inventories(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Inventory_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Inventory_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Inventory_Having
+  ): [Inventory!]! @fdc_generated(from: "Inventory", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `InventoryLocation` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  inventoryLocations(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: InventoryLocation_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [InventoryLocation_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: InventoryLocation_Having
+  ): [InventoryLocation!]! @fdc_generated(from: "InventoryLocation", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Invoice` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  invoices(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Invoice_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Invoice_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Invoice_Having
+  ): [Invoice!]! @fdc_generated(from: "Invoice", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Manufacturer` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  manufacturers(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Manufacturer_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Manufacturer_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Manufacturer_Having
+  ): [Manufacturer!]! @fdc_generated(from: "Manufacturer", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Order` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  orders(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Order_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Order_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Order_Having
+  ): [Order!]! @fdc_generated(from: "Order", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `OrderItem` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  orderItems(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: OrderItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [OrderItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: OrderItem_Having
+  ): [OrderItem!]! @fdc_generated(from: "OrderItem", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Product` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  products(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Product_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Product_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Product_Having
+  ): [Product!]! @fdc_generated(from: "Product", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `ProductBatch` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  productBatches(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: ProductBatch_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [ProductBatch_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: ProductBatch_Having
+  ): [ProductBatch!]! @fdc_generated(from: "ProductBatch", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Quote` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  quotes(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Quote_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Quote_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Quote_Having
+  ): [Quote!]! @fdc_generated(from: "Quote", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `QuoteItem` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  quoteItems(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: QuoteItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [QuoteItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: QuoteItem_Having
+  ): [QuoteItem!]! @fdc_generated(from: "QuoteItem", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Shipment` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  shipments(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Shipment_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Shipment_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Shipment_Having
+  ): [Shipment!]! @fdc_generated(from: "Shipment", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `StockMovement` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  stockMovements(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: StockMovement_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [StockMovement_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: StockMovement_Having
+  ): [StockMovement!]! @fdc_generated(from: "StockMovement", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Supplier` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  suppliers(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Supplier_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Supplier_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Supplier_Having
+  ): [Supplier!]! @fdc_generated(from: "Supplier", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `User` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  users(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: User_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [User_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: User_Having
+  ): [User!]! @fdc_generated(from: "User", purpose: QUERY_MULTIPLE)
+}

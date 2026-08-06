@@ -1,0 +1,1998 @@
+extend type Mutation {
+  """
+  ✨ Insert a single `AuditLog` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  auditLog_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: AuditLog_Data!
+  ): AuditLog_KeyOutput! @fdc_generated(from: "AuditLog", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `BarcodeScan` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  barcodeScan_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: BarcodeScan_Data!
+  ): BarcodeScan_KeyOutput! @fdc_generated(from: "BarcodeScan", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `ExchangeRate` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  exchangeRate_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: ExchangeRate_Data!
+  ): ExchangeRate_KeyOutput! @fdc_generated(from: "ExchangeRate", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Hospital` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  hospital_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Hospital_Data!
+  ): Hospital_KeyOutput! @fdc_generated(from: "Hospital", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Inventory` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  inventory_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Inventory_Data!
+  ): Inventory_KeyOutput! @fdc_generated(from: "Inventory", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `InventoryLocation` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  inventoryLocation_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: InventoryLocation_Data!
+  ): InventoryLocation_KeyOutput! @fdc_generated(from: "InventoryLocation", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Invoice` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  invoice_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Invoice_Data!
+  ): Invoice_KeyOutput! @fdc_generated(from: "Invoice", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Manufacturer` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  manufacturer_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Manufacturer_Data!
+  ): Manufacturer_KeyOutput! @fdc_generated(from: "Manufacturer", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Order` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  order_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Order_Data!
+  ): Order_KeyOutput! @fdc_generated(from: "Order", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `OrderItem` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  orderItem_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: OrderItem_Data!
+  ): OrderItem_KeyOutput! @fdc_generated(from: "OrderItem", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Product` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  product_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Product_Data!
+  ): Product_KeyOutput! @fdc_generated(from: "Product", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `ProductBatch` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  productBatch_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: ProductBatch_Data!
+  ): ProductBatch_KeyOutput! @fdc_generated(from: "ProductBatch", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Quote` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  quote_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Quote_Data!
+  ): Quote_KeyOutput! @fdc_generated(from: "Quote", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `QuoteItem` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  quoteItem_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: QuoteItem_Data!
+  ): QuoteItem_KeyOutput! @fdc_generated(from: "QuoteItem", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Shipment` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  shipment_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Shipment_Data!
+  ): Shipment_KeyOutput! @fdc_generated(from: "Shipment", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `StockMovement` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  stockMovement_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: StockMovement_Data!
+  ): StockMovement_KeyOutput! @fdc_generated(from: "StockMovement", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Supplier` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  supplier_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Supplier_Data!
+  ): Supplier_KeyOutput! @fdc_generated(from: "Supplier", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `User` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  user_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: User_Data!
+  ): User_KeyOutput! @fdc_generated(from: "User", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert `AuditLog` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  auditLog_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [AuditLog_Data!]!
+  ): [AuditLog_KeyOutput!]! @fdc_generated(from: "AuditLog", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `BarcodeScan` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  barcodeScan_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [BarcodeScan_Data!]!
+  ): [BarcodeScan_KeyOutput!]! @fdc_generated(from: "BarcodeScan", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `ExchangeRate` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  exchangeRate_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [ExchangeRate_Data!]!
+  ): [ExchangeRate_KeyOutput!]! @fdc_generated(from: "ExchangeRate", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Hospital` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  hospital_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Hospital_Data!]!
+  ): [Hospital_KeyOutput!]! @fdc_generated(from: "Hospital", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Inventory` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  inventory_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Inventory_Data!]!
+  ): [Inventory_KeyOutput!]! @fdc_generated(from: "Inventory", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `InventoryLocation` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  inventoryLocation_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [InventoryLocation_Data!]!
+  ): [InventoryLocation_KeyOutput!]! @fdc_generated(from: "InventoryLocation", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Invoice` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  invoice_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Invoice_Data!]!
+  ): [Invoice_KeyOutput!]! @fdc_generated(from: "Invoice", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Manufacturer` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  manufacturer_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Manufacturer_Data!]!
+  ): [Manufacturer_KeyOutput!]! @fdc_generated(from: "Manufacturer", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Order` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  order_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Order_Data!]!
+  ): [Order_KeyOutput!]! @fdc_generated(from: "Order", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `OrderItem` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  orderItem_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [OrderItem_Data!]!
+  ): [OrderItem_KeyOutput!]! @fdc_generated(from: "OrderItem", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Product` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  product_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Product_Data!]!
+  ): [Product_KeyOutput!]! @fdc_generated(from: "Product", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `ProductBatch` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  productBatch_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [ProductBatch_Data!]!
+  ): [ProductBatch_KeyOutput!]! @fdc_generated(from: "ProductBatch", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Quote` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  quote_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Quote_Data!]!
+  ): [Quote_KeyOutput!]! @fdc_generated(from: "Quote", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `QuoteItem` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  quoteItem_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [QuoteItem_Data!]!
+  ): [QuoteItem_KeyOutput!]! @fdc_generated(from: "QuoteItem", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Shipment` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  shipment_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Shipment_Data!]!
+  ): [Shipment_KeyOutput!]! @fdc_generated(from: "Shipment", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `StockMovement` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  stockMovement_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [StockMovement_Data!]!
+  ): [StockMovement_KeyOutput!]! @fdc_generated(from: "StockMovement", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Supplier` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  supplier_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Supplier_Data!]!
+  ): [Supplier_KeyOutput!]! @fdc_generated(from: "Supplier", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `User` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  user_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [User_Data!]!
+  ): [User_KeyOutput!]! @fdc_generated(from: "User", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert or update a single `AuditLog` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `AuditLog`.
+  """
+  auditLog_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: AuditLog_Data!
+  ): AuditLog_KeyOutput! @fdc_generated(from: "AuditLog", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `BarcodeScan` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `BarcodeScan`.
+  """
+  barcodeScan_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: BarcodeScan_Data!
+  ): BarcodeScan_KeyOutput! @fdc_generated(from: "BarcodeScan", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `ExchangeRate` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `ExchangeRate`.
+  """
+  exchangeRate_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: ExchangeRate_Data!
+  ): ExchangeRate_KeyOutput! @fdc_generated(from: "ExchangeRate", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Hospital` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Hospital`.
+  """
+  hospital_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Hospital_Data!
+  ): Hospital_KeyOutput! @fdc_generated(from: "Hospital", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Inventory` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Inventory`.
+  """
+  inventory_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Inventory_Data!
+  ): Inventory_KeyOutput! @fdc_generated(from: "Inventory", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `InventoryLocation` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `InventoryLocation`.
+  """
+  inventoryLocation_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: InventoryLocation_Data!
+  ): InventoryLocation_KeyOutput! @fdc_generated(from: "InventoryLocation", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Invoice` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Invoice`.
+  """
+  invoice_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Invoice_Data!
+  ): Invoice_KeyOutput! @fdc_generated(from: "Invoice", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Manufacturer` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Manufacturer`.
+  """
+  manufacturer_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Manufacturer_Data!
+  ): Manufacturer_KeyOutput! @fdc_generated(from: "Manufacturer", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Order` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Order`.
+  """
+  order_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Order_Data!
+  ): Order_KeyOutput! @fdc_generated(from: "Order", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `OrderItem` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `OrderItem`.
+  """
+  orderItem_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: OrderItem_Data!
+  ): OrderItem_KeyOutput! @fdc_generated(from: "OrderItem", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Product` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Product`.
+  """
+  product_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Product_Data!
+  ): Product_KeyOutput! @fdc_generated(from: "Product", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `ProductBatch` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `ProductBatch`.
+  """
+  productBatch_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: ProductBatch_Data!
+  ): ProductBatch_KeyOutput! @fdc_generated(from: "ProductBatch", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Quote` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Quote`.
+  """
+  quote_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Quote_Data!
+  ): Quote_KeyOutput! @fdc_generated(from: "Quote", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `QuoteItem` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `QuoteItem`.
+  """
+  quoteItem_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: QuoteItem_Data!
+  ): QuoteItem_KeyOutput! @fdc_generated(from: "QuoteItem", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Shipment` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Shipment`.
+  """
+  shipment_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Shipment_Data!
+  ): Shipment_KeyOutput! @fdc_generated(from: "Shipment", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `StockMovement` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `StockMovement`.
+  """
+  stockMovement_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: StockMovement_Data!
+  ): StockMovement_KeyOutput! @fdc_generated(from: "StockMovement", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Supplier` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Supplier`.
+  """
+  supplier_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Supplier_Data!
+  ): Supplier_KeyOutput! @fdc_generated(from: "Supplier", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `User` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `User`.
+  """
+  user_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: User_Data!
+  ): User_KeyOutput! @fdc_generated(from: "User", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update `AuditLog` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `AuditLog`.
+  """
+  auditLog_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [AuditLog_Data!]!
+  ): [AuditLog_KeyOutput!]! @fdc_generated(from: "AuditLog", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `BarcodeScan` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `BarcodeScan`.
+  """
+  barcodeScan_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [BarcodeScan_Data!]!
+  ): [BarcodeScan_KeyOutput!]! @fdc_generated(from: "BarcodeScan", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `ExchangeRate` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `ExchangeRate`.
+  """
+  exchangeRate_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [ExchangeRate_Data!]!
+  ): [ExchangeRate_KeyOutput!]! @fdc_generated(from: "ExchangeRate", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Hospital` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Hospital`.
+  """
+  hospital_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Hospital_Data!]!
+  ): [Hospital_KeyOutput!]! @fdc_generated(from: "Hospital", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Inventory` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Inventory`.
+  """
+  inventory_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Inventory_Data!]!
+  ): [Inventory_KeyOutput!]! @fdc_generated(from: "Inventory", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `InventoryLocation` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `InventoryLocation`.
+  """
+  inventoryLocation_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [InventoryLocation_Data!]!
+  ): [InventoryLocation_KeyOutput!]! @fdc_generated(from: "InventoryLocation", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Invoice` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Invoice`.
+  """
+  invoice_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Invoice_Data!]!
+  ): [Invoice_KeyOutput!]! @fdc_generated(from: "Invoice", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Manufacturer` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Manufacturer`.
+  """
+  manufacturer_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Manufacturer_Data!]!
+  ): [Manufacturer_KeyOutput!]! @fdc_generated(from: "Manufacturer", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Order` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Order`.
+  """
+  order_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Order_Data!]!
+  ): [Order_KeyOutput!]! @fdc_generated(from: "Order", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `OrderItem` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `OrderItem`.
+  """
+  orderItem_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [OrderItem_Data!]!
+  ): [OrderItem_KeyOutput!]! @fdc_generated(from: "OrderItem", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Product` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Product`.
+  """
+  product_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Product_Data!]!
+  ): [Product_KeyOutput!]! @fdc_generated(from: "Product", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `ProductBatch` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `ProductBatch`.
+  """
+  productBatch_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [ProductBatch_Data!]!
+  ): [ProductBatch_KeyOutput!]! @fdc_generated(from: "ProductBatch", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Quote` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Quote`.
+  """
+  quote_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Quote_Data!]!
+  ): [Quote_KeyOutput!]! @fdc_generated(from: "Quote", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `QuoteItem` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `QuoteItem`.
+  """
+  quoteItem_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [QuoteItem_Data!]!
+  ): [QuoteItem_KeyOutput!]! @fdc_generated(from: "QuoteItem", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Shipment` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Shipment`.
+  """
+  shipment_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Shipment_Data!]!
+  ): [Shipment_KeyOutput!]! @fdc_generated(from: "Shipment", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `StockMovement` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `StockMovement`.
+  """
+  stockMovement_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [StockMovement_Data!]!
+  ): [StockMovement_KeyOutput!]! @fdc_generated(from: "StockMovement", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Supplier` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Supplier`.
+  """
+  supplier_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Supplier_Data!]!
+  ): [Supplier_KeyOutput!]! @fdc_generated(from: "Supplier", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `User` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `User`.
+  """
+  user_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [User_Data!]!
+  ): [User_KeyOutput!]! @fdc_generated(from: "User", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Update a single `AuditLog` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `AuditLog` or `null` if not found.
+  """
+  auditLog_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: AuditLog_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: AuditLog_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: AuditLog_Data!
+  ): AuditLog_KeyOutput @fdc_generated(from: "AuditLog", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `BarcodeScan` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `BarcodeScan` or `null` if not found.
+  """
+  barcodeScan_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: BarcodeScan_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: BarcodeScan_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: BarcodeScan_Data!
+  ): BarcodeScan_KeyOutput @fdc_generated(from: "BarcodeScan", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `ExchangeRate` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `ExchangeRate` or `null` if not found.
+  """
+  exchangeRate_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: ExchangeRate_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: ExchangeRate_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: ExchangeRate_Data!
+  ): ExchangeRate_KeyOutput @fdc_generated(from: "ExchangeRate", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Hospital` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Hospital` or `null` if not found.
+  """
+  hospital_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Hospital_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Hospital_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Hospital_Data!
+  ): Hospital_KeyOutput @fdc_generated(from: "Hospital", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Inventory` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Inventory` or `null` if not found.
+  """
+  inventory_update(
+    """
+    The key used to identify the object.
+    """
+    key: Inventory_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Inventory_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Inventory_Data!
+  ): Inventory_KeyOutput @fdc_generated(from: "Inventory", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `InventoryLocation` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `InventoryLocation` or `null` if not found.
+  """
+  inventoryLocation_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: InventoryLocation_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: InventoryLocation_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: InventoryLocation_Data!
+  ): InventoryLocation_KeyOutput @fdc_generated(from: "InventoryLocation", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Invoice` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Invoice` or `null` if not found.
+  """
+  invoice_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Invoice_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Invoice_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Invoice_Data!
+  ): Invoice_KeyOutput @fdc_generated(from: "Invoice", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Manufacturer` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Manufacturer` or `null` if not found.
+  """
+  manufacturer_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Manufacturer_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Manufacturer_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Manufacturer_Data!
+  ): Manufacturer_KeyOutput @fdc_generated(from: "Manufacturer", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Order` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Order` or `null` if not found.
+  """
+  order_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Order_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Order_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Order_Data!
+  ): Order_KeyOutput @fdc_generated(from: "Order", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `OrderItem` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `OrderItem` or `null` if not found.
+  """
+  orderItem_update(
+    """
+    The key used to identify the object.
+    """
+    key: OrderItem_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: OrderItem_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: OrderItem_Data!
+  ): OrderItem_KeyOutput @fdc_generated(from: "OrderItem", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Product` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Product` or `null` if not found.
+  """
+  product_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Product_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Product_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Product_Data!
+  ): Product_KeyOutput @fdc_generated(from: "Product", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `ProductBatch` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `ProductBatch` or `null` if not found.
+  """
+  productBatch_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: ProductBatch_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: ProductBatch_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: ProductBatch_Data!
+  ): ProductBatch_KeyOutput @fdc_generated(from: "ProductBatch", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Quote` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Quote` or `null` if not found.
+  """
+  quote_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Quote_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Quote_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Quote_Data!
+  ): Quote_KeyOutput @fdc_generated(from: "Quote", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `QuoteItem` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `QuoteItem` or `null` if not found.
+  """
+  quoteItem_update(
+    """
+    The key used to identify the object.
+    """
+    key: QuoteItem_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: QuoteItem_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: QuoteItem_Data!
+  ): QuoteItem_KeyOutput @fdc_generated(from: "QuoteItem", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Shipment` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Shipment` or `null` if not found.
+  """
+  shipment_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Shipment_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Shipment_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Shipment_Data!
+  ): Shipment_KeyOutput @fdc_generated(from: "Shipment", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `StockMovement` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `StockMovement` or `null` if not found.
+  """
+  stockMovement_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: StockMovement_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: StockMovement_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: StockMovement_Data!
+  ): StockMovement_KeyOutput @fdc_generated(from: "StockMovement", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Supplier` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Supplier` or `null` if not found.
+  """
+  supplier_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Supplier_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Supplier_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Supplier_Data!
+  ): Supplier_KeyOutput @fdc_generated(from: "Supplier", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `User` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `User` or `null` if not found.
+  """
+  user_update(
+    """
+    The unique ID of the object.
+    """
+    id: String
+
+    """
+    ✨ `_expr` server value variant of `id` (The unique ID of the object.)
+    """
+    id_expr: String_Expr
+
+    """
+    The key used to identify the object.
+    """
+    key: User_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: User_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: User_Data!
+  ): User_KeyOutput @fdc_generated(from: "User", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update `AuditLog` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  auditLog_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: AuditLog_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: AuditLog_Data!
+  ): Int! @fdc_generated(from: "AuditLog", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `BarcodeScan` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  barcodeScan_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: BarcodeScan_Data!
+  ): Int! @fdc_generated(from: "BarcodeScan", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `ExchangeRate` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  exchangeRate_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: ExchangeRate_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: ExchangeRate_Data!
+  ): Int! @fdc_generated(from: "ExchangeRate", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Hospital` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  hospital_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Hospital_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Hospital_Data!
+  ): Int! @fdc_generated(from: "Hospital", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Inventory` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  inventory_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Inventory_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Inventory_Data!
+  ): Int! @fdc_generated(from: "Inventory", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `InventoryLocation` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  inventoryLocation_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: InventoryLocation_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: InventoryLocation_Data!
+  ): Int! @fdc_generated(from: "InventoryLocation", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Invoice` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  invoice_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Invoice_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Invoice_Data!
+  ): Int! @fdc_generated(from: "Invoice", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Manufacturer` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  manufacturer_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Manufacturer_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Manufacturer_Data!
+  ): Int! @fdc_generated(from: "Manufacturer", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Order` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  order_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Order_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Order_Data!
+  ): Int! @fdc_generated(from: "Order", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `OrderItem` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  orderItem_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: OrderItem_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: OrderItem_Data!
+  ): Int! @fdc_generated(from: "OrderItem", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Product` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  product_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Product_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Product_Data!
+  ): Int! @fdc_generated(from: "Product", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `ProductBatch` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  productBatch_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: ProductBatch_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: ProductBatch_Data!
+  ): Int! @fdc_generated(from: "ProductBatch", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Quote` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  quote_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Quote_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Quote_Data!
+  ): Int! @fdc_generated(from: "Quote", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `QuoteItem` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  quoteItem_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: QuoteItem_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: QuoteItem_Data!
+  ): Int! @fdc_generated(from: "QuoteItem", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Shipment` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  shipment_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Shipment_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Shipment_Data!
+  ): Int! @fdc_generated(from: "Shipment", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `StockMovement` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  stockMovement_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: StockMovement_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: StockMovement_Data!
+  ): Int! @fdc_generated(from: "StockMovement", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Supplier` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  supplier_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Supplier_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Supplier_Data!
+  ): Int! @fdc_generated(from: "Supplier", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `User` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  user_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: User_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: User_Data!
+  ): Int! @fdc_generated(from: "User", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Delete a single `AuditLog` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  auditLog_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: AuditLog_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: AuditLog_FirstRow
+  ): AuditLog_KeyOutput @fdc_generated(from: "AuditLog", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `BarcodeScan` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  barcodeScan_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: BarcodeScan_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: BarcodeScan_FirstRow
+  ): BarcodeScan_KeyOutput @fdc_generated(from: "BarcodeScan", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `ExchangeRate` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  exchangeRate_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: ExchangeRate_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: ExchangeRate_FirstRow
+  ): ExchangeRate_KeyOutput @fdc_generated(from: "ExchangeRate", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Hospital` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  hospital_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Hospital_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Hospital_FirstRow
+  ): Hospital_KeyOutput @fdc_generated(from: "Hospital", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Inventory` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  inventory_delete(
+    """
+    The key used to identify the object.
+    """
+    key: Inventory_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Inventory_FirstRow
+  ): Inventory_KeyOutput @fdc_generated(from: "Inventory", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `InventoryLocation` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  inventoryLocation_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: InventoryLocation_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: InventoryLocation_FirstRow
+  ): InventoryLocation_KeyOutput @fdc_generated(from: "InventoryLocation", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Invoice` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  invoice_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Invoice_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Invoice_FirstRow
+  ): Invoice_KeyOutput @fdc_generated(from: "Invoice", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Manufacturer` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  manufacturer_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Manufacturer_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Manufacturer_FirstRow
+  ): Manufacturer_KeyOutput @fdc_generated(from: "Manufacturer", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Order` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  order_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Order_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Order_FirstRow
+  ): Order_KeyOutput @fdc_generated(from: "Order", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `OrderItem` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  orderItem_delete(
+    """
+    The key used to identify the object.
+    """
+    key: OrderItem_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: OrderItem_FirstRow
+  ): OrderItem_KeyOutput @fdc_generated(from: "OrderItem", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Product` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  product_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Product_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Product_FirstRow
+  ): Product_KeyOutput @fdc_generated(from: "Product", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `ProductBatch` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  productBatch_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: ProductBatch_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: ProductBatch_FirstRow
+  ): ProductBatch_KeyOutput @fdc_generated(from: "ProductBatch", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Quote` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  quote_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Quote_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Quote_FirstRow
+  ): Quote_KeyOutput @fdc_generated(from: "Quote", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `QuoteItem` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  quoteItem_delete(
+    """
+    The key used to identify the object.
+    """
+    key: QuoteItem_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: QuoteItem_FirstRow
+  ): QuoteItem_KeyOutput @fdc_generated(from: "QuoteItem", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Shipment` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  shipment_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Shipment_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Shipment_FirstRow
+  ): Shipment_KeyOutput @fdc_generated(from: "Shipment", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `StockMovement` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  stockMovement_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: StockMovement_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: StockMovement_FirstRow
+  ): StockMovement_KeyOutput @fdc_generated(from: "StockMovement", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Supplier` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  supplier_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Supplier_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Supplier_FirstRow
+  ): Supplier_KeyOutput @fdc_generated(from: "Supplier", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `User` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  user_delete(
+    """
+    The unique ID of the object.
+    """
+    id: String
+
+    """
+    ✨ `_expr` server value variant of `id` (The unique ID of the object.)
+    """
+    id_expr: String_Expr
+
+    """
+    The key used to identify the object.
+    """
+    key: User_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: User_FirstRow
+  ): User_KeyOutput @fdc_generated(from: "User", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete `AuditLog` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  auditLog_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: AuditLog_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `BarcodeScan` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  barcodeScan_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `ExchangeRate` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  exchangeRate_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: ExchangeRate_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "ExchangeRate", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Hospital` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  hospital_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Hospital_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Hospital", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Inventory` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  inventory_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Inventory_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Inventory", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `InventoryLocation` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  inventoryLocation_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: InventoryLocation_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "InventoryLocation", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Invoice` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  invoice_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Invoice_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Manufacturer` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  manufacturer_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Manufacturer_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Order` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  order_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Order_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Order", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `OrderItem` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  orderItem_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: OrderItem_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "OrderItem", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Product` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  product_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Product_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Product", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `ProductBatch` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  productBatch_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: ProductBatch_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Quote` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  quote_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Quote_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Quote", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `QuoteItem` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  quoteItem_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: QuoteItem_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "QuoteItem", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Shipment` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  shipment_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Shipment_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `StockMovement` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  stockMovement_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: StockMovement_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Supplier` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  supplier_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Supplier_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `User` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  user_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: User_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "User", purpose: DELETE_MULTIPLE)
+}
