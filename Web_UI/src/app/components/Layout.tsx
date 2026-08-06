@@ -20,6 +20,8 @@ import {
   Plus,
 } from "lucide-react";
 import { useState } from "react";
+import { signOut } from "firebase/auth";
+import { auth } from "../../firebase/firebase";
 
 const navSections = [
   {
@@ -65,8 +67,13 @@ export default function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+  try {
+    await signOut(auth);
     navigate("/login");
+  } catch (error) {
+    console.error(error);
+  }
   };
 
   const isActive = (path: string) =>

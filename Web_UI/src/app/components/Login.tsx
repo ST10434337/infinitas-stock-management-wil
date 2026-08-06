@@ -1,37 +1,58 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Eye, EyeOff, Shield, Activity } from "lucide-react";
-
-const DEMO_USERS = [
-  { role: "Administrator", email: "john.nkosi@infinitashealth.co.za", password: "admin123" },
-  { role: "Sales Representative", email: "sarah.johnson@infinitashealth.co.za", password: "sales123" },
-  { role: "Inventory Clerk", email: "emily.rodriguez@infinitashealth.co.za", password: "clerk123" },
-  { role: "Manager", email: "robert.thompson@infinitashealth.co.za", password: "manager123" },
-];
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../../firebase/firebase.ts"
 
 export default function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("john.nkosi@infinitashealth.co.za");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
     setError("");
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      navigate("/dashboard");
-    }, 800);
-  };
 
-  const fillDemo = (user: typeof DEMO_USERS[0]) => {
-    setEmail(user.email);
-    setPassword(user.password);
-    setError("");
+    try {
+
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      navigate("/dashboard");
+
+    } catch (error: any) {
+
+    console.error(error);
+
+      switch (error.code) {
+
+          case "auth/too-many-requests":
+              setError("Too many failed login attempts. Please try again later.");
+              break;
+
+          case "auth/network-request-failed":
+              setError("Unable to connect. Please check your internet connection.");
+              break;
+
+          default:
+              setError("Invalid email or password.");
+              break;
+      }
+
+    } finally {
+
+      setIsLoading(false);
+
+    }
   };
 
   return (
@@ -152,14 +173,6 @@ export default function Login() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="password" className="text-sm font-medium text-slate-700">
-                    Password
-                  </label>
-                  <a href="#" className="text-xs font-medium" style={{ color: "var(--ih-blue)" }}>
-                    Forgot password?
-                  </a>
-                </div>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -200,41 +213,39 @@ export default function Login() {
                 disabled={isLoading}
                 className="w-full py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-all disabled:opacity-70"
                 style={{ background: "var(--ih-blue)" }}
-                onMouseEnter={(e) => { if (!isLoading) (e.target as HTMLElement).style.background = "#1a56a4cc"; }}
-                onMouseLeave={(e) => { (e.target as HTMLElement).style.background = "var(--ih-blue)"; }}
+                onMouseEnter={(e) => {
+                  if (!isLoading) {
+                    (e.target as HTMLElement).style.background = "#1a56a4cc";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  (e.target as HTMLElement).style.background = "var(--ih-blue)";
+                }}
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">
                     <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
-                      <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="white"
+                        strokeWidth="4"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="white"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      />
                     </svg>
-                    Signing in…
+                    Signing in...
                   </span>
                 ) : (
                   "Sign In"
                 )}
               </button>
             </form>
-          </div>
-
-          {/* Demo Users */}
-          <div className="mt-4 bg-white rounded-xl border border-slate-200 p-4">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
-              Demo Accounts
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {DEMO_USERS.map((user) => (
-                <button
-                  key={user.role}
-                  onClick={() => fillDemo(user)}
-                  className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50 transition-colors"
-                >
-                  <p className="text-xs font-semibold text-slate-800 leading-tight">{user.role}</p>
-                  <p className="text-xs text-slate-400 truncate leading-tight mt-0.5">{user.email.split("@")[0]}</p>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </div>

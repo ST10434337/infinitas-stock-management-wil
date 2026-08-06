@@ -1,5 +1,10 @@
 import React, { useState } from "react";
 import {
+  DrawerContentScrollView,
+  DrawerItem,
+} from "@react-navigation/drawer";
+
+import {
   View,
   Text,
   Image,
@@ -7,12 +12,19 @@ import {
   StyleSheet,
 } from "react-native";
 
-import {
-  DrawerContentScrollView,
-  DrawerItem,
-} from "@react-navigation/drawer";
-
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { signOut } from "firebase/auth";
+import { auth } from "../src/firebase/firebase"; // adjust path if needed
+
+const handleLogout = async () => {
+  try {
+    await signOut(auth);
+    // App.tsx will detect the auth change and automatically
+    // switch back to the Login screen.
+  } catch (error) {
+    console.error(error);
+  }
+};
 
 const SECTIONS = [
   {
@@ -277,6 +289,7 @@ export default function CustomDrawer(props) {
               ))}
 
           </View>
+          
 
         ))}
 
@@ -298,7 +311,7 @@ export default function CustomDrawer(props) {
               color={color}
             />
           )}
-          onPress={() => console.log("Logout")}
+          onPress={handleLogout}
         />
 
         <Text style={styles.version}>

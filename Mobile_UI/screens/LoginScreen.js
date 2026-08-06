@@ -120,41 +120,6 @@ export default function LoginScreen({ navigation }) {
           </Text>
         </TouchableOpacity>
       </View>
-
-      {/* Demo Accounts */}
-
-      <View style={styles.demoCard}>
-
-        <Text style={styles.demoTitle}>
-          DEMO ACCOUNTS
-        </Text>
-
-        <View style={styles.demoGrid}>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Administrator</Text>
-            <Text style={styles.demoUser}>john.nkosi</Text>
-          </View>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Sales Representative</Text>
-            <Text style={styles.demoUser}>sarah.johnson</Text>
-          </View>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Inventory Clerk</Text>
-            <Text style={styles.demoUser}>emily.rodriguez</Text>
-          </View>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Manager</Text>
-            <Text style={styles.demoUser}>robert.thompson</Text>
-          </View>
-
-        </View>
-
-      </View>
-
     </SafeAreaView>
   );
 }
