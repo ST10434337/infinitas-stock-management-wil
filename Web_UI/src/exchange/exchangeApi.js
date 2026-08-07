@@ -17,9 +17,17 @@ export const getExchangeRate = async (from) => {
 
 export const getLatestExchangeRate = async (from) =>
 {
-    const url = `currency-api@latest/${apiVersion}/currencies/${from}.json`;
+    const date = new Date().toISOString().split('T')[0];
+    try{
+    const url = `currency-api@${date}/${apiVersion}/currencies/${from}.json`;
 
     return await api.get(url);
+    }catch(error){
+        date.setDate(date.getDate() -1);
+        const url = `currency-api@${date}/${apiVersion}/currencies/${from}.json`;
+
+        return await api.get(url);
+    }
 }
 
 export const getDatedExchangeRate = async (date,from) =>

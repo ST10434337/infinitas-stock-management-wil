@@ -200,6 +200,7 @@ export default function ExchangeRate() {
         })
       );
 
+console.log(data);
       setRates(data);
     }
 
