@@ -268,19 +268,31 @@ type Quote @table(key: ["id"]) {
 type Order @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
 
+  orderNumber: String! @unique
+
   hospital: Hospital!
 
   createdBy: User!
 
   quote: Quote
 
-  status: OrderStatus! @index
+  status: OrderStatus!
 
-  subtotal: Float! @col(dataType: "numeric")
+  contactPerson: String
 
-  tax: Float! @col(dataType: "numeric")
+  salesRep: String
 
-  total: Float! @col(dataType: "numeric")
+  warehouse: String
+
+  deliveryDate: Date
+
+  subtotal: Float!
+
+  tax: Float!
+
+  total: Float!
+
+  notes: String
 
   createdAt: Timestamp! @default(expr: "request.time")
 

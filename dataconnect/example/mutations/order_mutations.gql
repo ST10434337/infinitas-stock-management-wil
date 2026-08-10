@@ -2,6 +2,7 @@
 mutation CreateOrder(
   $hospitalId: UUID!
   $createdById: String!
+  $orderNumber: String!
   $subtotal: Float!
   $tax: Float!
   $total: Float!
@@ -9,6 +10,7 @@ mutation CreateOrder(
   order_insert(data: {
     hospitalId: $hospitalId
     createdById: $createdById
+    orderNumber: $orderNumber
     status: PENDING
     subtotal: $subtotal
     tax: $tax

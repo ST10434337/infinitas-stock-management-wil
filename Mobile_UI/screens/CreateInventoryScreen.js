@@ -12,7 +12,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Picker } from "@react-native-picker/picker";
 
-
 import {
     useCreateProduct,
     useCreateProductBatch,
@@ -20,23 +19,21 @@ import {
 } from "@dataconnect/generated/react";
 
 export default function CreateInventoryScreen({ navigation }) {
-    
+
     const [productName, setProductName] = useState("");
     const [nappiCode, setNappiCode] = useState("");
     const [sku, setSku] = useState("");
     const [quantity, setQuantity] = useState("");
     const [minimumStock, setMinimumStock] = useState("");
     const [unitPrice, setUnitPrice] = useState("");
-    const [expiryDate, setExpiryDate] = useState(""); 
+    const [expiryDate, setExpiryDate] = useState("");
     const [description, setDescription] = useState("");
 
-   
     const [category, setCategory] = useState("General");
-    const [manufacturerId, setManufacturerId] = useState("");
-    const [supplierId, setSupplierId] = useState("");
-    const [locationId, setLocationId] = useState("");
 
-    // Mutation Hooks (Destructured properly per your architecture guide)
+    // Changed to text inputs for manual ID pasting during testing
+   
+    // Mutation Hooks 
     const { mutateAsync: createProduct, isPending: isProductPending } = useCreateProduct();
     const { mutateAsync: createBatch, isPending: isBatchPending } = useCreateProductBatch();
     const { mutateAsync: createInventory, isPending: isInventoryPending } = useCreateInventory();
@@ -46,11 +43,10 @@ export default function CreateInventoryScreen({ navigation }) {
     const saveProduct = async () => {
         console.log("=== SAVE BUTTON PRESSED ===");
 
-       
         if (!productName || !quantity || !sku || !manufacturerId || !supplierId || !locationId) {
             Alert.alert(
                 "Missing Fields",
-                "Please ensure Product Name, SKU, Quantity, Manufacturer, Supplier, and Warehouse are all selected."
+                "Please ensure Product Name, SKU, Quantity, Manufacturer ID, Supplier ID, and Warehouse ID are all provided."
             );
             return;
         }
@@ -79,8 +75,8 @@ export default function CreateInventoryScreen({ navigation }) {
                     batchNumber: `BATCH-${Date.now()}`,
                     quantityReceived: parseInt(quantity, 10) || 0,
                     purchasePrice: parseFloat(unitPrice) || 0.0,
-                    status: "AVAILABLE", 
-                    expiryDate: expiryDate || null, 
+                    status: "AVAILABLE",
+                    expiryDate: expiryDate || null,
                 });
 
                 const insertedBatchId = batchRes?.data?.productBatch_insert?.id;
@@ -144,19 +140,14 @@ export default function CreateInventoryScreen({ navigation }) {
                         </Picker>
                     </View>
 
-                    <Text style={styles.label}>Manufacturer *</Text>
-                    <View style={styles.pickerContainer}>
-                        <Picker
-                            selectedValue={manufacturerId}
-                            onValueChange={(itemValue) => setManufacturerId(itemValue)}
-                            style={styles.picker}
-                            dropdownIconColor="#FFFFFF"
-                        >
-                            <Picker.Item label="Select Manufacturer" value="" color="#777" />
-                            {/* In the future, map your useListManufacturers data here: */}
-                            <Picker.Item label="Medtronic (Mock)" value="550e8400-e29b-41d4-a716-446655440000" />
-                        </Picker>
-                    </View>
+                    <Text style={styles.label}>Manufacturer ID *</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={manufacturerId}
+                        onChangeText={setManufacturerId}
+                        placeholder="Paste manufacturer UUID here"
+                        placeholderTextColor="#777"
+                    />
 
                     <Text style={styles.label}>NAPPI Code</Text>
                     <TextInput
@@ -180,31 +171,23 @@ export default function CreateInventoryScreen({ navigation }) {
                 <View style={styles.card}>
                     <Text style={styles.sectionTitle}>Supplier & Warehouse</Text>
 
-                    <Text style={styles.label}>Supplier *</Text>
-                    <View style={styles.pickerContainer}>
-                        <Picker
-                            selectedValue={supplierId}
-                            onValueChange={(itemValue) => setSupplierId(itemValue)}
-                            style={styles.picker}
-                            dropdownIconColor="#FFFFFF"
-                        >
-                            <Picker.Item label="Select Supplier" value="" color="#777" />
-                            <Picker.Item label="Global Med Supplies (Mock)" value="123e4567-e89b-12d3-a456-426614174000" />
-                        </Picker>
-                    </View>
+                    <Text style={styles.label}>Supplier ID *</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={supplierId}
+                        onChangeText={setSupplierId}
+                        placeholder="Paste supplier UUID here"
+                        placeholderTextColor="#777"
+                    />
 
-                    <Text style={styles.label}>Warehouse *</Text>
-                    <View style={styles.pickerContainer}>
-                        <Picker
-                            selectedValue={locationId}
-                            onValueChange={(itemValue) => setLocationId(itemValue)}
-                            style={styles.picker}
-                            dropdownIconColor="#FFFFFF"
-                        >
-                            <Picker.Item label="Select Warehouse" value="" color="#777" />
-                            <Picker.Item label="Johannesburg Main (Mock)" value="987e6543-e21b-12d3-a456-426614174000" />
-                        </Picker>
-                    </View>
+                    <Text style={styles.label}>Warehouse Location ID *</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={locationId}
+                        onChangeText={setLocationId}
+                        placeholder="455607ee53c8490b841a49220b914a48"
+                        placeholderTextColor="#777"
+                    />
                 </View>
 
                 <View style={styles.card}>
