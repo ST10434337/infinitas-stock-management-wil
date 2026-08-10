@@ -1,0 +1,59 @@
+# 1. Upsert Invoice (Requires $id to check if it exists)
+mutation UpsertInvoice(
+  $id: UUID!
+  $invoiceNumber: String!
+  $hospitalId: UUID!
+  $createdById: String!
+  $status: InvoiceStatus!
+  $subtotal: Float!
+  $tax: Float!
+  $total: Float!
+) @auth(level: PUBLIC) {
+  invoice_upsert(data: {
+    id: $id
+    invoiceNumber: $invoiceNumber
+    hospitalId: $hospitalId
+    createdById: $createdById
+    status: $status
+    subtotal: $subtotal
+    tax: $tax
+    total: $total
+    updatedAt_expr: "request.time"
+  })
+}
+
+# 2. Create new Invoice (Uses insert so ID is auto-generated)
+mutation CreateInvoice(
+  $invoiceNumber: String!
+  $hospitalId: UUID!
+  $createdById: String!
+  $status: InvoiceStatus!
+  $subtotal: Float!
+  $tax: Float!
+  $total: Float!
+) @auth(level: PUBLIC) {
+  invoice_insert(data: {
+    invoiceNumber: $invoiceNumber
+    hospitalId: $hospitalId
+    createdById: $createdById
+    status: $status
+    subtotal: $subtotal
+    tax: $tax
+    total: $total
+    updatedAt_expr: "request.time"
+  })
+}
+
+# 3. Update Invoice
+mutation UpdateInvoice(
+  $id: UUID!
+  $status: InvoiceStatus!
+) @auth(level: PUBLIC) {
+  invoice_update(
+    key: { id: $id }
+    data: {
+      status: $status
+      updatedAt_expr: "request.time"
+    }
+  )
+}

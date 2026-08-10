@@ -22,9 +22,10 @@ query ListUsers @auth(level: USER) {
     username
     role
     active
-  }
 }
-
+}
 mutation UpdateUserStatus($id: String!, $active: Boolean!) @auth(level: USER) {
   user_update(id: $id, data: { active: $active })
 }
+
+

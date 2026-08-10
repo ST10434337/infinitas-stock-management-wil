@@ -35,6 +35,7 @@ enum ShipmentStatus {
   DELIVERED
   DELAYED
   CANCELLED
+
 }
 
 enum OrderStatus {
@@ -67,6 +68,7 @@ enum BatchStatus {
   EXPIRED
   RECALLED
 }
+
 
 type User @table(key: ["id"]) {
   id: String! @default(expr: "auth.uid")
@@ -171,6 +173,9 @@ type ProductBatch @table(key: ["id"]) {
   lotNumber: String
 
   status: BatchStatus!
+
+  serialNumber: String @unique @index
+
 
   manufactureDate: Date
 
@@ -336,6 +341,7 @@ type QuoteItem @table(key: ["quote", "product"]) {
   unitPrice: Float! @col(dataType: "numeric")
 }
 
+
 type Invoice @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
   invoiceNumber: String! @unique @index
@@ -364,3 +370,4 @@ type Shipment @table(key: ["id"]) {
   createdAt: Timestamp! @default(expr: "request.time")
   updatedAt: Timestamp!
 }
+

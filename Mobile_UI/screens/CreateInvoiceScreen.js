@@ -11,6 +11,11 @@ import {
 
 import { Ionicons } from "@expo/vector-icons";
 
+import {
+    useUpsertInvoice,
+    useCreateInvoice,
+    useUpdateInvoice,
+} from "@dataconnect/generated/react";
 export default function CreateInvoiceScreen({ navigation }) {
   const [invoiceNumber, setInvoiceNumber] = useState("");
   const [clientName, setClientName] = useState("");
@@ -21,6 +26,13 @@ export default function CreateInvoiceScreen({ navigation }) {
   const [vat, setVat] = useState("");
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
+
+    // Mutation Hooks (Destructured properly per your architecture guide)
+    const { mutateAsync: UpsertInvoice, isPending: isUpsertInvoice } = useUpsertInvoice();
+    const { mutateAsync: CreateInvoice, isPending: isCreateInvoice } = useCreateInvoice();
+    const { mutateAsync: UpdateInvoice, isPending: isUpdateInvoice } = useUpdateInvoice();
+
+    const isPending = isUpsertInvoice || isCreateInvoice || isUpdateInvoice;
 
   const saveInvoice = () => {
     if (

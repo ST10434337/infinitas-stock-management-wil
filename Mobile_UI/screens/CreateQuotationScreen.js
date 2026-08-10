@@ -11,6 +11,11 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 
+import {
+    useUpdateQuote,
+    useCreateQuote,
+    useUpdateQuote,
+} from "@dataconnect/generated/react";
 export default function CreateQuotationScreen({ navigation }) {
   const [hospital, setHospital] = useState("");
   const [salesRep, setSalesRep] = useState("");
@@ -18,6 +23,12 @@ export default function CreateQuotationScreen({ navigation }) {
   const [validUntil, setValidUntil] = useState("");
   const [currency, setCurrency] = useState("ZAR");
 
+    // Mutation Hooks (Destructured properly per your architecture guide)
+    const { mutateAsync: upsertQuote, isPending: isUpdateQuote } = useUpdateQuote();
+    const { mutateAsync: createQuote, isPending: isCreateQuote } = useCreateQuote();
+    const { mutateAsync: updateQuote, isPending: isUpdateQuote } = useUpdateQuote();
+
+    const isPending = isUpdateQuote || isCreateQuote || isUpdateQuote;
   return (
     <ScrollView
       style={styles.container}

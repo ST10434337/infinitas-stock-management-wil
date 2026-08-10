@@ -1,0 +1,50 @@
+mutation UpsertQuote(
+  $id: UUID!
+  $hospitalId: UUID!
+  $createdById: String!
+  $status: QuoteStatus!
+  $subtotal: Float!
+  $tax: Float!
+  $total: Float!
+) @auth(level: PUBLIC) {
+  quote_upsert(data: {
+    id: $id
+    hospitalId: $hospitalId
+    createdById: $createdById
+    status: $status
+    subtotal: $subtotal
+    tax: $tax
+    total: $total
+    updatedAt_expr: "request.time"
+  })
+}
+mutation CreateQuote(
+  $hospitalId: UUID!
+  $createdById: String!
+  $status: QuoteStatus!
+  $subtotal: Float!
+  $tax: Float!
+  $total: Float!
+) @auth(level: PUBLIC) {
+  quote_insert(data: {
+    hospitalId: $hospitalId
+    createdById: $createdById
+    status: $status
+    subtotal: $subtotal
+    tax: $tax
+    total: $total
+    updatedAt_expr: "request.time"
+  })
+}
+mutation UpdateQuote(
+  $id: UUID!
+  $status: QuoteStatus!
+) @auth(level: PUBLIC) {
+  quote_update(
+    key: { id: $id }
+    data: {
+      status: $status
+      updatedAt_expr: "request.time"
+    }
+  )
+}

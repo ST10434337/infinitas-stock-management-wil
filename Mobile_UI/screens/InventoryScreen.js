@@ -21,42 +21,42 @@ export default function InventoryScreen({ navigation }) {
     } = useListInventory();
 
     const inventory =
-        data?.inventories.map(item => ({
-            id: item.batch.batchNumber,
+        data?.inventories?.map((item) => ({
+            id: item?.batch?.batchNumber ?? Math.random().toString(),
 
-            productName: item.batch.product.name,
+            productName: item?.batch?.product?.name ?? "Unknown Product",
 
-            manufacturer: item.batch.product.manufacturer.name,
+            manufacturer: item?.batch?.product?.manufacturer?.name ?? "N/A",
 
-            nappiCode: item.batch.product.nappiCode ?? "-",
+            nappiCode: item?.batch?.product?.nappiCode ?? "-",
 
-            sku: item.batch.product.sku,
+            sku: item?.batch?.product?.sku ?? "N/A",
 
-            warehouse: item.location.name,
+            warehouse: item?.location?.name ?? "Main Warehouse",
 
-            quantity: item.quantity,
+            quantity: item?.quantity ?? 0,
 
-            minimumStock: item.batch.product.minimumStock ?? 0,
+            minimumStock: item?.batch?.product?.minimumStock ?? 0,
 
-            unitPrice: item.batch.landedCost ?? 0,
+            unitPrice: item?.batch?.landedCost ?? 0,
 
-            expiryDate: item.batch.expiryDate ?? "-",
+            expiryDate: item?.batch?.expiryDate ?? "-",
 
-            description: item.batch.product.description ?? "",
+            description: item?.batch?.product?.description ?? "",
 
             status:
-                item.quantity === 0
+                (item?.quantity ?? 0) === 0
                     ? "Out of Stock"
-                    : item.quantity <= (item.batch.product.minimumStock ?? 0)
+                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
                         ? "Low Stock"
                         : "In Stock",
 
             color:
-                item.quantity === 0
+                (item?.quantity ?? 0) === 0
                     ? "#F44336"
-                    : item.quantity <= (item.batch.product.minimumStock ?? 0)
+                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
                         ? "#FFC107"
-                        : "#4CAF50"
+                        : "#4CAF50",
         })) ?? [];
 
     if (isPending) {

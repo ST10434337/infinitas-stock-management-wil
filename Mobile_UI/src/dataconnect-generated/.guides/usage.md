@@ -12,7 +12,7 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useListInventory, useListInvoices, useListOrders, useListQuotes, useListShipments, useSearchProductTraceability, useGetCurrentUser, useListUsers, useUpdateUserStatus, useGetProductByGtin } from '@dataconnect/generated/react';
+import { useListInventory, useListInvoices, useListOrders, useListQuotes, useListShipments, useSearchProductTraceability, useGetCurrentUser, useListUsers, useUpdateUserStatus, useCreateManufacturer } from '@dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useListInventory();
@@ -33,7 +33,7 @@ const { data, isPending, isSuccess, isError, error } = useListUsers();
 
 const { data, isPending, isSuccess, isError, error } = useUpdateUserStatus(updateUserStatusVars);
 
-const { data, isPending, isSuccess, isError, error } = useGetProductByGtin(getProductByGtinVars);
+const { data, isPending, isSuccess, isError, error } = useCreateManufacturer(createManufacturerVars);
 
 ```
 
@@ -72,7 +72,7 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { listInventory, listInvoices, listOrders, listQuotes, listShipments, searchProductTraceability, getCurrentUser, listUsers, updateUserStatus, getProductByGtin } from '@dataconnect/generated';
+import { listInventory, listInvoices, listOrders, listQuotes, listShipments, searchProductTraceability, getCurrentUser, listUsers, updateUserStatus, createManufacturer } from '@dataconnect/generated';
 
 
 // Operation ListInventory: 
@@ -102,8 +102,8 @@ const { data } = await ListUsers(dataConnect);
 // Operation UpdateUserStatus:  For variables, look at type UpdateUserStatusVars in ../index.d.ts
 const { data } = await UpdateUserStatus(dataConnect, updateUserStatusVars);
 
-// Operation GetProductByGtin:  For variables, look at type GetProductByGtinVars in ../index.d.ts
-const { data } = await GetProductByGtin(dataConnect, getProductByGtinVars);
+// Operation CreateManufacturer:  For variables, look at type CreateManufacturerVars in ../index.d.ts
+const { data } = await CreateManufacturer(dataConnect, createManufacturerVars);
 
 
 ```

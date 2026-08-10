@@ -10,6 +10,11 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import {
+    useCreateOrder,
+    useUpdateOrderStatus,
+    useUpdateOrder,
+} from "@dataconnect/generated/react";
 
 export default function CreateOrdersScreen({ navigation }) {
   const [hospital, setHospital] = useState("");
@@ -22,6 +27,12 @@ export default function CreateOrdersScreen({ navigation }) {
   const [items, setItems] = useState("");
   const [total, setTotal] = useState("");
   const [notes, setNotes] = useState("");
+
+   const { mutateAsync: createOrder, isPending: isCreateOrderPending } = useCreateOrder();
+   const { mutateAsync: updateOrderStatus, isPending: isUpdateOrderStatus } = useUpdateOrderStatus();
+   const { mutateAsync: updateOrder, isPending: isUpdateOrder } = useUpdateOrder();
+
+   const isPending = isCreateOrderPending || isUpdateOrderStatus || isUpdateOrder;
 
   const saveOrder = () => {
     if (

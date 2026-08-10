@@ -200,6 +200,174 @@ exports.updateUserStatus = function updateUserStatus(dcOrVars, vars) {
 }
 ;
 
+const createManufacturerRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateManufacturer', inputVars);
+}
+createManufacturerRef.operationName = 'CreateManufacturer';
+exports.createManufacturerRef = createManufacturerRef;
+
+exports.createManufacturer = function createManufacturer(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createManufacturerRef(dcInstance, inputVars));
+}
+;
+
+const createProductRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateProduct', inputVars);
+}
+createProductRef.operationName = 'CreateProduct';
+exports.createProductRef = createProductRef;
+
+exports.createProduct = function createProduct(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createProductRef(dcInstance, inputVars));
+}
+;
+
+const createProductBatchRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateProductBatch', inputVars);
+}
+createProductBatchRef.operationName = 'CreateProductBatch';
+exports.createProductBatchRef = createProductBatchRef;
+
+exports.createProductBatch = function createProductBatch(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createProductBatchRef(dcInstance, inputVars));
+}
+;
+
+const upsertInvoiceRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpsertInvoice', inputVars);
+}
+upsertInvoiceRef.operationName = 'UpsertInvoice';
+exports.upsertInvoiceRef = upsertInvoiceRef;
+
+exports.upsertInvoice = function upsertInvoice(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(upsertInvoiceRef(dcInstance, inputVars));
+}
+;
+
+const createInvoiceRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateInvoice', inputVars);
+}
+createInvoiceRef.operationName = 'CreateInvoice';
+exports.createInvoiceRef = createInvoiceRef;
+
+exports.createInvoice = function createInvoice(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createInvoiceRef(dcInstance, inputVars));
+}
+;
+
+const updateInvoiceRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateInvoice', inputVars);
+}
+updateInvoiceRef.operationName = 'UpdateInvoice';
+exports.updateInvoiceRef = updateInvoiceRef;
+
+exports.updateInvoice = function updateInvoice(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateInvoiceRef(dcInstance, inputVars));
+}
+;
+
+const createOrderRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateOrder', inputVars);
+}
+createOrderRef.operationName = 'CreateOrder';
+exports.createOrderRef = createOrderRef;
+
+exports.createOrder = function createOrder(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createOrderRef(dcInstance, inputVars));
+}
+;
+
+const updateOrderStatusRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateOrderStatus', inputVars);
+}
+updateOrderStatusRef.operationName = 'UpdateOrderStatus';
+exports.updateOrderStatusRef = updateOrderStatusRef;
+
+exports.updateOrderStatus = function updateOrderStatus(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateOrderStatusRef(dcInstance, inputVars));
+}
+;
+
+const updateOrderRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateOrder', inputVars);
+}
+updateOrderRef.operationName = 'UpdateOrder';
+exports.updateOrderRef = updateOrderRef;
+
+exports.updateOrder = function updateOrder(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateOrderRef(dcInstance, inputVars));
+}
+;
+
+const upsertQuoteRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpsertQuote', inputVars);
+}
+upsertQuoteRef.operationName = 'UpsertQuote';
+exports.upsertQuoteRef = upsertQuoteRef;
+
+exports.upsertQuote = function upsertQuote(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(upsertQuoteRef(dcInstance, inputVars));
+}
+;
+
+const createQuoteRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateQuote', inputVars);
+}
+createQuoteRef.operationName = 'CreateQuote';
+exports.createQuoteRef = createQuoteRef;
+
+exports.createQuote = function createQuote(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createQuoteRef(dcInstance, inputVars));
+}
+;
+
+const updateQuoteRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateQuote', inputVars);
+}
+updateQuoteRef.operationName = 'UpdateQuote';
+exports.updateQuoteRef = updateQuoteRef;
+
+exports.updateQuote = function updateQuote(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateQuoteRef(dcInstance, inputVars));
+}
+;
+
 const getProductByGtinRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
