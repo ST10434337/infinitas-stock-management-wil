@@ -6,47 +6,86 @@ import {
   ScrollView,
   TextInput,
 } from "react-native";
+import { useState, useEffect } from "react";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 
-const exchangeRates = [
-  {
-    id: 1,
-    currency: "US Dollar",
-    code: "USD",
-    rate: "18.42",
-    trend: "Up",
-    color: "#4CAF50",
-  },
-  {
-    id: 2,
-    currency: "Euro",
-    code: "EUR",
-    rate: "20.15",
-    trend: "Down",
-    color: "#D32F2F",
-  },
-  {
-    id: 3,
-    currency: "British Pound",
-    code: "GBP",
-    rate: "23.65",
-    trend: "Up",
-    color: "#4CAF50",
-  },
-  {
-    id: 4,
-    currency: "Japanese Yen",
-    code: "JPY",
-    rate: "0.125",
-    trend: "Stable",
-    color: "#42A5F5",
-  },
-];
+import { getLatestExchangeRate,getDatedExchangeRate, currencies } from "../src/exchange/exchangeApi";
+
+const getInfo = async (from) => {
+  // Cusrrent Days Rates
+  const response = await getLatestExchangeRate(from.toLowerCase());
+  const rate = response.data[from.toLowerCase()].zar ?? 0;
+  const date = response.data.date;
+
+  // Previous Days Date
+  const temp = new Date(date);
+  temp.setDate(temp.getDate() - 1);
+  const prevDate = temp.toISOString().split("T")[0];
+
+  // Previous Days Rates
+  const oldRateRespose = await getDatedExchangeRate(prevDate,from.toLowerCase());
+  const oldRate = oldRateRespose.data[from.toLowerCase()].zar ?? 0;
+
+  // Trend and Color 
+  let color;
+  let trend;
+  
+  switch (true){
+    case rate > oldRate:
+      color = "#D32F2F";
+      trend = "Up";
+      break;
+    case rate < oldRate:
+      color = "#4CAF50";
+      trend = "Down";
+      break;
+    case rate === oldRate:
+      color = "#42A5F5";
+      trend = "Stable";
+      break;
+    default: 
+      color = "#FF9800";
+      trend = "Error";
+  }
+
+ return {rate, date, color, trend};
+}
 
 export default function ExchangeRatesScreen({ navigation }) {
+
+  // Currencies to be shown
+  
+
+const [exchangeRates, setExchangeRates] = useState([]);
+
+  useEffect(() => {
+    async function loadRates(){
+      const rates = await Promise.all(
+        currencies.map(async (item, index) =>{
+          const info = await getInfo(item.code);
+
+          return {
+            id: index + 1,
+            currency: item.currency,
+            code: index.code,
+            date: info.date,
+            rate: info.rate,
+            trend: info.trend,
+            color: info.color
+          };
+        })
+      );
+
+      setExchangeRates(rates);
+    }
+
+    loadRates();
+  },[]);
+
+
 
   return (
 
@@ -152,7 +191,10 @@ export default function ExchangeRatesScreen({ navigation }) {
             </Text>
 
             <Text style={styles.rate}>
-              R {item.rate}
+              R {(item.rate).toFixed(4)}
+            </Text>
+            <Text style={styles.label}>
+              updated: {item.date}
             </Text>
 
           </View>
