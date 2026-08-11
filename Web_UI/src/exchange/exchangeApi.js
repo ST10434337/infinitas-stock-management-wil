@@ -11,9 +11,7 @@ const apiVersion = "v1";
 
 // {date}/{apiVersion}/{endpoint}
 // Function to get exchange rates
-export const getExchangeRate = async (from) => {
-    return await api.get(`/latest/${from}`);
-};
+
 
 export const getLatestExchangeRate = async (from) =>
 {
@@ -23,10 +21,16 @@ export const getLatestExchangeRate = async (from) =>
 
     return await api.get(url);
     }catch(error){
-        date.setDate(date.getDate() -1);
-        const url = `currency-api@${date}/${apiVersion}/currencies/${from}.json`;
+        try{
+            date.setDate(date.getDate() -1);
+            const url = `currency-api@${date}/${apiVersion}/currencies/${from}.json`;
 
-        return await api.get(url);
+            return await api.get(url);
+        }catch(error){
+            const url = `currency-api@latest/${apiVersion}/currencies/${from}.json`;
+
+            return await api.get(url);
+        }   
     }
 }
 

@@ -374,14 +374,13 @@ console.log(rates);
                 <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Currency</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Current (ZAR)</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Yesterday</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Change</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">7-Day Avg</th>
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Procurement Impact</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">Change</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
               {rates.map((rate) => {
-                // const yesterday = rate.rate * (1 - rate.change / 100);
                 const yesterday = rate.oldRate;
                 const sevenDay = rate.sevenDayAvg ?? 0;
                 const impact = rate.rate > sevenDay ? "↑ Higher cost" : "↓ Lower cost";
@@ -398,18 +397,19 @@ console.log(rates);
                     </td>
                     <td className="px-4 py-3.5 text-sm font-semibold text-slate-900">R {rate.rate.toFixed(4)}</td>
                     <td className="px-4 py-3.5 text-sm text-slate-600">R {yesterday.toFixed(4)}</td>
+                    <td className="px-4 py-3.5">
+                      <span className={`flex items-center gap-1 text-xs font-semibold ${rate.change <= 0 ? "text-emerald-600" : "text-red-600"}`}>
+                        {rate.change >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                        {rate.change >= 0 ? "+" : ""}{rate.change.toFixed(2)}%
+                      </span>
+                    </td>
                     <td className="px-4 py-3.5 text-sm text-slate-600">R {sevenDay.toFixed(4)}</td>
                     <td className="px-4 py-3.5">
                       <span className={`text-xs font-medium ${impact.startsWith("↑") ? "text-red-600" : "text-emerald-600"}`}>
                         {impact}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <span className={`flex items-center gap-1 text-xs font-semibold ${rate.change >= 0 ? "text-emerald-600" : "text-red-600"}`}>
-                        {rate.change >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                        {rate.change >= 0 ? "+" : ""}{rate.change.toFixed(2)}%
-                      </span>
-                    </td>
+                    
                   </tr>
                 );
               })}
