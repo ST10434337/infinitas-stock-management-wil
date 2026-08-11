@@ -1,6 +1,6 @@
-const { listInventoryRef, listInvoicesRef, listOrdersRef, listQuotesRef, listShipmentsRef, searchProductTraceabilityRef, listUsersRef, getProductByGtinRef, connectorConfig } = require('../index.cjs.js');
-const { CallerSdkTypeEnum } = require('firebase/data-connect');
-const { useDataConnectQuery, validateReactArgs } = require('@tanstack-query-firebase/react/data-connect');
+const { listInventoryRef, listInvoicesRef, listOrdersRef, listQuotesRef, listShipmentsRef, searchProductTraceabilityRef, getCurrentUserRef, listUsersRef, updateUserStatusRef, getProductByGtinRef, connectorConfig } = require('../index.cjs.js');
+const { validateArgs, CallerSdkTypeEnum } = require('firebase/data-connect');
+const { useDataConnectQuery, useDataConnectMutation, validateReactArgs } = require('@tanstack-query-firebase/react/data-connect');
 
 
 exports.useListInventory = function useListInventory(dcOrOptions, options) {
@@ -39,11 +39,25 @@ exports.useSearchProductTraceability = function useSearchProductTraceability(dcO
   return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
+exports.useGetCurrentUser = function useGetCurrentUser(dcOrOptions, options) {
+  const { dc: dcInstance, options: inputOpts } = validateReactArgs(connectorConfig, dcOrOptions, options);
+  const ref = getCurrentUserRef(dcInstance);
+  return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
 exports.useListUsers = function useListUsers(dcOrOptions, options) {
   const { dc: dcInstance, options: inputOpts } = validateReactArgs(connectorConfig, dcOrOptions, options);
   const ref = listUsersRef(dcInstance);
   return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
+exports.useUpdateUserStatus = function useUpdateUserStatus(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return updateUserStatusRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
 
 exports.useGetProductByGtin = function useGetProductByGtin(dcOrVars, varsOrOptions, options) {
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateReactArgs(connectorConfig, dcOrVars, varsOrOptions, options, true, true);

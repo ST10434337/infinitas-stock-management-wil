@@ -1,6 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router";
+
 import Layout from "./components/Layout";
 import Login from "./components/Login";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 import Dashboard from "./components/Dashboard";
 import InventoryList from "./components/InventoryList";
 import InventoryDetails from "./components/InventoryDetails";
@@ -22,24 +25,29 @@ export const router = createBrowserRouter([
     Component: Login,
   },
   {
-    path: "/",
-    Component: Layout,
+    Component: ProtectedRoute,
     children: [
-      { index: true, element: <Navigate to="/dashboard" replace /> },
-      { path: "dashboard", Component: Dashboard },
-      { path: "inventory", Component: InventoryList },
-      { path: "inventory/:id", Component: InventoryDetails },
-      { path: "inventory/add", Component: AddInventory },
-      { path: "inventory/scan", Component: BarcodeScan },
-      { path: "orders", Component: OrdersList },
-      { path: "orders/create", Component: CreateOrder },
-      { path: "quotations", Component: Quotations },
-      { path: "invoices", Component: Invoices },
-      { path: "traceability", Component: Traceability },
-      { path: "shipment-tracking", Component: ShipmentTracking },
-      { path: "exchange-rate", Component: ExchangeRate },
-      { path: "valuation-report", Component: ValuationReport },
-      { path: "user-management", Component: UserManagement },
+      {
+        path: "/",
+        Component: Layout,
+        children: [
+          { index: true, element: <Navigate to="/dashboard" replace /> },
+          { path: "dashboard", Component: Dashboard },
+          { path: "inventory", Component: InventoryList },
+          { path: "inventory/:id", Component: InventoryDetails },
+          { path: "inventory/add", Component: AddInventory },
+          { path: "inventory/scan", Component: BarcodeScan },
+          { path: "orders", Component: OrdersList },
+          { path: "orders/create", Component: CreateOrder },
+          { path: "quotations", Component: Quotations },
+          { path: "invoices", Component: Invoices },
+          { path: "traceability", Component: Traceability },
+          { path: "shipment-tracking", Component: ShipmentTracking },
+          { path: "exchange-rate", Component: ExchangeRate },
+          { path: "valuation-report", Component: ValuationReport },
+          { path: "user-management", Component: UserManagement },
+        ],
+      },
     ],
   },
 ]);

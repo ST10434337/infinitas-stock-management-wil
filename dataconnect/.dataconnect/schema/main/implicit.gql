@@ -1,0 +1,134 @@
+extend type AuditLog {
+  """
+  ✨ Implicit foreign key field based on `AuditLog`.`user`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  userId: String @fdc_generated(from: "AuditLog.user", purpose: IMPLICIT_REF_FIELD)
+}
+extend type BarcodeScan {
+  """
+  ✨ Implicit foreign key field based on `BarcodeScan`.`batch`. It must match the value of `ProductBatch`.`id`. See `@ref` for how to customize it.
+  """
+  batchId: UUID @fdc_generated(from: "BarcodeScan.batch", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `BarcodeScan`.`user`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  userId: String @fdc_generated(from: "BarcodeScan.user", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Inventory {
+  """
+  ✨ Implicit foreign key field based on `Inventory`.`batch`. It must match the value of `ProductBatch`.`id`. See `@ref` for how to customize it.
+  """
+  batchId: UUID! @fdc_generated(from: "Inventory.batch", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Inventory`.`location`. It must match the value of `InventoryLocation`.`id`. See `@ref` for how to customize it.
+  """
+  locationId: UUID! @fdc_generated(from: "Inventory.location", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Invoice {
+  """
+  ✨ Implicit foreign key field based on `Invoice`.`createdBy`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  createdById: String! @fdc_generated(from: "Invoice.createdBy", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Invoice`.`hospital`. It must match the value of `Hospital`.`id`. See `@ref` for how to customize it.
+  """
+  hospitalId: UUID! @fdc_generated(from: "Invoice.hospital", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Invoice`.`order`. It must match the value of `Order`.`id`. See `@ref` for how to customize it.
+  """
+  orderId: UUID @fdc_generated(from: "Invoice.order", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Order {
+  """
+  ✨ Implicit foreign key field based on `Order`.`createdBy`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  createdById: String! @fdc_generated(from: "Order.createdBy", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Order`.`hospital`. It must match the value of `Hospital`.`id`. See `@ref` for how to customize it.
+  """
+  hospitalId: UUID! @fdc_generated(from: "Order.hospital", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Order`.`quote`. It must match the value of `Quote`.`id`. See `@ref` for how to customize it.
+  """
+  quoteId: UUID @fdc_generated(from: "Order.quote", purpose: IMPLICIT_REF_FIELD)
+}
+extend type OrderItem {
+  """
+  ✨ Implicit foreign key field based on `OrderItem`.`order`. It must match the value of `Order`.`id`. See `@ref` for how to customize it.
+  """
+  orderId: UUID! @fdc_generated(from: "OrderItem.order", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `OrderItem`.`batch`. It must match the value of `ProductBatch`.`id`. See `@ref` for how to customize it.
+  """
+  batchId: UUID! @fdc_generated(from: "OrderItem.batch", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Product {
+  """
+  ✨ Implicit foreign key field based on `Product`.`manufacturer`. It must match the value of `Manufacturer`.`id`. See `@ref` for how to customize it.
+  """
+  manufacturerId: UUID! @fdc_generated(from: "Product.manufacturer", purpose: IMPLICIT_REF_FIELD)
+}
+extend type ProductBatch {
+  """
+  ✨ Implicit foreign key field based on `ProductBatch`.`exchangeRate`. It must match the value of `ExchangeRate`.`id`. See `@ref` for how to customize it.
+  """
+  exchangeRateId: UUID @fdc_generated(from: "ProductBatch.exchangeRate", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `ProductBatch`.`product`. It must match the value of `Product`.`id`. See `@ref` for how to customize it.
+  """
+  productId: UUID! @fdc_generated(from: "ProductBatch.product", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `ProductBatch`.`supplier`. It must match the value of `Supplier`.`id`. See `@ref` for how to customize it.
+  """
+  supplierId: UUID! @fdc_generated(from: "ProductBatch.supplier", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Quote {
+  """
+  ✨ Implicit foreign key field based on `Quote`.`createdBy`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  createdById: String! @fdc_generated(from: "Quote.createdBy", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Quote`.`hospital`. It must match the value of `Hospital`.`id`. See `@ref` for how to customize it.
+  """
+  hospitalId: UUID! @fdc_generated(from: "Quote.hospital", purpose: IMPLICIT_REF_FIELD)
+}
+extend type QuoteItem {
+  """
+  ✨ Implicit foreign key field based on `QuoteItem`.`quote`. It must match the value of `Quote`.`id`. See `@ref` for how to customize it.
+  """
+  quoteId: UUID! @fdc_generated(from: "QuoteItem.quote", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `QuoteItem`.`product`. It must match the value of `Product`.`id`. See `@ref` for how to customize it.
+  """
+  productId: UUID! @fdc_generated(from: "QuoteItem.product", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Shipment {
+  """
+  ✨ Implicit foreign key field based on `Shipment`.`hospital`. It must match the value of `Hospital`.`id`. See `@ref` for how to customize it.
+  """
+  hospitalId: UUID! @fdc_generated(from: "Shipment.hospital", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Shipment`.`order`. It must match the value of `Order`.`id`. See `@ref` for how to customize it.
+  """
+  orderId: UUID! @fdc_generated(from: "Shipment.order", purpose: IMPLICIT_REF_FIELD)
+}
+extend type StockMovement {
+  """
+  ✨ Implicit foreign key field based on `StockMovement`.`batch`. It must match the value of `ProductBatch`.`id`. See `@ref` for how to customize it.
+  """
+  batchId: UUID! @fdc_generated(from: "StockMovement.batch", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `StockMovement`.`location`. It must match the value of `InventoryLocation`.`id`. See `@ref` for how to customize it.
+  """
+  locationId: UUID @fdc_generated(from: "StockMovement.location", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `StockMovement`.`user`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  userId: String! @fdc_generated(from: "StockMovement.user", purpose: IMPLICIT_REF_FIELD)
+}
+extend type Supplier {
+  """
+  ✨ Implicit foreign key field based on `Supplier`.`manufacturer`. It must match the value of `Manufacturer`.`id`. See `@ref` for how to customize it.
+  """
+  manufacturerId: UUID @fdc_generated(from: "Supplier.manufacturer", purpose: IMPLICIT_REF_FIELD)
+}

@@ -1,0 +1,3475 @@
+extend type AuditLog {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "AuditLog", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `AuditLog` table.
+  """
+  _count: Int! @fdc_generated(from: "AuditLog.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `AuditLog` table where the `action` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  action_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog.action", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `AuditLog` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `AuditLog` table where the `details` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  details_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog.details", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `AuditLog` table where the `entityId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  entityId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog.entityId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `AuditLog` table where the `entity` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  entity_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog.entity", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `AuditLog` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `AuditLog` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  userId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "AuditLog.userId", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `createdAt` field in the `AuditLog` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "AuditLog.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `AuditLog` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "AuditLog.createdAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "AuditLog.id", purpose: ENTITY_ID)
+}
+extend type BarcodeScan {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "BarcodeScan", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table.
+  """
+  _count: Int! @fdc_generated(from: "BarcodeScan.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `batchId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  batchId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.batchId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `deviceName` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  deviceName_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.deviceName", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `rawBarcode` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  rawBarcode_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.rawBarcode", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `scannedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  scannedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.scannedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `scanner` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  scanner_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.scanner", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `successful` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  successful_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.successful", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  userId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.userId", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `scannedAt` field in the `BarcodeScan` table.
+  """
+  scannedAt_min: Timestamp @fdc_generated(from: "BarcodeScan.scannedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `scannedAt` field in the `BarcodeScan` table.
+  """
+  scannedAt_max: Timestamp @fdc_generated(from: "BarcodeScan.scannedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "BarcodeScan.id", purpose: ENTITY_ID)
+}
+extend type ExchangeRate {
+  """
+  ✨ List `ProductBatch` objects in a one-to-many relationship (where `ProductBatch`.`exchangeRate` is this object).
+  """
+  productBatches_on_exchangeRate(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: ProductBatch_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [ProductBatch_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: ProductBatch_Having
+  ): [ProductBatch!]! @fdc_generated(from: "ProductBatch.exchangeRate", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "ExchangeRate", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `ExchangeRate` table.
+  """
+  _count: Int! @fdc_generated(from: "ExchangeRate.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ExchangeRate` table where the `currency` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  currency_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ExchangeRate.currency", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ExchangeRate` table where the `effectiveDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  effectiveDate_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ExchangeRate.effectiveDate", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ExchangeRate` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ExchangeRate.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ExchangeRate` table where the `rate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  rate_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ExchangeRate.rate", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `rate` field in the `ExchangeRate` table.
+  """
+  rate_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ExchangeRate.rate", purpose: QUERY_SUM)
+  """
+  ✨ Average the `rate` field in the `ExchangeRate` table.
+  """
+  rate_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ExchangeRate.rate", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `effectiveDate` field in the `ExchangeRate` table.
+  """
+  effectiveDate_min: Date @fdc_generated(from: "ExchangeRate.effectiveDate", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `rate` field in the `ExchangeRate` table.
+  """
+  rate_min: Float @fdc_generated(from: "ExchangeRate.rate", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `effectiveDate` field in the `ExchangeRate` table.
+  """
+  effectiveDate_max: Date @fdc_generated(from: "ExchangeRate.effectiveDate", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `rate` field in the `ExchangeRate` table.
+  """
+  rate_max: Float @fdc_generated(from: "ExchangeRate.rate", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "ExchangeRate.id", purpose: ENTITY_ID)
+}
+extend type Hospital {
+  """
+  ✨ List `Invoice` objects in a one-to-many relationship (where `Invoice`.`hospital` is this object).
+  """
+  invoices_on_hospital(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Invoice_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Invoice_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Invoice_Having
+  ): [Invoice!]! @fdc_generated(from: "Invoice.hospital", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Order` objects in a one-to-many relationship (where `Order`.`hospital` is this object).
+  """
+  orders_on_hospital(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Order_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Order_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Order_Having
+  ): [Order!]! @fdc_generated(from: "Order.hospital", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Quote` objects in a one-to-many relationship (where `Quote`.`hospital` is this object).
+  """
+  quotes_on_hospital(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Quote_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Quote_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Quote_Having
+  ): [Quote!]! @fdc_generated(from: "Quote.hospital", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Shipment` objects in a one-to-many relationship (where `Shipment`.`hospital` is this object).
+  """
+  shipments_on_hospital(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Shipment_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Shipment_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Shipment_Having
+  ): [Shipment!]! @fdc_generated(from: "Shipment.hospital", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Hospital", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Hospital` table.
+  """
+  _count: Int! @fdc_generated(from: "Hospital.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Hospital` table where the `address` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  address_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Hospital.address", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Hospital` table where the `customerCode` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  customerCode_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Hospital.customerCode", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Hospital` table where the `email` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  email_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Hospital.email", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Hospital` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Hospital.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Hospital` table where the `name` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  name_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Hospital.name", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Hospital` table where the `phone` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  phone_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Hospital.phone", purpose: QUERY_COUNT)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Hospital.id", purpose: ENTITY_ID)
+}
+extend type Inventory {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Inventory", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Inventory` table.
+  """
+  _count: Int! @fdc_generated(from: "Inventory.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Inventory` table where the `batchId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  batchId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Inventory.batchId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Inventory` table where the `locationId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  locationId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Inventory.locationId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Inventory` table where the `quantity` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quantity_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Inventory.quantity", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `quantity` field in the `Inventory` table.
+  """
+  quantity_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "Inventory.quantity", purpose: QUERY_SUM)
+  """
+  ✨ Average the `quantity` field in the `Inventory` table.
+  """
+  quantity_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Inventory.quantity", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `quantity` field in the `Inventory` table.
+  """
+  quantity_min: Int @fdc_generated(from: "Inventory.quantity", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `quantity` field in the `Inventory` table.
+  """
+  quantity_max: Int @fdc_generated(from: "Inventory.quantity", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Inventory.batchId,locationId", purpose: ENTITY_ID)
+}
+extend type InventoryLocation {
+  """
+  ✨ List `Inventory` objects in a one-to-many relationship (where `Inventory`.`location` is this object).
+  """
+  inventories_on_location(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Inventory_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Inventory_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Inventory_Having
+  ): [Inventory!]! @fdc_generated(from: "Inventory.location", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `StockMovement` objects in a one-to-many relationship (where `StockMovement`.`location` is this object).
+  """
+  stockMovements_on_location(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: StockMovement_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [StockMovement_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: StockMovement_Having
+  ): [StockMovement!]! @fdc_generated(from: "StockMovement.location", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `ProductBatch` objects using `Inventory` as the join table (a `Inventory` object exists where its `location` is this and its `batch` is that).
+  """
+  productBatches_via_Inventory(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Inventory_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Inventory_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Inventory_Having
+  ): [ProductBatch!]! @fdc_generated(from: "Inventory", purpose: QUERY_MULTIPLE_MANY_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "InventoryLocation", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `InventoryLocation` table.
+  """
+  _count: Int! @fdc_generated(from: "InventoryLocation.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `InventoryLocation` table where the `description` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  description_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "InventoryLocation.description", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `InventoryLocation` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "InventoryLocation.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `InventoryLocation` table where the `name` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  name_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "InventoryLocation.name", purpose: QUERY_COUNT)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "InventoryLocation.id", purpose: ENTITY_ID)
+}
+extend type Invoice {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Invoice", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Invoice` table.
+  """
+  _count: Int! @fdc_generated(from: "Invoice.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `createdById` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdById_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.createdById", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `dueDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  dueDate_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.dueDate", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `hospitalId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  hospitalId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.hospitalId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `invoiceNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  invoiceNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.invoiceNumber", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `orderId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  orderId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.orderId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  status_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.status", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `subtotal` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  subtotal_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.subtotal", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `tax` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  tax_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.tax", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `total` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  total_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.total", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Invoice` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Invoice.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `subtotal` field in the `Invoice` table.
+  """
+  subtotal_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Invoice.subtotal", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `tax` field in the `Invoice` table.
+  """
+  tax_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Invoice.tax", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `total` field in the `Invoice` table.
+  """
+  total_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Invoice.total", purpose: QUERY_SUM)
+  """
+  ✨ Average the `subtotal` field in the `Invoice` table.
+  """
+  subtotal_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Invoice.subtotal", purpose: QUERY_AVG)
+  """
+  ✨ Average the `tax` field in the `Invoice` table.
+  """
+  tax_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Invoice.tax", purpose: QUERY_AVG)
+  """
+  ✨ Average the `total` field in the `Invoice` table.
+  """
+  total_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Invoice.total", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `createdAt` field in the `Invoice` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Invoice.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `dueDate` field in the `Invoice` table.
+  """
+  dueDate_min: Date @fdc_generated(from: "Invoice.dueDate", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `subtotal` field in the `Invoice` table.
+  """
+  subtotal_min: Float @fdc_generated(from: "Invoice.subtotal", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `tax` field in the `Invoice` table.
+  """
+  tax_min: Float @fdc_generated(from: "Invoice.tax", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `total` field in the `Invoice` table.
+  """
+  total_min: Float @fdc_generated(from: "Invoice.total", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `Invoice` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "Invoice.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `Invoice` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Invoice.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `dueDate` field in the `Invoice` table.
+  """
+  dueDate_max: Date @fdc_generated(from: "Invoice.dueDate", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `subtotal` field in the `Invoice` table.
+  """
+  subtotal_max: Float @fdc_generated(from: "Invoice.subtotal", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `tax` field in the `Invoice` table.
+  """
+  tax_max: Float @fdc_generated(from: "Invoice.tax", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `total` field in the `Invoice` table.
+  """
+  total_max: Float @fdc_generated(from: "Invoice.total", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `Invoice` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "Invoice.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Invoice.id", purpose: ENTITY_ID)
+}
+extend type Manufacturer {
+  """
+  ✨ List `Product` objects in a one-to-many relationship (where `Product`.`manufacturer` is this object).
+  """
+  products_on_manufacturer(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Product_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Product_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Product_Having
+  ): [Product!]! @fdc_generated(from: "Product.manufacturer", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Supplier` objects in a one-to-many relationship (where `Supplier`.`manufacturer` is this object).
+  """
+  suppliers_on_manufacturer(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Supplier_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Supplier_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Supplier_Having
+  ): [Supplier!]! @fdc_generated(from: "Supplier.manufacturer", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Manufacturer", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table.
+  """
+  _count: Int! @fdc_generated(from: "Manufacturer.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table where the `country` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  country_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer.country", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table where the `email` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  email_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer.email", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table where the `name` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  name_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer.name", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table where the `phone` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  phone_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer.phone", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Manufacturer` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Manufacturer.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `createdAt` field in the `Manufacturer` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Manufacturer.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `Manufacturer` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "Manufacturer.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `Manufacturer` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Manufacturer.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `Manufacturer` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "Manufacturer.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Manufacturer.id", purpose: ENTITY_ID)
+}
+extend type Order {
+  """
+  ✨ List `Invoice` objects in a one-to-many relationship (where `Invoice`.`order` is this object).
+  """
+  invoices_on_order(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Invoice_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Invoice_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Invoice_Having
+  ): [Invoice!]! @fdc_generated(from: "Invoice.order", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `OrderItem` objects in a one-to-many relationship (where `OrderItem`.`order` is this object).
+  """
+  orderItems_on_order(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: OrderItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [OrderItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: OrderItem_Having
+  ): [OrderItem!]! @fdc_generated(from: "OrderItem.order", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Shipment` objects in a one-to-many relationship (where `Shipment`.`order` is this object).
+  """
+  shipments_on_order(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Shipment_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Shipment_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Shipment_Having
+  ): [Shipment!]! @fdc_generated(from: "Shipment.order", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `ProductBatch` objects using `OrderItem` as the join table (a `OrderItem` object exists where its `order` is this and its `batch` is that).
+  """
+  productBatches_via_OrderItem(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: OrderItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [OrderItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: OrderItem_Having
+  ): [ProductBatch!]! @fdc_generated(from: "OrderItem", purpose: QUERY_MULTIPLE_MANY_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Order", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Order` table.
+  """
+  _count: Int! @fdc_generated(from: "Order.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `createdById` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdById_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.createdById", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `hospitalId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  hospitalId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.hospitalId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `quoteId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quoteId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.quoteId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  status_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.status", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `subtotal` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  subtotal_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.subtotal", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `tax` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  tax_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.tax", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `total` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  total_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.total", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `subtotal` field in the `Order` table.
+  """
+  subtotal_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Order.subtotal", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `tax` field in the `Order` table.
+  """
+  tax_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Order.tax", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `total` field in the `Order` table.
+  """
+  total_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Order.total", purpose: QUERY_SUM)
+  """
+  ✨ Average the `subtotal` field in the `Order` table.
+  """
+  subtotal_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Order.subtotal", purpose: QUERY_AVG)
+  """
+  ✨ Average the `tax` field in the `Order` table.
+  """
+  tax_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Order.tax", purpose: QUERY_AVG)
+  """
+  ✨ Average the `total` field in the `Order` table.
+  """
+  total_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Order.total", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `createdAt` field in the `Order` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Order.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `subtotal` field in the `Order` table.
+  """
+  subtotal_min: Float @fdc_generated(from: "Order.subtotal", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `tax` field in the `Order` table.
+  """
+  tax_min: Float @fdc_generated(from: "Order.tax", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `total` field in the `Order` table.
+  """
+  total_min: Float @fdc_generated(from: "Order.total", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `Order` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "Order.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `Order` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Order.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `subtotal` field in the `Order` table.
+  """
+  subtotal_max: Float @fdc_generated(from: "Order.subtotal", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `tax` field in the `Order` table.
+  """
+  tax_max: Float @fdc_generated(from: "Order.tax", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `total` field in the `Order` table.
+  """
+  total_max: Float @fdc_generated(from: "Order.total", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `Order` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "Order.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Order.id", purpose: ENTITY_ID)
+}
+extend type OrderItem {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "OrderItem", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `OrderItem` table.
+  """
+  _count: Int! @fdc_generated(from: "OrderItem.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `OrderItem` table where the `batchId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  batchId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "OrderItem.batchId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `OrderItem` table where the `orderId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  orderId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "OrderItem.orderId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `OrderItem` table where the `quantity` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quantity_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "OrderItem.quantity", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `OrderItem` table where the `unitPrice` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  unitPrice_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "OrderItem.unitPrice", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `quantity` field in the `OrderItem` table.
+  """
+  quantity_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "OrderItem.quantity", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `unitPrice` field in the `OrderItem` table.
+  """
+  unitPrice_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "OrderItem.unitPrice", purpose: QUERY_SUM)
+  """
+  ✨ Average the `quantity` field in the `OrderItem` table.
+  """
+  quantity_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "OrderItem.quantity", purpose: QUERY_AVG)
+  """
+  ✨ Average the `unitPrice` field in the `OrderItem` table.
+  """
+  unitPrice_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "OrderItem.unitPrice", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `quantity` field in the `OrderItem` table.
+  """
+  quantity_min: Int @fdc_generated(from: "OrderItem.quantity", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `unitPrice` field in the `OrderItem` table.
+  """
+  unitPrice_min: Float @fdc_generated(from: "OrderItem.unitPrice", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `quantity` field in the `OrderItem` table.
+  """
+  quantity_max: Int @fdc_generated(from: "OrderItem.quantity", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `unitPrice` field in the `OrderItem` table.
+  """
+  unitPrice_max: Float @fdc_generated(from: "OrderItem.unitPrice", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "OrderItem.orderId,batchId", purpose: ENTITY_ID)
+}
+extend type Product {
+  """
+  ✨ List `ProductBatch` objects in a one-to-many relationship (where `ProductBatch`.`product` is this object).
+  """
+  productBatches_on_product(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: ProductBatch_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [ProductBatch_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: ProductBatch_Having
+  ): [ProductBatch!]! @fdc_generated(from: "ProductBatch.product", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `QuoteItem` objects in a one-to-many relationship (where `QuoteItem`.`product` is this object).
+  """
+  quoteItems_on_product(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: QuoteItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [QuoteItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: QuoteItem_Having
+  ): [QuoteItem!]! @fdc_generated(from: "QuoteItem.product", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Quote` objects using `QuoteItem` as the join table (a `QuoteItem` object exists where its `product` is this and its `quote` is that).
+  """
+  quotes_via_QuoteItem(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: QuoteItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [QuoteItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: QuoteItem_Having
+  ): [Quote!]! @fdc_generated(from: "QuoteItem", purpose: QUERY_MULTIPLE_MANY_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Product", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Product` table.
+  """
+  _count: Int! @fdc_generated(from: "Product.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `active` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  active_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.active", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `category` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  category_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.category", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `description` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  description_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.description", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `gtin` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  gtin_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.gtin", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `imageUrl` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  imageUrl_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.imageUrl", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `manufacturerId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  manufacturerId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.manufacturerId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `manufacturerReference` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  manufacturerReference_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.manufacturerReference", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `minimumStock` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  minimumStock_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.minimumStock", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `name` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  name_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.name", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `nappiCode` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  nappiCode_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.nappiCode", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `sku` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  sku_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.sku", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `unit` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  unit_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.unit", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Product` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Product.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `minimumStock` field in the `Product` table.
+  """
+  minimumStock_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "Product.minimumStock", purpose: QUERY_SUM)
+  """
+  ✨ Average the `minimumStock` field in the `Product` table.
+  """
+  minimumStock_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Product.minimumStock", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `createdAt` field in the `Product` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Product.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `minimumStock` field in the `Product` table.
+  """
+  minimumStock_min: Int @fdc_generated(from: "Product.minimumStock", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `Product` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "Product.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `Product` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Product.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `minimumStock` field in the `Product` table.
+  """
+  minimumStock_max: Int @fdc_generated(from: "Product.minimumStock", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `Product` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "Product.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Product.id", purpose: ENTITY_ID)
+}
+extend type ProductBatch {
+  """
+  ✨ List `BarcodeScan` objects in a one-to-many relationship (where `BarcodeScan`.`batch` is this object).
+  """
+  barcodeScans_on_batch(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [BarcodeScan_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: BarcodeScan_Having
+  ): [BarcodeScan!]! @fdc_generated(from: "BarcodeScan.batch", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Inventory` objects in a one-to-many relationship (where `Inventory`.`batch` is this object).
+  """
+  inventories_on_batch(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Inventory_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Inventory_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Inventory_Having
+  ): [Inventory!]! @fdc_generated(from: "Inventory.batch", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `OrderItem` objects in a one-to-many relationship (where `OrderItem`.`batch` is this object).
+  """
+  orderItems_on_batch(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: OrderItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [OrderItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: OrderItem_Having
+  ): [OrderItem!]! @fdc_generated(from: "OrderItem.batch", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `StockMovement` objects in a one-to-many relationship (where `StockMovement`.`batch` is this object).
+  """
+  stockMovements_on_batch(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: StockMovement_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [StockMovement_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: StockMovement_Having
+  ): [StockMovement!]! @fdc_generated(from: "StockMovement.batch", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `InventoryLocation` objects using `Inventory` as the join table (a `Inventory` object exists where its `batch` is this and its `location` is that).
+  """
+  inventoryLocations_via_Inventory(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Inventory_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Inventory_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Inventory_Having
+  ): [InventoryLocation!]! @fdc_generated(from: "Inventory", purpose: QUERY_MULTIPLE_MANY_TO_MANY)
+  """
+  ✨ List `Order` objects using `OrderItem` as the join table (a `OrderItem` object exists where its `batch` is this and its `order` is that).
+  """
+  orders_via_OrderItem(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: OrderItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [OrderItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: OrderItem_Having
+  ): [Order!]! @fdc_generated(from: "OrderItem", purpose: QUERY_MULTIPLE_MANY_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "ProductBatch", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table.
+  """
+  _count: Int! @fdc_generated(from: "ProductBatch.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `bankFee` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  bankFee_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.bankFee", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `batchNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  batchNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.batchNumber", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `courierCost` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  courierCost_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.courierCost", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `exchangeRateId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  exchangeRateId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.exchangeRateId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `expiryDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  expiryDate_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.expiryDate", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `landedCost` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  landedCost_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.landedCost", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `lotNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  lotNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.lotNumber", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `manufactureDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  manufactureDate_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.manufactureDate", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `productId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  productId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.productId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `purchasePrice` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  purchasePrice_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.purchasePrice", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `quantityReceived` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quantityReceived_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.quantityReceived", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `receivedDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  receivedDate_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.receivedDate", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  status_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.status", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `supplierId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  supplierId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.supplierId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `bankFee` field in the `ProductBatch` table.
+  """
+  bankFee_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.bankFee", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `courierCost` field in the `ProductBatch` table.
+  """
+  courierCost_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.courierCost", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `landedCost` field in the `ProductBatch` table.
+  """
+  landedCost_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.landedCost", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `purchasePrice` field in the `ProductBatch` table.
+  """
+  purchasePrice_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.purchasePrice", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `quantityReceived` field in the `ProductBatch` table.
+  """
+  quantityReceived_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "ProductBatch.quantityReceived", purpose: QUERY_SUM)
+  """
+  ✨ Average the `bankFee` field in the `ProductBatch` table.
+  """
+  bankFee_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.bankFee", purpose: QUERY_AVG)
+  """
+  ✨ Average the `courierCost` field in the `ProductBatch` table.
+  """
+  courierCost_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.courierCost", purpose: QUERY_AVG)
+  """
+  ✨ Average the `landedCost` field in the `ProductBatch` table.
+  """
+  landedCost_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.landedCost", purpose: QUERY_AVG)
+  """
+  ✨ Average the `purchasePrice` field in the `ProductBatch` table.
+  """
+  purchasePrice_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.purchasePrice", purpose: QUERY_AVG)
+  """
+  ✨ Average the `quantityReceived` field in the `ProductBatch` table.
+  """
+  quantityReceived_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "ProductBatch.quantityReceived", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `bankFee` field in the `ProductBatch` table.
+  """
+  bankFee_min: Float @fdc_generated(from: "ProductBatch.bankFee", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `courierCost` field in the `ProductBatch` table.
+  """
+  courierCost_min: Float @fdc_generated(from: "ProductBatch.courierCost", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `createdAt` field in the `ProductBatch` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "ProductBatch.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `expiryDate` field in the `ProductBatch` table.
+  """
+  expiryDate_min: Date @fdc_generated(from: "ProductBatch.expiryDate", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `landedCost` field in the `ProductBatch` table.
+  """
+  landedCost_min: Float @fdc_generated(from: "ProductBatch.landedCost", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `manufactureDate` field in the `ProductBatch` table.
+  """
+  manufactureDate_min: Date @fdc_generated(from: "ProductBatch.manufactureDate", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `purchasePrice` field in the `ProductBatch` table.
+  """
+  purchasePrice_min: Float @fdc_generated(from: "ProductBatch.purchasePrice", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `quantityReceived` field in the `ProductBatch` table.
+  """
+  quantityReceived_min: Int @fdc_generated(from: "ProductBatch.quantityReceived", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `receivedDate` field in the `ProductBatch` table.
+  """
+  receivedDate_min: Date @fdc_generated(from: "ProductBatch.receivedDate", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `ProductBatch` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "ProductBatch.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `bankFee` field in the `ProductBatch` table.
+  """
+  bankFee_max: Float @fdc_generated(from: "ProductBatch.bankFee", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `courierCost` field in the `ProductBatch` table.
+  """
+  courierCost_max: Float @fdc_generated(from: "ProductBatch.courierCost", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `createdAt` field in the `ProductBatch` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "ProductBatch.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `expiryDate` field in the `ProductBatch` table.
+  """
+  expiryDate_max: Date @fdc_generated(from: "ProductBatch.expiryDate", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `landedCost` field in the `ProductBatch` table.
+  """
+  landedCost_max: Float @fdc_generated(from: "ProductBatch.landedCost", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `manufactureDate` field in the `ProductBatch` table.
+  """
+  manufactureDate_max: Date @fdc_generated(from: "ProductBatch.manufactureDate", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `purchasePrice` field in the `ProductBatch` table.
+  """
+  purchasePrice_max: Float @fdc_generated(from: "ProductBatch.purchasePrice", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `quantityReceived` field in the `ProductBatch` table.
+  """
+  quantityReceived_max: Int @fdc_generated(from: "ProductBatch.quantityReceived", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `receivedDate` field in the `ProductBatch` table.
+  """
+  receivedDate_max: Date @fdc_generated(from: "ProductBatch.receivedDate", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `ProductBatch` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "ProductBatch.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "ProductBatch.id", purpose: ENTITY_ID)
+}
+extend type Quote {
+  """
+  ✨ List `Order` objects in a one-to-many relationship (where `Order`.`quote` is this object).
+  """
+  orders_on_quote(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Order_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Order_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Order_Having
+  ): [Order!]! @fdc_generated(from: "Order.quote", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `QuoteItem` objects in a one-to-many relationship (where `QuoteItem`.`quote` is this object).
+  """
+  quoteItems_on_quote(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: QuoteItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [QuoteItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: QuoteItem_Having
+  ): [QuoteItem!]! @fdc_generated(from: "QuoteItem.quote", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Product` objects using `QuoteItem` as the join table (a `QuoteItem` object exists where its `quote` is this and its `product` is that).
+  """
+  products_via_QuoteItem(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: QuoteItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [QuoteItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: QuoteItem_Having
+  ): [Product!]! @fdc_generated(from: "QuoteItem", purpose: QUERY_MULTIPLE_MANY_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Quote", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Quote` table.
+  """
+  _count: Int! @fdc_generated(from: "Quote.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `createdById` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdById_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.createdById", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `hospitalId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  hospitalId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.hospitalId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  status_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.status", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `subtotal` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  subtotal_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.subtotal", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `tax` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  tax_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.tax", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `total` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  total_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.total", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Quote` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `subtotal` field in the `Quote` table.
+  """
+  subtotal_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Quote.subtotal", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `tax` field in the `Quote` table.
+  """
+  tax_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Quote.tax", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `total` field in the `Quote` table.
+  """
+  total_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Quote.total", purpose: QUERY_SUM)
+  """
+  ✨ Average the `subtotal` field in the `Quote` table.
+  """
+  subtotal_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Quote.subtotal", purpose: QUERY_AVG)
+  """
+  ✨ Average the `tax` field in the `Quote` table.
+  """
+  tax_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Quote.tax", purpose: QUERY_AVG)
+  """
+  ✨ Average the `total` field in the `Quote` table.
+  """
+  total_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "Quote.total", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `createdAt` field in the `Quote` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Quote.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `subtotal` field in the `Quote` table.
+  """
+  subtotal_min: Float @fdc_generated(from: "Quote.subtotal", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `tax` field in the `Quote` table.
+  """
+  tax_min: Float @fdc_generated(from: "Quote.tax", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `total` field in the `Quote` table.
+  """
+  total_min: Float @fdc_generated(from: "Quote.total", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `Quote` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "Quote.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `Quote` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Quote.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `subtotal` field in the `Quote` table.
+  """
+  subtotal_max: Float @fdc_generated(from: "Quote.subtotal", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `tax` field in the `Quote` table.
+  """
+  tax_max: Float @fdc_generated(from: "Quote.tax", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `total` field in the `Quote` table.
+  """
+  total_max: Float @fdc_generated(from: "Quote.total", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `Quote` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "Quote.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Quote.id", purpose: ENTITY_ID)
+}
+extend type QuoteItem {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "QuoteItem", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `QuoteItem` table.
+  """
+  _count: Int! @fdc_generated(from: "QuoteItem.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `QuoteItem` table where the `productId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  productId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "QuoteItem.productId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `QuoteItem` table where the `quantity` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quantity_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "QuoteItem.quantity", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `QuoteItem` table where the `quoteId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quoteId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "QuoteItem.quoteId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `QuoteItem` table where the `unitPrice` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  unitPrice_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "QuoteItem.unitPrice", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `quantity` field in the `QuoteItem` table.
+  """
+  quantity_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "QuoteItem.quantity", purpose: QUERY_SUM)
+  """
+  ✨ Sum the `unitPrice` field in the `QuoteItem` table.
+  """
+  unitPrice_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "QuoteItem.unitPrice", purpose: QUERY_SUM)
+  """
+  ✨ Average the `quantity` field in the `QuoteItem` table.
+  """
+  quantity_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "QuoteItem.quantity", purpose: QUERY_AVG)
+  """
+  ✨ Average the `unitPrice` field in the `QuoteItem` table.
+  """
+  unitPrice_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "QuoteItem.unitPrice", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `quantity` field in the `QuoteItem` table.
+  """
+  quantity_min: Int @fdc_generated(from: "QuoteItem.quantity", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `unitPrice` field in the `QuoteItem` table.
+  """
+  unitPrice_min: Float @fdc_generated(from: "QuoteItem.unitPrice", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `quantity` field in the `QuoteItem` table.
+  """
+  quantity_max: Int @fdc_generated(from: "QuoteItem.quantity", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `unitPrice` field in the `QuoteItem` table.
+  """
+  unitPrice_max: Float @fdc_generated(from: "QuoteItem.unitPrice", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "QuoteItem.quoteId,productId", purpose: ENTITY_ID)
+}
+extend type Shipment {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Shipment", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Shipment` table.
+  """
+  _count: Int! @fdc_generated(from: "Shipment.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `actualDelivery` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  actualDelivery_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.actualDelivery", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `carrier` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  carrier_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.carrier", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `estimatedDelivery` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  estimatedDelivery_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.estimatedDelivery", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `hospitalId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  hospitalId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.hospitalId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `orderId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  orderId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.orderId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `shipmentNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  shipmentNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.shipmentNumber", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  status_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.status", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `trackingNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  trackingNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.trackingNumber", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Shipment` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Shipment.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `actualDelivery` field in the `Shipment` table.
+  """
+  actualDelivery_min: Timestamp @fdc_generated(from: "Shipment.actualDelivery", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `createdAt` field in the `Shipment` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Shipment.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `estimatedDelivery` field in the `Shipment` table.
+  """
+  estimatedDelivery_min: Date @fdc_generated(from: "Shipment.estimatedDelivery", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `Shipment` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "Shipment.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `actualDelivery` field in the `Shipment` table.
+  """
+  actualDelivery_max: Timestamp @fdc_generated(from: "Shipment.actualDelivery", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `createdAt` field in the `Shipment` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Shipment.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `estimatedDelivery` field in the `Shipment` table.
+  """
+  estimatedDelivery_max: Date @fdc_generated(from: "Shipment.estimatedDelivery", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `Shipment` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "Shipment.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Shipment.id", purpose: ENTITY_ID)
+}
+extend type StockMovement {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "StockMovement", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `StockMovement` table.
+  """
+  _count: Int! @fdc_generated(from: "StockMovement.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `batchId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  batchId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.batchId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `locationId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  locationId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.locationId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `movementType` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  movementType_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.movementType", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `notes` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  notes_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.notes", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `quantity` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quantity_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.quantity", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `StockMovement` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  userId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "StockMovement.userId", purpose: QUERY_COUNT)
+  """
+  ✨ Sum the `quantity` field in the `StockMovement` table.
+  """
+  quantity_sum(
+    """
+    Set to true to sum the distinct values.
+    """
+    distinct: Boolean = false
+  ): Int @fdc_generated(from: "StockMovement.quantity", purpose: QUERY_SUM)
+  """
+  ✨ Average the `quantity` field in the `StockMovement` table.
+  """
+  quantity_avg(
+    """
+    Set to true to average the distinct values.
+    """
+    distinct: Boolean = false
+  ): Float @fdc_generated(from: "StockMovement.quantity", purpose: QUERY_AVG)
+  """
+  ✨ Minimum of the `createdAt` field in the `StockMovement` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "StockMovement.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `quantity` field in the `StockMovement` table.
+  """
+  quantity_min: Int @fdc_generated(from: "StockMovement.quantity", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `StockMovement` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "StockMovement.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `quantity` field in the `StockMovement` table.
+  """
+  quantity_max: Int @fdc_generated(from: "StockMovement.quantity", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "StockMovement.id", purpose: ENTITY_ID)
+}
+extend type Supplier {
+  """
+  ✨ List `ProductBatch` objects in a one-to-many relationship (where `ProductBatch`.`supplier` is this object).
+  """
+  productBatches_on_supplier(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: ProductBatch_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [ProductBatch_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: ProductBatch_Having
+  ): [ProductBatch!]! @fdc_generated(from: "ProductBatch.supplier", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Supplier", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Supplier` table.
+  """
+  _count: Int! @fdc_generated(from: "Supplier.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `currency` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  currency_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.currency", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `email` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  email_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.email", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `manufacturerId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  manufacturerId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.manufacturerId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `name` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  name_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.name", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `phone` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  phone_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.phone", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Supplier` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Supplier.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `createdAt` field in the `Supplier` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Supplier.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `Supplier` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "Supplier.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `Supplier` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Supplier.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `Supplier` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "Supplier.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Supplier.id", purpose: ENTITY_ID)
+}
+extend type User {
+  """
+  ✨ List `AuditLog` objects in a one-to-many relationship (where `AuditLog`.`user` is this object).
+  """
+  auditLogs_on_user(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: AuditLog_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [AuditLog_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: AuditLog_Having
+  ): [AuditLog!]! @fdc_generated(from: "AuditLog.user", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `BarcodeScan` objects in a one-to-many relationship (where `BarcodeScan`.`user` is this object).
+  """
+  barcodeScans_on_user(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: BarcodeScan_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [BarcodeScan_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: BarcodeScan_Having
+  ): [BarcodeScan!]! @fdc_generated(from: "BarcodeScan.user", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Invoice` objects in a one-to-many relationship (where `Invoice`.`createdBy` is this object).
+  """
+  invoices_on_createdBy(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Invoice_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Invoice_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Invoice_Having
+  ): [Invoice!]! @fdc_generated(from: "Invoice.createdBy", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Order` objects in a one-to-many relationship (where `Order`.`createdBy` is this object).
+  """
+  orders_on_createdBy(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Order_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Order_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Order_Having
+  ): [Order!]! @fdc_generated(from: "Order.createdBy", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Quote` objects in a one-to-many relationship (where `Quote`.`createdBy` is this object).
+  """
+  quotes_on_createdBy(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Quote_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Quote_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Quote_Having
+  ): [Quote!]! @fdc_generated(from: "Quote.createdBy", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `StockMovement` objects in a one-to-many relationship (where `StockMovement`.`user` is this object).
+  """
+  stockMovements_on_user(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: StockMovement_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [StockMovement_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: StockMovement_Having
+  ): [StockMovement!]! @fdc_generated(from: "StockMovement.user", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "User", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `User` table.
+  """
+  _count: Int! @fdc_generated(from: "User.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `active` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  active_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.active", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `email` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  email_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.email", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `firstName` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  firstName_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.firstName", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `lastName` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  lastName_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.lastName", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `role` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  role_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.role", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `updatedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  updatedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `username` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  username_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.username", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `createdAt` field in the `User` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "User.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Minimum of the `updatedAt` field in the `User` table.
+  """
+  updatedAt_min: Timestamp @fdc_generated(from: "User.updatedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `User` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "User.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `updatedAt` field in the `User` table.
+  """
+  updatedAt_max: Timestamp @fdc_generated(from: "User.updatedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "User.id", purpose: ENTITY_ID)
+}

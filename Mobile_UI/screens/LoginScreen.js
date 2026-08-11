@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "../src/firebase/firebase";
+
 import {
   View,
   Text,
@@ -10,8 +13,34 @@ import {
 } from "react-native";
 
 export default function LoginScreen({ navigation }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const login = async () => {
+    if (!email || !password) {
+      alert("Please enter your email and password.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      await signInWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password
+      );
+      
+    } catch (error) {
+      alert("Login failed. Please check your email and password.");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <SafeAreaView style={styles.container}>
+      
       <StatusBar
         barStyle="light-content"
         backgroundColor="#111111"
@@ -34,7 +63,9 @@ export default function LoginScreen({ navigation }) {
 
         <TextInput
           style={styles.input}
-          placeholder="john.nkosi@infinitahealth.co.za"
+          value={email}
+          onChangeText={setEmail}
+          placeholder="Email Address"
           placeholderTextColor="#888"
           keyboardType="email-address"
           autoCapitalize="none"
@@ -58,6 +89,8 @@ export default function LoginScreen({ navigation }) {
 
         <TextInput
           style={styles.input}
+          value={password}
+          onChangeText={setPassword}
           placeholder="Password"
           placeholderTextColor="#888"
           secureTextEntry
@@ -79,48 +112,14 @@ export default function LoginScreen({ navigation }) {
 
         <TouchableOpacity
           style={styles.loginButton}
-          onPress={() => navigation.replace("Main")}
+          onPress={login}
+          disabled={loading}
         >
           <Text style={styles.loginButtonText}>
             Sign In
           </Text>
         </TouchableOpacity>
       </View>
-
-      {/* Demo Accounts */}
-
-      <View style={styles.demoCard}>
-
-        <Text style={styles.demoTitle}>
-          DEMO ACCOUNTS
-        </Text>
-
-        <View style={styles.demoGrid}>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Administrator</Text>
-            <Text style={styles.demoUser}>john.nkosi</Text>
-          </View>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Sales Representative</Text>
-            <Text style={styles.demoUser}>sarah.johnson</Text>
-          </View>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Inventory Clerk</Text>
-            <Text style={styles.demoUser}>emily.rodriguez</Text>
-          </View>
-
-          <View style={styles.demoBox}>
-            <Text style={styles.demoRole}>Manager</Text>
-            <Text style={styles.demoUser}>robert.thompson</Text>
-          </View>
-
-        </View>
-
-      </View>
-
     </SafeAreaView>
   );
 }
