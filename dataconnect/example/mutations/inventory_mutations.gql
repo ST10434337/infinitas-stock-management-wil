@@ -1,0 +1,68 @@
+# Create Manufacturer
+mutation CreateManufacturer(
+  $name: String!
+  $country: String
+  $email: String
+  $phone: String
+) @auth(level: PUBLIC) {
+  manufacturer_insert(data: {
+    name: $name
+    country: $country
+    email: $email
+    phone: $phone
+    updatedAt_expr: "request.time"
+  })
+}
+
+# Create Product
+mutation CreateProduct(
+  $name: String!
+  $sku: String!
+  $manufacturerId:UUID!
+  $category: String
+  $nappiCode: String
+  $minimumStock: Int
+) @auth(level: PUBLIC) {
+  product_insert(data: {
+    name: $name
+    sku: $sku
+    manufacturerId: $manufacturerId
+    category: $category
+    nappiCode: $nappiCode
+    minimumStock: $minimumStock
+    updatedAt_expr: "request.time"
+  })
+}
+
+# Create Product Batch (Link to existing Product & Supplier)
+mutation CreateProductBatch(
+  $productId: UUID!
+  $supplierId: UUID!
+  $batchNumber: String!
+  $quantityReceived: Int!
+  $purchasePrice: Float!
+  $status: BatchStatus!
+) @auth(level: PUBLIC) {
+  productBatch_insert(data: {
+    productId: $productId
+    supplierId: $supplierId
+    batchNumber: $batchNumber
+    quantityReceived: $quantityReceived
+    purchasePrice: $purchasePrice
+    status: $status
+    receivedDate_expr: "request.time"
+    updatedAt_expr: "request.time"
+  })
+}
+
+mutation CreateInventory(
+  $batchId: UUID!
+  $locationId: UUID!
+  $quantity: Int!
+) @auth(level: PUBLIC) {
+  inventory_insert(data: {
+    batchId: $batchId
+    locationId: $locationId
+    quantity: $quantity
+  })
+}

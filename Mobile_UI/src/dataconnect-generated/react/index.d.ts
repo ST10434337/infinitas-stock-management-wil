@@ -1,4 +1,4 @@
-import { ListInventoryData, ListInvoicesData, ListOrdersData, ListQuotesData, ListShipmentsData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, GetProductByGtinData, GetProductByGtinVariables } from '../';
+import { ListInventoryData, ListInvoicesData, ListOrdersData, ListQuotesData, ListShipmentsData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, CreateManufacturerData, CreateManufacturerVariables, CreateProductData, CreateProductVariables, CreateProductBatchData, CreateProductBatchVariables, UpsertInvoiceData, UpsertInvoiceVariables, CreateInvoiceData, CreateInvoiceVariables, UpdateInvoiceData, UpdateInvoiceVariables, CreateOrderData, CreateOrderVariables, UpdateOrderStatusData, UpdateOrderStatusVariables, UpdateOrderData, UpdateOrderVariables, UpsertQuoteData, UpsertQuoteVariables, CreateQuoteData, CreateQuoteVariables, UpdateQuoteData, UpdateQuoteVariables, GetProductByGtinData, GetProductByGtinVariables } from '../';
 import { UseDataConnectQueryResult, useDataConnectQueryOptions, UseDataConnectMutationResult, useDataConnectMutationOptions} from '@tanstack-query-firebase/react/data-connect';
 import { UseQueryResult, UseMutationResult} from '@tanstack/react-query';
 import { DataConnect } from 'firebase/data-connect';
@@ -31,6 +31,42 @@ export function useListUsers(dc: DataConnect, options?: useDataConnectQueryOptio
 
 export function useUpdateUserStatus(options?: useDataConnectMutationOptions<UpdateUserStatusData, FirebaseError, UpdateUserStatusVariables>): UseDataConnectMutationResult<UpdateUserStatusData, UpdateUserStatusVariables>;
 export function useUpdateUserStatus(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateUserStatusData, FirebaseError, UpdateUserStatusVariables>): UseDataConnectMutationResult<UpdateUserStatusData, UpdateUserStatusVariables>;
+
+export function useCreateManufacturer(options?: useDataConnectMutationOptions<CreateManufacturerData, FirebaseError, CreateManufacturerVariables>): UseDataConnectMutationResult<CreateManufacturerData, CreateManufacturerVariables>;
+export function useCreateManufacturer(dc: DataConnect, options?: useDataConnectMutationOptions<CreateManufacturerData, FirebaseError, CreateManufacturerVariables>): UseDataConnectMutationResult<CreateManufacturerData, CreateManufacturerVariables>;
+
+export function useCreateProduct(options?: useDataConnectMutationOptions<CreateProductData, FirebaseError, CreateProductVariables>): UseDataConnectMutationResult<CreateProductData, CreateProductVariables>;
+export function useCreateProduct(dc: DataConnect, options?: useDataConnectMutationOptions<CreateProductData, FirebaseError, CreateProductVariables>): UseDataConnectMutationResult<CreateProductData, CreateProductVariables>;
+
+export function useCreateProductBatch(options?: useDataConnectMutationOptions<CreateProductBatchData, FirebaseError, CreateProductBatchVariables>): UseDataConnectMutationResult<CreateProductBatchData, CreateProductBatchVariables>;
+export function useCreateProductBatch(dc: DataConnect, options?: useDataConnectMutationOptions<CreateProductBatchData, FirebaseError, CreateProductBatchVariables>): UseDataConnectMutationResult<CreateProductBatchData, CreateProductBatchVariables>;
+
+export function useUpsertInvoice(options?: useDataConnectMutationOptions<UpsertInvoiceData, FirebaseError, UpsertInvoiceVariables>): UseDataConnectMutationResult<UpsertInvoiceData, UpsertInvoiceVariables>;
+export function useUpsertInvoice(dc: DataConnect, options?: useDataConnectMutationOptions<UpsertInvoiceData, FirebaseError, UpsertInvoiceVariables>): UseDataConnectMutationResult<UpsertInvoiceData, UpsertInvoiceVariables>;
+
+export function useCreateInvoice(options?: useDataConnectMutationOptions<CreateInvoiceData, FirebaseError, CreateInvoiceVariables>): UseDataConnectMutationResult<CreateInvoiceData, CreateInvoiceVariables>;
+export function useCreateInvoice(dc: DataConnect, options?: useDataConnectMutationOptions<CreateInvoiceData, FirebaseError, CreateInvoiceVariables>): UseDataConnectMutationResult<CreateInvoiceData, CreateInvoiceVariables>;
+
+export function useUpdateInvoice(options?: useDataConnectMutationOptions<UpdateInvoiceData, FirebaseError, UpdateInvoiceVariables>): UseDataConnectMutationResult<UpdateInvoiceData, UpdateInvoiceVariables>;
+export function useUpdateInvoice(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateInvoiceData, FirebaseError, UpdateInvoiceVariables>): UseDataConnectMutationResult<UpdateInvoiceData, UpdateInvoiceVariables>;
+
+export function useCreateOrder(options?: useDataConnectMutationOptions<CreateOrderData, FirebaseError, CreateOrderVariables>): UseDataConnectMutationResult<CreateOrderData, CreateOrderVariables>;
+export function useCreateOrder(dc: DataConnect, options?: useDataConnectMutationOptions<CreateOrderData, FirebaseError, CreateOrderVariables>): UseDataConnectMutationResult<CreateOrderData, CreateOrderVariables>;
+
+export function useUpdateOrderStatus(options?: useDataConnectMutationOptions<UpdateOrderStatusData, FirebaseError, UpdateOrderStatusVariables>): UseDataConnectMutationResult<UpdateOrderStatusData, UpdateOrderStatusVariables>;
+export function useUpdateOrderStatus(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateOrderStatusData, FirebaseError, UpdateOrderStatusVariables>): UseDataConnectMutationResult<UpdateOrderStatusData, UpdateOrderStatusVariables>;
+
+export function useUpdateOrder(options?: useDataConnectMutationOptions<UpdateOrderData, FirebaseError, UpdateOrderVariables>): UseDataConnectMutationResult<UpdateOrderData, UpdateOrderVariables>;
+export function useUpdateOrder(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateOrderData, FirebaseError, UpdateOrderVariables>): UseDataConnectMutationResult<UpdateOrderData, UpdateOrderVariables>;
+
+export function useUpsertQuote(options?: useDataConnectMutationOptions<UpsertQuoteData, FirebaseError, UpsertQuoteVariables>): UseDataConnectMutationResult<UpsertQuoteData, UpsertQuoteVariables>;
+export function useUpsertQuote(dc: DataConnect, options?: useDataConnectMutationOptions<UpsertQuoteData, FirebaseError, UpsertQuoteVariables>): UseDataConnectMutationResult<UpsertQuoteData, UpsertQuoteVariables>;
+
+export function useCreateQuote(options?: useDataConnectMutationOptions<CreateQuoteData, FirebaseError, CreateQuoteVariables>): UseDataConnectMutationResult<CreateQuoteData, CreateQuoteVariables>;
+export function useCreateQuote(dc: DataConnect, options?: useDataConnectMutationOptions<CreateQuoteData, FirebaseError, CreateQuoteVariables>): UseDataConnectMutationResult<CreateQuoteData, CreateQuoteVariables>;
+
+export function useUpdateQuote(options?: useDataConnectMutationOptions<UpdateQuoteData, FirebaseError, UpdateQuoteVariables>): UseDataConnectMutationResult<UpdateQuoteData, UpdateQuoteVariables>;
+export function useUpdateQuote(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateQuoteData, FirebaseError, UpdateQuoteVariables>): UseDataConnectMutationResult<UpdateQuoteData, UpdateQuoteVariables>;
 
 export function useGetProductByGtin(vars: GetProductByGtinVariables, options?: useDataConnectQueryOptions<GetProductByGtinData>): UseDataConnectQueryResult<GetProductByGtinData, GetProductByGtinVariables>;
 export function useGetProductByGtin(dc: DataConnect, vars: GetProductByGtinVariables, options?: useDataConnectQueryOptions<GetProductByGtinData>): UseDataConnectQueryResult<GetProductByGtinData, GetProductByGtinVariables>;

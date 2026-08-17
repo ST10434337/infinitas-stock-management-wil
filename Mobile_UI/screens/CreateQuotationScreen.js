@@ -1,357 +1,243 @@
 import React, { useState } from "react";
 import {
-  View,
-  Text,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
+    View,
+    Text,
+    ScrollView,
+    TextInput,
+    TouchableOpacity,
+    Alert,
+    StyleSheet,
 } from "react-native";
-
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
+import { useCreateQuote } from "@dataconnect/generated/react";
 
 export default function CreateQuotationScreen({ navigation }) {
-  const [hospital, setHospital] = useState("");
-  const [salesRep, setSalesRep] = useState("");
-  const [quotationDate, setQuotationDate] = useState("");
-  const [validUntil, setValidUntil] = useState("");
-  const [currency, setCurrency] = useState("ZAR");
+    const [hospital, setHospital] = useState("");
+    const [hospitalId, setHospitalId] = useState("");
+    const [salesRep, setSalesRep] = useState("");
+    const [quotationDate, setQuotationDate] = useState("");
+    const [validUntil, setValidUntil] = useState("");
+    const [currency, setCurrency] = useState("ZAR");
 
-  return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Header */}
+    // NEW: State to hold our products
+    const [products, setProducts] = useState([]);
 
-      <TouchableOpacity
-        style={styles.backRow}
-        onPress={() => navigation.goBack()}
-      >
-        <Ionicons
-          name="arrow-back"
-          size={24}
-          color="#FFFFFF"
-        />
+    const { mutateAsync: createQuote, isPending: isCreateQuote } = useCreateQuote();
 
-        <Text style={styles.backText}>
-          New Quotation
-        </Text>
-      </TouchableOpacity>
+    // NEW: Add Product function using your specific DB ID
+    const handleAddProduct = () => {
+        const newProduct = {
+            id: "f5a666391b814b3ab3ce7b5291bd744b",
+            name: "Standard Medical Widget", // Replace with real name if needed
+            price: 1500.00, // Mock price for testing
+            quantity: 1,
+        };
 
-      <Text style={styles.subtitle}>
-        Create a quotation for a hospital or customer.
-      </Text>
+        setProducts([...products, newProduct]);
+    };
 
-      {/* Card */}
+   
+    const subtotal = products.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = subtotal * 0.15; // Assuming 15% VAT for ZAR
+    const total = subtotal + tax;
 
-      <View style={styles.card}>
+    const handleSaveQuotation = async () => {
+        console.log("SAVE QUOTATION PRESSED");
 
-        <Text style={styles.sectionTitle}>
-          Quotation Details
-        </Text>
+        try {
+            if (!hospitalId) {
+                Alert.alert("Missing Information", "Please enter a hospital.");
+                return;
+            }
 
-        {/* Hospital */}
+            console.log("Creating quotation...");
 
-        <Text style={styles.label}>
-          Customer / Hospital
-        </Text>
+            const createdById = "tkGHTK0JdnZhqUZ0qCIP50wxHvz1";
 
-        <TextInput
-          style={styles.input}
-          placeholder="Select hospital"
-          placeholderTextColor="#777"
-          value={hospital}
-          onChangeText={setHospital}
-        />
+            const result = await createQuote({
+                hospitalId,
+                createdById,
+                status: "DRAFT",
+                // Now using our dynamically calculated totals!
+                subtotal: subtotal,
+                tax: tax,
+                total: total,
+            });
 
-        {/* Sales Rep */}
+            console.log("Quotation created:", result);
 
-        <Text style={styles.label}>
-          Sales Representative
-        </Text>
+            Alert.alert("Success", "Quotation saved successfully!");
+            navigation.goBack();
+        } catch (error) {
+            console.error("CREATE QUOTE ERROR:", error);
+            Alert.alert("Error", error?.message || "Failed to save quotation.");
+        }
+    };
 
-        <TextInput
-          style={styles.input}
-          placeholder="Enter representative"
-          placeholderTextColor="#777"
-          value={salesRep}
-          onChangeText={setSalesRep}
-        />
+    return (
+        <View style={styles.container}>
+            <ScrollView contentContainerStyle={styles.content}>
 
-        {/* Date */}
+                {/* Header */}
+                <TouchableOpacity style={styles.backRow} onPress={() => navigation.goBack()}>
+                    <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+                    <Text style={styles.backText}>New Quotation</Text>
+                </TouchableOpacity>
 
-        <Text style={styles.label}>
-          Quotation Date
-        </Text>
+                <Text style={styles.subtitle}>
+                    Create a quotation for a hospital or customer.
+                </Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="DD/MM/YYYY"
-          placeholderTextColor="#777"
-          value={quotationDate}
-          onChangeText={setQuotationDate}
-        />
+                {/* Quotation Details */}
+                <View style={styles.card}>
+                    <Text style={styles.sectionTitle}>Quotation Details</Text>
 
-        {/* Valid */}
+                    <Text style={styles.label}>Customer / Hospital</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Enter hospital (sets ID too)"
+                        placeholderTextColor="#777"
+                        value={hospital}
+                        onChangeText={(text) => {
+                            setHospital(text);
+                            setHospitalId(text); // FIX: Ensures hospitalId isn't empty so save button works
+                        }}
+                    />
 
-        <Text style={styles.label}>
-          Valid Until
-        </Text>
+                    <Text style={styles.label}>Sales Representative</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Enter representative"
+                        placeholderTextColor="#777"
+                        value={salesRep}
+                        onChangeText={setSalesRep}
+                    />
 
-        <TextInput
-          style={styles.input}
-          placeholder="DD/MM/YYYY"
-          placeholderTextColor="#777"
-          value={validUntil}
-          onChangeText={setValidUntil}
-        />
+                    <Text style={styles.label}>Quotation Date</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="DD/MM/YYYY"
+                        placeholderTextColor="#777"
+                        value={quotationDate}
+                        onChangeText={setQuotationDate}
+                    />
 
-        {/* Currency */}
+                    <Text style={styles.label}>Valid Until</Text>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="DD/MM/YYYY"
+                        placeholderTextColor="#777"
+                        value={validUntil}
+                        onChangeText={setValidUntil}
+                    />
 
-        <Text style={styles.label}>
-          Currency
-        </Text>
+                    <Text style={styles.label}>Currency</Text>
+                    <TextInput
+                        style={styles.input}
+                        value={currency}
+                        onChangeText={setCurrency}
+                    />
+                </View>
 
-        <TextInput
-          style={styles.input}
-          value={currency}
-          onChangeText={setCurrency}
-        />
-      </View>
+                {/* Products */}
+                <View style={styles.card}>
+                    <Text style={styles.sectionTitle}>Products</Text>
 
-      {/* Products */}
+                    {/* Render our product list if we have any */}
+                    {products.length > 0 ? (
+                        products.map((product, index) => (
+                            <View key={index} style={styles.productItem}>
+                                <Text style={styles.productName}>{product.name}</Text>
+                                <Text style={styles.productPrice}>R{product.price.toFixed(2)} (x{product.quantity})</Text>
+                                <Text style={styles.productIdText}>ID: {product.id}</Text>
+                            </View>
+                        ))
+                    ) : (
+                        <Text style={styles.emptyText}>No products added yet.</Text>
+                    )}
 
-      <View style={styles.card}>
+                    {/* ADD PRODUCT BUTTON NOW HAS ONPRESS */}
+                    <TouchableOpacity style={[styles.addProductButton, { marginTop: 16 }]} onPress={handleAddProduct}>
+                        <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
+                        <Text style={styles.addProductText}>Add Product</Text>
+                    </TouchableOpacity>
+                </View>
 
-        <Text style={styles.sectionTitle}>
-          Products
-        </Text>
+                {/* Totals */}
+                <View style={styles.card}>
+                    <Text style={styles.sectionTitle}>Totals</Text>
 
-        <TouchableOpacity style={styles.addProductButton}>
+                    <View style={styles.totalRow}>
+                        <Text style={styles.totalLabel}>Subtotal</Text>
+                        <Text style={styles.totalValue}>R{subtotal.toFixed(2)}</Text>
+                    </View>
 
-          <Ionicons
-            name="add-circle-outline"
-            size={22}
-            color="#FFFFFF"
-          />
+                    <View style={styles.totalRow}>
+                        <Text style={styles.totalLabel}>VAT (15%)</Text>
+                        <Text style={styles.totalValue}>R{tax.toFixed(2)}</Text>
+                    </View>
 
-          <Text style={styles.addProductText}>
-            Add Product
-          </Text>
+                    <View style={styles.totalRow}>
+                        <Text style={styles.grandLabel}>Grand Total</Text>
+                        <Text style={styles.grandValue}>R{total.toFixed(2)}</Text>
+                    </View>
+                </View>
 
-        </TouchableOpacity>
+                {/* Buttons */}
+                <View style={styles.buttonRow}>
+                    <TouchableOpacity
+                        style={styles.cancelButton}
+                        onPress={() => navigation.goBack()}
+                    >
+                        <Text style={styles.cancelText}>Back</Text>
+                    </TouchableOpacity>
 
-        <Text style={styles.emptyText}>
-          No products added yet.
-        </Text>
+                    <TouchableOpacity
+                        onPress={handleSaveQuotation}
+                        disabled={isCreateQuote}
+                        style={[styles.saveButton, isCreateQuote && { opacity: 0.6 }]}
+                    >
+                        <Text style={styles.saveText}>
+                            {isCreateQuote ? "Saving..." : "Save Quotation"}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
 
-      </View>
-
-      {/* Totals */}
-
-      <View style={styles.card}>
-
-        <Text style={styles.sectionTitle}>
-          Totals
-        </Text>
-
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>Subtotal</Text>
-          <Text style={styles.totalValue}>R0.00</Text>
+            <BottomNavigation />
         </View>
-
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>VAT</Text>
-          <Text style={styles.totalValue}>R0.00</Text>
-        </View>
-
-        <View style={styles.totalRow}>
-          <Text style={styles.grandLabel}>Grand Total</Text>
-          <Text style={styles.grandValue}>R0.00</Text>
-        </View>
-
-      </View>
-
-      {/* Buttons */}
-
-      <View style={styles.buttonRow}>
-
-        <TouchableOpacity
-          style={styles.cancelButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.cancelText}>
-            Back
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.saveButton}>
-          <Text style={styles.saveText}>
-            Save Quotation
-          </Text>
-        </TouchableOpacity>
-
-      </View>
-
-    </ScrollView>
-  );
+    );
 }
 
-
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#111111",
-  },
+    container: { flex: 1, backgroundColor: "#111111" },
+    content: { padding: 20, paddingBottom: 40 },
+    backRow: { flexDirection: "row", alignItems: "center", marginTop: 10 },
+    backText: { color: "#FFFFFF", fontSize: 28, fontWeight: "700", marginLeft: 12 },
+    subtitle: { color: "#9E9E9E", marginTop: 10, marginBottom: 24, fontSize: 15 },
+    card: { backgroundColor: "#1E1E1E", borderRadius: 18, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: "#2F2F2F" },
+    sectionTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginBottom: 20 },
+    label: { color: "#CCCCCC", marginBottom: 8, marginTop: 14, fontSize: 15 },
+    input: { backgroundColor: "#2B2B2B", borderRadius: 12, color: "#FFFFFF", paddingHorizontal: 16, height: 52, fontSize: 16 },
+    addProductButton: { backgroundColor: "#D32F2F", borderRadius: 12, height: 50, justifyContent: "center", alignItems: "center", flexDirection: "row" },
+    addProductText: { color: "#FFFFFF", fontWeight: "700", marginLeft: 8, fontSize: 16 },
+    emptyText: { color: "#888888", textAlign: "center", marginTop: 20 },
 
-  content: {
-    padding: 20,
-    paddingBottom: 40,
-  },
+    // NEW STYLES FOR PRODUCT LIST
+    productItem: { backgroundColor: "#2B2B2B", padding: 12, borderRadius: 10, marginBottom: 10 },
+    productName: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+    productPrice: { color: "#22C55E", fontSize: 14, marginTop: 4 },
+    productIdText: { color: "#666666", fontSize: 10, marginTop: 4 },
 
-  backRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 10,
-  },
-
-  backText: {
-    color: "#FFFFFF",
-    fontSize: 28,
-    fontWeight: "700",
-    marginLeft: 12,
-  },
-
-  subtitle: {
-    color: "#9E9E9E",
-    marginTop: 10,
-    marginBottom: 24,
-    fontSize: 15,
-  },
-
-  card: {
-    backgroundColor: "#1E1E1E",
-    borderRadius: 18,
-    padding: 20,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#2F2F2F",
-  },
-
-  sectionTitle: {
-    color: "#FFFFFF",
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 20,
-  },
-
-  label: {
-    color: "#CCCCCC",
-    marginBottom: 8,
-    marginTop: 14,
-    fontSize: 15,
-  },
-
-  input: {
-    backgroundColor: "#2B2B2B",
-    borderRadius: 12,
-    color: "#FFFFFF",
-    paddingHorizontal: 16,
-    height: 52,
-    fontSize: 16,
-  },
-
-  addProductButton: {
-    backgroundColor: "#D32F2F",
-    borderRadius: 12,
-    height: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
-  },
-
-  addProductText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-    marginLeft: 8,
-    fontSize: 16,
-  },
-
-  emptyText: {
-    color: "#888888",
-    textAlign: "center",
-    marginTop: 20,
-  },
-
-  totalRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginVertical: 8,
-  },
-
-  totalLabel: {
-    color: "#BBBBBB",
-    fontSize: 16,
-  },
-
-  totalValue: {
-    color: "#FFFFFF",
-    fontSize: 16,
-  },
-
-  grandLabel: {
-    color: "#FFFFFF",
-    fontSize: 18,
-    fontWeight: "700",
-  },
-
-  grandValue: {
-    color: "#22C55E",
-    fontSize: 20,
-    fontWeight: "700",
-  },
-
-  buttonRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 10,
-  },
-
-  cancelButton: {
-    flex: 1,
-    marginRight: 10,
-    backgroundColor: "#333333",
-    height: 54,
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  saveButton: {
-    flex: 1,
-    marginLeft: 10,
-    backgroundColor: "#D32F2F",
-    height: 54,
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  cancelText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-    fontSize: 16,
-  },
-
-  saveText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-    fontSize: 16,
-  },
-
-  
-
+    totalRow: { flexDirection: "row", justifyContent: "space-between", marginVertical: 8 },
+    totalLabel: { color: "#BBBBBB", fontSize: 16 },
+    totalValue: { color: "#FFFFFF", fontSize: 16 },
+    grandLabel: { color: "#FFFFFF", fontSize: 18, fontWeight: "700" },
+    grandValue: { color: "#22C55E", fontSize: 20, fontWeight: "700" },
+    buttonRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 10 },
+    cancelButton: { flex: 1, marginRight: 10, backgroundColor: "#333333", height: 54, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+    saveButton: { flex: 1, marginLeft: 10, backgroundColor: "#D32F2F", height: 54, borderRadius: 14, justifyContent: "center", alignItems: "center" },
+    cancelText: { color: "#FFFFFF", fontWeight: "700", fontSize: 16 },
+    saveText: { color: "#FFFFFF", fontWeight: "700", fontSize: 16 },
 });

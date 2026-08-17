@@ -68,6 +68,82 @@ export interface BarcodeScan_Key {
   __typename?: 'BarcodeScan_Key';
 }
 
+export interface CreateInvoiceData {
+  invoice_insert: Invoice_Key;
+}
+
+export interface CreateInvoiceVariables {
+  invoiceNumber: string;
+  hospitalId: UUIDString;
+  createdById: string;
+  status: InvoiceStatus;
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
+export interface CreateManufacturerData {
+  manufacturer_insert: Manufacturer_Key;
+}
+
+export interface CreateManufacturerVariables {
+  name: string;
+  country?: string | null;
+  email?: string | null;
+  phone?: string | null;
+}
+
+export interface CreateOrderData {
+  order_insert: Order_Key;
+}
+
+export interface CreateOrderVariables {
+  hospitalId: UUIDString;
+  createdById: string;
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
+export interface CreateProductBatchData {
+  productBatch_insert: ProductBatch_Key;
+}
+
+export interface CreateProductBatchVariables {
+  productId: UUIDString;
+  supplierId: UUIDString;
+  batchNumber: string;
+  quantityReceived: number;
+  purchasePrice: number;
+  status: BatchStatus;
+}
+
+export interface CreateProductData {
+  product_insert: Product_Key;
+}
+
+export interface CreateProductVariables {
+  name: string;
+  sku: string;
+  manufacturerId: UUIDString;
+  category?: string | null;
+  nappiCode?: string | null;
+  minimumStock?: number | null;
+}
+
+export interface CreateQuoteData {
+  quote_insert: Quote_Key;
+}
+
+export interface CreateQuoteVariables {
+  hospitalId: UUIDString;
+  createdById: string;
+  status: QuoteStatus;
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
 export interface ExchangeRate_Key {
   id: UUIDString;
   __typename?: 'ExchangeRate_Key';
@@ -332,6 +408,44 @@ export interface Supplier_Key {
   __typename?: 'Supplier_Key';
 }
 
+export interface UpdateInvoiceData {
+  invoice_update?: Invoice_Key | null;
+}
+
+export interface UpdateInvoiceVariables {
+  id: UUIDString;
+  status: InvoiceStatus;
+}
+
+export interface UpdateOrderData {
+  order_update?: Order_Key | null;
+}
+
+export interface UpdateOrderStatusData {
+  order_update?: Order_Key | null;
+}
+
+export interface UpdateOrderStatusVariables {
+  id: UUIDString;
+  status: OrderStatus;
+}
+
+export interface UpdateOrderVariables {
+  id: UUIDString;
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
+export interface UpdateQuoteData {
+  quote_update?: Quote_Key | null;
+}
+
+export interface UpdateQuoteVariables {
+  id: UUIDString;
+  status: QuoteStatus;
+}
+
 export interface UpdateUserStatusData {
   user_update?: User_Key | null;
 }
@@ -339,6 +453,35 @@ export interface UpdateUserStatusData {
 export interface UpdateUserStatusVariables {
   id: string;
   active: boolean;
+}
+
+export interface UpsertInvoiceData {
+  invoice_upsert: Invoice_Key;
+}
+
+export interface UpsertInvoiceVariables {
+  id: UUIDString;
+  invoiceNumber: string;
+  hospitalId: UUIDString;
+  createdById: string;
+  status: InvoiceStatus;
+  subtotal: number;
+  tax: number;
+  total: number;
+}
+
+export interface UpsertQuoteData {
+  quote_upsert: Quote_Key;
+}
+
+export interface UpsertQuoteVariables {
+  id: UUIDString;
+  hospitalId: UUIDString;
+  createdById: string;
+  status: QuoteStatus;
+  subtotal: number;
+  tax: number;
+  total: number;
 }
 
 export interface User_Key {
@@ -453,6 +596,150 @@ export const updateUserStatusRef: UpdateUserStatusRef;
 
 export function updateUserStatus(vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
 export function updateUserStatus(dc: DataConnect, vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
+
+interface CreateManufacturerRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateManufacturerVariables): MutationRef<CreateManufacturerData, CreateManufacturerVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateManufacturerVariables): MutationRef<CreateManufacturerData, CreateManufacturerVariables>;
+  operationName: string;
+}
+export const createManufacturerRef: CreateManufacturerRef;
+
+export function createManufacturer(vars: CreateManufacturerVariables): MutationPromise<CreateManufacturerData, CreateManufacturerVariables>;
+export function createManufacturer(dc: DataConnect, vars: CreateManufacturerVariables): MutationPromise<CreateManufacturerData, CreateManufacturerVariables>;
+
+interface CreateProductRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateProductVariables): MutationRef<CreateProductData, CreateProductVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateProductVariables): MutationRef<CreateProductData, CreateProductVariables>;
+  operationName: string;
+}
+export const createProductRef: CreateProductRef;
+
+export function createProduct(vars: CreateProductVariables): MutationPromise<CreateProductData, CreateProductVariables>;
+export function createProduct(dc: DataConnect, vars: CreateProductVariables): MutationPromise<CreateProductData, CreateProductVariables>;
+
+interface CreateProductBatchRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateProductBatchVariables): MutationRef<CreateProductBatchData, CreateProductBatchVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateProductBatchVariables): MutationRef<CreateProductBatchData, CreateProductBatchVariables>;
+  operationName: string;
+}
+export const createProductBatchRef: CreateProductBatchRef;
+
+export function createProductBatch(vars: CreateProductBatchVariables): MutationPromise<CreateProductBatchData, CreateProductBatchVariables>;
+export function createProductBatch(dc: DataConnect, vars: CreateProductBatchVariables): MutationPromise<CreateProductBatchData, CreateProductBatchVariables>;
+
+interface UpsertInvoiceRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpsertInvoiceVariables): MutationRef<UpsertInvoiceData, UpsertInvoiceVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpsertInvoiceVariables): MutationRef<UpsertInvoiceData, UpsertInvoiceVariables>;
+  operationName: string;
+}
+export const upsertInvoiceRef: UpsertInvoiceRef;
+
+export function upsertInvoice(vars: UpsertInvoiceVariables): MutationPromise<UpsertInvoiceData, UpsertInvoiceVariables>;
+export function upsertInvoice(dc: DataConnect, vars: UpsertInvoiceVariables): MutationPromise<UpsertInvoiceData, UpsertInvoiceVariables>;
+
+interface CreateInvoiceRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateInvoiceVariables): MutationRef<CreateInvoiceData, CreateInvoiceVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateInvoiceVariables): MutationRef<CreateInvoiceData, CreateInvoiceVariables>;
+  operationName: string;
+}
+export const createInvoiceRef: CreateInvoiceRef;
+
+export function createInvoice(vars: CreateInvoiceVariables): MutationPromise<CreateInvoiceData, CreateInvoiceVariables>;
+export function createInvoice(dc: DataConnect, vars: CreateInvoiceVariables): MutationPromise<CreateInvoiceData, CreateInvoiceVariables>;
+
+interface UpdateInvoiceRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateInvoiceVariables): MutationRef<UpdateInvoiceData, UpdateInvoiceVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateInvoiceVariables): MutationRef<UpdateInvoiceData, UpdateInvoiceVariables>;
+  operationName: string;
+}
+export const updateInvoiceRef: UpdateInvoiceRef;
+
+export function updateInvoice(vars: UpdateInvoiceVariables): MutationPromise<UpdateInvoiceData, UpdateInvoiceVariables>;
+export function updateInvoice(dc: DataConnect, vars: UpdateInvoiceVariables): MutationPromise<UpdateInvoiceData, UpdateInvoiceVariables>;
+
+interface CreateOrderRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateOrderVariables): MutationRef<CreateOrderData, CreateOrderVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateOrderVariables): MutationRef<CreateOrderData, CreateOrderVariables>;
+  operationName: string;
+}
+export const createOrderRef: CreateOrderRef;
+
+export function createOrder(vars: CreateOrderVariables): MutationPromise<CreateOrderData, CreateOrderVariables>;
+export function createOrder(dc: DataConnect, vars: CreateOrderVariables): MutationPromise<CreateOrderData, CreateOrderVariables>;
+
+interface UpdateOrderStatusRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateOrderStatusVariables): MutationRef<UpdateOrderStatusData, UpdateOrderStatusVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateOrderStatusVariables): MutationRef<UpdateOrderStatusData, UpdateOrderStatusVariables>;
+  operationName: string;
+}
+export const updateOrderStatusRef: UpdateOrderStatusRef;
+
+export function updateOrderStatus(vars: UpdateOrderStatusVariables): MutationPromise<UpdateOrderStatusData, UpdateOrderStatusVariables>;
+export function updateOrderStatus(dc: DataConnect, vars: UpdateOrderStatusVariables): MutationPromise<UpdateOrderStatusData, UpdateOrderStatusVariables>;
+
+interface UpdateOrderRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateOrderVariables): MutationRef<UpdateOrderData, UpdateOrderVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateOrderVariables): MutationRef<UpdateOrderData, UpdateOrderVariables>;
+  operationName: string;
+}
+export const updateOrderRef: UpdateOrderRef;
+
+export function updateOrder(vars: UpdateOrderVariables): MutationPromise<UpdateOrderData, UpdateOrderVariables>;
+export function updateOrder(dc: DataConnect, vars: UpdateOrderVariables): MutationPromise<UpdateOrderData, UpdateOrderVariables>;
+
+interface UpsertQuoteRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpsertQuoteVariables): MutationRef<UpsertQuoteData, UpsertQuoteVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpsertQuoteVariables): MutationRef<UpsertQuoteData, UpsertQuoteVariables>;
+  operationName: string;
+}
+export const upsertQuoteRef: UpsertQuoteRef;
+
+export function upsertQuote(vars: UpsertQuoteVariables): MutationPromise<UpsertQuoteData, UpsertQuoteVariables>;
+export function upsertQuote(dc: DataConnect, vars: UpsertQuoteVariables): MutationPromise<UpsertQuoteData, UpsertQuoteVariables>;
+
+interface CreateQuoteRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateQuoteVariables): MutationRef<CreateQuoteData, CreateQuoteVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateQuoteVariables): MutationRef<CreateQuoteData, CreateQuoteVariables>;
+  operationName: string;
+}
+export const createQuoteRef: CreateQuoteRef;
+
+export function createQuote(vars: CreateQuoteVariables): MutationPromise<CreateQuoteData, CreateQuoteVariables>;
+export function createQuote(dc: DataConnect, vars: CreateQuoteVariables): MutationPromise<CreateQuoteData, CreateQuoteVariables>;
+
+interface UpdateQuoteRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateQuoteVariables): MutationRef<UpdateQuoteData, UpdateQuoteVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateQuoteVariables): MutationRef<UpdateQuoteData, UpdateQuoteVariables>;
+  operationName: string;
+}
+export const updateQuoteRef: UpdateQuoteRef;
+
+export function updateQuote(vars: UpdateQuoteVariables): MutationPromise<UpdateQuoteData, UpdateQuoteVariables>;
+export function updateQuote(dc: DataConnect, vars: UpdateQuoteVariables): MutationPromise<UpdateQuoteData, UpdateQuoteVariables>;
 
 interface GetProductByGtinRef {
   /* Allow users to create refs without passing in DataConnect */

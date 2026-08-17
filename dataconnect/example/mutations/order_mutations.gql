@@ -1,0 +1,53 @@
+# 1. Create a new Order
+mutation CreateOrder(
+  $hospitalId: UUID!
+  $createdById: String!
+  $orderNumber: String!
+  $subtotal: Float!
+  $tax: Float!
+  $total: Float!
+) @auth(level: PUBLIC) {
+  order_insert(data: {
+    hospitalId: $hospitalId
+    createdById: $createdById
+    orderNumber: $orderNumber
+    status: PENDING
+    subtotal: $subtotal
+    tax: $tax
+    total: $total
+    createdAt_expr: "request.time"
+    updatedAt_expr: "request.time"
+  })
+}
+
+# 2. Update Order Status (Used for Approve / Cancel)
+mutation UpdateOrderStatus(
+  $id: UUID!
+  $status: OrderStatus!
+) @auth(level: PUBLIC) {
+  order_update(
+    key: { id: $id }
+    data: {
+      status: $status
+      updatedAt_expr: "request.time"
+    }
+  )
+}
+
+# 3. Edit Order Details
+mutation UpdateOrder(
+  $id: UUID!
+  $subtotal: Float!
+  $tax: Float!
+  $total: Float!
+) @auth(level: PUBLIC) {
+  order_update(
+    key: { id: $id }
+    data: {
+      subtotal: $subtotal
+      tax: $tax
+      total: $total
+      updatedAt_expr: "request.time"
+    }
+  )
+}

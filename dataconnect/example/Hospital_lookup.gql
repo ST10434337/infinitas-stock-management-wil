@@ -1,0 +1,10 @@
+query ListHospitals @auth(level: PUBLIC){
+  hospitals {
+    id
+    customerCode
+    name
+    address
+    phone
+    email
+  }
+}
