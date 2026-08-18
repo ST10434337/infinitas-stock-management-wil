@@ -10,7 +10,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
-import { useCreateQuote } from "@dataconnect/generated/react";
+import { getAuth } from "firebase/auth";
+import { useCreateQuote, useListProducts } from "@dataconnect/generated/react";
 
 export default function CreateQuotationScreen({ navigation }) {
     const [hospital, setHospital] = useState("");
@@ -22,22 +23,41 @@ export default function CreateQuotationScreen({ navigation }) {
 
     // NEW: State to hold our products
     const [products, setProducts] = useState([]);
+    const [selectedProductId, setSelectedProductId] = useState("");
+
+    const auth = getAuth();
+    const user = auth.currentUser;
+
+    const { data: productData } = useListProducts();
+    const availableProducts = productData?.products ?? [];
 
     const { mutateAsync: createQuote, isPending: isCreateQuote } = useCreateQuote();
-
-    // NEW: Add Product function using your specific DB ID
+    
     const handleAddProduct = () => {
-        const newProduct = {
-            id: "f5a666391b814b3ab3ce7b5291bd744b",
-            name: "Standard Medical Widget", // Replace with real name if needed
-            price: 1500.00, // Mock price for testing
-            quantity: 1,
-        };
+    if (availableProducts.length === 0) {
+        Alert.alert("No Products", "No products are available.");
+        return;
+    }
 
-        setProducts([...products, newProduct]);
+    const product = availableProducts.find(
+        (item) => item.id === selectedProductId
+    );
+
+    if (!product) {
+        Alert.alert("Select Product", "Please select a product first.");
+        return;
+    }
+
+    const newProduct = {
+        id: product.id,
+        name: product.name,
+        price: 0,
+        quantity: 1,
     };
 
-   
+        setProducts([...products, newProduct]);
+        setSelectedProductId("");
+    };
     const subtotal = products.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const tax = subtotal * 0.15; // Assuming 15% VAT for ZAR
     const total = subtotal + tax;
@@ -50,10 +70,14 @@ export default function CreateQuotationScreen({ navigation }) {
                 Alert.alert("Missing Information", "Please enter a hospital.");
                 return;
             }
+            if (!user) {
+                Alert.alert("Error", "You must be logged in to create a quotation.");
+                return;
+            }
 
             console.log("Creating quotation...");
 
-            const createdById = "tkGHTK0JdnZhqUZ0qCIP50wxHvz1";
+            const createdById = user.uid;
 
             const result = await createQuote({
                 hospitalId,
@@ -158,10 +182,42 @@ export default function CreateQuotationScreen({ navigation }) {
                     )}
 
                     {/* ADD PRODUCT BUTTON NOW HAS ONPRESS */}
-                    <TouchableOpacity style={[styles.addProductButton, { marginTop: 16 }]} onPress={handleAddProduct}>
-                        <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
-                        <Text style={styles.addProductText}>Add Product</Text>
+                    {availableProducts.map((product) => (
+                    <TouchableOpacity
+                        key={product.id}
+                        style={[
+                            styles.productItem,
+                            selectedProductId === product.id && {
+                                borderWidth: 2,
+                                borderColor: "#D32F2F",
+                            },
+                        ]}
+                        onPress={() => setSelectedProductId(product.id)}
+                    >
+                        <Text style={styles.productName}>
+                            {product.name}
+                        </Text>
+
+                        <Text style={styles.productIdText}>
+                            SKU: {product.sku}
+                        </Text>
                     </TouchableOpacity>
+                ))}
+
+                <TouchableOpacity
+                    style={[styles.addProductButton, { marginTop: 16 }]}
+                    onPress={handleAddProduct}
+                >
+                    <Ionicons
+                        name="add-circle-outline"
+                        size={22}
+                        color="#FFFFFF"
+                    />
+
+                    <Text style={styles.addProductText}>
+                        Add Selected Product
+                    </Text>
+                </TouchableOpacity>
                 </View>
 
                 {/* Totals */}

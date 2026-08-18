@@ -66,3 +66,4 @@ mutation CreateInventory(
     quantity: $quantity
   })
 }
+

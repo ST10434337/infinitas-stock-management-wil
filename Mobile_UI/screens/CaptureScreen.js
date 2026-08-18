@@ -10,18 +10,25 @@ import {
   ScrollView,
 } from "react-native";
 
+import {
+  useCreateProduct,
+  useListManufacturers,
+} from "@dataconnect/generated/react";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 
 export default function CaptureScreen({ navigation }) {
+  const { data: manufacturerData } = useListManufacturers();
+
+  const manufacturers = manufacturerData?.manufacturers ?? [];
   const [permission, requestPermission] = useCameraPermissions();
 
   const [showCamera, setShowCamera] = useState(false);
   const [facing] = useState("back");
 
   const [status, setStatus] = useState("Waiting");
-
+  const [manufacturerId, setManufacturerId] = useState("");
   const [productName, setProductName] = useState("");
   const [sku, setSku] = useState("");
   const [gtin, setGtin] = useState("");
@@ -68,18 +75,29 @@ export default function CaptureScreen({ navigation }) {
     setShowCamera(true);
   };
 
-  const handleSave = () => {
-    console.log({
-      productName,
-      sku,
-      gtin,
-      batchNumber,
-      serialNumber,
-      manufacturerReference,
-      expiryDate,
-      manufactureDate,
-      category,
-    });
+  const { mutateAsync: createProduct } = useCreateProduct();
+
+  const handleSave = async () => {
+    if (!productName || !sku || !manufacturerId) {
+      setStatus("Product name, SKU and manufacturer are required");
+      return;
+    }
+
+    try {
+      await createProduct({
+        name: productName,
+        sku,
+        manufacturerId,
+        category: category || null,
+        nappiCode: null,
+        minimumStock: null,
+      });
+
+      setStatus("Product saved");
+    } catch (error) {
+      console.error(error);
+      setStatus("Failed to save product");
+    }
   };
 
   return (
@@ -240,7 +258,24 @@ export default function CaptureScreen({ navigation }) {
           placeholder="Category"
           placeholderTextColor="#777"
         />
+        <Text style={styles.inputLabel}>Manufacturer</Text>
 
+        {manufacturers.map((manufacturer) => (
+          <TouchableOpacity
+            key={manufacturer.id}
+            style={[
+              styles.input,
+              manufacturerId === manufacturer.id && {
+                borderColor: "#D32F2F",
+              },
+            ]}
+            onPress={() => setManufacturerId(manufacturer.id)}
+          >
+            <Text style={{ color: "#FFFFFF" }}>
+              {manufacturer.name}
+            </Text>
+          </TouchableOpacity>
+        ))}
         <Text
           style={{
             color: "#AAAAAA",

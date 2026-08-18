@@ -13,3 +13,12 @@ query GetProductByGtin($gtin: String!) @auth(level: PUBLIC) {
     }
   }
 }
+
+query ListProducts @auth(level: PUBLIC) {
+  products {
+    id
+    name
+    sku
+    category
+  }
+}

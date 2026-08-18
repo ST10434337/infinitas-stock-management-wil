@@ -1240,6 +1240,15 @@ extend type Order {
   """
   _count: Int! @fdc_generated(from: "Order.", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Order` table where the `contactPerson` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  contactPerson_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.contactPerson", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Order` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   createdAt_count(
@@ -1257,6 +1266,15 @@ extend type Order {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Order.createdById", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `deliveryDate` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  deliveryDate_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.deliveryDate", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `Order` table where the `hospitalId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
@@ -1276,6 +1294,24 @@ extend type Order {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Order.id", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Order` table where the `notes` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  notes_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.notes", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `orderNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  orderNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.orderNumber", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Order` table where the `quoteId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   quoteId_count(
@@ -1284,6 +1320,15 @@ extend type Order {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Order.quoteId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `salesRep` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  salesRep_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.salesRep", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `Order` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
@@ -1329,6 +1374,15 @@ extend type Order {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Order.updatedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Order` table where the `warehouse` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  warehouse_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Order.warehouse", purpose: QUERY_COUNT)
   """
   ✨ Sum the `subtotal` field in the `Order` table.
   """
@@ -1388,6 +1442,10 @@ extend type Order {
   """
   createdAt_min: Timestamp @fdc_generated(from: "Order.createdAt", purpose: QUERY_MIN)
   """
+  ✨ Minimum of the `deliveryDate` field in the `Order` table.
+  """
+  deliveryDate_min: Date @fdc_generated(from: "Order.deliveryDate", purpose: QUERY_MIN)
+  """
   ✨ Minimum of the `subtotal` field in the `Order` table.
   """
   subtotal_min: Float @fdc_generated(from: "Order.subtotal", purpose: QUERY_MIN)
@@ -1407,6 +1465,10 @@ extend type Order {
   ✨ Maximum of the `createdAt` field in the `Order` table.
   """
   createdAt_max: Timestamp @fdc_generated(from: "Order.createdAt", purpose: QUERY_MAX)
+  """
+  ✨ Maximum of the `deliveryDate` field in the `Order` table.
+  """
+  deliveryDate_max: Date @fdc_generated(from: "Order.deliveryDate", purpose: QUERY_MAX)
   """
   ✨ Maximum of the `subtotal` field in the `Order` table.
   """
@@ -2162,6 +2224,15 @@ extend type ProductBatch {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "ProductBatch.receivedDate", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `ProductBatch` table where the `serialNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  serialNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "ProductBatch.serialNumber", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `ProductBatch` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """

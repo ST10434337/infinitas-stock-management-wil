@@ -3123,6 +3123,14 @@ input Order_Data {
   """
   quote: Quote_Key @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Order`.`contactPerson` of type `String`
+  """
+  contactPerson: String
+  """
+  ✨ `_expr` server value variant of `contactPerson` (✨ Generated from Field `Order`.`contactPerson` of type `String`)
+  """
+  contactPerson_expr: String_Expr @fdc_forbiddenInVariables
+  """
   ✨ Generated from Field `Order`.`createdAt` of type `Timestamp!`
   """
   createdAt: Timestamp
@@ -3138,6 +3146,46 @@ input Order_Data {
   ✨ `_update` server value variant of `createdAt` (✨ Generated from Field `Order`.`createdAt` of type `Timestamp!`)
   """
   createdAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Order`.`deliveryDate` of type `Date`
+  """
+  deliveryDate: Date
+  """
+  ✨ `_date` server value variant of `deliveryDate` (✨ Generated from Field `Order`.`deliveryDate` of type `Date`)
+  """
+  deliveryDate_date: Date_Relative @fdc_forbiddenInVariables
+  """
+  ✨ `_expr` server value variant of `deliveryDate` (✨ Generated from Field `Order`.`deliveryDate` of type `Date`)
+  """
+  deliveryDate_expr: Date_Expr @fdc_forbiddenInVariables
+  """
+  ✨ `_update` server value variant of `deliveryDate` (✨ Generated from Field `Order`.`deliveryDate` of type `Date`)
+  """
+  deliveryDate_update: [Date_Update!] @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Order`.`notes` of type `String`
+  """
+  notes: String
+  """
+  ✨ `_expr` server value variant of `notes` (✨ Generated from Field `Order`.`notes` of type `String`)
+  """
+  notes_expr: String_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Order`.`orderNumber` of type `String!`
+  """
+  orderNumber: String
+  """
+  ✨ `_expr` server value variant of `orderNumber` (✨ Generated from Field `Order`.`orderNumber` of type `String!`)
+  """
+  orderNumber_expr: String_Expr @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Order`.`salesRep` of type `String`
+  """
+  salesRep: String
+  """
+  ✨ `_expr` server value variant of `salesRep` (✨ Generated from Field `Order`.`salesRep` of type `String`)
+  """
+  salesRep_expr: String_Expr @fdc_forbiddenInVariables
   """
   ✨ Generated from Field `Order`.`status` of type `OrderStatus!`
   """
@@ -3199,6 +3247,14 @@ input Order_Data {
   """
   updatedAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Order`.`warehouse` of type `String`
+  """
+  warehouse: String
+  """
+  ✨ `_expr` server value variant of `warehouse` (✨ Generated from Field `Order`.`warehouse` of type `String`)
+  """
+  warehouse_expr: String_Expr @fdc_forbiddenInVariables
+  """
   ✨ Generated from Field `Order`.`invoices_on_order` of type `[Invoice!]!`
   """
   invoices_on_order: [Invoice_Data!]
@@ -3256,9 +3312,29 @@ input Order_Filter {
   """
   quote: Quote_Filter
   """
+  ✨ Generated from Field `Order`.`contactPerson` of type `String`
+  """
+  contactPerson: String_Filter
+  """
   ✨ Generated from Field `Order`.`createdAt` of type `Timestamp!`
   """
   createdAt: Timestamp_Filter
+  """
+  ✨ Generated from Field `Order`.`deliveryDate` of type `Date`
+  """
+  deliveryDate: Date_Filter
+  """
+  ✨ Generated from Field `Order`.`notes` of type `String`
+  """
+  notes: String_Filter
+  """
+  ✨ Generated from Field `Order`.`orderNumber` of type `String!`
+  """
+  orderNumber: String_Filter
+  """
+  ✨ Generated from Field `Order`.`salesRep` of type `String`
+  """
+  salesRep: String_Filter
   """
   ✨ Generated from Field `Order`.`status` of type `OrderStatus!`
   """
@@ -3279,6 +3355,10 @@ input Order_Filter {
   ✨ Generated from Field `Order`.`updatedAt` of type `Timestamp!`
   """
   updatedAt: Timestamp_Filter
+  """
+  ✨ Generated from Field `Order`.`warehouse` of type `String`
+  """
+  warehouse: String_Filter
   """
   ✨ Generated from Field `Order`.`invoices_on_order` of type `[Invoice!]!`
   """
@@ -3334,6 +3414,10 @@ input Order_Having {
   """
   _count: Int_Filter
   """
+  ✨ Generated from Field `Order`.`contactPerson_count` of type `Int!`
+  """
+  contactPerson_count: Int_Filter
+  """
   ✨ Generated from Field `Order`.`createdAt_count` of type `Int!`
   """
   createdAt_count: Int_Filter
@@ -3341,6 +3425,10 @@ input Order_Having {
   ✨ Generated from Field `Order`.`createdById_count` of type `Int!`
   """
   createdById_count: Int_Filter
+  """
+  ✨ Generated from Field `Order`.`deliveryDate_count` of type `Int!`
+  """
+  deliveryDate_count: Int_Filter
   """
   ✨ Generated from Field `Order`.`hospitalId_count` of type `Int!`
   """
@@ -3350,9 +3438,21 @@ input Order_Having {
   """
   id_count: Int_Filter
   """
+  ✨ Generated from Field `Order`.`notes_count` of type `Int!`
+  """
+  notes_count: Int_Filter
+  """
+  ✨ Generated from Field `Order`.`orderNumber_count` of type `Int!`
+  """
+  orderNumber_count: Int_Filter
+  """
   ✨ Generated from Field `Order`.`quoteId_count` of type `Int!`
   """
   quoteId_count: Int_Filter
+  """
+  ✨ Generated from Field `Order`.`salesRep_count` of type `Int!`
+  """
+  salesRep_count: Int_Filter
   """
   ✨ Generated from Field `Order`.`status_count` of type `Int!`
   """
@@ -3373,6 +3473,10 @@ input Order_Having {
   ✨ Generated from Field `Order`.`updatedAt_count` of type `Int!`
   """
   updatedAt_count: Int_Filter
+  """
+  ✨ Generated from Field `Order`.`warehouse_count` of type `Int!`
+  """
+  warehouse_count: Int_Filter
   """
   ✨ Generated from Field `Order`.`subtotal_sum` of type `Float`
   """
@@ -3402,6 +3506,10 @@ input Order_Having {
   """
   createdAt_min: Timestamp_Filter
   """
+  ✨ Generated from Field `Order`.`deliveryDate_min` of type `Date`
+  """
+  deliveryDate_min: Date_Filter
+  """
   ✨ Generated from Field `Order`.`subtotal_min` of type `Float`
   """
   subtotal_min: Float_Filter
@@ -3421,6 +3529,10 @@ input Order_Having {
   ✨ Generated from Field `Order`.`createdAt_max` of type `Timestamp`
   """
   createdAt_max: Timestamp_Filter
+  """
+  ✨ Generated from Field `Order`.`deliveryDate_max` of type `Date`
+  """
+  deliveryDate_max: Date_Filter
   """
   ✨ Generated from Field `Order`.`subtotal_max` of type `Float`
   """
@@ -3497,9 +3609,29 @@ input Order_Order {
   """
   quote: Quote_Order
   """
+  ✨ Generated from Field `Order`.`contactPerson` of type `String`
+  """
+  contactPerson: OrderDirection
+  """
   ✨ Generated from Field `Order`.`createdAt` of type `Timestamp!`
   """
   createdAt: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`deliveryDate` of type `Date`
+  """
+  deliveryDate: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`notes` of type `String`
+  """
+  notes: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`orderNumber` of type `String!`
+  """
+  orderNumber: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`salesRep` of type `String`
+  """
+  salesRep: OrderDirection
   """
   ✨ Generated from Field `Order`.`status` of type `OrderStatus!`
   """
@@ -3521,9 +3653,17 @@ input Order_Order {
   """
   updatedAt: OrderDirection
   """
+  ✨ Generated from Field `Order`.`warehouse` of type `String`
+  """
+  warehouse: OrderDirection
+  """
   ✨ Generated from Field `Order`.`_count` of type `Int!`
   """
   _count: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`contactPerson_count` of type `Int!`
+  """
+  contactPerson_count: OrderDirection
   """
   ✨ Generated from Field `Order`.`createdAt_count` of type `Int!`
   """
@@ -3533,6 +3673,10 @@ input Order_Order {
   """
   createdById_count: OrderDirection
   """
+  ✨ Generated from Field `Order`.`deliveryDate_count` of type `Int!`
+  """
+  deliveryDate_count: OrderDirection
+  """
   ✨ Generated from Field `Order`.`hospitalId_count` of type `Int!`
   """
   hospitalId_count: OrderDirection
@@ -3541,9 +3685,21 @@ input Order_Order {
   """
   id_count: OrderDirection
   """
+  ✨ Generated from Field `Order`.`notes_count` of type `Int!`
+  """
+  notes_count: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`orderNumber_count` of type `Int!`
+  """
+  orderNumber_count: OrderDirection
+  """
   ✨ Generated from Field `Order`.`quoteId_count` of type `Int!`
   """
   quoteId_count: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`salesRep_count` of type `Int!`
+  """
+  salesRep_count: OrderDirection
   """
   ✨ Generated from Field `Order`.`status_count` of type `Int!`
   """
@@ -3564,6 +3720,10 @@ input Order_Order {
   ✨ Generated from Field `Order`.`updatedAt_count` of type `Int!`
   """
   updatedAt_count: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`warehouse_count` of type `Int!`
+  """
+  warehouse_count: OrderDirection
   """
   ✨ Generated from Field `Order`.`subtotal_sum` of type `Float`
   """
@@ -3593,6 +3753,10 @@ input Order_Order {
   """
   createdAt_min: OrderDirection
   """
+  ✨ Generated from Field `Order`.`deliveryDate_min` of type `Date`
+  """
+  deliveryDate_min: OrderDirection
+  """
   ✨ Generated from Field `Order`.`subtotal_min` of type `Float`
   """
   subtotal_min: OrderDirection
@@ -3612,6 +3776,10 @@ input Order_Order {
   ✨ Generated from Field `Order`.`createdAt_max` of type `Timestamp`
   """
   createdAt_max: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`deliveryDate_max` of type `Date`
+  """
+  deliveryDate_max: OrderDirection
   """
   ✨ Generated from Field `Order`.`subtotal_max` of type `Float`
   """
@@ -4786,6 +4954,14 @@ input ProductBatch_Data {
   """
   receivedDate_update: [Date_Update!] @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `ProductBatch`.`serialNumber` of type `String`
+  """
+  serialNumber: String
+  """
+  ✨ `_expr` server value variant of `serialNumber` (✨ Generated from Field `ProductBatch`.`serialNumber` of type `String`)
+  """
+  serialNumber_expr: String_Expr @fdc_forbiddenInVariables
+  """
   ✨ Generated from Field `ProductBatch`.`status` of type `BatchStatus!`
   """
   status: BatchStatus
@@ -4915,6 +5091,10 @@ input ProductBatch_Filter {
   """
   receivedDate: Date_Filter
   """
+  ✨ Generated from Field `ProductBatch`.`serialNumber` of type `String`
+  """
+  serialNumber: String_Filter
+  """
   ✨ Generated from Field `ProductBatch`.`status` of type `BatchStatus!`
   """
   status: BatchStatus_Filter
@@ -5040,6 +5220,10 @@ input ProductBatch_Having {
   ✨ Generated from Field `ProductBatch`.`receivedDate_count` of type `Int!`
   """
   receivedDate_count: Int_Filter
+  """
+  ✨ Generated from Field `ProductBatch`.`serialNumber_count` of type `Int!`
+  """
+  serialNumber_count: Int_Filter
   """
   ✨ Generated from Field `ProductBatch`.`status_count` of type `Int!`
   """
@@ -5276,6 +5460,10 @@ input ProductBatch_Order {
   """
   receivedDate: OrderDirection
   """
+  ✨ Generated from Field `ProductBatch`.`serialNumber` of type `String`
+  """
+  serialNumber: OrderDirection
+  """
   ✨ Generated from Field `ProductBatch`.`status` of type `BatchStatus!`
   """
   status: OrderDirection
@@ -5343,6 +5531,10 @@ input ProductBatch_Order {
   ✨ Generated from Field `ProductBatch`.`receivedDate_count` of type `Int!`
   """
   receivedDate_count: OrderDirection
+  """
+  ✨ Generated from Field `ProductBatch`.`serialNumber_count` of type `Int!`
+  """
+  serialNumber_count: OrderDirection
   """
   ✨ Generated from Field `ProductBatch`.`status_count` of type `Int!`
   """

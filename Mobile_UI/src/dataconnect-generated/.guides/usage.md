@@ -12,12 +12,16 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useListInventory, useListInvoices, useListOrders, useListQuotes, useListShipments, useSearchProductTraceability, useGetCurrentUser, useListUsers, useUpdateUserStatus, useCreateManufacturer } from '@dataconnect/generated/react';
+import { useListHospitals, useListInventory, useListInvoices, useListManufacturers, useListOrders, useListQuotes, useListShipments, useSearchProductTraceability, useGetCurrentUser, useListUsers } from '@dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
+
+const { data, isPending, isSuccess, isError, error } = useListHospitals();
 
 const { data, isPending, isSuccess, isError, error } = useListInventory();
 
 const { data, isPending, isSuccess, isError, error } = useListInvoices();
+
+const { data, isPending, isSuccess, isError, error } = useListManufacturers();
 
 const { data, isPending, isSuccess, isError, error } = useListOrders();
 
@@ -30,10 +34,6 @@ const { data, isPending, isSuccess, isError, error } = useSearchProductTraceabil
 const { data, isPending, isSuccess, isError, error } = useGetCurrentUser();
 
 const { data, isPending, isSuccess, isError, error } = useListUsers();
-
-const { data, isPending, isSuccess, isError, error } = useUpdateUserStatus(updateUserStatusVars);
-
-const { data, isPending, isSuccess, isError, error } = useCreateManufacturer(createManufacturerVars);
 
 ```
 
@@ -72,14 +72,20 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { listInventory, listInvoices, listOrders, listQuotes, listShipments, searchProductTraceability, getCurrentUser, listUsers, updateUserStatus, createManufacturer } from '@dataconnect/generated';
+import { listHospitals, listInventory, listInvoices, listManufacturers, listOrders, listQuotes, listShipments, searchProductTraceability, getCurrentUser, listUsers } from '@dataconnect/generated';
 
+
+// Operation ListHospitals: 
+const { data } = await ListHospitals(dataConnect);
 
 // Operation ListInventory: 
 const { data } = await ListInventory(dataConnect);
 
 // Operation ListInvoices: 
 const { data } = await ListInvoices(dataConnect);
+
+// Operation ListManufacturers: 
+const { data } = await ListManufacturers(dataConnect);
 
 // Operation ListOrders: 
 const { data } = await ListOrders(dataConnect);
@@ -98,12 +104,6 @@ const { data } = await GetCurrentUser(dataConnect);
 
 // Operation ListUsers: 
 const { data } = await ListUsers(dataConnect);
-
-// Operation UpdateUserStatus:  For variables, look at type UpdateUserStatusVars in ../index.d.ts
-const { data } = await UpdateUserStatus(dataConnect, updateUserStatusVars);
-
-// Operation CreateManufacturer:  For variables, look at type CreateManufacturerVars in ../index.d.ts
-const { data } = await CreateManufacturer(dataConnect, createManufacturerVars);
 
 
 ```

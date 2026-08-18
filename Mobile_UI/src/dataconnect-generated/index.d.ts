@@ -68,6 +68,16 @@ export interface BarcodeScan_Key {
   __typename?: 'BarcodeScan_Key';
 }
 
+export interface CreateInventoryData {
+  inventory_insert: Inventory_Key;
+}
+
+export interface CreateInventoryVariables {
+  batchId: UUIDString;
+  locationId: UUIDString;
+  quantity: number;
+}
+
 export interface CreateInvoiceData {
   invoice_insert: Invoice_Key;
 }
@@ -100,6 +110,7 @@ export interface CreateOrderData {
 export interface CreateOrderVariables {
   hospitalId: UUIDString;
   createdById: string;
+  orderNumber: string;
   subtotal: number;
   tax: number;
   total: number;
@@ -202,6 +213,17 @@ export interface Invoice_Key {
   __typename?: 'Invoice_Key';
 }
 
+export interface ListHospitalsData {
+  hospitals: ({
+    id: UUIDString;
+    customerCode: string;
+    name: string;
+    address?: string | null;
+    phone?: string | null;
+    email?: string | null;
+  } & Hospital_Key)[];
+}
+
 export interface ListInventoryData {
   inventories: ({
     batch: {
@@ -280,6 +302,14 @@ export interface ListInvoicesData {
   } & Invoice_Key)[];
 }
 
+export interface ListManufacturersData {
+  manufacturers: ({
+    id: UUIDString;
+    name: string;
+    country?: string | null;
+  } & Manufacturer_Key)[];
+}
+
 export interface ListOrdersData {
   orders: ({
     id: UUIDString;
@@ -294,6 +324,15 @@ export interface ListOrdersData {
       lastName: string;
     };
   } & Order_Key)[];
+}
+
+export interface ListProductsData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    category?: string | null;
+  } & Product_Key)[];
 }
 
 export interface ListQuotesData {
@@ -489,6 +528,18 @@ export interface User_Key {
   __typename?: 'User_Key';
 }
 
+interface ListHospitalsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListHospitalsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListHospitalsData, undefined>;
+  operationName: string;
+}
+export const listHospitalsRef: ListHospitalsRef;
+
+export function listHospitals(options?: ExecuteQueryOptions): QueryPromise<ListHospitalsData, undefined>;
+export function listHospitals(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListHospitalsData, undefined>;
+
 interface ListInventoryRef {
   /* Allow users to create refs without passing in DataConnect */
   (): QueryRef<ListInventoryData, undefined>;
@@ -512,6 +563,18 @@ export const listInvoicesRef: ListInvoicesRef;
 
 export function listInvoices(options?: ExecuteQueryOptions): QueryPromise<ListInvoicesData, undefined>;
 export function listInvoices(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListInvoicesData, undefined>;
+
+interface ListManufacturersRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListManufacturersData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListManufacturersData, undefined>;
+  operationName: string;
+}
+export const listManufacturersRef: ListManufacturersRef;
+
+export function listManufacturers(options?: ExecuteQueryOptions): QueryPromise<ListManufacturersData, undefined>;
+export function listManufacturers(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListManufacturersData, undefined>;
 
 interface ListOrdersRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -633,6 +696,18 @@ export const createProductBatchRef: CreateProductBatchRef;
 export function createProductBatch(vars: CreateProductBatchVariables): MutationPromise<CreateProductBatchData, CreateProductBatchVariables>;
 export function createProductBatch(dc: DataConnect, vars: CreateProductBatchVariables): MutationPromise<CreateProductBatchData, CreateProductBatchVariables>;
 
+interface CreateInventoryRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateInventoryVariables): MutationRef<CreateInventoryData, CreateInventoryVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateInventoryVariables): MutationRef<CreateInventoryData, CreateInventoryVariables>;
+  operationName: string;
+}
+export const createInventoryRef: CreateInventoryRef;
+
+export function createInventory(vars: CreateInventoryVariables): MutationPromise<CreateInventoryData, CreateInventoryVariables>;
+export function createInventory(dc: DataConnect, vars: CreateInventoryVariables): MutationPromise<CreateInventoryData, CreateInventoryVariables>;
+
 interface UpsertInvoiceRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: UpsertInvoiceVariables): MutationRef<UpsertInvoiceData, UpsertInvoiceVariables>;
@@ -752,4 +827,16 @@ export const getProductByGtinRef: GetProductByGtinRef;
 
 export function getProductByGtin(vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
 export function getProductByGtin(dc: DataConnect, vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
+
+interface ListProductsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListProductsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListProductsData, undefined>;
+  operationName: string;
+}
+export const listProductsRef: ListProductsRef;
+
+export function listProducts(options?: ExecuteQueryOptions): QueryPromise<ListProductsData, undefined>;
+export function listProducts(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListProductsData, undefined>;
 
