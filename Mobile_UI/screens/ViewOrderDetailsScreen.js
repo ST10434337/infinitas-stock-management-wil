@@ -42,17 +42,20 @@ export default function ViewOrderDetailsScreen({
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "Delivered":
+      case "DELIVERED":
         return "#16A34A";
 
-      case "Shipped":
+      case "SHIPPED":
         return "#2563EB";
 
-      case "Processing":
+      case "CONFIRMED":
+        return "#42A5F5";
+
+      case "PENDING":
         return "#F59E0B";
 
-      case "Pending":
-        return "#6B7280";
+      case "CANCELLED":
+        return "#D32F2F";
 
       default:
         return "#6B7280";
@@ -112,12 +115,14 @@ export default function ViewOrderDetailsScreen({
 
         <DetailRow
           label="Hospital"
-          value={order.hospital}
+          value={order.hospital?.name || "N/A"}
         />
 
         <DetailRow
           label="Sales Representative"
-          value={order.salesRep}
+          value={
+            `${order.createdBy?.firstName || ""} ${order.createdBy?.lastName || ""}`.trim() || "N/A"
+          }
         />
       </View>
 
@@ -130,71 +135,42 @@ export default function ViewOrderDetailsScreen({
 
         <DetailRow
           label="Order Number"
-          value={order.orderNumber}
+          value={order.orderNumber || "N/A"}
+        />
+
+        <DetailRow
+          label="Contact Person"
+          value={order.contactPerson || "N/A"}
+        />
+
+        <DetailRow
+          label="Sales Representative"
+          value={order.salesRep || "N/A"}
         />
 
         <DetailRow
           label="Order Date"
-          value={order.date}
+          value={
+            order.createdAt
+              ? new Date(order.createdAt).toLocaleDateString()
+              : "N/A"
+          }
         />
 
         <DetailRow
-          label="Items"
-          value={`${order.items}`}
+          label="Subtotal"
+          value={`R ${order.subtotal?.toLocaleString() || "0.00"}`}
+        />
+
+        <DetailRow
+          label="Tax"
+          value={`R ${order.tax?.toLocaleString() || "0.00"}`}
         />
 
         <DetailRow
           label="Total"
-          value={order.total}
+          value={`R ${order.total?.toLocaleString() || "0.00"}`}
         />
-
-        <DetailRow
-          label="Status"
-          value={order.status}
-        />
-      </View>
-
-      {/* Shipping */}
-
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>
-          Shipping Information
-        </Text>
-
-        <DetailRow
-          label="Warehouse"
-          value="Johannesburg Warehouse"
-        />
-
-        <DetailRow
-          label="Courier"
-          value="Medical Express Logistics"
-        />
-
-        <DetailRow
-          label="Tracking"
-          value="TRK-784563221"
-        />
-
-        <DetailRow
-          label="Estimated Delivery"
-          value="07 Jun 2026"
-        />
-      </View>
-
-      {/* Notes */}
-
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>
-          Notes
-        </Text>
-
-        <Text style={styles.notes}>
-          This order contains specialised
-          cardiovascular equipment requiring
-          temperature-controlled transport and
-          signature upon delivery.
-        </Text>
       </View>
 
       {/* Buttons */}

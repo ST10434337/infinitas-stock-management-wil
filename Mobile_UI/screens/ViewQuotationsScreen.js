@@ -9,14 +9,12 @@ import {
 
 import { Ionicons } from "@expo/vector-icons";
 
-export default function ViewQuotationScreen({navigation,route,}) {
-
+export default function ViewQuotationScreen({ navigation, route }) {
   const quotation = route.params?.quotation;
 
   if (!quotation) {
     return (
       <View style={styles.emptyContainer}>
-
         <Text style={styles.emptyText}>
           No quotation information available.
         </Text>
@@ -25,7 +23,6 @@ export default function ViewQuotationScreen({navigation,route,}) {
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         >
-
           <Ionicons
             name="arrow-back-outline"
             size={22}
@@ -35,196 +32,112 @@ export default function ViewQuotationScreen({navigation,route,}) {
           <Text style={styles.buttonText}>
             Back to Quotations
           </Text>
-
         </TouchableOpacity>
-
       </View>
     );
   }
 
   const getStatusColor = (status) => {
-
     switch (status) {
-
-      case "Approved":
+      case "ACCEPTED":
         return "#16A34A";
-
-      case "Pending":
-        return "#F59E0B";
-
-      case "Rejected":
-        return "#DC2626";
-
-      case "Draft":
+      case "SENT":
+        return "#2563EB";
+      case "DRAFT":
         return "#6B7280";
-
+      case "REJECTED":
+        return "#DC2626";
       default:
         return "#6B7280";
-
     }
-
   };
 
   return (
-
     <ScrollView
       style={styles.container}
       showsVerticalScrollIndicator={false}
     >
-
-      {/* Header */}
-
       <View style={styles.header}>
-
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-        >
-
-          <Ionicons
-            name="arrow-back"
-            size={26}
-            color="#FFFFFF"
-          />
-
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={26} color="#FFFFFF" />
         </TouchableOpacity>
 
-        <Text style={styles.title}>
-          Quotation Details
-        </Text>
+        <Text style={styles.title}>Quotation Details</Text>
 
         <View style={{ width: 26 }} />
-
       </View>
 
-      {/* Status */}
-
       <View style={styles.statusContainer}>
-
         <View
           style={[
             styles.statusBadge,
-            {
-              backgroundColor: getStatusColor(
-                quotation.status
-              ),
-            },
+            { backgroundColor: getStatusColor(quotation.status) },
           ]}
         >
-
           <Text style={styles.statusText}>
             {quotation.status}
           </Text>
-
         </View>
-
       </View>
 
-      {/* Client */}
-
       <View style={styles.card}>
-
         <Text style={styles.sectionTitle}>
           Client Information
         </Text>
 
         <DetailRow
-          label="Client"
-          value={quotation.client}
+          label="Hospital"
+          value={quotation.hospital?.name || "N/A"}
         />
 
         <DetailRow
-          label="Contact"
-          value={quotation.contact}
+          label="Created By"
+          value={
+            `${quotation.createdBy?.firstName || ""} ${quotation.createdBy?.lastName || ""}`.trim() ||
+            "N/A"
+          }
         />
-
-        <DetailRow
-          label="Email"
-          value={quotation.email}
-        />
-
       </View>
 
-      {/* Quote */}
-
       <View style={styles.card}>
-
         <Text style={styles.sectionTitle}>
           Quotation Information
         </Text>
 
         <DetailRow
-          label="Quotation No."
-          value={quotation.quoteNumber}
+          label="Status"
+          value={quotation.status || "N/A"}
         />
 
         <DetailRow
           label="Created"
-          value={quotation.date}
+          value={
+            quotation.createdAt
+              ? new Date(quotation.createdAt).toLocaleDateString()
+              : "N/A"
+          }
         />
 
         <DetailRow
-          label="Expiry"
-          value={quotation.expiry}
+          label="Subtotal"
+          value={`R ${quotation.subtotal?.toLocaleString() || "0.00"}`}
         />
 
         <DetailRow
-          label="Currency"
-          value={quotation.currency}
+          label="Tax"
+          value={`R ${quotation.tax?.toLocaleString() || "0.00"}`}
         />
 
         <DetailRow
-          label="Amount"
-          value={quotation.amount}
+          label="Total"
+          value={`R ${quotation.total?.toLocaleString() || "0.00"}`}
         />
-
       </View>
-
-      {/* Product */}
-
-      <View style={styles.card}>
-
-        <Text style={styles.sectionTitle}>
-          Product Information
-        </Text>
-
-        <DetailRow
-          label="Product"
-          value={quotation.product}
-        />
-
-        <DetailRow
-          label="Quantity"
-          value={quotation.quantity}
-        />
-
-        <DetailRow
-          label="Warehouse"
-          value={quotation.warehouse}
-        />
-
-      </View>
-
-      {/* Notes */}
-
-      <View style={styles.card}>
-
-        <Text style={styles.sectionTitle}>
-          Notes
-        </Text>
-
-        <Text style={styles.notes}>
-          {quotation.notes}
-        </Text>
-
-      </View>
-
-      {/* Buttons */}
 
       <TouchableOpacity
         style={styles.editButton}
         onPress={() => alert("Edit Quotation")}
       >
-
         <Ionicons
           name="create-outline"
           size={22}
@@ -234,14 +147,12 @@ export default function ViewQuotationScreen({navigation,route,}) {
         <Text style={styles.buttonText}>
           Edit Quotation
         </Text>
-
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.backButton}
         onPress={() => navigation.goBack()}
       >
-
         <Ionicons
           name="arrow-back-outline"
           size={22}
@@ -251,39 +162,24 @@ export default function ViewQuotationScreen({navigation,route,}) {
         <Text style={styles.buttonText}>
           Back to Quotations
         </Text>
-
       </TouchableOpacity>
 
       <View style={{ height: 40 }} />
-
     </ScrollView>
-
   );
-
 }
 
 function DetailRow({ label, value }) {
-
   return (
-
     <View style={styles.row}>
+      <Text style={styles.label}>{label}</Text>
 
-      <Text style={styles.label}>
-        {label}
-      </Text>
-
-      <Text style={styles.value}>
-        {value}
-      </Text>
-
+      <Text style={styles.value}>{value}</Text>
     </View>
-
   );
-
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
     backgroundColor: "#111111",
@@ -357,12 +253,6 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-  notes: {
-    color: "#DDDDDD",
-    lineHeight: 24,
-    fontSize: 15,
-  },
-
   editButton: {
     backgroundColor: "#D32F2F",
     height: 58,
@@ -405,5 +295,4 @@ const styles = StyleSheet.create({
     marginBottom: 30,
     textAlign: "center",
   },
-
 });

@@ -567,8 +567,16 @@ The `data` property is an object of type `ListOrdersData`, which is defined in [
 export interface ListOrdersData {
   orders: ({
     id: UUIDString;
+    orderNumber: string;
     status: OrderStatus;
+    contactPerson?: string | null;
+    salesRep?: string | null;
+    warehouse?: string | null;
+    deliveryDate?: DateString | null;
+    subtotal: number;
+    tax: number;
     total: number;
+    notes?: string | null;
     createdAt: TimestampString;
     hospital: {
       name: string;

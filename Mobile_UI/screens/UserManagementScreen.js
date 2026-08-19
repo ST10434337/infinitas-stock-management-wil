@@ -12,37 +12,29 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
+import { useListUsers } from "@dataconnect/generated/react";
 
 export default function UserManagementScreen({ navigation }) {
-    const [users, setUsers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [search, setSearch] = useState("");
+    const {
+        data,
+        isPending: loading,
+        error,
+    } = useListUsers();
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
-
-    const fetchUsers = async () => {
-        try {
-            setLoading(true);
-            // Replace with Data Connect execution:
-            // const res = await listUsers();
-            // setUsers(res.data.users);
-
-            setUsers([]);
-        } catch (error) {
-            console.error("Error fetching users:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const users = data?.users ?? [];
 
     const filteredUsers = users.filter(
         (u) =>
             `${u.firstName} ${u.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
             u.username?.toLowerCase().includes(search.toLowerCase())
     );
-
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={styles.emptyText}>{error.message}</Text>
+            </SafeAreaView>
+        );
+    }
     return (
         <SafeAreaView style={styles.container}>
             <ScrollView showsVerticalScrollIndicator={false}>

@@ -11,31 +11,18 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
+import { useListProductBatches } from "@dataconnect/generated/react";
 
 export default function ProductTraceabilityScreen({ navigation }) {
-    const [batches, setBatches] = useState([]);
-    const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState("");
 
-    useEffect(() => {
-        fetchProductTraceability();
-    }, []);
+    const {
+        data,
+        isPending: loading,
+        error,
+    } = useListProductBatches();
 
-    const fetchProductTraceability = async () => {
-        try {
-            setLoading(true);
-            // Replace with Data Connect query execution:
-            // const res = await getProductBatchesTraceability();
-            // setBatches(res.data.productBatches);
-
-            setBatches([]);
-        } catch (error) {
-            console.error("Error fetching batch traceability:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
+    const batches = data?.productBatches ?? [];
     const getStatusColor = (status) => {
         switch (status) {
             case "AVAILABLE":

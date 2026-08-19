@@ -57,13 +57,17 @@ export default function ViewInvoiceDetailsScreen({
 
         <DetailRow
           label="Client"
-          value={invoice.client}
+          value={invoice.hospital?.name || "N/A"}
         />
 
         <DetailRow
           label="Invoice Date"
-          value={invoice.date}
-        />
+          value={
+            invoice.createdAt
+              ? new Date(invoice.createdAt).toLocaleDateString()
+              : "N/A"
+          }
+          />
 
         <DetailRow
           label="Status"
@@ -72,56 +76,9 @@ export default function ViewInvoiceDetailsScreen({
 
         <DetailRow
           label="Invoice Amount"
-          value={invoice.amount}
+          value={`R ${invoice.total?.toLocaleString() || "0.00"}`}
           highlight
         />
-
-      </View>
-
-      {/* Payment */}
-
-      <View style={styles.card}>
-
-        <Text style={styles.sectionTitle}>
-          Payment Information
-        </Text>
-
-        <DetailRow
-          label="Payment Terms"
-          value="30 Days"
-        />
-
-        <DetailRow
-          label="VAT"
-          value="15%"
-        />
-
-        <DetailRow
-          label="Currency"
-          value="South African Rand (ZAR)"
-        />
-
-        <DetailRow
-          label="Payment Method"
-          value="Electronic Funds Transfer"
-        />
-
-      </View>
-
-      {/* Notes */}
-
-      <View style={styles.card}>
-
-        <Text style={styles.sectionTitle}>
-          Notes
-        </Text>
-
-        <Text style={styles.notes}>
-          Invoice generated for specialised medical
-          equipment supplied to the customer.
-          Payment is due within the agreed payment
-          period.
-        </Text>
 
       </View>
 
@@ -233,12 +190,6 @@ const styles = StyleSheet.create({
     color: "#4CAF50",
     fontSize: 22,
     fontWeight: "700",
-  },
-
-  notes: {
-    color: "#CCCCCC",
-    fontSize: 15,
-    lineHeight: 24,
   },
 
   backButton: {

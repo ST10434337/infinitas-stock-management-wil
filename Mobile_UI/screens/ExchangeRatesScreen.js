@@ -70,7 +70,7 @@ const [exchangeRates, setExchangeRates] = useState([]);
           return {
             id: index + 1,
             currency: item.currency,
-            code: index.code,
+            code: item.code,
             date: info.date,
             rate: info.rate,
             trend: info.trend,
@@ -200,19 +200,12 @@ const [exchangeRates, setExchangeRates] = useState([]);
           </View>
 
         ))}
-
-        <BottomNavigation
-            navigation={navigation}
-            currentScreen="Exchange Rates"
-        />
-
        </ScrollView>
 
-    <BottomNavigation
-      navigation={navigation}
-      currentScreen="Exchange Rates"
-    />
-
+        <BottomNavigation
+          navigation={navigation}
+          currentScreen="Exchange Rates"
+        />
   </View>
 
 </SafeAreaView>

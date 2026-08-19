@@ -10,29 +10,16 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
+import { useListShipments } from "@dataconnect/generated/react";
 
 export default function ShipmentTrackingScreen({ navigation }) {
-    const [shipments, setShipments] = useState([]);
-    const [loading, setLoading] = useState(true);
+   const {
+        data,
+        isPending: loading,
+        error,
+    } = useListShipments();
 
-    useEffect(() => {
-        fetchShipments();
-    }, []);
-
-    const fetchShipments = async () => {
-        try {
-            setLoading(true);
-            // Replace with Data Connect query:
-            // const res = await getActiveShipments();
-            // setShipments(res.data.shipments);
-
-            setShipments([]);
-        } catch (error) {
-            console.error("Error fetching shipments:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const shipments = data?.shipments ?? []; 
 
     const getStatusColor = (status) => {
         switch (status) {
@@ -47,7 +34,15 @@ export default function ShipmentTrackingScreen({ navigation }) {
                 return "#9E9E9E";
         }
     };
-
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={styles.emptyText}>
+                    {error.message}
+                </Text>
+            </SafeAreaView>
+        );
+    }
     return (
         <SafeAreaView style={styles.container}>
             <ScrollView showsVerticalScrollIndicator={false}>

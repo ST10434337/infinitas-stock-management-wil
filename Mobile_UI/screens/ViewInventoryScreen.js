@@ -9,12 +9,10 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import {Ionicons, MaterialCommunityIcons,} from "@expo/vector-icons";
-import BottomNavigation from "../components/BottomNavigation";
-
 
 export default function ViewInventoryScreen({ route, navigation }) {
 
-  const { product } = route.params;
+  const { item } = route.params;
 
   return (
 
@@ -57,7 +55,7 @@ export default function ViewInventoryScreen({ route, navigation }) {
     <View
         style={[
             styles.statusBadge,
-            { backgroundColor: product.color },
+            { backgroundColor: "#1565C0" },
         ]}
     >
         <Text style={styles.statusText}>

@@ -2,6 +2,11 @@ import React from "react";
 import { View, Text } from "react-native";
 import GlobalStyles from "../styles/GlobalStyles";
 import BottomNavigation from "../components/BottomNavigation";
+import {
+  useListInventory,
+  useListOrders,
+  useListInvoices,
+} from "@dataconnect/generated/react";
 
 const MENU_ITEMS = [
   {
@@ -52,18 +57,37 @@ const MENU_ITEMS = [
 ];
 
 export default function DashboardScreen() {
+  const { data: inventoryData } = useListInventory();
+  const { data: ordersData } = useListOrders();
+  const { data: invoicesData } = useListInvoices();
+
+  const inventoryItems =
+    inventoryData?.inventories?.reduce(
+      (total, item) => total + (item?.quantity ?? 0),
+      0
+  ) ?? 0;
+
+  const pendingOrders =
+    ordersData?.orders?.filter(
+      (order) => order.status === "PENDING"
+  ).length ?? 0;
+
+  const outstandingInvoices =
+    invoicesData?.invoices?.filter(
+      (invoice) => invoice.status !== "PAID"
+  ).length ?? 0;
   return (
     <View style={GlobalStyles.screen}>
       <Text style={GlobalStyles.title}>Dashboard</Text>
 
       <View style={GlobalStyles.card}>
         <Text style={GlobalStyles.cardTitle}>Inventory Items</Text>
-        <Text style={GlobalStyles.cardValue}>1,245</Text>
+        <Text style={GlobalStyles.cardValue}>{inventoryItems.toLocaleString()}</Text>
       </View>
 
       <View style={GlobalStyles.card}>
         <Text style={GlobalStyles.cardTitle}>Pending Orders</Text>
-        <Text style={GlobalStyles.cardValue}>38</Text>
+        <Text style={GlobalStyles.cardValue}>{pendingOrders}</Text>
       </View>
 
       <View style={GlobalStyles.card}>
