@@ -1,4 +1,4 @@
-import { ListHospitalsData, ListInventoryData, ListInvoicesData, ListManufacturersData, ListOrdersData, ListQuotesData, ListShipmentsData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, CreateManufacturerData, CreateManufacturerVariables, CreateProductData, CreateProductVariables, CreateProductBatchData, CreateProductBatchVariables, CreateInventoryData, CreateInventoryVariables, UpsertInvoiceData, UpsertInvoiceVariables, CreateInvoiceData, CreateInvoiceVariables, UpdateInvoiceData, UpdateInvoiceVariables, CreateOrderData, CreateOrderVariables, UpdateOrderStatusData, UpdateOrderStatusVariables, UpdateOrderData, UpdateOrderVariables, UpsertQuoteData, UpsertQuoteVariables, CreateQuoteData, CreateQuoteVariables, UpdateQuoteData, UpdateQuoteVariables, GetProductByGtinData, GetProductByGtinVariables, ListProductsData } from '../';
+import { ListHospitalsData, ListInventoryData, ListInvoicesData, ListManufacturersData, ListOrdersData, GetOrderFormDataData, ListQuotesData, ListShipmentsData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, CreateManufacturerData, CreateManufacturerVariables, CreateProductData, CreateProductVariables, CreateProductBatchData, CreateProductBatchVariables, CreateInventoryData, CreateInventoryVariables, UpsertInvoiceData, UpsertInvoiceVariables, CreateInvoiceData, CreateInvoiceVariables, UpdateInvoiceData, UpdateInvoiceVariables, CreateOrderData, CreateOrderVariables, UpdateOrderStatusData, UpdateOrderStatusVariables, UpdateOrderData, UpdateOrderVariables, UpsertQuoteData, UpsertQuoteVariables, CreateQuoteData, CreateQuoteVariables, UpdateQuoteData, UpdateQuoteVariables, GetProductByGtinData, GetProductByGtinVariables, ListProductsData, GetProductByBarcodeData, GetProductByBarcodeVariables } from '../';
 import { UseDataConnectQueryResult, useDataConnectQueryOptions, UseDataConnectMutationResult, useDataConnectMutationOptions} from '@tanstack-query-firebase/react/data-connect';
 import { UseQueryResult, UseMutationResult} from '@tanstack/react-query';
 import { DataConnect } from 'firebase/data-connect';
@@ -19,6 +19,9 @@ export function useListManufacturers(dc: DataConnect, options?: useDataConnectQu
 
 export function useListOrders(options?: useDataConnectQueryOptions<ListOrdersData>): UseDataConnectQueryResult<ListOrdersData, undefined>;
 export function useListOrders(dc: DataConnect, options?: useDataConnectQueryOptions<ListOrdersData>): UseDataConnectQueryResult<ListOrdersData, undefined>;
+
+export function useGetOrderFormData(options?: useDataConnectQueryOptions<GetOrderFormDataData>): UseDataConnectQueryResult<GetOrderFormDataData, undefined>;
+export function useGetOrderFormData(dc: DataConnect, options?: useDataConnectQueryOptions<GetOrderFormDataData>): UseDataConnectQueryResult<GetOrderFormDataData, undefined>;
 
 export function useListQuotes(options?: useDataConnectQueryOptions<ListQuotesData>): UseDataConnectQueryResult<ListQuotesData, undefined>;
 export function useListQuotes(dc: DataConnect, options?: useDataConnectQueryOptions<ListQuotesData>): UseDataConnectQueryResult<ListQuotesData, undefined>;
@@ -82,3 +85,6 @@ export function useGetProductByGtin(dc: DataConnect, vars: GetProductByGtinVaria
 
 export function useListProducts(options?: useDataConnectQueryOptions<ListProductsData>): UseDataConnectQueryResult<ListProductsData, undefined>;
 export function useListProducts(dc: DataConnect, options?: useDataConnectQueryOptions<ListProductsData>): UseDataConnectQueryResult<ListProductsData, undefined>;
+
+export function useGetProductByBarcode(vars: GetProductByBarcodeVariables, options?: useDataConnectQueryOptions<GetProductByBarcodeData>): UseDataConnectQueryResult<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+export function useGetProductByBarcode(dc: DataConnect, vars: GetProductByBarcodeVariables, options?: useDataConnectQueryOptions<GetProductByBarcodeData>): UseDataConnectQueryResult<GetProductByBarcodeData, GetProductByBarcodeVariables>;

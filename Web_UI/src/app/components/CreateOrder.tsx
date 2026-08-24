@@ -1,50 +1,114 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, Save, Plus, Trash2, Info } from "lucide-react";
-import { inventoryData } from "../data/mockData";
+
+import {
+  useGetOrderFormData,
+} from "@dataconnect/generated/react";
+
+import type {
+  GetOrderFormDataData,
+} from "@dataconnect/generated";
 
 interface OrderItem {
   itemId: string;
   quantity: number;
 }
 
-const SA_HOSPITALS = [
-  "Groote Schuur Hospital",
-  "Charlotte Maxeke Johannesburg Academic Hospital",
-  "Steve Biko Academic Hospital",
-  "Inkosi Albert Luthuli Central Hospital",
-  "Tygerberg Hospital",
-  "Chris Hani Baragwanath Academic Hospital",
-  "Netcare Milpark Hospital",
-  "MediClinic Morningside",
-  "Life Fourways Hospital",
-  "Donald Gordon Medical Centre",
-];
-
-const fmt = (v: number) => `R ${v.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmt = (v: number) =>
+  `R ${v.toLocaleString("en-ZA", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 export default function CreateOrder() {
   const navigate = useNavigate();
+
   const [hospital, setHospital] = useState("");
   const [salesRep, setSalesRep] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
-  const [orderItems, setOrderItems] = useState<OrderItem[]>([{ itemId: "", quantity: 1 }]);
+
+  const [orderItems, setOrderItems] = useState<OrderItem[]>([
+    { itemId: "", quantity: 1 },
+  ]);
+
   const [notes, setNotes] = useState("");
 
-  const handleAddItem = () => setOrderItems([...orderItems, { itemId: "", quantity: 1 }]);
+  const {
+    data,
+    isLoading,
+    error,
+  } = useGetOrderFormData();
 
-  const handleRemoveItem = (index: number) => setOrderItems(orderItems.filter((_, i) => i !== index));
+  const queryData: GetOrderFormDataData | undefined = data;
 
-  const handleItemChange = (index: number, field: keyof OrderItem, value: string | number) => {
+  const hospitals = queryData?.hospitals ?? [];
+  const products = queryData?.products ?? [];
+
+  const inventoryData = products.flatMap((product) =>
+    product.productBatches.flatMap((batch) => {
+      const quantity = batch.inventory.reduce(
+        (total, inventory) => total + inventory.quantity,
+        0
+      );
+
+      return {
+        id: batch.id,
+        name: product.name,
+        nappiCode: product.nappiCode ?? "",
+        unitPriceZAR:
+          batch.landedCost ??
+          batch.purchasePrice ??
+          0,
+        quantity,
+        unit: product.unit ?? "",
+        lotNumber:
+          batch.lotNumber ??
+          batch.batchNumber,
+      };
+    })
+  );
+
+  const handleAddItem = () =>
+    setOrderItems([
+      ...orderItems,
+      { itemId: "", quantity: 1 },
+    ]);
+
+  const handleRemoveItem = (index: number) =>
+    setOrderItems(
+      orderItems.filter((_, i) => i !== index)
+    );
+
+  const handleItemChange = (
+    index: number,
+    field: keyof OrderItem,
+    value: string | number
+  ) => {
     const updated = [...orderItems];
-    updated[index] = { ...updated[index], [field]: value };
+
+    updated[index] = {
+      ...updated[index],
+      [field]: value,
+    };
+
     setOrderItems(updated);
   };
 
-  const getItemPrice = (itemId: string) => inventoryData.find((p) => p.id === itemId)?.unitPriceZAR || 0;
+  const getItemPrice = (itemId: string) =>
+    inventoryData.find(
+      (product) => product.id === itemId
+    )?.unitPriceZAR || 0;
 
-  const subtotal = orderItems.reduce((sum, item) => sum + getItemPrice(item.itemId) * item.quantity, 0);
-  const vat = subtotal * 0.15; // SA VAT 15%
+  const subtotal = orderItems.reduce(
+    (sum, item) =>
+      sum +
+      getItemPrice(item.itemId) *
+        item.quantity,
+    0
+  );
+
+  const vat = subtotal * 0.15;
   const total = subtotal + vat;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -52,8 +116,11 @@ export default function CreateOrder() {
     navigate("/orders");
   };
 
-  const inputClass = "w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-900 bg-slate-50";
-  const labelClass = "block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5";
+  const inputClass =
+    "w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-900 bg-slate-50";
+
+  const labelClass =
+    "block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5";
 
   return (
     <div className="p-6 space-y-5" style={{ background: "var(--ih-bg)" }}>
@@ -80,7 +147,11 @@ export default function CreateOrder() {
                 <label className={labelClass}>Hospital / Medical Facility *</label>
                 <select value={hospital} onChange={(e) => setHospital(e.target.value)} className={inputClass} required>
                   <option value="">Select hospital…</option>
-                  {SA_HOSPITALS.map((h) => <option key={h}>{h}</option>)}
+                  {hospitals.map((hospital) => (
+                    <option key={hospital.id} value={hospital.id}>
+                      {hospital.name}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>

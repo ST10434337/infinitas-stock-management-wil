@@ -22,6 +22,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*ListInvoices*](#listinvoices)
   - [*ListManufacturers*](#listmanufacturers)
   - [*ListOrders*](#listorders)
+  - [*GetOrderFormData*](#getorderformdata)
   - [*ListQuotes*](#listquotes)
   - [*ListShipments*](#listshipments)
   - [*SearchProductTraceability*](#searchproducttraceability)
@@ -29,6 +30,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*ListUsers*](#listusers)
   - [*GetProductByGtin*](#getproductbygtin)
   - [*ListProducts*](#listproducts)
+  - [*GetProductByBarcode*](#getproductbybarcode)
 - [**Mutations**](#mutations)
   - [*UpdateUserStatus*](#updateuserstatus)
   - [*CreateManufacturer*](#createmanufacturer)
@@ -581,6 +583,100 @@ export default function ListOrdersComponent() {
 }
 ```
 
+## GetOrderFormData
+You can execute the `GetOrderFormData` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetOrderFormData(dc: DataConnect, options?: useDataConnectQueryOptions<GetOrderFormDataData>): UseDataConnectQueryResult<GetOrderFormDataData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetOrderFormData(options?: useDataConnectQueryOptions<GetOrderFormDataData>): UseDataConnectQueryResult<GetOrderFormDataData, undefined>;
+```
+
+### Variables
+The `GetOrderFormData` Query has no variables.
+### Return Type
+Recall that calling the `GetOrderFormData` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetOrderFormData` Query is of type `GetOrderFormDataData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetOrderFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+  } & Hospital_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      purchasePrice: number;
+      landedCost?: number | null;
+      status: BatchStatus;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetOrderFormData`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useGetOrderFormData } from '@dataconnect/generated/react'
+
+export default function GetOrderFormDataComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetOrderFormData();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetOrderFormData(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetOrderFormData(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetOrderFormData(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.hospitals);
+    console.log(query.data.products);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
 ## ListQuotes
 You can execute the `ListQuotes` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
 
@@ -1017,6 +1113,20 @@ export interface GetProductByGtinData {
       id: UUIDString;
       name: string;
     } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
   } & Product_Key)[];
 }
 ```
@@ -1097,7 +1207,45 @@ export interface ListProductsData {
     id: UUIDString;
     name: string;
     sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
     category?: string | null;
+    unit?: string | null;
+    manufacturerReference?: string | null;
+    description?: string | null;
+    imageUrl?: string | null;
+    minimumStock?: number | null;
+    active: boolean;
+    createdAt: TimestampString;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+      country?: string | null;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      serialNumber?: string | null;
+      manufactureDate?: DateString | null;
+      expiryDate?: DateString | null;
+      quantityReceived: number;
+      purchasePrice: number;
+      landedCost?: number | null;
+      receivedDate: DateString;
+      supplier: {
+        id: UUIDString;
+        name: string;
+      } & Supplier_Key;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
   } & Product_Key)[];
 }
 ```
@@ -1128,6 +1276,114 @@ export default function ListProductsComponent() {
   const dataConnect = getDataConnect(connectorConfig);
   const options = { staleTime: 5 * 1000 };
   const query = useListProducts(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.products);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetProductByBarcode
+You can execute the `GetProductByBarcode` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetProductByBarcode(dc: DataConnect, vars: GetProductByBarcodeVariables, options?: useDataConnectQueryOptions<GetProductByBarcodeData>): UseDataConnectQueryResult<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetProductByBarcode(vars: GetProductByBarcodeVariables, options?: useDataConnectQueryOptions<GetProductByBarcodeData>): UseDataConnectQueryResult<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+```
+
+### Variables
+The `GetProductByBarcode` Query requires an argument of type `GetProductByBarcodeVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetProductByBarcodeVariables {
+  barcode: string;
+}
+```
+### Return Type
+Recall that calling the `GetProductByBarcode` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetProductByBarcode` Query is of type `GetProductByBarcodeData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetProductByBarcodeData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetProductByBarcode`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetProductByBarcodeVariables } from '@dataconnect/generated';
+import { useGetProductByBarcode } from '@dataconnect/generated/react'
+
+export default function GetProductByBarcodeComponent() {
+  // The `useGetProductByBarcode` Query hook requires an argument of type `GetProductByBarcodeVariables`:
+  const getProductByBarcodeVars: GetProductByBarcodeVariables = {
+    barcode: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetProductByBarcode(getProductByBarcodeVars);
+  // Variables can be defined inline as well.
+  const query = useGetProductByBarcode({ barcode: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetProductByBarcode(dataConnect, getProductByBarcodeVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetProductByBarcode(getProductByBarcodeVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetProductByBarcode(dataConnect, getProductByBarcodeVars, options);
 
   // Then, you can render your component dynamically based on the status of the Query.
   if (query.isPending) {

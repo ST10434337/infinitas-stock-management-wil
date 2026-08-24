@@ -15,6 +15,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*ListInvoices*](#listinvoices)
   - [*ListManufacturers*](#listmanufacturers)
   - [*ListOrders*](#listorders)
+  - [*GetOrderFormData*](#getorderformdata)
   - [*ListQuotes*](#listquotes)
   - [*ListShipments*](#listshipments)
   - [*SearchProductTraceability*](#searchproducttraceability)
@@ -22,6 +23,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*ListUsers*](#listusers)
   - [*GetProductByGtin*](#getproductbygtin)
   - [*ListProducts*](#listproducts)
+  - [*GetProductByBarcode*](#getproductbybarcode)
 - [**Mutations**](#mutations)
   - [*UpdateUserStatus*](#updateuserstatus)
   - [*CreateManufacturer*](#createmanufacturer)
@@ -639,6 +641,125 @@ executeQuery(ref).then((response) => {
 });
 ```
 
+## GetOrderFormData
+You can execute the `GetOrderFormData` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getOrderFormData(options?: ExecuteQueryOptions): QueryPromise<GetOrderFormDataData, undefined>;
+
+interface GetOrderFormDataRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetOrderFormDataData, undefined>;
+}
+export const getOrderFormDataRef: GetOrderFormDataRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getOrderFormData(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetOrderFormDataData, undefined>;
+
+interface GetOrderFormDataRef {
+  ...
+  (dc: DataConnect): QueryRef<GetOrderFormDataData, undefined>;
+}
+export const getOrderFormDataRef: GetOrderFormDataRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getOrderFormDataRef:
+```typescript
+const name = getOrderFormDataRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetOrderFormData` query has no variables.
+### Return Type
+Recall that executing the `GetOrderFormData` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetOrderFormDataData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetOrderFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+  } & Hospital_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      purchasePrice: number;
+      landedCost?: number | null;
+      status: BatchStatus;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+### Using `GetOrderFormData`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getOrderFormData } from '@dataconnect/generated';
+
+
+// Call the `getOrderFormData()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getOrderFormData();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getOrderFormData(dataConnect);
+
+console.log(data.hospitals);
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+getOrderFormData().then((response) => {
+  const data = response.data;
+  console.log(data.hospitals);
+  console.log(data.products);
+});
+```
+
+### Using `GetOrderFormData`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getOrderFormDataRef } from '@dataconnect/generated';
+
+
+// Call the `getOrderFormDataRef()` function to get a reference to the query.
+const ref = getOrderFormDataRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getOrderFormDataRef(dataConnect);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.hospitals);
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.hospitals);
+  console.log(data.products);
+});
+```
+
 ## ListQuotes
 You can execute the `ListQuotes` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
@@ -1201,6 +1322,20 @@ export interface GetProductByGtinData {
       id: UUIDString;
       name: string;
     } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
   } & Product_Key)[];
 }
 ```
@@ -1308,7 +1443,45 @@ export interface ListProductsData {
     id: UUIDString;
     name: string;
     sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
     category?: string | null;
+    unit?: string | null;
+    manufacturerReference?: string | null;
+    description?: string | null;
+    imageUrl?: string | null;
+    minimumStock?: number | null;
+    active: boolean;
+    createdAt: TimestampString;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+      country?: string | null;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      serialNumber?: string | null;
+      manufactureDate?: DateString | null;
+      expiryDate?: DateString | null;
+      quantityReceived: number;
+      purchasePrice: number;
+      landedCost?: number | null;
+      receivedDate: DateString;
+      supplier: {
+        id: UUIDString;
+        name: string;
+      } & Supplier_Key;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
   } & Product_Key)[];
 }
 ```
@@ -1349,6 +1522,141 @@ const ref = listProductsRef();
 // You can also pass in a `DataConnect` instance to the `QueryRef` function.
 const dataConnect = getDataConnect(connectorConfig);
 const ref = listProductsRef(dataConnect);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.products);
+});
+```
+
+## GetProductByBarcode
+You can execute the `GetProductByBarcode` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getProductByBarcode(vars: GetProductByBarcodeVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+
+interface GetProductByBarcodeRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductByBarcodeVariables): QueryRef<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+}
+export const getProductByBarcodeRef: GetProductByBarcodeRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getProductByBarcode(dc: DataConnect, vars: GetProductByBarcodeVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+
+interface GetProductByBarcodeRef {
+  ...
+  (dc: DataConnect, vars: GetProductByBarcodeVariables): QueryRef<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+}
+export const getProductByBarcodeRef: GetProductByBarcodeRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getProductByBarcodeRef:
+```typescript
+const name = getProductByBarcodeRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetProductByBarcode` query requires an argument of type `GetProductByBarcodeVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetProductByBarcodeVariables {
+  barcode: string;
+}
+```
+### Return Type
+Recall that executing the `GetProductByBarcode` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetProductByBarcodeData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetProductByBarcodeData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+### Using `GetProductByBarcode`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getProductByBarcode, GetProductByBarcodeVariables } from '@dataconnect/generated';
+
+// The `GetProductByBarcode` query requires an argument of type `GetProductByBarcodeVariables`:
+const getProductByBarcodeVars: GetProductByBarcodeVariables = {
+  barcode: ..., 
+};
+
+// Call the `getProductByBarcode()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getProductByBarcode(getProductByBarcodeVars);
+// Variables can be defined inline as well.
+const { data } = await getProductByBarcode({ barcode: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getProductByBarcode(dataConnect, getProductByBarcodeVars);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+getProductByBarcode(getProductByBarcodeVars).then((response) => {
+  const data = response.data;
+  console.log(data.products);
+});
+```
+
+### Using `GetProductByBarcode`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getProductByBarcodeRef, GetProductByBarcodeVariables } from '@dataconnect/generated';
+
+// The `GetProductByBarcode` query requires an argument of type `GetProductByBarcodeVariables`:
+const getProductByBarcodeVars: GetProductByBarcodeVariables = {
+  barcode: ..., 
+};
+
+// Call the `getProductByBarcodeRef()` function to get a reference to the query.
+const ref = getProductByBarcodeRef(getProductByBarcodeVars);
+// Variables can be defined inline as well.
+const ref = getProductByBarcodeRef({ barcode: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getProductByBarcodeRef(dataConnect, getProductByBarcodeVars);
 
 // Call `executeQuery()` on the reference to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.

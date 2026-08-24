@@ -12,7 +12,7 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useListHospitals, useListInventory, useListInvoices, useListManufacturers, useListOrders, useListQuotes, useListShipments, useSearchProductTraceability, useGetCurrentUser, useListUsers } from '@dataconnect/generated/react';
+import { useListHospitals, useListInventory, useListInvoices, useListManufacturers, useListOrders, useGetOrderFormData, useListQuotes, useListShipments, useSearchProductTraceability, useGetCurrentUser } from '@dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useListHospitals();
@@ -25,6 +25,8 @@ const { data, isPending, isSuccess, isError, error } = useListManufacturers();
 
 const { data, isPending, isSuccess, isError, error } = useListOrders();
 
+const { data, isPending, isSuccess, isError, error } = useGetOrderFormData();
+
 const { data, isPending, isSuccess, isError, error } = useListQuotes();
 
 const { data, isPending, isSuccess, isError, error } = useListShipments();
@@ -32,8 +34,6 @@ const { data, isPending, isSuccess, isError, error } = useListShipments();
 const { data, isPending, isSuccess, isError, error } = useSearchProductTraceability();
 
 const { data, isPending, isSuccess, isError, error } = useGetCurrentUser();
-
-const { data, isPending, isSuccess, isError, error } = useListUsers();
 
 ```
 
@@ -72,7 +72,7 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { listHospitals, listInventory, listInvoices, listManufacturers, listOrders, listQuotes, listShipments, searchProductTraceability, getCurrentUser, listUsers } from '@dataconnect/generated';
+import { listHospitals, listInventory, listInvoices, listManufacturers, listOrders, getOrderFormData, listQuotes, listShipments, searchProductTraceability, getCurrentUser } from '@dataconnect/generated';
 
 
 // Operation ListHospitals: 
@@ -90,6 +90,9 @@ const { data } = await ListManufacturers(dataConnect);
 // Operation ListOrders: 
 const { data } = await ListOrders(dataConnect);
 
+// Operation GetOrderFormData: 
+const { data } = await GetOrderFormData(dataConnect);
+
 // Operation ListQuotes: 
 const { data } = await ListQuotes(dataConnect);
 
@@ -101,9 +104,6 @@ const { data } = await SearchProductTraceability(dataConnect);
 
 // Operation GetCurrentUser: 
 const { data } = await GetCurrentUser(dataConnect);
-
-// Operation ListUsers: 
-const { data } = await ListUsers(dataConnect);
 
 
 ```

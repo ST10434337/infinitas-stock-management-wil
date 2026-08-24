@@ -172,6 +172,68 @@ export interface GetCurrentUserData {
   } & User_Key)[];
 }
 
+export interface GetOrderFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+  } & Hospital_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      purchasePrice: number;
+      landedCost?: number | null;
+      status: BatchStatus;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+
+export interface GetProductByBarcodeData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+
+export interface GetProductByBarcodeVariables {
+  barcode: string;
+}
+
 export interface GetProductByGtinData {
   products: ({
     id: UUIDString;
@@ -185,6 +247,20 @@ export interface GetProductByGtinData {
       id: UUIDString;
       name: string;
     } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
   } & Product_Key)[];
 }
 
@@ -339,7 +415,45 @@ export interface ListProductsData {
     id: UUIDString;
     name: string;
     sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
     category?: string | null;
+    unit?: string | null;
+    manufacturerReference?: string | null;
+    description?: string | null;
+    imageUrl?: string | null;
+    minimumStock?: number | null;
+    active: boolean;
+    createdAt: TimestampString;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+      country?: string | null;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      serialNumber?: string | null;
+      manufactureDate?: DateString | null;
+      expiryDate?: DateString | null;
+      quantityReceived: number;
+      purchasePrice: number;
+      landedCost?: number | null;
+      receivedDate: DateString;
+      supplier: {
+        id: UUIDString;
+        name: string;
+      } & Supplier_Key;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
   } & Product_Key)[];
 }
 
@@ -596,6 +710,18 @@ export const listOrdersRef: ListOrdersRef;
 export function listOrders(options?: ExecuteQueryOptions): QueryPromise<ListOrdersData, undefined>;
 export function listOrders(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListOrdersData, undefined>;
 
+interface GetOrderFormDataRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetOrderFormDataData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<GetOrderFormDataData, undefined>;
+  operationName: string;
+}
+export const getOrderFormDataRef: GetOrderFormDataRef;
+
+export function getOrderFormData(options?: ExecuteQueryOptions): QueryPromise<GetOrderFormDataData, undefined>;
+export function getOrderFormData(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetOrderFormDataData, undefined>;
+
 interface ListQuotesRef {
   /* Allow users to create refs without passing in DataConnect */
   (): QueryRef<ListQuotesData, undefined>;
@@ -847,4 +973,16 @@ export const listProductsRef: ListProductsRef;
 
 export function listProducts(options?: ExecuteQueryOptions): QueryPromise<ListProductsData, undefined>;
 export function listProducts(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListProductsData, undefined>;
+
+interface GetProductByBarcodeRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductByBarcodeVariables): QueryRef<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetProductByBarcodeVariables): QueryRef<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+  operationName: string;
+}
+export const getProductByBarcodeRef: GetProductByBarcodeRef;
+
+export function getProductByBarcode(vars: GetProductByBarcodeVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+export function getProductByBarcode(dc: DataConnect, vars: GetProductByBarcodeVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByBarcodeData, GetProductByBarcodeVariables>;
 

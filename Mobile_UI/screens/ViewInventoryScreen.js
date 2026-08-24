@@ -49,7 +49,7 @@ export default function ViewInventoryScreen({ route, navigation }) {
     <View style={styles.cardHeader}>
 
     <Text style={styles.productName}>
-        {product.productName}
+        {item.batch?.product?.name || "Product"}
     </Text>
 
     <View
@@ -59,7 +59,7 @@ export default function ViewInventoryScreen({ route, navigation }) {
         ]}
     >
         <Text style={styles.statusText}>
-            {product.status}
+            {item.batch?.status || "N/A"}
         </Text>
     </View>
 
@@ -74,34 +74,34 @@ export default function ViewInventoryScreen({ route, navigation }) {
     </Text>
 
     <Text style={styles.label}>Category</Text>
-    <Text style={styles.value}>{product.category}</Text>
+    <Text style={styles.value}>{item.batch?.product?.category || "N/A"}</Text>
 
     <Text style={styles.label}>Manufacturer</Text>
-    <Text style={styles.value}>{product.manufacturer}</Text>
+    <Text style={styles.value}>{item.batch?.product?.manufacturer?.name || "N/A"}</Text>
 
     <Text style={styles.label}>NAPPI Code</Text>
-    <Text style={styles.value}>{product.nappiCode}</Text>
+    <Text style={styles.value}>{item.batch?.product?.nappiCode || "N/A"}</Text>
 
     <Text style={styles.label}>SKU</Text>
-    <Text style={styles.value}>{product.sku}</Text>
+    <Text style={styles.value}>{item.batch?.product?.sku || "N/A"}</Text>
 
     <Text style={styles.label}>Warehouse</Text>
-    <Text style={styles.value}>{product.warehouse}</Text>
+    <Text style={styles.value}>{item.location?.name || "N/A"}</Text>
 
     <Text style={styles.label}>Quantity</Text>
-    <Text style={styles.value}>{product.quantity}</Text>
+    <Text style={styles.value}>{item.quantity ?? 0}</Text>
 
     <Text style={styles.label}>Minimum Stock</Text>
-    <Text style={styles.value}>{product.minimumStock}</Text>
+    <Text style={styles.value}>{item.batch?.product?.minimumStock ?? 0}</Text>
 
     <Text style={styles.label}>Unit Price</Text>
-    <Text style={styles.value}>R {product.unitPrice}</Text>
+    <Text style={styles.value}>R {item.batch?.landedCost ?? item.batch?.purchasePrice ?? 0}</Text>
 
     <Text style={styles.label}>Expiry Date</Text>
-    <Text style={styles.value}>{product.expiryDate}</Text>
+    <Text style={styles.value}>{item.batch?.expiryDate || "N/A"}</Text>
 
     <Text style={styles.label}>Description</Text>
-    <Text style={styles.value}>{product.description}</Text>
+    <Text style={styles.value}>{item.batch?.product?.description || "N/A"}</Text>
 
 </View>
 

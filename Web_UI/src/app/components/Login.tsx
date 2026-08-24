@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Eye, EyeOff, Shield, Activity } from "lucide-react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+} from "firebase/auth";
+
 import { auth } from "../../firebase/firebase.ts"
 
 export default function Login() {
@@ -20,7 +26,19 @@ export default function Login() {
     setIsLoading(true);
 
     try {
+      await setPersistence(
+        auth,
+        rememberMe
+          ? browserLocalPersistence
+          : browserSessionPersistence
+      );
 
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      
       await signInWithEmailAndPassword(
         auth,
         email,

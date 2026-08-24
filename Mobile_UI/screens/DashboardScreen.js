@@ -92,7 +92,7 @@ export default function DashboardScreen() {
 
       <View style={GlobalStyles.card}>
         <Text style={GlobalStyles.cardTitle}>Outstanding Invoices</Text>
-        <Text style={GlobalStyles.cardValue}>12</Text>
+        <Text style={GlobalStyles.cardValue}>{outstandingInvoices}</Text>
       </View>
     </View>
   );

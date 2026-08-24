@@ -1,9 +1,18 @@
 connectorId: example
+
 generate:
   javascriptSdk:
+
     - outputDir: ..\..\Mobile_UI\src\dataconnect-generated
       package: "@dataconnect/generated"
       packageJsonDir: ..\..\Mobile_UI
+      react: true
+      angular: false
+      clientCache: {}
+
+    - outputDir: ..\..\Web_UI\src\dataconnect-generated
+      package: "@dataconnect/generated"
+      packageJsonDir: ..\..\Web_UI
       react: true
       angular: false
       clientCache: {}
