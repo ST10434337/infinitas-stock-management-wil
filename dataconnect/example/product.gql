@@ -49,9 +49,12 @@ query ListProducts @auth(level: PUBLIC) {
     createdAt
 
     manufacturer {
-      id
       name
       country
+      email
+      phone
+      createdAt
+      updatedAt
     }
 
     productBatches: productBatches_on_product {

@@ -13,7 +13,10 @@ import {
   Truck,
   CalendarX,
 } from "lucide-react";
-import { inventoryData, ordersData } from "../data/mockData";
+import {
+  useListInventory,
+  useListOrders,
+} from "@dataconnect/generated/react";
 import {
   BarChart,
   Bar,
@@ -25,17 +28,11 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
 } from "recharts";
-
-const monthlyRevenue = [
-  { month: "Jan", revenue: 980450 },
-  { month: "Feb", revenue: 1245800 },
-  { month: "Mar", revenue: 890200 },
-  { month: "Apr", revenue: 1560700 },
-  { month: "May", revenue: 1320500 },
-  { month: "Jun", revenue: 2063159 },
-];
+import type {
+  ListInventoryData,
+  ListOrdersData,
+} from "@dataconnect/generated";
 
 const CHART_COLORS = [
   "#2563eb",
@@ -50,29 +47,208 @@ const formatZAR = (value: number) =>
   `R ${(value / 1000).toFixed(0)}k`;
 
 const formatZARFull = (value: number) =>
-  `R ${value.toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  `R ${value.toLocaleString("en-ZA", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+const formatOrderStatus = (status: string) => {
+  switch (status) {
+    case "PENDING":
+      return "Pending";
+    case "PROCESSING":
+      return "Processing";
+    case "SHIPPED":
+      return "Shipped";
+    case "DELIVERED":
+      return "Delivered";
+    case "CANCELLED":
+      return "Cancelled";
+    default:
+      return status;
+  }
+};
 
 export default function Dashboard() {
+  const { data: inventoryQueryData } = useListInventory();
+  const { data: ordersQueryData } = useListOrders();
+
+  const inventoryRows: ListInventoryData["inventories"] =
+    inventoryQueryData?.inventories ?? [];
+
+  const orders: ListOrdersData["orders"] =
+    ordersQueryData?.orders ?? [];
+
+  const inventoryData = Array.from(
+    inventoryRows.reduce<
+      Map<
+        string,
+        {
+          id: string;
+          name: string;
+          nappiCode: string;
+          category: string;
+          unit: string;
+          minimumStock: number;
+          quantity: number;
+          totalValue: number;
+          status: string;
+        }
+      >
+    >((products, inventory) => {
+      const product = inventory.batch.product;
+      const productId = product.id;
+      const quantity = inventory.quantity ?? 0;
+
+      const unitPriceZAR =
+        inventory.batch.landedCost ??
+        inventory.batch.purchasePrice ??
+        0;
+
+      const existing = products.get(productId);
+
+      if (existing) {
+        existing.quantity += quantity;
+        existing.totalValue += quantity * unitPriceZAR;
+      } else {
+        products.set(productId, {
+          id: productId,
+          name: product.name,
+          nappiCode: product.nappiCode ?? "",
+          category: product.category ?? "Uncategorised",
+          unit: product.unit ?? "",
+          minimumStock: product.minimumStock ?? 0,
+          quantity,
+          totalValue: quantity * unitPriceZAR,
+          status: "",
+        });
+      }
+
+      return products;
+    }, new Map())
+  )
+    .map(([, item]) => item)
+    .map((item) => ({
+      ...item,
+      status:
+        item.quantity === 0
+          ? "Out of Stock"
+          : item.quantity <= item.minimumStock
+            ? "Low Stock"
+            : "In Stock",
+    }));
+
   const totalInventoryValueZAR = inventoryData.reduce(
-    (sum, item) => sum + item.quantity * item.unitPriceZAR,
+    (sum, item) => sum + item.totalValue,
     0
   );
-  const lowStockItems = inventoryData.filter(
-    (item) => item.status === "Low Stock" || item.status === "Out of Stock"
-  ).length;
-  const pendingOrders = ordersData.filter(
-    (order) => order.status === "Pending" || order.status === "Processing"
-  ).length;
-  const monthlyRevenueTotal = ordersData
-    .filter((order) => order.status === "Delivered")
-    .reduce((sum, order) => sum + order.totalAmount, 0);
 
-  const expiringItems = inventoryData.filter((item) => {
-    const expiry = new Date(item.expiryDate);
-    const today = new Date();
-    const diffDays = Math.ceil((expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    return diffDays <= 180 && diffDays > 0;
-  });
+  const lowStockItems = inventoryData.filter(
+    (item) =>
+      item.status === "Low Stock" ||
+      item.status === "Out of Stock"
+  ).length;
+
+  const pendingOrders = orders.filter(
+    (order) =>
+      String(order.status) === "PENDING" ||
+      String(order.status) === "PROCESSING"
+  ).length;
+
+  const now = new Date();
+
+  const monthlyRevenueTotal = orders
+    .filter((order) => {
+      const createdAt = new Date(order.createdAt);
+
+      return (
+        String(order.status) === "DELIVERED" &&
+        createdAt.getMonth() === now.getMonth() &&
+        createdAt.getFullYear() === now.getFullYear()
+      );
+    })
+    .reduce(
+      (sum, order) => sum + (order.total ?? 0),
+      0
+    );
+
+  const monthlyRevenue = Array.from(
+    { length: 6 },
+    (_, index) => {
+      const date = new Date(
+        now.getFullYear(),
+        now.getMonth() - (5 - index),
+        1
+      );
+
+      return {
+        month: date.toLocaleDateString("en-ZA", {
+          month: "short",
+        }),
+        revenue: orders
+          .filter((order) => {
+            const createdAt = new Date(order.createdAt);
+
+            return (
+              String(order.status) === "DELIVERED" &&
+              createdAt.getMonth() === date.getMonth() &&
+              createdAt.getFullYear() === date.getFullYear()
+            );
+          })
+          .reduce(
+            (sum, order) => sum + (order.total ?? 0),
+            0
+          ),
+      };
+    }
+  );
+
+  const expiringItems = Array.from(
+    inventoryRows.reduce(
+      (items, inventory) => {
+        const expiryDate = inventory.batch.expiryDate;
+
+        if (!expiryDate) {
+          return items;
+        }
+
+        const expiry = new Date(expiryDate);
+
+        const diffDays = Math.ceil(
+          (expiry.getTime() - Date.now()) /
+            (1000 * 60 * 60 * 24)
+        );
+
+        if (diffDays <= 180 && diffDays > 0) {
+          const id = `${inventory.batch.product.id}-${inventory.batch.batchNumber}`;
+
+          if (!items.has(id)) {
+            items.set(id, {
+              id,
+              name: inventory.batch.product.name,
+              expiryDate,
+            });
+          }
+        }
+
+        return items;
+      },
+      new Map<
+        string,
+        {
+          id: string;
+          name: string;
+          expiryDate: string;
+        }
+      >()
+    )
+  )
+    .map(([, item]) => item)
+    .sort(
+      (a, b) =>
+        new Date(a.expiryDate).getTime() -
+        new Date(b.expiryDate).getTime()
+    );
 
   const stats = [
     {
@@ -82,7 +258,7 @@ export default function Dashboard() {
       icon: DollarSign,
       color: "bg-blue-600",
       link: "/valuation-report",
-      trend: "+8.2%",
+      trend: null,
       trendUp: true,
     },
     {
@@ -102,7 +278,7 @@ export default function Dashboard() {
       icon: ShoppingCart,
       color: "bg-indigo-600",
       link: "/orders",
-      trend: "+2 today",
+      trend: null,
       trendUp: true,
     },
     {
@@ -112,53 +288,133 @@ export default function Dashboard() {
       icon: TrendingUp,
       color: "bg-emerald-600",
       link: "/invoices",
-      trend: "+14.5%",
+      trend: null,
       trendUp: true,
     },
   ];
 
-  const categoryData = inventoryData.reduce((acc, item) => {
-    const existing = acc.find((a) => a.name === item.category);
-    const val = item.quantity * item.unitPriceZAR;
-    if (existing) {
-      existing.value += val;
-    } else {
-      acc.push({ name: item.category, value: val });
-    }
-    return acc;
-  }, [] as { name: string; value: number }[]).sort((a, b) => b.value - a.value);
+  const categoryData = inventoryData
+    .reduce(
+      (acc, item) => {
+        const existing = acc.find(
+          (category) =>
+            category.name === item.category
+        );
 
-  const recentOrders = ordersData.slice(0, 5);
+        if (existing) {
+          existing.value += item.totalValue;
+        } else {
+          acc.push({
+            name: item.category,
+            value: item.totalValue,
+          });
+        }
+
+        return acc;
+      },
+      [] as {
+        name: string;
+        value: number;
+      }[]
+    )
+    .sort((a, b) => b.value - a.value);
+
+  const recentOrders = [...orders]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime()
+    )
+    .slice(0, 5)
+    .map((order) => ({
+      id: order.id,
+      hospital: order.hospital?.name ?? "Unknown Hospital",
+      orderNumber: order.orderNumber,
+      items: "—",
+      status: formatOrderStatus(
+        String(order.status)
+      ),
+      totalAmount: order.total ?? 0,
+    }));
+
   const lowStockProducts = inventoryData
-    .filter((item) => item.status === "Low Stock" || item.status === "Out of Stock")
+    .filter(
+      (item) =>
+        item.status === "Low Stock" ||
+        item.status === "Out of Stock"
+    )
     .slice(0, 4);
 
   const statusIcon = (status: string) => {
     switch (status) {
-      case "Delivered": return <CheckCircle2 size={14} className="text-emerald-600" />;
-      case "Shipped": return <Truck size={14} className="text-blue-600" />;
-      case "Processing": return <Clock size={14} className="text-amber-600" />;
-      case "Cancelled": return <XCircle size={14} className="text-red-500" />;
-      default: return <Clock size={14} className="text-slate-400" />;
+      case "Delivered":
+        return (
+          <CheckCircle2
+            size={14}
+            className="text-emerald-600"
+          />
+        );
+
+      case "Shipped":
+        return (
+          <Truck
+            size={14}
+            className="text-blue-600"
+          />
+        );
+
+      case "Processing":
+        return (
+          <Clock
+            size={14}
+            className="text-amber-600"
+          />
+        );
+
+      case "Cancelled":
+        return (
+          <XCircle
+            size={14}
+            className="text-red-500"
+          />
+        );
+
+      default:
+        return (
+          <Clock
+            size={14}
+            className="text-slate-400"
+          />
+        );
     }
   };
 
   const statusBadge = (status: string) => {
     const classes: Record<string, string> = {
-      Delivered: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      Shipped: "bg-blue-50 text-blue-700 border-blue-200",
-      Processing: "bg-amber-50 text-amber-700 border-amber-200",
-      Pending: "bg-slate-50 text-slate-600 border-slate-200",
-      Cancelled: "bg-red-50 text-red-700 border-red-200",
+      Delivered:
+        "bg-emerald-50 text-emerald-700 border-emerald-200",
+      Shipped:
+        "bg-blue-50 text-blue-700 border-blue-200",
+      Processing:
+        "bg-amber-50 text-amber-700 border-amber-200",
+      Pending:
+        "bg-slate-50 text-slate-600 border-slate-200",
+      Cancelled:
+        "bg-red-50 text-red-700 border-red-200",
     };
+
     return (
-      <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full border ${classes[status] || "bg-slate-100 text-slate-600 border-slate-200"}`}>
+      <span
+        className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full border ${
+          classes[status] ||
+          "bg-slate-100 text-slate-600 border-slate-200"
+        }`}
+      >
         {statusIcon(status)}
         {status}
       </span>
     );
   };
-
   return (
     <div className="p-6 space-y-6" style={{ background: "var(--ih-bg)" }}>
       {/* Page Header */}

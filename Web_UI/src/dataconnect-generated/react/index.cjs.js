@@ -1,4 +1,4 @@
-const { listHospitalsRef, listInventoryRef, listInvoicesRef, listManufacturersRef, listOrdersRef, getOrderFormDataRef, listQuotesRef, listShipmentsRef, searchProductTraceabilityRef, getCurrentUserRef, listUsersRef, updateUserStatusRef, createManufacturerRef, createProductRef, createProductBatchRef, createInventoryRef, upsertInvoiceRef, createInvoiceRef, updateInvoiceRef, createOrderRef, updateOrderStatusRef, updateOrderRef, upsertQuoteRef, createQuoteRef, updateQuoteRef, getProductByGtinRef, listProductsRef, getProductByBarcodeRef, connectorConfig } = require('../index.cjs.js');
+const { listHospitalsRef, listInventoryRef, listInvoicesRef, listManufacturersRef, listOrdersRef, getOrderFormDataRef, listQuotesRef, listShipmentsRef, searchProductTraceabilityRef, getCurrentUserRef, listUsersRef, updateUserStatusRef, updateUserRoleRef, updateUserRef, createManufacturerRef, createProductRef, createProductBatchRef, createInventoryRef, upsertInvoiceRef, createInvoiceRef, updateInvoiceRef, createOrderRef, updateOrderStatusRef, updateOrderRef, upsertQuoteRef, createQuoteRef, updateQuoteRef, getProductByGtinRef, listProductsRef, getProductByBarcodeRef, connectorConfig } = require('../index.cjs.js');
 const { validateArgs, CallerSdkTypeEnum } = require('firebase/data-connect');
 const { useDataConnectQuery, useDataConnectMutation, validateReactArgs } = require('@tanstack-query-firebase/react/data-connect');
 
@@ -72,6 +72,22 @@ exports.useUpdateUserStatus = function useUpdateUserStatus(dcOrOptions, options)
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
     return updateUserStatusRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+exports.useUpdateUserRole = function useUpdateUserRole(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return updateUserRoleRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+exports.useUpdateUser = function useUpdateUser(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return updateUserRef(dcInstance, vars);
   }
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }

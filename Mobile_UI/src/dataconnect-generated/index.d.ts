@@ -169,6 +169,8 @@ export interface GetCurrentUserData {
     email: string;
     role: UserRole;
     active: boolean;
+    createdAt: TimestampString;
+    updatedAt: TimestampString;
   } & User_Key)[];
 }
 
@@ -304,6 +306,8 @@ export interface ListInventoryData {
   inventories: ({
     batch: {
       product: {
+        id: UUIDString;
+        category?: string | null;
         manufacturer: {
           name: string;
           country?: string | null;
@@ -321,7 +325,7 @@ export interface ListInventoryData {
         active: boolean;
         createdAt: TimestampString;
         updatedAt: TimestampString;
-      };
+      } & Product_Key;
       supplier: {
         manufacturer?: {
           name: string;
@@ -426,10 +430,13 @@ export interface ListProductsData {
     active: boolean;
     createdAt: TimestampString;
     manufacturer: {
-      id: UUIDString;
       name: string;
       country?: string | null;
-    } & Manufacturer_Key;
+      email?: string | null;
+      phone?: string | null;
+      createdAt: TimestampString;
+      updatedAt: TimestampString;
+    };
     productBatches: ({
       id: UUIDString;
       batchNumber: string;
@@ -495,8 +502,11 @@ export interface ListUsersData {
     firstName: string;
     lastName: string;
     username?: string | null;
+    email: string;
     role: UserRole;
     active: boolean;
+    createdAt: TimestampString;
+    updatedAt: TimestampString;
   } & User_Key)[];
 }
 
@@ -607,6 +617,19 @@ export interface UpdateQuoteVariables {
   status: QuoteStatus;
 }
 
+export interface UpdateUserData {
+  user_update?: User_Key | null;
+}
+
+export interface UpdateUserRoleData {
+  user_update?: User_Key | null;
+}
+
+export interface UpdateUserRoleVariables {
+  id: string;
+  role: UserRole;
+}
+
 export interface UpdateUserStatusData {
   user_update?: User_Key | null;
 }
@@ -614,6 +637,14 @@ export interface UpdateUserStatusData {
 export interface UpdateUserStatusVariables {
   id: string;
   active: boolean;
+}
+
+export interface UpdateUserVariables {
+  id: string;
+  firstName: string;
+  lastName: string;
+  username?: string | null;
+  email: string;
 }
 
 export interface UpsertInvoiceData {
@@ -793,6 +824,30 @@ export const updateUserStatusRef: UpdateUserStatusRef;
 
 export function updateUserStatus(vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
 export function updateUserStatus(dc: DataConnect, vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
+
+interface UpdateUserRoleRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateUserRoleVariables): MutationRef<UpdateUserRoleData, UpdateUserRoleVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateUserRoleVariables): MutationRef<UpdateUserRoleData, UpdateUserRoleVariables>;
+  operationName: string;
+}
+export const updateUserRoleRef: UpdateUserRoleRef;
+
+export function updateUserRole(vars: UpdateUserRoleVariables): MutationPromise<UpdateUserRoleData, UpdateUserRoleVariables>;
+export function updateUserRole(dc: DataConnect, vars: UpdateUserRoleVariables): MutationPromise<UpdateUserRoleData, UpdateUserRoleVariables>;
+
+interface UpdateUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateUserVariables): MutationRef<UpdateUserData, UpdateUserVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateUserVariables): MutationRef<UpdateUserData, UpdateUserVariables>;
+  operationName: string;
+}
+export const updateUserRef: UpdateUserRef;
+
+export function updateUser(vars: UpdateUserVariables): MutationPromise<UpdateUserData, UpdateUserVariables>;
+export function updateUser(dc: DataConnect, vars: UpdateUserVariables): MutationPromise<UpdateUserData, UpdateUserVariables>;
 
 interface CreateManufacturerRef {
   /* Allow users to create refs without passing in DataConnect */

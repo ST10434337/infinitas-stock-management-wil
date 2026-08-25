@@ -59,7 +59,10 @@ const getInfo = async (from : string) => {
   const oldRate = oldRateRespose.data[from.toLowerCase()].zar ?? 0;
 
   const changeAmt = rate - oldRate;
-  const change = ((rate - oldRate)/oldRate) * 100;
+  const change =
+    oldRate !== 0
+      ? ((rate - oldRate) / oldRate) * 100
+      : 0;
 
   // Trend and Color 
   let color;
