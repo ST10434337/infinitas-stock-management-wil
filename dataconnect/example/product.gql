@@ -7,9 +7,119 @@ query GetProductByGtin($gtin: String!) @auth(level: PUBLIC) {
     nappiCode
     category
     unit
+
     manufacturer {
       id
       name
+    }
+
+    productBatches: productBatches_on_product {
+      id
+      batchNumber
+      lotNumber
+      status
+      expiryDate
+
+      inventory: inventories_on_batch {
+        quantity
+
+        location {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+
+query ListProducts @auth(level: PUBLIC) {
+  products {
+    id
+    name
+    sku
+    gtin
+    nappiCode
+    category
+    unit
+    manufacturerReference
+    description
+    imageUrl
+    minimumStock
+    active
+    createdAt
+
+    manufacturer {
+      name
+      country
+      email
+      phone
+      createdAt
+      updatedAt
+    }
+
+    productBatches: productBatches_on_product {
+      id
+      batchNumber
+      lotNumber
+      status
+      serialNumber
+      manufactureDate
+      expiryDate
+      quantityReceived
+      purchasePrice
+      landedCost
+      receivedDate
+
+      supplier {
+        id
+        name
+      }
+
+      inventory: inventories_on_batch {
+        quantity
+
+        location {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+
+query GetProductByBarcode($barcode: String!) @auth(level: PUBLIC) {
+  products(
+    where: {
+      _or: [
+        { gtin: { eq: $barcode } }
+        { nappiCode: { eq: $barcode } }
+      ]
+    }
+  ) {
+    id
+    name
+    sku
+    gtin
+    nappiCode
+    category
+    unit
+    manufacturer {
+      id
+      name
+    }
+    productBatches: productBatches_on_product {
+      id
+      batchNumber
+      lotNumber
+      status
+      expiryDate
+      inventory: inventories_on_batch {
+        quantity
+        location {
+          id
+          name
+        }
+      }
     }
   }
 }

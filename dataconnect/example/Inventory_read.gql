@@ -1,10 +1,10 @@
-
-# This is a file for you to write an un-named query.
-# Only one un-named query is allowed per file.
 query ListInventory @auth(level: PUBLIC) {
   inventories {
     batch {
       product {
+        id
+        category
+
         manufacturer {
           name
           country
@@ -23,6 +23,7 @@ query ListInventory @auth(level: PUBLIC) {
         createdAt
         updatedAt
       }
+
       supplier {
         manufacturer {
           name
@@ -39,11 +40,13 @@ query ListInventory @auth(level: PUBLIC) {
         createdAt
         updatedAt
       }
+
       exchangeRate {
         currency
         rate
         effectiveDate
       }
+
       batchNumber
       status
       manufactureDate
@@ -57,10 +60,12 @@ query ListInventory @auth(level: PUBLIC) {
       createdAt
       updatedAt
     }
+
     location {
       name
       description
     }
+
     quantity
   }
 }

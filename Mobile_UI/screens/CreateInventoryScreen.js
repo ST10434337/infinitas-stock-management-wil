@@ -26,8 +26,12 @@ export default function CreateInventoryScreen({ navigation }) {
     const [quantity, setQuantity] = useState("");
     const [minimumStock, setMinimumStock] = useState("");
     const [unitPrice, setUnitPrice] = useState("");
-    const [expiryDate, setExpiryDate] = useState("");
     const [description, setDescription] = useState("");
+
+    // State
+    const [manufacturerId, setManufacturerId] = useState("");
+    const [supplierId, setSupplierId] = useState("");
+    const [locationId, setLocationId] = useState("");
 
     const [category, setCategory] = useState("General");
 
@@ -76,7 +80,6 @@ export default function CreateInventoryScreen({ navigation }) {
                     quantityReceived: parseInt(quantity, 10) || 0,
                     purchasePrice: parseFloat(unitPrice) || 0.0,
                     status: "AVAILABLE",
-                    expiryDate: expiryDate || null,
                 });
 
                 const insertedBatchId = batchRes?.data?.productBatch_insert?.id;

@@ -1,33 +1,56 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, ScanBarcode, Camera, Search, CheckCircle2, XCircle, Package } from "lucide-react";
-import { inventoryData } from "../data/mockData";
+import { useGetProductByBarcode } from "@dataconnect/generated/react";
 
 export default function BarcodeScan() {
   const navigate = useNavigate();
   const [barcode, setBarcode] = useState("");
-  const [scannedItem, setScannedItem] = useState<typeof inventoryData[0] | null>(null);
+  const [scannedItem, setScannedItem] = useState<any>(null);
   const [notFound, setNotFound] = useState(false);
   const [scanning, setScanning] = useState(false);
 
-  const handleScan = () => {
-    const item = inventoryData.find((item) => item.barcode === barcode);
-    setScannedItem(item || null);
-    setNotFound(!item && barcode.length > 0);
-  };
+  const { refetch: getProductByBarcode } = useGetProductByBarcode(
+    { barcode: barcode.trim() },
+    { enabled: false }
+  );
 
-  const simulateScan = () => {
-    setScanning(true);
-    setScannedItem(null);
+const handleScan = async () => {
+  if (!barcode.trim()) return;
+
+  setScannedItem(null);
+  setNotFound(false);
+
+  try {
+    const result = await getProductByBarcode();
+
+    const item = result.data?.products?.[0];
+
+    if (!item) {
+      setScannedItem(null);
+      setNotFound(true);
+      return;
+    }
+
+    const firstBatch = item.productBatches?.[0];
+    const firstInventory = firstBatch?.inventory?.[0];
+
+    setScannedItem({
+      ...item,
+      lotNumber: firstBatch?.lotNumber || "N/A",
+      expiryDate: firstBatch?.expiryDate || null,
+      quantity: firstInventory?.quantity || 0,
+      status: firstBatch?.status || "N/A",
+      location: firstInventory?.location?.name || "N/A",
+    });
+
     setNotFound(false);
-    setTimeout(() => {
-      const randomItem = inventoryData[Math.floor(Math.random() * inventoryData.length)];
-      setBarcode(randomItem.barcode);
-      setScannedItem(randomItem);
-      setNotFound(false);
-      setScanning(false);
-    }, 1500);
-  };
+  } catch (error) {
+    console.error("Barcode lookup failed:", error);
+    setScannedItem(null);
+    setNotFound(true);
+  }
+};
 
   const statusColors: Record<string, string> = {
     "In Stock": "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -82,13 +105,12 @@ export default function BarcodeScan() {
             </div>
 
             <button
-              onClick={simulateScan}
-              disabled={scanning}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-colors disabled:opacity-60"
+              onClick={handleScan}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-colors"
               style={{ background: "var(--ih-blue)" }}
             >
               <ScanBarcode size={18} />
-              {scanning ? "Scanning…" : "Start Camera Scan"}
+              Search Barcode
             </button>
 
             <div className="relative">
@@ -154,7 +176,7 @@ export default function BarcodeScan() {
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Barcode</label>
-                      <p className="text-sm font-mono text-slate-600 mt-1">{scannedItem.barcode}</p>
+                      <p className="text-sm font-mono text-slate-600 mt-1">{scannedItem.gtin}</p>
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Lot Number</label>
@@ -162,7 +184,7 @@ export default function BarcodeScan() {
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Manufacturer</label>
-                      <p className="text-sm text-slate-900 mt-1">{scannedItem.manufacturer}</p>
+                      <p className="text-sm text-slate-900 mt-1">{scannedItem.manufacturer?.name || "N/A"}</p>
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Expiry Date</label>

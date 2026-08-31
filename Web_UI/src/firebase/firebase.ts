@@ -1,5 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
+import { getDataConnect } from "firebase/data-connect";
+import { connectorConfig } from "../dataconnect-generated";
 
 const firebaseConfig = {
 
@@ -15,3 +17,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
+
+export const dataConnect = getDataConnect(
+  connectorConfig
+);;

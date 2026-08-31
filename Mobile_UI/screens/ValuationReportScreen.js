@@ -10,35 +10,27 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
+import { useListInventory } from "@dataconnect/generated/react";
 
 export default function ValuationReportScreen({ navigation }) {
-    const [inventory, setInventory] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const {
+        data,
+        isPending: loading,
+        error,
+    } = useListInventory();
 
-    useEffect(() => {
-        fetchInventoryValuation();
-    }, []);
-
-    const fetchInventoryValuation = async () => {
-        try {
-            setLoading(true);
-            // Replace with Data Connect query:
-            // const res = await getInventoryValuation();
-            // setInventory(res.data.inventories);
-
-            setInventory([]);
-        } catch (error) {
-            console.error("Error fetching inventory valuation:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
+    const inventory = data?.inventories ?? [];
     const totalValue = inventory.reduce(
         (sum, item) => sum + (item.quantity || 0) * (item.batch?.landedCost || item.batch?.purchasePrice || 0),
         0
     );
-
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={styles.emptyText}>{error.message}</Text>
+            </SafeAreaView>
+        );
+    }
     return (
         <SafeAreaView style={styles.container}>
             <ScrollView showsVerticalScrollIndicator={false}>

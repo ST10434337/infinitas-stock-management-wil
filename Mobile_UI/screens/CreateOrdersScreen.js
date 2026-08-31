@@ -10,6 +10,7 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { getAuth } from "firebase/auth";
 
 import {
     useCreateOrder,
@@ -18,6 +19,8 @@ import {
 
 export default function CreateOrdersScreen({ navigation }) {
 
+    const auth = getAuth();
+    const user = auth.currentUser;
     const [hospitalId, setHospitalId] = useState("");
     const [hospitalName, setHospitalName] = useState("");
     const [orderNumber, setOrderNumber] = useState("");
@@ -73,7 +76,12 @@ export default function CreateOrdersScreen({ navigation }) {
                 return;
             }
 
-            const createdById = "tkGHTK0JdnZhqUZ0qCIP50wxHvz1";
+            if (!user) {
+                Alert.alert("Error", "You must be logged in to create an order.");
+                return;
+            }
+
+            const createdById = user.uid;;
 
             console.log("Creating order...");
             console.log("Hospital ID:", hospitalId);

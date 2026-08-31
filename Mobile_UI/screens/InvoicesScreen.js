@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
     View,
     Text,
@@ -11,35 +11,17 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
-
-// Import your generated Data Connect SDK function
-// e.g., import { listInvoices } from "../dataconnect-generated/js/default-connector";
+import { useListInvoices } from "@dataconnect/generated/react";
 
 export default function InvoicesScreen({ navigation }) {
-    const [invoices, setInvoices] = useState([]);
-    const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
+    const {
+        data,
+        isPending: loading,
+        error,
+    } = useListInvoices();
 
-    useEffect(() => {
-        fetchInvoices();
-    }, []);
-
-    const fetchInvoices = async () => {
-        try {
-            setLoading(true);
-            // Replace with your generated SDK call:
-            // const res = await listInvoices();
-            // setInvoices(res.data.invoices);
-
-            // Temporary fallback until SDK generated files are linked:
-            setInvoices([]);
-        } catch (error) {
-            console.error("Error fetching invoices:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
+const invoices = data?.invoices ?? [];
     const getStatusColor = (status) => {
         switch (status?.toUpperCase()) {
             case "PAID":
@@ -65,7 +47,15 @@ export default function InvoicesScreen({ navigation }) {
         .reduce((sum, inv) => sum + (inv.total || 0), 0);
 
     const pendingCount = invoices.filter((inv) => inv.status === "PENDING").length;
-
+    if (error) {
+        return (
+            <SafeAreaView style={styles.container}>
+                <Text style={styles.emptyText}>
+                    {error.message}
+                </Text>
+            </SafeAreaView>
+        );
+    }
     return (
         <SafeAreaView style={styles.container}>
             <ScrollView

@@ -11,6 +11,8 @@ query GetCurrentUser @auth(level: USER) {
     email
     role
     active
+    createdAt
+    updatedAt
   }
 }
 
@@ -20,12 +22,45 @@ query ListUsers @auth(level: USER) {
     firstName
     lastName
     username
+    email
     role
     active
+    createdAt
+    updatedAt
+  }
 }
-}
+
+
 mutation UpdateUserStatus($id: String!, $active: Boolean!) @auth(level: USER) {
   user_update(id: $id, data: { active: $active })
 }
 
+mutation UpdateUserRole(
+  $id: String!
+  $role: UserRole!
+) @auth(level: USER) {
+  user_update(
+    id: $id
+    data: {
+      role: $role
+    }
+  )
+}
 
+mutation UpdateUser(
+  $id: String!
+  $firstName: String!
+  $lastName: String!
+  $username: String
+  $email: String!
+) @auth(level: USER) {
+  user_update(
+    id: $id
+    data: {
+      firstName: $firstName
+      lastName: $lastName
+      username: $username
+      email: $email
+    }
+  )
+}

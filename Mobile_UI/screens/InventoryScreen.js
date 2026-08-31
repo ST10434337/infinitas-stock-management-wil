@@ -59,6 +59,19 @@ export default function InventoryScreen({ navigation }) {
                         : "#4CAF50",
         })) ?? [];
 
+    const totalItems = inventory.reduce(
+        (total, item) => total + item.quantity,
+        0
+    );
+
+    const warehouses = new Set(
+        inventory.map((item) => item.warehouse)
+    ).size;
+
+    const lowStockItems = inventory.filter(
+        (item) => item.status === "Low Stock"
+    ).length;
+
     if (isPending) {
         return (
             <SafeAreaView style={styles.container}>
@@ -141,7 +154,7 @@ export default function InventoryScreen({ navigation }) {
     />
 
     <Text style={styles.statValue}>
-      1248
+      {totalItems.toLocaleString()}
     </Text>
 
     <Text style={styles.statLabel}>
@@ -159,7 +172,7 @@ export default function InventoryScreen({ navigation }) {
     />
 
     <Text style={styles.statValue}>
-      5
+      {warehouses}
     </Text>
 
     <Text style={styles.statLabel}>
@@ -177,7 +190,7 @@ export default function InventoryScreen({ navigation }) {
     />
 
     <Text style={styles.statValue}>
-      3
+      {lowStockItems}
     </Text>
 
     <Text style={styles.statLabel}>
@@ -201,7 +214,7 @@ export default function InventoryScreen({ navigation }) {
   <View style={{ marginLeft: 12 }}>
 
     <Text style={styles.alertTitle}>
-      3 Items Running Low
+      {lowStockItems} Items Running Low
     </Text>
 
     <Text style={styles.alertSubtitle}>

@@ -1,0 +1,7 @@
+query ListManufacturers @auth(level: PUBLIC) {
+  manufacturers {
+    id
+    name
+    country
+  }
+}

@@ -14,6 +14,7 @@ import {
     useCreateInvoice,
     useUpdateInvoice,
 } from "@dataconnect/generated/react";
+import { getAuth } from "firebase/auth";
 
 export default function CreateInvoiceScreen({ navigation }) {
     const [invoiceNumber, setInvoiceNumber] = useState("");
@@ -36,7 +37,15 @@ export default function CreateInvoiceScreen({ navigation }) {
 
     const isPending = isUpsertInvoice || isCreateInvoice || isUpdateInvoice;
 
+    const auth = getAuth();
+    const user = auth.currentUser;
+
     const saveInvoice = async () => {
+        if (!user) {
+            Alert.alert("Error", "You must be logged in to create an invoice.");
+            return;
+        }
+        
         // FIXED: Now we also check if hospitalId is present
         if (invoiceNumber === "" || hospitalId === "" || amount === "") {
             Alert.alert(
@@ -59,7 +68,7 @@ export default function CreateInvoiceScreen({ navigation }) {
                 invoiceNumber: invoiceNumber,
                 // FIXED: Now passing the actual ID from your input field!
                 hospitalId: hospitalId,
-                createdById: "tkGHTK0JdnZhqUZ0qCIP50wxHvz1", // Valid User ID from your snippet
+                createdById: user.uid, // Valid User ID from your snippet
                 status: status.toUpperCase(),
                 subtotal: subtotalNum,
                 tax: taxNum,
