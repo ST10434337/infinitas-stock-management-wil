@@ -1,0 +1,9 @@
+{
+  "name": "ihms",
+  "private": true,
+  "workspaces": [
+    "Mobile_UI",
+    "Web_UI",
+    "packages/*"
+  ]
+}
