@@ -11,7 +11,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
-import { useListProductBatches } from "@dataconnect/generated/react";
+//import { useListProductBatches } from "@dataconnect/generated/react";
+import { useSearchProductTraceability } from "@dataconnect/generated/react";
 
 export default function ProductTraceabilityScreen({ navigation }) {
     const [searchTerm, setSearchTerm] = useState("");
@@ -20,7 +21,7 @@ export default function ProductTraceabilityScreen({ navigation }) {
         data,
         isPending: loading,
         error,
-    } = useListProductBatches();
+    } = useSearchProductTraceability();
 
     const batches = data?.productBatches ?? [];
     const getStatusColor = (status) => {

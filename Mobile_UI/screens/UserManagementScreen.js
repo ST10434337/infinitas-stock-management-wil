@@ -15,6 +15,7 @@ import BottomNavigation from "../components/BottomNavigation";
 import { useListUsers } from "@dataconnect/generated/react";
 
 export default function UserManagementScreen({ navigation }) {
+    const [search, setSearch] = useState("");
     const {
         data,
         isPending: loading,
@@ -22,7 +23,9 @@ export default function UserManagementScreen({ navigation }) {
     } = useListUsers();
 
     const users = data?.users ?? [];
-
+    const handleFeatureUnavailable = (actionName) => {
+        Alert.alert("Feature Unavailable", `${actionName} is coming soon.`);
+    };
     const filteredUsers = users.filter(
         (u) =>
             `${u.firstName} ${u.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
@@ -56,7 +59,7 @@ export default function UserManagementScreen({ navigation }) {
                 {/* Add User */}
                 <TouchableOpacity
                     style={styles.addButton}
-                    onPress={() => navigation.navigate("Create User")}
+                    onPress={() => handleFeatureUnavailable("Add New User")}
                 >
                     <Ionicons name="person-add" size={22} color="#FFFFFF" />
                     <Text style={styles.addButtonText}>Add New User</Text>
@@ -91,17 +94,26 @@ export default function UserManagementScreen({ navigation }) {
                             </View>
 
                             <View style={styles.buttonRow}>
-                                <TouchableOpacity style={styles.editButton}>
+                                <TouchableOpacity
+                                    style={styles.editButton}
+                                    onPress={() => handleFeatureUnavailable("Edit User")}
+                                >
                                     <MaterialCommunityIcons name="pencil" size={18} color="#FFFFFF" />
                                     <Text style={styles.buttonText}>Edit</Text>
                                 </TouchableOpacity>
 
-                                <TouchableOpacity style={styles.passwordButton}>
+                                <TouchableOpacity
+                                    style={styles.passwordButton}
+                                    onPress={() => handleFeatureUnavailable("Change Password")}
+                                >
                                     <MaterialCommunityIcons name="lock-reset" size={18} color="#FFFFFF" />
                                     <Text style={styles.buttonText}>Password</Text>
                                 </TouchableOpacity>
 
-                                <TouchableOpacity style={styles.deleteButton}>
+                                 <TouchableOpacity
+                                    style={styles.deleteButton}
+                                    onPress={() => handleFeatureUnavailable("Delete User")}
+                                >
                                     <MaterialCommunityIcons name="delete" size={18} color="#FFFFFF" />
                                     <Text style={styles.buttonText}>Delete</Text>
                                 </TouchableOpacity>
