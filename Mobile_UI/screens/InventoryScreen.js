@@ -331,7 +331,7 @@ export default function InventoryScreen({ navigation }) {
         style={styles.viewButton}
         onPress={() =>
           navigation.navigate("View Inventory", {
-            product: item,
+          item,
           })
         }
       >

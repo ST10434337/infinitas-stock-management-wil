@@ -26,6 +26,7 @@ export default function CreateInventoryScreen({ navigation }) {
     const [quantity, setQuantity] = useState("");
     const [minimumStock, setMinimumStock] = useState("");
     const [unitPrice, setUnitPrice] = useState("");
+    const [expiryDate, setExpiryDate] = useState("");
     const [description, setDescription] = useState("");
 
     // State
@@ -79,6 +80,7 @@ export default function CreateInventoryScreen({ navigation }) {
                     batchNumber: `BATCH-${Date.now()}`,
                     quantityReceived: parseInt(quantity, 10) || 0,
                     purchasePrice: parseFloat(unitPrice) || 0.0,
+                    expiryDate: expiryDate || null,
                     status: "AVAILABLE",
                 });
 

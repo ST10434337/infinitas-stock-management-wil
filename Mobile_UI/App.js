@@ -3,13 +3,13 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-
+import { enableScreens } from "react-native-screens";
 import { auth } from "./src/firebase/firebase";
 import { getCurrentUser } from "@dataconnect/generated";
 
 // Screen Imports
 import LoginScreen from "./screens/LoginScreen";
-import { DrawerNavigator } from "./navigation/DrawerNavigator";
+import DrawerNavigator from "./navigation/DrawerNavigator";
 import CreateQuotationScreen from "./screens/CreateQuotationScreen";
 import ViewQuotationsScreen from "./screens/ViewQuotationsScreen";
 import CreateInventoryScreen from "./screens/CreateInventoryScreen";
@@ -25,7 +25,7 @@ import ViewInvoiceDetailsScreen from "./screens/ViewInvoiceDetailsScreen";
 
 const queryClient = new QueryClient();
 const Stack = createNativeStackNavigator();
-
+enableScreens();
 // Temporary Debug Log: Check for undefined components in terminal
 console.log("Component Imports Check:", {
   DrawerNavigator: !!DrawerNavigator,

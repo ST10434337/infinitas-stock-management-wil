@@ -38,13 +38,7 @@ export default function Login() {
         email,
         password
       );
-      
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
+    
       navigate("/dashboard");
 
     } catch (error: any) {

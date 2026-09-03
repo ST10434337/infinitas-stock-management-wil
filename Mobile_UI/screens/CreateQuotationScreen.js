@@ -260,8 +260,7 @@ export default function CreateQuotationScreen({ navigation }) {
                     </TouchableOpacity>
                 </View>
             </ScrollView>
-
-            <BottomNavigation />
+        <BottomNavigation navigation={navigation} currentScreen="Quotations" />
         </View>
     );
 }
