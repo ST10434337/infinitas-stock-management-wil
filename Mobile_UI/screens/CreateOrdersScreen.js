@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     Alert,
     Modal,
+    StyleSheet,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -14,107 +15,226 @@ import { getAuth } from "firebase/auth";
 
 import {
     useCreateOrder,
+    useCreateOrderItem,
+    useUpdateInventoryQuantity,
+    useRecordStockMovement,
     useListHospitals,
+    useGetOrderFormData,
 } from "@dataconnect/generated/react";
 
-export default function CreateOrdersScreen({ navigation }) {
+import { isBatchUsable, validateOrderStock } from "../src/services/stockService";
 
+export default function CreateOrdersScreen({ navigation }) {
     const auth = getAuth();
     const user = auth.currentUser;
     const [hospitalId, setHospitalId] = useState("");
     const [hospitalName, setHospitalName] = useState("");
-    const [orderNumber, setOrderNumber] = useState("");
-    const [subtotal, setSubtotal] = useState("");
-    const [tax, setTax] = useState("");
-    const [total, setTotal] = useState("");
+    const [orderNumber, setOrderNumber] = useState(
+        `ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
+    );
+    const [salesRep, setSalesRep] = useState("");
     const [deliveryDate, setDeliveryDate] = useState("");
 
-    const [hospitalDropdownVisible, setHospitalDropdownVisible] = useState(false);
+    const [orderItems, setOrderItems] = useState([
+        { itemId: "", quantity: "1" },
+    ]);
 
-    
+    const [hospitalDropdownVisible, setHospitalDropdownVisible] = useState(false);
+    const [batchDropdownIndex, setBatchDropdownIndex] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
     const {
         data: hospitalData,
         isLoading: isLoadingHospitals,
         error: hospitalError,
     } = useListHospitals();
 
-    // Create Order mutation
     const {
-        mutateAsync: createOrder,
-        isPending: isCreateOrderPending,
-    } = useCreateOrder();
+        data: formData,
+        refetch: refetchFormData,
+    } = useGetOrderFormData();
+
+    const { mutateAsync: createOrder } = useCreateOrder();
+    const { mutateAsync: createOrderItem } = useCreateOrderItem();
+    const { mutateAsync: updateInventoryQuantity } = useUpdateInventoryQuantity();
+    const { mutateAsync: recordStockMovement } = useRecordStockMovement();
 
     const hospitals = hospitalData?.hospitals || [];
+    const products = formData?.products || [];
 
-    const saveOrder = async () => {
+    const inventoryData = products.flatMap((product) =>
+        (product.productBatches || [])
+            .filter((batch) => isBatchUsable(batch))
+            .map((batch) => {
+                const quantity = (batch.inventory || []).reduce(
+                    (total, inv) => total + (inv.quantity || 0),
+                    0
+                );
+                return {
+                    id: batch.id,
+                    name: product.name,
+                    nappiCode: product.nappiCode || "",
+                    unitPriceZAR: batch.landedCost || batch.purchasePrice || 0,
+                    quantity,
+                    unit: product.unit || "",
+                    lotNumber: batch.lotNumber || batch.batchNumber,
+                    inventoryLocations: batch.inventory || [],
+                };
+            })
+    );
 
-        console.log("SAVE ORDER PRESSED");
+    const handleAddItem = () => {
+        setOrderItems([...orderItems, { itemId: "", quantity: "1" }]);
+    };
 
+    const handleRemoveItem = (index) => {
+        setOrderItems(orderItems.filter((_, i) => i !== index));
+    };
+
+    const handleItemChange = (index, field, value) => {
+        const updated = [...orderItems];
+        updated[index] = { ...updated[index], [field]: value };
+        setOrderItems(updated);
+    };
+
+    const getItemPrice = (itemId) => {
+        const item = inventoryData.find((p) => p.id === itemId);
+        return item ? item.unitPriceZAR : 0;
+    };
+
+    const subtotal = orderItems.reduce(
+        (sum, item) => sum + getItemPrice(item.itemId) * (Number(item.quantity) || 0),
+        0
+    );
+    const tax = subtotal * 0.15;
+    const total = subtotal + tax;
+
+    const executeOrderCreation = async (itemsToProcess) => {
+        setIsSubmitting(true);
         try {
+            const refetchResult = await refetchFormData();
+            const latestProducts = refetchResult.data?.products || products;
 
-            if (!hospitalId) {
+            const formattedItems = itemsToProcess.map((i) => ({
+                itemId: i.itemId,
+                quantity: Number(i.quantity) || 1,
+            }));
+
+            const validation = validateOrderStock(formattedItems, latestProducts);
+            if (!validation.valid) {
+                setIsSubmitting(false);
+                const firstIssue = validation.errors[0];
                 Alert.alert(
-                    "Missing Information",
-                    "Please select a hospital."
+                    "Stock Change Detected",
+                    `${firstIssue.reason}\n\nWould you like to cancel this batch only and proceed with the remaining items, or cancel the entire order?`,
+                    [
+                        {
+                            text: "Cancel Batch & Proceed",
+                            onPress: () => {
+                                const remaining = itemsToProcess.filter(
+                                    (i) => i.itemId !== firstIssue.itemId
+                                );
+                                if (remaining.length === 0) {
+                                    Alert.alert("Order Cancelled", "No items remaining in the order.");
+                                    return;
+                                }
+                                setOrderItems(remaining);
+                                executeOrderCreation(remaining);
+                            },
+                        },
+                        {
+                            text: "Cancel Order",
+                            style: "cancel",
+                        },
+                    ]
                 );
                 return;
             }
 
-            if (!orderNumber.trim()) {
-                Alert.alert(
-                    "Missing Information",
-                    "Please enter an order number."
-                );
-                return;
-            }
-
-            if (!subtotal.trim() || !tax.trim() || !total.trim()) {
-                Alert.alert(
-                    "Missing Information",
-                    "Please enter the order totals."
-                );
-                return;
-            }
-
-            if (!user) {
-                Alert.alert("Error", "You must be logged in to create an order.");
-                return;
-            }
-
-            const createdById = user.uid;;
-
-            console.log("Creating order...");
-            console.log("Hospital ID:", hospitalId);
-            console.log("Order Number:", orderNumber);
-            console.log("Created By:", createdById);
+            const createdById = user ? user.uid : "mobile-user";
 
             const result = await createOrder({
-                hospitalId: hospitalId,
-                createdById: createdById,
+                hospitalId,
+                createdById,
                 orderNumber: orderNumber.trim(),
-                subtotal: Number(subtotal),
-                tax: Number(tax),
-                total: Number(total),
+                subtotal,
+                tax,
+                total,
+                salesRep: salesRep || undefined,
+                deliveryDate: deliveryDate || undefined,
             });
 
-            console.log("ORDER CREATED:", result);
+            const newOrderId = result.data.order_insert.id;
 
-            Alert.alert(
-                "Success",
-                "Order has been created successfully."
-            );
+            for (const item of formattedItems) {
+                if (!item.itemId) continue;
+                const batchInfo = inventoryData.find((p) => p.id === item.itemId);
+                if (!batchInfo) continue;
 
+                await createOrderItem({
+                    orderId: newOrderId,
+                    batchId: item.itemId,
+                    quantity: item.quantity,
+                    unitPrice: batchInfo.unitPriceZAR,
+                });
+
+                let remainingToDeduct = item.quantity;
+                for (const invLoc of batchInfo.inventoryLocations) {
+                    if (remainingToDeduct <= 0) break;
+                    const currentQty = invLoc.quantity || 0;
+                    if (currentQty <= 0) continue;
+
+                    const deduct = Math.min(currentQty, remainingToDeduct);
+                    const newQty = currentQty - deduct;
+
+                    if (invLoc.location?.id) {
+                        await updateInventoryQuantity({
+                            batchId: item.itemId,
+                            locationId: invLoc.location.id,
+                            quantity: newQty,
+                        });
+
+                        await recordStockMovement({
+                            batchId: item.itemId,
+                            locationId: invLoc.location.id,
+                            userId: createdById,
+                            movementType: "SHIPMENT",
+                            quantity: -deduct,
+                            notes: `Mobile Order ${orderNumber.trim()} decrement`,
+                        });
+                    }
+
+                    remainingToDeduct -= deduct;
+                }
+            }
+
+            Alert.alert("Success", "Order has been created successfully.");
             navigation.goBack();
-
         } catch (error) {
-
             console.error("CREATE ORDER ERROR:", error);
-
-            Alert.alert(
-                "Error",
-                error?.message || "Failed to save order."
-            );
+            Alert.alert("Error", error?.message || "Failed to save order.");
+        } finally {
+            setIsSubmitting(false);
         }
+    };
+
+    const saveOrder = () => {
+        if (!hospitalId) {
+            Alert.alert("Missing Information", "Please select a hospital.");
+            return;
+        }
+
+        if (!orderNumber.trim()) {
+            Alert.alert("Missing Information", "Please enter an order number.");
+            return;
+        }
+
+        if (orderItems.length === 0 || orderItems.some((i) => !i.itemId)) {
+            Alert.alert("Missing Information", "Please select a product batch for each line item.");
+            return;
+        }
+
+        executeOrderCreation(orderItems);
     };
 
     const selectHospital = (hospital) => {
@@ -124,181 +244,61 @@ export default function CreateOrdersScreen({ navigation }) {
     };
 
     return (
-        <ScrollView
-            style={styles.container}
-            showsVerticalScrollIndicator={false}
-        >
-
+        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
             {/* Header */}
-
             <View style={styles.header}>
-
-                <TouchableOpacity
-                    onPress={() => navigation.goBack()}
-                >
-                    <Ionicons
-                        name="arrow-back"
-                        size={26}
-                        color="#FFFFFF"
-                    />
+                <TouchableOpacity onPress={() => navigation.goBack()}>
+                    <Ionicons name="arrow-back" size={26} color="#FFFFFF" />
                 </TouchableOpacity>
-
-                <Text style={styles.title}>
-                    New Order
-                </Text>
-
+                <Text style={styles.title}>New Order</Text>
                 <View style={{ width: 26 }} />
-
             </View>
 
-
             {/* Customer Information */}
-
             <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Customer Information</Text>
 
-                <Text style={styles.sectionTitle}>
-                    Customer Information
-                </Text>
-
-
-                {/* Hospital */}
-
-                <Text style={styles.label}>
-                    Hospital *
-                </Text>
-
+                <Text style={styles.label}>Hospital *</Text>
                 <TouchableOpacity
                     style={styles.input}
                     onPress={() => setHospitalDropdownVisible(true)}
                 >
-
-                    <Text
-                        style={{
-                            color: hospitalName ? "#FFFFFF" : "#777",
-                            fontSize: 16,
-                        }}
-                    >
+                    <Text style={{ color: hospitalName ? "#FFFFFF" : "#777", fontSize: 16 }}>
                         {hospitalName || "Select hospital"}
                     </Text>
-
-                    <Ionicons
-                        name="chevron-down"
-                        size={20}
-                        color="#FFFFFF"
-                    />
-
+                    <Ionicons name="chevron-down" size={20} color="#FFFFFF" />
                 </TouchableOpacity>
 
-
-                {/* Hospital Dropdown */}
-
+                {/* Hospital Dropdown Modal */}
                 <Modal
                     visible={hospitalDropdownVisible}
                     transparent
                     animationType="fade"
-                    onRequestClose={() =>
-                        setHospitalDropdownVisible(false)
-                    }
+                    onRequestClose={() => setHospitalDropdownVisible(false)}
                 >
-
                     <TouchableOpacity
                         activeOpacity={1}
-                        style={{
-                            flex: 1,
-                            backgroundColor: "rgba(0,0,0,0.7)",
-                            justifyContent: "center",
-                            padding: 20,
-                        }}
-                        onPress={() =>
-                            setHospitalDropdownVisible(false)
-                        }
+                        style={styles.modalOverlay}
+                        onPress={() => setHospitalDropdownVisible(false)}
                     >
-
-                        <TouchableOpacity
-                            activeOpacity={1}
-                            style={{
-                                backgroundColor: "#1E1E1E",
-                                borderRadius: 18,
-                                padding: 20,
-                                maxHeight: "70%",
-                            }}
-                        >
-
-                            <Text style={styles.sectionTitle}>
-                                Select Hospital
-                            </Text>
-
-                            {isLoadingHospitals && (
-                                <Text style={styles.label}>
-                                    Loading hospitals...
-                                </Text>
-                            )}
-
-                            {hospitalError && (
-                                <Text style={styles.label}>
-                                    Failed to load hospitals.
-                                </Text>
-                            )}
-
-                            {!isLoadingHospitals &&
-                                !hospitalError &&
-                                hospitals.length === 0 && (
-                                    <Text style={styles.label}>
-                                        No hospitals found.
-                                    </Text>
-                                )}
-
-                            {!isLoadingHospitals &&
-                                hospitals.map((hospital) => (
-
-                                    <TouchableOpacity
-                                        key={hospital.id}
-                                        style={{
-                                            paddingVertical: 16,
-                                            borderBottomWidth: 1,
-                                            borderBottomColor: "#333333",
-                                        }}
-                                        onPress={() =>
-                                            selectHospital(hospital)
-                                        }
-                                    >
-
-                                        <Text
-                                            style={{
-                                                color: "#FFFFFF",
-                                                fontSize: 16,
-                                                fontWeight: "600",
-                                            }}
-                                        >
-                                            {hospital.name}
-                                        </Text>
-
-                                        <Text
-                                            style={{
-                                                color: "#999999",
-                                                marginTop: 4,
-                                            }}
-                                        >
-                                            {hospital.customerCode}
-                                        </Text>
-
-                                    </TouchableOpacity>
-
-                                ))}
-
+                        <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                            <Text style={styles.sectionTitle}>Select Hospital</Text>
+                            {isLoadingHospitals && <Text style={styles.label}>Loading hospitals...</Text>}
+                            {hospitalError && <Text style={styles.label}>Failed to load hospitals.</Text>}
+                            {!isLoadingHospitals && hospitals.map((h) => (
+                                <TouchableOpacity
+                                    key={h.id}
+                                    style={styles.dropdownOption}
+                                    onPress={() => selectHospital(h)}
+                                >
+                                    <Text style={styles.dropdownOptionText}>{h.name}</Text>
+                                </TouchableOpacity>
+                            ))}
                         </TouchableOpacity>
-
                     </TouchableOpacity>
-
                 </Modal>
 
-
-                {/* Order Number */}
-
-                <Text style={styles.label}>
-                    Order Number *
-                </Text>
-
+                <Text style={styles.label}>Order Number *</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="ORD-2026-001"
@@ -307,130 +307,181 @@ export default function CreateOrdersScreen({ navigation }) {
                     onChangeText={setOrderNumber}
                 />
 
-
-                {/* Delivery Date */}
-
-                <Text style={styles.label}>
-                    Delivery Date
-                </Text>
-
+                <Text style={styles.label}>Sales Representative</Text>
                 <TextInput
                     style={styles.input}
-                    placeholder="DD/MM/YYYY"
+                    placeholder="Sarah Johnson"
+                    placeholderTextColor="#777"
+                    value={salesRep}
+                    onChangeText={setSalesRep}
+                />
+
+                <Text style={styles.label}>Delivery Date</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="YYYY-MM-DD"
                     placeholderTextColor="#777"
                     value={deliveryDate}
                     onChangeText={setDeliveryDate}
                 />
-
             </View>
 
-
-            {/* Order Summary */}
-
+            {/* Order Line Items */}
             <View style={styles.card}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <Text style={styles.sectionTitle}>Order Items</Text>
+                    <TouchableOpacity style={styles.addButton} onPress={handleAddItem}>
+                        <Ionicons name="add" size={18} color="#FFFFFF" />
+                        <Text style={styles.addButtonText}>Add Line</Text>
+                    </TouchableOpacity>
+                </View>
 
-                <Text style={styles.sectionTitle}>
-                    Order Summary
-                </Text>
+                {orderItems.map((item, index) => {
+                    const selectedBatch = inventoryData.find((p) => p.id === item.itemId);
+                    return (
+                        <View key={index} style={styles.itemRow}>
+                            <Text style={styles.label}>Product Batch *</Text>
+                            <TouchableOpacity
+                                style={styles.input}
+                                onPress={() => setBatchDropdownIndex(index)}
+                            >
+                                <Text style={{ color: selectedBatch ? "#FFFFFF" : "#777", fontSize: 14 }}>
+                                    {selectedBatch
+                                        ? `${selectedBatch.name} (Lot: ${selectedBatch.lotNumber})`
+                                        : "Select batch"}
+                                </Text>
+                                <Ionicons name="chevron-down" size={18} color="#FFFFFF" />
+                            </TouchableOpacity>
 
+                            <Modal
+                                visible={batchDropdownIndex === index}
+                                transparent
+                                animationType="fade"
+                                onRequestClose={() => setBatchDropdownIndex(null)}
+                            >
+                                <TouchableOpacity
+                                    activeOpacity={1}
+                                    style={styles.modalOverlay}
+                                    onPress={() => setBatchDropdownIndex(null)}
+                                >
+                                    <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                                        <Text style={styles.sectionTitle}>Select Product Batch</Text>
+                                        <ScrollView style={{ maxHeight: 300 }}>
+                                            {inventoryData.map((b) => (
+                                                <TouchableOpacity
+                                                    key={b.id}
+                                                    style={styles.dropdownOption}
+                                                    onPress={() => {
+                                                        handleItemChange(index, "itemId", b.id);
+                                                        setBatchDropdownIndex(null);
+                                                    }}
+                                                >
+                                                    <Text style={styles.dropdownOptionText}>{b.name}</Text>
+                                                    <Text style={styles.dropdownSubtext}>
+                                                        Lot: {b.lotNumber} | Stock: {b.quantity} | R {b.unitPriceZAR}
+                                                    </Text>
+                                                </TouchableOpacity>
+                                            ))}
+                                        </ScrollView>
+                                    </TouchableOpacity>
+                                </TouchableOpacity>
+                            </Modal>
 
-                {/* Subtotal */}
-
-                <Text style={styles.label}>
-                    Subtotal (R)
-                </Text>
-
-                <TextInput
-                    style={styles.input}
-                    keyboardType="decimal-pad"
-                    placeholder="250000"
-                    placeholderTextColor="#777"
-                    value={subtotal}
-                    onChangeText={setSubtotal}
-                />
-
-
-                {/* VAT */}
-
-                <Text style={styles.label}>
-                    VAT (R)
-                </Text>
-
-                <TextInput
-                    style={styles.input}
-                    keyboardType="decimal-pad"
-                    placeholder="37500"
-                    placeholderTextColor="#777"
-                    value={tax}
-                    onChangeText={setTax}
-                />
-
-
-                {/* Total */}
-
-                <Text style={styles.label}>
-                    Total (R)
-                </Text>
-
-                <TextInput
-                    style={styles.input}
-                    keyboardType="decimal-pad"
-                    placeholder="287500"
-                    placeholderTextColor="#777"
-                    value={total}
-                    onChangeText={setTotal}
-                />
-
+                            <View style={{ flexDirection: "row", gap: 10, marginTop: 10, alignItems: "center" }}>
+                                <View style={{ flex: 1 }}>
+                                    <Text style={styles.label}>Quantity</Text>
+                                    <TextInput
+                                        style={styles.input}
+                                        keyboardType="number-pad"
+                                        value={String(item.quantity)}
+                                        onChangeText={(v) => handleItemChange(index, "quantity", v)}
+                                    />
+                                </View>
+                                {orderItems.length > 1 && (
+                                    <TouchableOpacity
+                                        style={styles.removeButton}
+                                        onPress={() => handleRemoveItem(index)}
+                                    >
+                                        <Ionicons name="trash-outline" size={20} color="#FF5252" />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        </View>
+                    );
+                })}
             </View>
 
+            {/* Order Totals Summary */}
+            <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Order Summary</Text>
+                <View style={styles.summaryRow}>
+                    <Text style={styles.summaryLabel}>Subtotal</Text>
+                    <Text style={styles.summaryValue}>R {subtotal.toFixed(2)}</Text>
+                </View>
+                <View style={styles.summaryRow}>
+                    <Text style={styles.summaryLabel}>VAT (15%)</Text>
+                    <Text style={styles.summaryValue}>R {tax.toFixed(2)}</Text>
+                </View>
+                <View style={[styles.summaryRow, { borderTopWidth: 1, borderColor: "#333", paddingTop: 8 }]}>
+                    <Text style={[styles.summaryLabel, { fontWeight: "bold", color: "#FFF" }]}>Total</Text>
+                    <Text style={[styles.summaryValue, { fontWeight: "bold", color: "#FFF" }]}>R {total.toFixed(2)}</Text>
+                </View>
+            </View>
 
-            {/* Save */}
-
+            {/* Save Button */}
             <TouchableOpacity
-                style={[
-                    styles.saveButton,
-                    isCreateOrderPending && { opacity: 0.6 },
-                ]}
+                style={[styles.saveButton, isSubmitting && { opacity: 0.6 }]}
                 onPress={saveOrder}
-                disabled={isCreateOrderPending}
+                disabled={isSubmitting}
             >
-
-                <Ionicons
-                    name="save-outline"
-                    size={22}
-                    color="#FFFFFF"
-                />
-
+                <Ionicons name="save-outline" size={22} color="#FFFFFF" />
                 <Text style={styles.saveButtonText}>
-                    {isCreateOrderPending
-                        ? "Saving..."
-                        : "Save Order"}
+                    {isSubmitting ? "Processing Order..." : "Save Order"}
                 </Text>
-
             </TouchableOpacity>
 
-
-            {/* Back */}
-
-            <TouchableOpacity
-                style={styles.backButton}
-                onPress={() => navigation.goBack()}
-            >
-
-                <Ionicons
-                    name="arrow-back-outline"
-                    size={22}
-                    color="#FFFFFF"
-                />
-
-                <Text style={styles.backButtonText}>
-                    Back to Orders
-                </Text>
-
+            {/* Back Button */}
+            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+                <Ionicons name="arrow-back-outline" size={22} color="#FFFFFF" />
+                <Text style={styles.backButtonText}>Back to Orders</Text>
             </TouchableOpacity>
 
             <View style={{ height: 40 }} />
-
         </ScrollView>
     );
 }
+
+const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: "#121212", padding: 16 },
+    header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
+    title: { fontSize: 20, fontWeight: "bold", color: "#FFFFFF" },
+    card: { backgroundColor: "#1E1E1E", borderRadius: 12, padding: 16, marginBottom: 16 },
+    sectionTitle: { fontSize: 16, fontWeight: "bold", color: "#FFFFFF", marginBottom: 12 },
+    label: { fontSize: 12, color: "#AAAAAA", marginBottom: 6, textTransform: "uppercase" },
+    input: {
+        backgroundColor: "#2A2A2A",
+        borderRadius: 8,
+        padding: 12,
+        color: "#FFFFFF",
+        marginBottom: 12,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+    modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+    modalContent: { backgroundColor: "#1E1E1E", borderRadius: 16, padding: 20, maxHeight: "70%" },
+    dropdownOption: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#333333" },
+    dropdownOptionText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+    dropdownSubtext: { color: "#888888", fontSize: 12, marginTop: 2 },
+    addButton: { flexDirection: "row", alignItems: "center", backgroundColor: "#0066CC", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
+    addButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "600", marginLeft: 4 },
+    itemRow: { backgroundColor: "#252525", borderRadius: 10, padding: 12, marginBottom: 12 },
+    removeButton: { padding: 10, justifyContent: "center", alignItems: "center" },
+    summaryRow: { flexDirection: "row", justifyContent: "space-between", marginVertical: 4 },
+    summaryLabel: { color: "#AAAAAA", fontSize: 14 },
+    summaryValue: { color: "#FFFFFF", fontSize: 14 },
+    saveButton: { backgroundColor: "#0066CC", borderRadius: 10, padding: 16, flexDirection: "row", justifyContent: "center", alignItems: "center", marginBottom: 12 },
+    saveButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "bold", marginLeft: 8 },
+    backButton: { backgroundColor: "#2A2A2A", borderRadius: 10, padding: 16, flexDirection: "row", justifyContent: "center", alignItems: "center" },
+    backButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600", marginLeft: 8 },
+});

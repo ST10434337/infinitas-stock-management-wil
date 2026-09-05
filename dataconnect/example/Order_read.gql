@@ -14,12 +14,30 @@ query ListOrders @auth(level: PUBLIC, insecureReason: "Temporary UI development"
     createdAt
 
     hospital {
+      id
       name
     }
 
     createdBy {
+      id
       firstName
       lastName
+    }
+  }
+}
+
+query GetOrderByOrderNumber($orderNumber: String!) @auth(level: PUBLIC){
+  order(where:{orderNumber:{eq: $orderNumber}}){
+    id
+    orderNumber
+    status
+    subtotal
+    tax
+    total
+    createdAt
+    hospital{
+      id
+      name
     }
   }
 }
@@ -43,7 +61,8 @@ query GetOrderFormData @auth(level: PUBLIC) {
       purchasePrice
       landedCost
       status
-
+      expiryDate
+      
       inventory: inventories_on_batch {
         quantity
 

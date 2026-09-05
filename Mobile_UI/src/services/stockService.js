@@ -96,3 +96,64 @@ export function allocateStock(batches = [], requestedQuantity = 0) {
     isSufficient: remaining === 0,
   };
 }
+export function validateOrderStock(orderItems = [], products = []) {
+  const errors = [];
+
+  const inventoryBatchMap = new Map();
+  for (const product of products || []) {
+    for (const batch of product.productBatches || []) {
+      const totalAvailable = (batch.inventory || []).reduce(
+        (sum, inv) => sum + (inv.quantity || 0),
+        0
+      );
+      inventoryBatchMap.set(batch.id, {
+        batch,
+        product,
+        totalAvailable,
+      });
+    }
+  }
+
+  for (const item of orderItems) {
+    if (!item.itemId) continue;
+    const batchInfo = inventoryBatchMap.get(item.itemId);
+
+    if (!batchInfo) {
+      errors.push({
+        itemId: item.itemId,
+        requested: item.quantity,
+        available: 0,
+        reason: 'Selected batch or product is not available in inventory.',
+      });
+      continue;
+    }
+
+    if (!isBatchUsable(batchInfo.batch)) {
+      errors.push({
+        itemId: item.itemId,
+        batchId: item.itemId,
+        productName: batchInfo.product.name,
+        requested: item.quantity,
+        available: batchInfo.totalAvailable,
+        reason: `Batch ${batchInfo.batch.batchNumber || ''} is not in usable status (${batchInfo.batch.status}).`,
+      });
+      continue;
+    }
+
+    if (batchInfo.totalAvailable < item.quantity) {
+      errors.push({
+        itemId: item.itemId,
+        batchId: item.itemId,
+        productName: batchInfo.product.name,
+        requested: item.quantity,
+        available: batchInfo.totalAvailable,
+        reason: `Insufficient stock for ${batchInfo.product.name} (Batch: ${batchInfo.batch.batchNumber}). Requested: ${item.quantity}, Available: ${batchInfo.totalAvailable}.`,
+      });
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
+}

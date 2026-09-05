@@ -51,7 +51,7 @@ mutation CreateProductBatch(
   $purchasePrice: Float!
   $landedCost:Float
   $status: BatchStatus!
-  $ManufacturerDate:Date
+  $manufacturerDate:Date
   $expiryDate:Date
 ) @auth(level: PUBLIC) {
   productBatch_insert(data: {
@@ -62,7 +62,7 @@ mutation CreateProductBatch(
     purchasePrice: $purchasePrice
     landedCost: $landedCost
     status: $status
-    manufacturerDate: $manufacturerDate
+    manufactureDate: $manufactureDate
     expiryDate: $expiryDate
     receivedDate_expr: "request.time"
     updatedAt_expr: "request.time"
@@ -73,10 +73,11 @@ mutation CreateFullInventoryRecord(
   $productId: UUID!
   $supplierId: UUID!
   $batchNumber: String!
+  $quantityReceived: Int!
   $purchasePrice: Float!
   $landedCost: Float
   $status: BatchStatus!
-  $manufacturerDate: Date
+  $manufactureDate: Date
   $expiryDate:Date
   $locationId: UUID!
   $inventoryQuantity: Int!
@@ -89,7 +90,7 @@ mutation CreateFullInventoryRecord(
     purchasePrice: $purchasePrice
     landedCost: $landedCost
     status: $status
-    manufacturerDate: $manufacturerDate
+    manufactureDate: $manufactureDate
     expiryDate: $expiryDate
     receivedDate_expr: "request.time"
     updatedAt_expr:"request.time"

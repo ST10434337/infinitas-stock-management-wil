@@ -6,11 +6,17 @@ mutation CreateOrder(
   $subtotal: Float!
   $tax: Float!
   $total: Float!
+  $salesRep: String
+  $deliveryDate:Date
+  $notes: String
 ) @auth(level: PUBLIC) {
   order_insert(data: {
     hospitalId: $hospitalId
     createdById: $createdById
     orderNumber: $orderNumber
+    salesRep:$salesRep
+    deliveryDate: $deliveryDate
+    notes: $notes
     status: PENDING
     subtotal: $subtotal
     tax: $tax
@@ -20,7 +26,56 @@ mutation CreateOrder(
   })
 }
 
-# 2. Update Order Status (Used for Approve / Cancel)
+# 2. Insert Order OrderItem
+mutation CreateOrderItem(
+  $orderId: UUID!
+  $batchId: UUID!
+  $quantity: Int!
+  $unitPrice: Float!
+) @auth(level: PUBLIC){
+  orderItem_insert(data: {
+    orderId: $orderId
+    batchId: $batchId
+    quantity:$quantity
+    unitPrice:$unitPrice
+  })
+}
+
+# 3. Update Inventory Quantity for batch
+mutation UpdateInventoryQuantity(
+  $batchId:UUID!
+  $locationId:UUID!
+  $quantity: Int!
+) @auth(level: PUBLIC){
+  inventory_update(
+    key:{ batchId: $batchId, locationId: $locationId}
+    data:{
+      quantity:$quantity
+    }
+  )
+}
+
+#4. Create Stock Movement record for stock tracking
+mutation RecordStockMovement(
+  $batchId: UUID!
+  $location: UUID
+  $userId: String!
+  $movementType: MovementType!
+  $quantity: Int!
+  $notes: String
+) @auth(level: PUBLIC){
+  StockMovement_insert(data: {
+    batchId: $batchId
+    locationId: $locationId
+    userId:$userId
+    movementType:$movementType
+    quantity:$quantity
+    notes:$notes
+    createdAt_expr:"request.time"
+  })
+}
+
+# 5. Update Order Status (Used for Approve / Cancel)
 mutation UpdateOrderStatus(
   $id: UUID!
   $status: OrderStatus!
@@ -34,7 +89,7 @@ mutation UpdateOrderStatus(
   )
 }
 
-# 3. Edit Order Details
+# 6. Edit Order Details
 mutation UpdateOrder(
   $id: UUID!
   $subtotal: Float!
