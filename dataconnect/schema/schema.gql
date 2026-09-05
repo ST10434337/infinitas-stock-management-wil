@@ -86,6 +86,16 @@ type User @table(key: ["id"]) {
   updatedAt: Timestamp!
 }
 
+type InvoiceItem @table(key: ["invoice", "product"]) {
+  invoice: Invoice!
+
+  product: Product!
+
+  quantity: Int!
+
+  unitPrice: Float! @col(dataType: "numeric")
+}
+
 type Manufacturer @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
 

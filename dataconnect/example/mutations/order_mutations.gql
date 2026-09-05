@@ -58,13 +58,13 @@ mutation UpdateInventoryQuantity(
 #4. Create Stock Movement record for stock tracking
 mutation RecordStockMovement(
   $batchId: UUID!
-  $location: UUID
+  $locationId: UUID
   $userId: String!
   $movementType: MovementType!
   $quantity: Int!
   $notes: String
 ) @auth(level: PUBLIC){
-  StockMovement_insert(data: {
+  stockMovement_insert(data: {
     batchId: $batchId
     locationId: $locationId
     userId:$userId

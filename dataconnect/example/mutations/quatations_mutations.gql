@@ -36,6 +36,19 @@ mutation CreateQuote(
     updatedAt_expr: "request.time"
   })
 }
+mutation CreateQuoteItem(
+  $quoteId: UUID!
+  $productId: UUID!
+  $quantity: Int!
+  $unitPrice: Float!
+) @auth(level: PUBLIC) {
+  quoteItem_insert(data: {
+    quoteId: $quoteId
+    productId: $productId
+    quantity: $quantity
+    unitPrice: $unitPrice
+  })
+}
 mutation UpdateQuote(
   $id: UUID!
   $status: QuoteStatus!

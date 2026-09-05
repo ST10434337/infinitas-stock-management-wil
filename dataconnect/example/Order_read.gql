@@ -27,7 +27,7 @@ query ListOrders @auth(level: PUBLIC, insecureReason: "Temporary UI development"
 }
 
 query GetOrderByOrderNumber($orderNumber: String!) @auth(level: PUBLIC){
-  order(where:{orderNumber:{eq: $orderNumber}}){
+  orders(where:{orderNumber:{eq: $orderNumber}}){
     id
     orderNumber
     status

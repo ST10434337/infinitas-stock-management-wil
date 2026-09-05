@@ -1,4 +1,3 @@
-
 export const BLOCKED_BATCH_STATUSES = [
   'EXPIRED',
   'RECALLED',
@@ -35,7 +34,6 @@ export function filterUsableBatches(batches = [], referenceDate) {
   if (!Array.isArray(batches)) return [];
   return batches.filter(batch => isBatchUsable(batch, referenceDate));
 }
-
 
 export function calculateUsableStock(items = []) {
   if (!Array.isArray(items)) return 0;
@@ -96,6 +94,11 @@ export function allocateStock(batches = [], requestedQuantity = 0) {
     isSufficient: remaining === 0,
   };
 }
+
+/**
+ * Validates whether all requested order items can be satisfied by current batch inventory.
+ * Returns { valid: boolean, errors: Array<{ itemId, batchId, requested, available, reason }> }
+ */
 export function validateOrderStock(orderItems = [], products = []) {
   const errors = [];
 

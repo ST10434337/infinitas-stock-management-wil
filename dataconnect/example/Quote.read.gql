@@ -8,11 +8,64 @@ query ListQuotes @auth(level: PUBLIC, insecureReason: "Temporary UI development"
     createdAt
     updatedAt
     hospital {
+      id
       name
     }
     createdBy {
+      id
       firstName
       lastName
+    }
+    items: quoteItems_on_quote {
+      product {
+        id
+        name
+        sku
+      }
+      quantity
+      unitPrice
+    }
+  }
+}
+
+query GetQuoteFormData @auth(level: PUBLIC) {
+  hospitals {
+    id
+    name
+    customerCode
+  }
+
+  products {
+    id
+    name
+    sku
+    nappiCode
+    unit
+    landedCost
+  }
+}
+
+query GetQuoteById($id: UUID!) @auth(level: PUBLIC) {
+  quote(id: $id) {
+    id
+    status
+    subtotal
+    tax
+    total
+    createdAt
+    updatedAt
+    hospital {
+      id
+      name
+    }
+    items: quoteItems_on_quote {
+      product {
+        id
+        name
+        sku
+      }
+      quantity
+      unitPrice
     }
   }
 }

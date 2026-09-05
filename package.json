@@ -5,5 +5,8 @@
     "Mobile_UI",
     "Web_UI",
     "packages/*"
-  ]
+  ],
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "^4.63.1"
+  }
 }
