@@ -15,6 +15,7 @@ import {
   Save,
 } from "lucide-react";
 
+import { getInvoiceByNumber } from "@dataconnect/generated";
 import {
   useListInvoices,
   useGetInvoiceFormData,
@@ -148,7 +149,6 @@ export default function Invoices() {
   const { data: queryData, isLoading, error, refetch } = useListInvoices();
   const { data: formData } = useGetInvoiceFormData();
 
-  const [checkInvoiceExists] = useGetInvoiceByNumberLazy();
   const { mutateAsync: createInvoice } = useCreateInvoice();
   const { mutateAsync: createInvoiceItem } = useCreateInvoiceItem();
   const { mutateAsync: updateInvoice } = useUpdateInvoice();
@@ -269,7 +269,7 @@ export default function Invoices() {
 
     try {
       // 1. Idempotency / Duplicate Check
-      const existing = await checkInvoiceExists({ invoiceNumber: invoiceNumber.trim() });
+       const existing = await getInvoiceByNumber({ invoiceNumber: invoiceNumber.trim() });
       if (existing.data?.invoices && existing.data.invoices.length > 0) {
         setErrorMessage(`Invoice number ${invoiceNumber.trim()} already exists. Please use a unique invoice number.`);
         setIsSubmitting(false);
