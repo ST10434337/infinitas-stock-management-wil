@@ -5,8 +5,82 @@ query GetProductByGtin($gtin: String!) @auth(level: PUBLIC) {
     sku
     gtin
     nappiCode
+    description
     category
     unit
+    landedCost
+
+    manufacturer {
+      id
+      name
+    }
+
+    productBatches: productBatches_on_product {
+      id
+      batchNumber
+      lotNumber
+      status
+      expiryDate
+
+      inventory: inventories_on_batch {
+        quantity
+
+        location {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+
+query GetProductBySku($sku: String!) @auth(level: PUBLIC) {
+  products(where: { sku: { eq: $sku } }) {
+    id
+    name
+    sku
+    gtin
+    nappiCode
+    description
+    category
+    unit
+    landedCost
+
+    manufacturer {
+      id
+      name
+    }
+
+    productBatches: productBatches_on_product {
+      id
+      batchNumber
+      lotNumber
+      status
+      expiryDate
+
+      inventory: inventories_on_batch {
+        quantity
+
+        location {
+          id
+          name
+        }
+      }
+    }
+  }
+}
+
+query GetProductByNappi($nappiCode: String!) @auth(level: PUBLIC) {
+  products(where: { nappiCode: { eq: $nappiCode } }) {
+    id
+    name
+    sku
+    gtin
+    nappiCode
+    description
+    category
+    unit
+    landedCost
 
     manufacturer {
       id
@@ -41,6 +115,7 @@ query ListProducts @auth(level: PUBLIC) {
     nappiCode
     category
     unit
+    landedCost
     manufacturerReference
     description
     imageUrl
@@ -49,6 +124,7 @@ query ListProducts @auth(level: PUBLIC) {
     createdAt
 
     manufacturer {
+      id
       name
       country
       email
@@ -92,6 +168,7 @@ query GetProductByBarcode($barcode: String!) @auth(level: PUBLIC) {
     where: {
       _or: [
         { gtin: { eq: $barcode } }
+        { sku: { eq: $barcode } }
         { nappiCode: { eq: $barcode } }
       ]
     }
@@ -101,8 +178,10 @@ query GetProductByBarcode($barcode: String!) @auth(level: PUBLIC) {
     sku
     gtin
     nappiCode
+    description
     category
     unit
+    landedCost
     manufacturer {
       id
       name

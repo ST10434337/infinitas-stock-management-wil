@@ -17,6 +17,7 @@ import {
   useListInventory,
   useListOrders,
 } from "@dataconnect/generated/react";
+import{isBatchUsable} from "../../services/stockService";
 import {
   BarChart,
   Bar,
@@ -96,6 +97,8 @@ export default function Dashboard() {
         }
       >
     >((products, inventory) => {
+      if(!isBatchUsable(inventory.batch))
+        return products;
       const product = inventory.batch.product;
       const productId = product.id;
       const quantity = inventory.quantity ?? 0;

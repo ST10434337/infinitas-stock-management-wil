@@ -18,17 +18,25 @@ mutation CreateManufacturer(
 mutation CreateProduct(
   $name: String!
   $sku: String!
-  $manufacturerId:UUID!
-  $category: String
+  $manufacturerId: UUID!
+  $gtin: String
   $nappiCode: String
+  $description:String
+  $category:String
+  $unit:String
+  $landedCost:Float
   $minimumStock: Int
 ) @auth(level: PUBLIC) {
   product_insert(data: {
     name: $name
     sku: $sku
     manufacturerId: $manufacturerId
-    category: $category
+    gtin:$gtin
     nappiCode: $nappiCode
+    description:$description
+    category:$category
+    unit:$unit
+    landedCost:$landedCost
     minimumStock: $minimumStock
     updatedAt_expr: "request.time"
   })
@@ -41,7 +49,10 @@ mutation CreateProductBatch(
   $batchNumber: String!
   $quantityReceived: Int!
   $purchasePrice: Float!
+  $landedCost:Float
   $status: BatchStatus!
+  $ManufacturerDate:Date
+  $expiryDate:Date
 ) @auth(level: PUBLIC) {
   productBatch_insert(data: {
     productId: $productId
@@ -49,9 +60,46 @@ mutation CreateProductBatch(
     batchNumber: $batchNumber
     quantityReceived: $quantityReceived
     purchasePrice: $purchasePrice
+    landedCost: $landedCost
     status: $status
+    manufacturerDate: $manufacturerDate
+    expiryDate: $expiryDate
     receivedDate_expr: "request.time"
     updatedAt_expr: "request.time"
+  })
+}
+
+mutation CreateFullInventoryRecord(
+  $productId: UUID!
+  $supplierId: UUID!
+  $batchNumber: String!
+  $purchasePrice: Float!
+  $landedCost: Float
+  $status: BatchStatus!
+  $manufacturerDate: Date
+  $expiryDate:Date
+  $locationId: UUID!
+  $inventoryQuantity: Int!
+) @auth(level: PUBLIC){
+  productBatch_insert(data:{
+    productId: $productId
+    supplierId: $supplierId
+    batchNumber: $batchNumber
+    quantityReceived: $quantityReceived
+    purchasePrice: $purchasePrice
+    landedCost: $landedCost
+    status: $status
+    manufacturerDate: $manufacturerDate
+    expiryDate: $expiryDate
+    receivedDate_expr: "request.time"
+    updatedAt_expr:"request.time"
+    inventories_on_batch:[
+      {
+        locationId:$locationId
+        quantity:$inventoryQuantity
+      }
+    ]
+
   })
 }
 

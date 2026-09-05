@@ -10,6 +10,8 @@ import type {
   GetOrderFormDataData,
 } from "@dataconnect/generated";
 
+import  {isBatchUsable}  from "../../services/stockService";
+
 interface OrderItem {
   itemId: string;
   quantity: number;
@@ -46,7 +48,10 @@ export default function CreateOrder() {
   const products = queryData?.products ?? [];
 
   const inventoryData = products.flatMap((product) =>
-    product.productBatches.flatMap((batch) => {
+    //product.productBatches.flatMap((batch) => {
+     product.productBatches
+      .filter((batch) => isBatchUsable(batch))
+      .flatMap((batch) => {
       const quantity = batch.inventory.reduce(
         (total, inventory) => total + inventory.quantity,
         0

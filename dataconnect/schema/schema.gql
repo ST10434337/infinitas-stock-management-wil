@@ -129,7 +129,7 @@ type Product @table(key: ["id"]) {
 
   manufacturerReference: String @index
 
-  nappiCode: String @index
+  nappiCode: String @unique @index
 
   name: String! @index
 
@@ -139,6 +139,8 @@ type Product @table(key: ["id"]) {
 
   unit: String
 
+  landedCost: Float @col(dataType:"numeric")
+  
   imageUrl: String
 
   minimumStock: Int
