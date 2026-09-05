@@ -8,11 +8,12 @@ import {
   useCreateOrderItem,
   useUpdateInventoryQuantity,
   useRecordStockMovement,
-  useGetOrderByOrderNumberLazy,
+  useListOrders,
 } from "@dataconnect/generated/react";
 
 import type {
   GetOrderFormDataData,
+  MovementType,
 } from "@dataconnect/generated";
 
 import { isBatchUsable, validateOrderStock } from "../../services/stockService";
@@ -62,7 +63,7 @@ export default function CreateOrder() {
     refetch,
   } = useGetOrderFormData();
 
-  const [checkExistingOrder] = useGetOrderByOrderNumberLazy();
+  const { refetch: refetchOrders } = useListOrders();
 
   const { mutateAsync: createOrder } = useCreateOrder();
   const { mutateAsync: createOrderItem } = useCreateOrderItem();
@@ -151,8 +152,11 @@ export default function CreateOrder() {
 
     try {
       // 1. Idempotency Check - Check if order with orderNumber already exists
-      const existing = await checkExistingOrder({ orderNumber: orderNumber.trim() });
-      if (existing.data?.orders && existing.data.orders.length > 0) {
+      const ordersRes = await refetchOrders();
+      const existing = ordersRes.data?.orders?.find(
+        (o) => o.orderNumber?.toLowerCase() === orderNumber.trim().toLowerCase()
+      );
+      if (existing) {
         setErrorMessage(`Order ${orderNumber.trim()} has already been submitted and created.`);
         setIsSubmitting(false);
         setTimeout(() => navigate("/orders"), 2000);
@@ -183,7 +187,7 @@ export default function CreateOrder() {
         notes: notes || undefined,
       });
 
-      const newOrderId = orderResult.data.order_insert.id;
+      const newOrderId = orderResult.order_insert.id;
 
       for (const item of itemsToProcess) {
         if (!item.itemId) continue;
@@ -220,7 +224,7 @@ export default function CreateOrder() {
               batchId: item.itemId,
               locationId: invLocation.location.id,
               userId: "current-user",
-              movementType: "SHIPMENT",
+              movementType: "SHIPMENT" as MovementType,
               quantity: -deduct,
               notes: `Order ${orderNumber.trim()} decrement`,
             });

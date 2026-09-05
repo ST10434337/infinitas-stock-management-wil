@@ -1,4 +1,4 @@
-import { ListHospitalsData, ListInventoryData, ListInvoicesData, ListManufacturersData, ListOrdersData, GetOrderFormDataData, ListQuotesData, ListShipmentsData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, UpdateUserRoleData, UpdateUserRoleVariables, UpdateUserData, UpdateUserVariables, CreateManufacturerData, CreateManufacturerVariables, CreateProductData, CreateProductVariables, CreateProductBatchData, CreateProductBatchVariables, CreateInventoryData, CreateInventoryVariables, UpsertInvoiceData, UpsertInvoiceVariables, CreateInvoiceData, CreateInvoiceVariables, UpdateInvoiceData, UpdateInvoiceVariables, CreateOrderData, CreateOrderVariables, UpdateOrderStatusData, UpdateOrderStatusVariables, UpdateOrderData, UpdateOrderVariables, UpsertQuoteData, UpsertQuoteVariables, CreateQuoteData, CreateQuoteVariables, UpdateQuoteData, UpdateQuoteVariables, GetProductByGtinData, GetProductByGtinVariables, ListProductsData, GetProductByBarcodeData, GetProductByBarcodeVariables } from '../';
+import { ListHospitalsData, ListInventoryData, ListInvoicesData, GetInvoiceFormDataData, GetInvoiceByNumberData, GetInvoiceByNumberVariables, GetInvoiceByIdData, GetInvoiceByIdVariables, ListManufacturersData, ListOrdersData, GetOrderByOrderNumberData, GetOrderByOrderNumberVariables, GetOrderFormDataData, ListQuotesData, GetQuoteFormDataData, GetQuoteByIdData, GetQuoteByIdVariables, ListShipmentsData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, UpdateUserRoleData, UpdateUserRoleVariables, UpdateUserData, UpdateUserVariables, CreateManufacturerData, CreateManufacturerVariables, CreateProductData, CreateProductVariables, CreateProductBatchData, CreateProductBatchVariables, CreateFullInventoryRecordData, CreateFullInventoryRecordVariables, CreateInventoryData, CreateInventoryVariables, UpsertInvoiceData, UpsertInvoiceVariables, CreateInvoiceData, CreateInvoiceVariables, CreateInvoiceItemData, CreateInvoiceItemVariables, UpdateInvoiceData, UpdateInvoiceVariables, CreateOrderData, CreateOrderVariables, CreateOrderItemData, CreateOrderItemVariables, UpdateInventoryQuantityData, UpdateInventoryQuantityVariables, RecordStockMovementData, RecordStockMovementVariables, UpdateOrderStatusData, UpdateOrderStatusVariables, UpdateOrderData, UpdateOrderVariables, UpsertQuoteData, UpsertQuoteVariables, CreateQuoteData, CreateQuoteVariables, CreateQuoteItemData, CreateQuoteItemVariables, UpdateQuoteData, UpdateQuoteVariables, GetProductByGtinData, GetProductByGtinVariables, GetProductBySkuData, GetProductBySkuVariables, GetProductByNappiData, GetProductByNappiVariables, ListProductsData, GetProductByBarcodeData, GetProductByBarcodeVariables } from '../';
 import { UseDataConnectQueryResult, useDataConnectQueryOptions, UseDataConnectMutationResult, useDataConnectMutationOptions} from '@tanstack-query-firebase/react/data-connect';
 import { UseQueryResult, UseMutationResult} from '@tanstack/react-query';
 import { DataConnect } from 'firebase/data-connect';
@@ -14,17 +14,35 @@ export function useListInventory(dc: DataConnect, options?: useDataConnectQueryO
 export function useListInvoices(options?: useDataConnectQueryOptions<ListInvoicesData>): UseDataConnectQueryResult<ListInvoicesData, undefined>;
 export function useListInvoices(dc: DataConnect, options?: useDataConnectQueryOptions<ListInvoicesData>): UseDataConnectQueryResult<ListInvoicesData, undefined>;
 
+export function useGetInvoiceFormData(options?: useDataConnectQueryOptions<GetInvoiceFormDataData>): UseDataConnectQueryResult<GetInvoiceFormDataData, undefined>;
+export function useGetInvoiceFormData(dc: DataConnect, options?: useDataConnectQueryOptions<GetInvoiceFormDataData>): UseDataConnectQueryResult<GetInvoiceFormDataData, undefined>;
+
+export function useGetInvoiceByNumber(vars: GetInvoiceByNumberVariables, options?: useDataConnectQueryOptions<GetInvoiceByNumberData>): UseDataConnectQueryResult<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+export function useGetInvoiceByNumber(dc: DataConnect, vars: GetInvoiceByNumberVariables, options?: useDataConnectQueryOptions<GetInvoiceByNumberData>): UseDataConnectQueryResult<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+
+export function useGetInvoiceById(vars: GetInvoiceByIdVariables, options?: useDataConnectQueryOptions<GetInvoiceByIdData>): UseDataConnectQueryResult<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+export function useGetInvoiceById(dc: DataConnect, vars: GetInvoiceByIdVariables, options?: useDataConnectQueryOptions<GetInvoiceByIdData>): UseDataConnectQueryResult<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+
 export function useListManufacturers(options?: useDataConnectQueryOptions<ListManufacturersData>): UseDataConnectQueryResult<ListManufacturersData, undefined>;
 export function useListManufacturers(dc: DataConnect, options?: useDataConnectQueryOptions<ListManufacturersData>): UseDataConnectQueryResult<ListManufacturersData, undefined>;
 
 export function useListOrders(options?: useDataConnectQueryOptions<ListOrdersData>): UseDataConnectQueryResult<ListOrdersData, undefined>;
 export function useListOrders(dc: DataConnect, options?: useDataConnectQueryOptions<ListOrdersData>): UseDataConnectQueryResult<ListOrdersData, undefined>;
 
+export function useGetOrderByOrderNumber(vars: GetOrderByOrderNumberVariables, options?: useDataConnectQueryOptions<GetOrderByOrderNumberData>): UseDataConnectQueryResult<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+export function useGetOrderByOrderNumber(dc: DataConnect, vars: GetOrderByOrderNumberVariables, options?: useDataConnectQueryOptions<GetOrderByOrderNumberData>): UseDataConnectQueryResult<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+
 export function useGetOrderFormData(options?: useDataConnectQueryOptions<GetOrderFormDataData>): UseDataConnectQueryResult<GetOrderFormDataData, undefined>;
 export function useGetOrderFormData(dc: DataConnect, options?: useDataConnectQueryOptions<GetOrderFormDataData>): UseDataConnectQueryResult<GetOrderFormDataData, undefined>;
 
 export function useListQuotes(options?: useDataConnectQueryOptions<ListQuotesData>): UseDataConnectQueryResult<ListQuotesData, undefined>;
 export function useListQuotes(dc: DataConnect, options?: useDataConnectQueryOptions<ListQuotesData>): UseDataConnectQueryResult<ListQuotesData, undefined>;
+
+export function useGetQuoteFormData(options?: useDataConnectQueryOptions<GetQuoteFormDataData>): UseDataConnectQueryResult<GetQuoteFormDataData, undefined>;
+export function useGetQuoteFormData(dc: DataConnect, options?: useDataConnectQueryOptions<GetQuoteFormDataData>): UseDataConnectQueryResult<GetQuoteFormDataData, undefined>;
+
+export function useGetQuoteById(vars: GetQuoteByIdVariables, options?: useDataConnectQueryOptions<GetQuoteByIdData>): UseDataConnectQueryResult<GetQuoteByIdData, GetQuoteByIdVariables>;
+export function useGetQuoteById(dc: DataConnect, vars: GetQuoteByIdVariables, options?: useDataConnectQueryOptions<GetQuoteByIdData>): UseDataConnectQueryResult<GetQuoteByIdData, GetQuoteByIdVariables>;
 
 export function useListShipments(options?: useDataConnectQueryOptions<ListShipmentsData>): UseDataConnectQueryResult<ListShipmentsData, undefined>;
 export function useListShipments(dc: DataConnect, options?: useDataConnectQueryOptions<ListShipmentsData>): UseDataConnectQueryResult<ListShipmentsData, undefined>;
@@ -56,6 +74,9 @@ export function useCreateProduct(dc: DataConnect, options?: useDataConnectMutati
 export function useCreateProductBatch(options?: useDataConnectMutationOptions<CreateProductBatchData, FirebaseError, CreateProductBatchVariables>): UseDataConnectMutationResult<CreateProductBatchData, CreateProductBatchVariables>;
 export function useCreateProductBatch(dc: DataConnect, options?: useDataConnectMutationOptions<CreateProductBatchData, FirebaseError, CreateProductBatchVariables>): UseDataConnectMutationResult<CreateProductBatchData, CreateProductBatchVariables>;
 
+export function useCreateFullInventoryRecord(options?: useDataConnectMutationOptions<CreateFullInventoryRecordData, FirebaseError, CreateFullInventoryRecordVariables>): UseDataConnectMutationResult<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+export function useCreateFullInventoryRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateFullInventoryRecordData, FirebaseError, CreateFullInventoryRecordVariables>): UseDataConnectMutationResult<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+
 export function useCreateInventory(options?: useDataConnectMutationOptions<CreateInventoryData, FirebaseError, CreateInventoryVariables>): UseDataConnectMutationResult<CreateInventoryData, CreateInventoryVariables>;
 export function useCreateInventory(dc: DataConnect, options?: useDataConnectMutationOptions<CreateInventoryData, FirebaseError, CreateInventoryVariables>): UseDataConnectMutationResult<CreateInventoryData, CreateInventoryVariables>;
 
@@ -65,11 +86,23 @@ export function useUpsertInvoice(dc: DataConnect, options?: useDataConnectMutati
 export function useCreateInvoice(options?: useDataConnectMutationOptions<CreateInvoiceData, FirebaseError, CreateInvoiceVariables>): UseDataConnectMutationResult<CreateInvoiceData, CreateInvoiceVariables>;
 export function useCreateInvoice(dc: DataConnect, options?: useDataConnectMutationOptions<CreateInvoiceData, FirebaseError, CreateInvoiceVariables>): UseDataConnectMutationResult<CreateInvoiceData, CreateInvoiceVariables>;
 
+export function useCreateInvoiceItem(options?: useDataConnectMutationOptions<CreateInvoiceItemData, FirebaseError, CreateInvoiceItemVariables>): UseDataConnectMutationResult<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+export function useCreateInvoiceItem(dc: DataConnect, options?: useDataConnectMutationOptions<CreateInvoiceItemData, FirebaseError, CreateInvoiceItemVariables>): UseDataConnectMutationResult<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+
 export function useUpdateInvoice(options?: useDataConnectMutationOptions<UpdateInvoiceData, FirebaseError, UpdateInvoiceVariables>): UseDataConnectMutationResult<UpdateInvoiceData, UpdateInvoiceVariables>;
 export function useUpdateInvoice(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateInvoiceData, FirebaseError, UpdateInvoiceVariables>): UseDataConnectMutationResult<UpdateInvoiceData, UpdateInvoiceVariables>;
 
 export function useCreateOrder(options?: useDataConnectMutationOptions<CreateOrderData, FirebaseError, CreateOrderVariables>): UseDataConnectMutationResult<CreateOrderData, CreateOrderVariables>;
 export function useCreateOrder(dc: DataConnect, options?: useDataConnectMutationOptions<CreateOrderData, FirebaseError, CreateOrderVariables>): UseDataConnectMutationResult<CreateOrderData, CreateOrderVariables>;
+
+export function useCreateOrderItem(options?: useDataConnectMutationOptions<CreateOrderItemData, FirebaseError, CreateOrderItemVariables>): UseDataConnectMutationResult<CreateOrderItemData, CreateOrderItemVariables>;
+export function useCreateOrderItem(dc: DataConnect, options?: useDataConnectMutationOptions<CreateOrderItemData, FirebaseError, CreateOrderItemVariables>): UseDataConnectMutationResult<CreateOrderItemData, CreateOrderItemVariables>;
+
+export function useUpdateInventoryQuantity(options?: useDataConnectMutationOptions<UpdateInventoryQuantityData, FirebaseError, UpdateInventoryQuantityVariables>): UseDataConnectMutationResult<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+export function useUpdateInventoryQuantity(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateInventoryQuantityData, FirebaseError, UpdateInventoryQuantityVariables>): UseDataConnectMutationResult<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+
+export function useRecordStockMovement(options?: useDataConnectMutationOptions<RecordStockMovementData, FirebaseError, RecordStockMovementVariables>): UseDataConnectMutationResult<RecordStockMovementData, RecordStockMovementVariables>;
+export function useRecordStockMovement(dc: DataConnect, options?: useDataConnectMutationOptions<RecordStockMovementData, FirebaseError, RecordStockMovementVariables>): UseDataConnectMutationResult<RecordStockMovementData, RecordStockMovementVariables>;
 
 export function useUpdateOrderStatus(options?: useDataConnectMutationOptions<UpdateOrderStatusData, FirebaseError, UpdateOrderStatusVariables>): UseDataConnectMutationResult<UpdateOrderStatusData, UpdateOrderStatusVariables>;
 export function useUpdateOrderStatus(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateOrderStatusData, FirebaseError, UpdateOrderStatusVariables>): UseDataConnectMutationResult<UpdateOrderStatusData, UpdateOrderStatusVariables>;
@@ -83,11 +116,20 @@ export function useUpsertQuote(dc: DataConnect, options?: useDataConnectMutation
 export function useCreateQuote(options?: useDataConnectMutationOptions<CreateQuoteData, FirebaseError, CreateQuoteVariables>): UseDataConnectMutationResult<CreateQuoteData, CreateQuoteVariables>;
 export function useCreateQuote(dc: DataConnect, options?: useDataConnectMutationOptions<CreateQuoteData, FirebaseError, CreateQuoteVariables>): UseDataConnectMutationResult<CreateQuoteData, CreateQuoteVariables>;
 
+export function useCreateQuoteItem(options?: useDataConnectMutationOptions<CreateQuoteItemData, FirebaseError, CreateQuoteItemVariables>): UseDataConnectMutationResult<CreateQuoteItemData, CreateQuoteItemVariables>;
+export function useCreateQuoteItem(dc: DataConnect, options?: useDataConnectMutationOptions<CreateQuoteItemData, FirebaseError, CreateQuoteItemVariables>): UseDataConnectMutationResult<CreateQuoteItemData, CreateQuoteItemVariables>;
+
 export function useUpdateQuote(options?: useDataConnectMutationOptions<UpdateQuoteData, FirebaseError, UpdateQuoteVariables>): UseDataConnectMutationResult<UpdateQuoteData, UpdateQuoteVariables>;
 export function useUpdateQuote(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateQuoteData, FirebaseError, UpdateQuoteVariables>): UseDataConnectMutationResult<UpdateQuoteData, UpdateQuoteVariables>;
 
 export function useGetProductByGtin(vars: GetProductByGtinVariables, options?: useDataConnectQueryOptions<GetProductByGtinData>): UseDataConnectQueryResult<GetProductByGtinData, GetProductByGtinVariables>;
 export function useGetProductByGtin(dc: DataConnect, vars: GetProductByGtinVariables, options?: useDataConnectQueryOptions<GetProductByGtinData>): UseDataConnectQueryResult<GetProductByGtinData, GetProductByGtinVariables>;
+
+export function useGetProductBySku(vars: GetProductBySkuVariables, options?: useDataConnectQueryOptions<GetProductBySkuData>): UseDataConnectQueryResult<GetProductBySkuData, GetProductBySkuVariables>;
+export function useGetProductBySku(dc: DataConnect, vars: GetProductBySkuVariables, options?: useDataConnectQueryOptions<GetProductBySkuData>): UseDataConnectQueryResult<GetProductBySkuData, GetProductBySkuVariables>;
+
+export function useGetProductByNappi(vars: GetProductByNappiVariables, options?: useDataConnectQueryOptions<GetProductByNappiData>): UseDataConnectQueryResult<GetProductByNappiData, GetProductByNappiVariables>;
+export function useGetProductByNappi(dc: DataConnect, vars: GetProductByNappiVariables, options?: useDataConnectQueryOptions<GetProductByNappiData>): UseDataConnectQueryResult<GetProductByNappiData, GetProductByNappiVariables>;
 
 export function useListProducts(options?: useDataConnectQueryOptions<ListProductsData>): UseDataConnectQueryResult<ListProductsData, undefined>;
 export function useListProducts(dc: DataConnect, options?: useDataConnectQueryOptions<ListProductsData>): UseDataConnectQueryResult<ListProductsData, undefined>;
