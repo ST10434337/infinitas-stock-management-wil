@@ -13,15 +13,23 @@ This README will guide you through the process of using the generated JavaScript
   - [*ListHospitals*](#listhospitals)
   - [*ListInventory*](#listinventory)
   - [*ListInvoices*](#listinvoices)
+  - [*GetInvoiceFormData*](#getinvoiceformdata)
+  - [*GetInvoiceByNumber*](#getinvoicebynumber)
+  - [*GetInvoiceById*](#getinvoicebyid)
   - [*ListManufacturers*](#listmanufacturers)
   - [*ListOrders*](#listorders)
+  - [*GetOrderByOrderNumber*](#getorderbyordernumber)
   - [*GetOrderFormData*](#getorderformdata)
   - [*ListQuotes*](#listquotes)
+  - [*GetQuoteFormData*](#getquoteformdata)
+  - [*GetQuoteById*](#getquotebyid)
   - [*ListShipments*](#listshipments)
   - [*SearchProductTraceability*](#searchproducttraceability)
   - [*GetCurrentUser*](#getcurrentuser)
   - [*ListUsers*](#listusers)
   - [*GetProductByGtin*](#getproductbygtin)
+  - [*GetProductBySku*](#getproductbysku)
+  - [*GetProductByNappi*](#getproductbynappi)
   - [*ListProducts*](#listproducts)
   - [*GetProductByBarcode*](#getproductbybarcode)
 - [**Mutations**](#mutations)
@@ -31,15 +39,21 @@ This README will guide you through the process of using the generated JavaScript
   - [*CreateManufacturer*](#createmanufacturer)
   - [*CreateProduct*](#createproduct)
   - [*CreateProductBatch*](#createproductbatch)
+  - [*CreateFullInventoryRecord*](#createfullinventoryrecord)
   - [*CreateInventory*](#createinventory)
   - [*UpsertInvoice*](#upsertinvoice)
   - [*CreateInvoice*](#createinvoice)
+  - [*CreateInvoiceItem*](#createinvoiceitem)
   - [*UpdateInvoice*](#updateinvoice)
   - [*CreateOrder*](#createorder)
+  - [*CreateOrderItem*](#createorderitem)
+  - [*UpdateInventoryQuantity*](#updateinventoryquantity)
+  - [*RecordStockMovement*](#recordstockmovement)
   - [*UpdateOrderStatus*](#updateorderstatus)
   - [*UpdateOrder*](#updateorder)
   - [*UpsertQuote*](#upsertquote)
   - [*CreateQuote*](#createquote)
+  - [*CreateQuoteItem*](#createquoteitem)
   - [*UpdateQuote*](#updatequote)
 
 # Accessing the connector
@@ -379,12 +393,33 @@ export interface ListInvoicesData {
     id: UUIDString;
     invoiceNumber: string;
     status: InvoiceStatus;
+    subtotal: number;
+    tax: number;
     total: number;
     createdAt: TimestampString;
     dueDate?: DateString | null;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
+    order?: {
+      id: UUIDString;
+      orderNumber: string;
+    } & Order_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
   } & Invoice_Key)[];
 }
 ```
@@ -436,6 +471,379 @@ console.log(data.invoices);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.invoices);
+});
+```
+
+## GetInvoiceFormData
+You can execute the `GetInvoiceFormData` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getInvoiceFormData(options?: ExecuteQueryOptions): QueryPromise<GetInvoiceFormDataData, undefined>;
+
+interface GetInvoiceFormDataRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetInvoiceFormDataData, undefined>;
+}
+export const getInvoiceFormDataRef: GetInvoiceFormDataRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getInvoiceFormData(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceFormDataData, undefined>;
+
+interface GetInvoiceFormDataRef {
+  ...
+  (dc: DataConnect): QueryRef<GetInvoiceFormDataData, undefined>;
+}
+export const getInvoiceFormDataRef: GetInvoiceFormDataRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getInvoiceFormDataRef:
+```typescript
+const name = getInvoiceFormDataRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetInvoiceFormData` query has no variables.
+### Return Type
+Recall that executing the `GetInvoiceFormData` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetInvoiceFormDataData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetInvoiceFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+    customerCode: string;
+  } & Hospital_Key)[];
+  orders: ({
+    id: UUIDString;
+    orderNumber: string;
+    status: OrderStatus;
+    total: number;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+  } & Order_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+  } & Product_Key)[];
+}
+```
+### Using `GetInvoiceFormData`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getInvoiceFormData } from '@dataconnect/generated';
+
+
+// Call the `getInvoiceFormData()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getInvoiceFormData();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getInvoiceFormData(dataConnect);
+
+console.log(data.hospitals);
+console.log(data.orders);
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+getInvoiceFormData().then((response) => {
+  const data = response.data;
+  console.log(data.hospitals);
+  console.log(data.orders);
+  console.log(data.products);
+});
+```
+
+### Using `GetInvoiceFormData`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getInvoiceFormDataRef } from '@dataconnect/generated';
+
+
+// Call the `getInvoiceFormDataRef()` function to get a reference to the query.
+const ref = getInvoiceFormDataRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getInvoiceFormDataRef(dataConnect);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.hospitals);
+console.log(data.orders);
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.hospitals);
+  console.log(data.orders);
+  console.log(data.products);
+});
+```
+
+## GetInvoiceByNumber
+You can execute the `GetInvoiceByNumber` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getInvoiceByNumber(vars: GetInvoiceByNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+
+interface GetInvoiceByNumberRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetInvoiceByNumberVariables): QueryRef<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+}
+export const getInvoiceByNumberRef: GetInvoiceByNumberRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getInvoiceByNumber(dc: DataConnect, vars: GetInvoiceByNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+
+interface GetInvoiceByNumberRef {
+  ...
+  (dc: DataConnect, vars: GetInvoiceByNumberVariables): QueryRef<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+}
+export const getInvoiceByNumberRef: GetInvoiceByNumberRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getInvoiceByNumberRef:
+```typescript
+const name = getInvoiceByNumberRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetInvoiceByNumber` query requires an argument of type `GetInvoiceByNumberVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetInvoiceByNumberVariables {
+  invoiceNumber: string;
+}
+```
+### Return Type
+Recall that executing the `GetInvoiceByNumber` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetInvoiceByNumberData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetInvoiceByNumberData {
+  invoices: ({
+    id: UUIDString;
+    invoiceNumber: string;
+  } & Invoice_Key)[];
+}
+```
+### Using `GetInvoiceByNumber`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getInvoiceByNumber, GetInvoiceByNumberVariables } from '@dataconnect/generated';
+
+// The `GetInvoiceByNumber` query requires an argument of type `GetInvoiceByNumberVariables`:
+const getInvoiceByNumberVars: GetInvoiceByNumberVariables = {
+  invoiceNumber: ..., 
+};
+
+// Call the `getInvoiceByNumber()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getInvoiceByNumber(getInvoiceByNumberVars);
+// Variables can be defined inline as well.
+const { data } = await getInvoiceByNumber({ invoiceNumber: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getInvoiceByNumber(dataConnect, getInvoiceByNumberVars);
+
+console.log(data.invoices);
+
+// Or, you can use the `Promise` API.
+getInvoiceByNumber(getInvoiceByNumberVars).then((response) => {
+  const data = response.data;
+  console.log(data.invoices);
+});
+```
+
+### Using `GetInvoiceByNumber`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getInvoiceByNumberRef, GetInvoiceByNumberVariables } from '@dataconnect/generated';
+
+// The `GetInvoiceByNumber` query requires an argument of type `GetInvoiceByNumberVariables`:
+const getInvoiceByNumberVars: GetInvoiceByNumberVariables = {
+  invoiceNumber: ..., 
+};
+
+// Call the `getInvoiceByNumberRef()` function to get a reference to the query.
+const ref = getInvoiceByNumberRef(getInvoiceByNumberVars);
+// Variables can be defined inline as well.
+const ref = getInvoiceByNumberRef({ invoiceNumber: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getInvoiceByNumberRef(dataConnect, getInvoiceByNumberVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.invoices);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.invoices);
+});
+```
+
+## GetInvoiceById
+You can execute the `GetInvoiceById` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getInvoiceById(vars: GetInvoiceByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+
+interface GetInvoiceByIdRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetInvoiceByIdVariables): QueryRef<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+}
+export const getInvoiceByIdRef: GetInvoiceByIdRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getInvoiceById(dc: DataConnect, vars: GetInvoiceByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+
+interface GetInvoiceByIdRef {
+  ...
+  (dc: DataConnect, vars: GetInvoiceByIdVariables): QueryRef<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+}
+export const getInvoiceByIdRef: GetInvoiceByIdRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getInvoiceByIdRef:
+```typescript
+const name = getInvoiceByIdRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetInvoiceById` query requires an argument of type `GetInvoiceByIdVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetInvoiceByIdVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `GetInvoiceById` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetInvoiceByIdData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetInvoiceByIdData {
+  invoice?: {
+    id: UUIDString;
+    invoiceNumber: string;
+    status: InvoiceStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    dueDate?: DateString | null;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+    order?: {
+      id: UUIDString;
+      orderNumber: string;
+    } & Order_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
+  } & Invoice_Key;
+}
+```
+### Using `GetInvoiceById`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getInvoiceById, GetInvoiceByIdVariables } from '@dataconnect/generated';
+
+// The `GetInvoiceById` query requires an argument of type `GetInvoiceByIdVariables`:
+const getInvoiceByIdVars: GetInvoiceByIdVariables = {
+  id: ..., 
+};
+
+// Call the `getInvoiceById()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getInvoiceById(getInvoiceByIdVars);
+// Variables can be defined inline as well.
+const { data } = await getInvoiceById({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getInvoiceById(dataConnect, getInvoiceByIdVars);
+
+console.log(data.invoice);
+
+// Or, you can use the `Promise` API.
+getInvoiceById(getInvoiceByIdVars).then((response) => {
+  const data = response.data;
+  console.log(data.invoice);
+});
+```
+
+### Using `GetInvoiceById`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getInvoiceByIdRef, GetInvoiceByIdVariables } from '@dataconnect/generated';
+
+// The `GetInvoiceById` query requires an argument of type `GetInvoiceByIdVariables`:
+const getInvoiceByIdVars: GetInvoiceByIdVariables = {
+  id: ..., 
+};
+
+// Call the `getInvoiceByIdRef()` function to get a reference to the query.
+const ref = getInvoiceByIdRef(getInvoiceByIdVars);
+// Variables can be defined inline as well.
+const ref = getInvoiceByIdRef({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getInvoiceByIdRef(dataConnect, getInvoiceByIdVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.invoice);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.invoice);
 });
 ```
 
@@ -585,12 +993,14 @@ export interface ListOrdersData {
     notes?: string | null;
     createdAt: TimestampString;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
     createdBy: {
+      id: string;
       firstName: string;
       lastName: string;
-    };
+    } & User_Key;
   } & Order_Key)[];
 }
 ```
@@ -631,6 +1041,127 @@ const ref = listOrdersRef();
 // You can also pass in a `DataConnect` instance to the `QueryRef` function.
 const dataConnect = getDataConnect(connectorConfig);
 const ref = listOrdersRef(dataConnect);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.orders);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.orders);
+});
+```
+
+## GetOrderByOrderNumber
+You can execute the `GetOrderByOrderNumber` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getOrderByOrderNumber(vars: GetOrderByOrderNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+
+interface GetOrderByOrderNumberRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetOrderByOrderNumberVariables): QueryRef<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+}
+export const getOrderByOrderNumberRef: GetOrderByOrderNumberRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getOrderByOrderNumber(dc: DataConnect, vars: GetOrderByOrderNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+
+interface GetOrderByOrderNumberRef {
+  ...
+  (dc: DataConnect, vars: GetOrderByOrderNumberVariables): QueryRef<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+}
+export const getOrderByOrderNumberRef: GetOrderByOrderNumberRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getOrderByOrderNumberRef:
+```typescript
+const name = getOrderByOrderNumberRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetOrderByOrderNumber` query requires an argument of type `GetOrderByOrderNumberVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetOrderByOrderNumberVariables {
+  orderNumber: string;
+}
+```
+### Return Type
+Recall that executing the `GetOrderByOrderNumber` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetOrderByOrderNumberData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetOrderByOrderNumberData {
+  orders: ({
+    id: UUIDString;
+    orderNumber: string;
+    status: OrderStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+  } & Order_Key)[];
+}
+```
+### Using `GetOrderByOrderNumber`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getOrderByOrderNumber, GetOrderByOrderNumberVariables } from '@dataconnect/generated';
+
+// The `GetOrderByOrderNumber` query requires an argument of type `GetOrderByOrderNumberVariables`:
+const getOrderByOrderNumberVars: GetOrderByOrderNumberVariables = {
+  orderNumber: ..., 
+};
+
+// Call the `getOrderByOrderNumber()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getOrderByOrderNumber(getOrderByOrderNumberVars);
+// Variables can be defined inline as well.
+const { data } = await getOrderByOrderNumber({ orderNumber: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getOrderByOrderNumber(dataConnect, getOrderByOrderNumberVars);
+
+console.log(data.orders);
+
+// Or, you can use the `Promise` API.
+getOrderByOrderNumber(getOrderByOrderNumberVars).then((response) => {
+  const data = response.data;
+  console.log(data.orders);
+});
+```
+
+### Using `GetOrderByOrderNumber`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getOrderByOrderNumberRef, GetOrderByOrderNumberVariables } from '@dataconnect/generated';
+
+// The `GetOrderByOrderNumber` query requires an argument of type `GetOrderByOrderNumberVariables`:
+const getOrderByOrderNumberVars: GetOrderByOrderNumberVariables = {
+  orderNumber: ..., 
+};
+
+// Call the `getOrderByOrderNumberRef()` function to get a reference to the query.
+const ref = getOrderByOrderNumberRef(getOrderByOrderNumberVars);
+// Variables can be defined inline as well.
+const ref = getOrderByOrderNumberRef({ orderNumber: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getOrderByOrderNumberRef(dataConnect, getOrderByOrderNumberVars);
 
 // Call `executeQuery()` on the reference to execute the query.
 // You can use the `await` keyword to wait for the promise to resolve.
@@ -698,6 +1229,7 @@ export interface GetOrderFormDataData {
       purchasePrice: number;
       landedCost?: number | null;
       status: BatchStatus;
+      expiryDate?: DateString | null;
       inventory: ({
         quantity: number;
         location: {
@@ -810,12 +1342,23 @@ export interface ListQuotesData {
     createdAt: TimestampString;
     updatedAt: TimestampString;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
     createdBy: {
+      id: string;
       firstName: string;
       lastName: string;
-    };
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
   } & Quote_Key)[];
 }
 ```
@@ -867,6 +1410,243 @@ console.log(data.quotes);
 executeQuery(ref).then((response) => {
   const data = response.data;
   console.log(data.quotes);
+});
+```
+
+## GetQuoteFormData
+You can execute the `GetQuoteFormData` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getQuoteFormData(options?: ExecuteQueryOptions): QueryPromise<GetQuoteFormDataData, undefined>;
+
+interface GetQuoteFormDataRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetQuoteFormDataData, undefined>;
+}
+export const getQuoteFormDataRef: GetQuoteFormDataRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getQuoteFormData(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetQuoteFormDataData, undefined>;
+
+interface GetQuoteFormDataRef {
+  ...
+  (dc: DataConnect): QueryRef<GetQuoteFormDataData, undefined>;
+}
+export const getQuoteFormDataRef: GetQuoteFormDataRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getQuoteFormDataRef:
+```typescript
+const name = getQuoteFormDataRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetQuoteFormData` query has no variables.
+### Return Type
+Recall that executing the `GetQuoteFormData` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetQuoteFormDataData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetQuoteFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+    customerCode: string;
+  } & Hospital_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+  } & Product_Key)[];
+}
+```
+### Using `GetQuoteFormData`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getQuoteFormData } from '@dataconnect/generated';
+
+
+// Call the `getQuoteFormData()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getQuoteFormData();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getQuoteFormData(dataConnect);
+
+console.log(data.hospitals);
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+getQuoteFormData().then((response) => {
+  const data = response.data;
+  console.log(data.hospitals);
+  console.log(data.products);
+});
+```
+
+### Using `GetQuoteFormData`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getQuoteFormDataRef } from '@dataconnect/generated';
+
+
+// Call the `getQuoteFormDataRef()` function to get a reference to the query.
+const ref = getQuoteFormDataRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getQuoteFormDataRef(dataConnect);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.hospitals);
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.hospitals);
+  console.log(data.products);
+});
+```
+
+## GetQuoteById
+You can execute the `GetQuoteById` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getQuoteById(vars: GetQuoteByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByIdData, GetQuoteByIdVariables>;
+
+interface GetQuoteByIdRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetQuoteByIdVariables): QueryRef<GetQuoteByIdData, GetQuoteByIdVariables>;
+}
+export const getQuoteByIdRef: GetQuoteByIdRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getQuoteById(dc: DataConnect, vars: GetQuoteByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByIdData, GetQuoteByIdVariables>;
+
+interface GetQuoteByIdRef {
+  ...
+  (dc: DataConnect, vars: GetQuoteByIdVariables): QueryRef<GetQuoteByIdData, GetQuoteByIdVariables>;
+}
+export const getQuoteByIdRef: GetQuoteByIdRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getQuoteByIdRef:
+```typescript
+const name = getQuoteByIdRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetQuoteById` query requires an argument of type `GetQuoteByIdVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetQuoteByIdVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `GetQuoteById` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetQuoteByIdData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetQuoteByIdData {
+  quote?: {
+    id: UUIDString;
+    status: QuoteStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    updatedAt: TimestampString;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
+  } & Quote_Key;
+}
+```
+### Using `GetQuoteById`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getQuoteById, GetQuoteByIdVariables } from '@dataconnect/generated';
+
+// The `GetQuoteById` query requires an argument of type `GetQuoteByIdVariables`:
+const getQuoteByIdVars: GetQuoteByIdVariables = {
+  id: ..., 
+};
+
+// Call the `getQuoteById()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getQuoteById(getQuoteByIdVars);
+// Variables can be defined inline as well.
+const { data } = await getQuoteById({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getQuoteById(dataConnect, getQuoteByIdVars);
+
+console.log(data.quote);
+
+// Or, you can use the `Promise` API.
+getQuoteById(getQuoteByIdVars).then((response) => {
+  const data = response.data;
+  console.log(data.quote);
+});
+```
+
+### Using `GetQuoteById`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getQuoteByIdRef, GetQuoteByIdVariables } from '@dataconnect/generated';
+
+// The `GetQuoteById` query requires an argument of type `GetQuoteByIdVariables`:
+const getQuoteByIdVars: GetQuoteByIdVariables = {
+  id: ..., 
+};
+
+// Call the `getQuoteByIdRef()` function to get a reference to the query.
+const ref = getQuoteByIdRef(getQuoteByIdVars);
+// Variables can be defined inline as well.
+const ref = getQuoteByIdRef({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getQuoteByIdRef(dataConnect, getQuoteByIdVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.quote);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.quote);
 });
 ```
 
@@ -1325,8 +2105,10 @@ export interface GetProductByGtinData {
     sku: string;
     gtin?: string | null;
     nappiCode?: string | null;
+    description?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturer: {
       id: UUIDString;
       name: string;
@@ -1411,6 +2193,280 @@ executeQuery(ref).then((response) => {
 });
 ```
 
+## GetProductBySku
+You can execute the `GetProductBySku` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getProductBySku(vars: GetProductBySkuVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductBySkuData, GetProductBySkuVariables>;
+
+interface GetProductBySkuRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductBySkuVariables): QueryRef<GetProductBySkuData, GetProductBySkuVariables>;
+}
+export const getProductBySkuRef: GetProductBySkuRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getProductBySku(dc: DataConnect, vars: GetProductBySkuVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductBySkuData, GetProductBySkuVariables>;
+
+interface GetProductBySkuRef {
+  ...
+  (dc: DataConnect, vars: GetProductBySkuVariables): QueryRef<GetProductBySkuData, GetProductBySkuVariables>;
+}
+export const getProductBySkuRef: GetProductBySkuRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getProductBySkuRef:
+```typescript
+const name = getProductBySkuRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetProductBySku` query requires an argument of type `GetProductBySkuVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetProductBySkuVariables {
+  sku: string;
+}
+```
+### Return Type
+Recall that executing the `GetProductBySku` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetProductBySkuData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetProductBySkuData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    description?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+### Using `GetProductBySku`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getProductBySku, GetProductBySkuVariables } from '@dataconnect/generated';
+
+// The `GetProductBySku` query requires an argument of type `GetProductBySkuVariables`:
+const getProductBySkuVars: GetProductBySkuVariables = {
+  sku: ..., 
+};
+
+// Call the `getProductBySku()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getProductBySku(getProductBySkuVars);
+// Variables can be defined inline as well.
+const { data } = await getProductBySku({ sku: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getProductBySku(dataConnect, getProductBySkuVars);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+getProductBySku(getProductBySkuVars).then((response) => {
+  const data = response.data;
+  console.log(data.products);
+});
+```
+
+### Using `GetProductBySku`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getProductBySkuRef, GetProductBySkuVariables } from '@dataconnect/generated';
+
+// The `GetProductBySku` query requires an argument of type `GetProductBySkuVariables`:
+const getProductBySkuVars: GetProductBySkuVariables = {
+  sku: ..., 
+};
+
+// Call the `getProductBySkuRef()` function to get a reference to the query.
+const ref = getProductBySkuRef(getProductBySkuVars);
+// Variables can be defined inline as well.
+const ref = getProductBySkuRef({ sku: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getProductBySkuRef(dataConnect, getProductBySkuVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.products);
+});
+```
+
+## GetProductByNappi
+You can execute the `GetProductByNappi` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+getProductByNappi(vars: GetProductByNappiVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByNappiData, GetProductByNappiVariables>;
+
+interface GetProductByNappiRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductByNappiVariables): QueryRef<GetProductByNappiData, GetProductByNappiVariables>;
+}
+export const getProductByNappiRef: GetProductByNappiRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getProductByNappi(dc: DataConnect, vars: GetProductByNappiVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByNappiData, GetProductByNappiVariables>;
+
+interface GetProductByNappiRef {
+  ...
+  (dc: DataConnect, vars: GetProductByNappiVariables): QueryRef<GetProductByNappiData, GetProductByNappiVariables>;
+}
+export const getProductByNappiRef: GetProductByNappiRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getProductByNappiRef:
+```typescript
+const name = getProductByNappiRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetProductByNappi` query requires an argument of type `GetProductByNappiVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetProductByNappiVariables {
+  nappiCode: string;
+}
+```
+### Return Type
+Recall that executing the `GetProductByNappi` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetProductByNappiData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetProductByNappiData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    description?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+### Using `GetProductByNappi`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getProductByNappi, GetProductByNappiVariables } from '@dataconnect/generated';
+
+// The `GetProductByNappi` query requires an argument of type `GetProductByNappiVariables`:
+const getProductByNappiVars: GetProductByNappiVariables = {
+  nappiCode: ..., 
+};
+
+// Call the `getProductByNappi()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getProductByNappi(getProductByNappiVars);
+// Variables can be defined inline as well.
+const { data } = await getProductByNappi({ nappiCode: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getProductByNappi(dataConnect, getProductByNappiVars);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+getProductByNappi(getProductByNappiVars).then((response) => {
+  const data = response.data;
+  console.log(data.products);
+});
+```
+
+### Using `GetProductByNappi`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getProductByNappiRef, GetProductByNappiVariables } from '@dataconnect/generated';
+
+// The `GetProductByNappi` query requires an argument of type `GetProductByNappiVariables`:
+const getProductByNappiVars: GetProductByNappiVariables = {
+  nappiCode: ..., 
+};
+
+// Call the `getProductByNappiRef()` function to get a reference to the query.
+const ref = getProductByNappiRef(getProductByNappiVars);
+// Variables can be defined inline as well.
+const ref = getProductByNappiRef({ nappiCode: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getProductByNappiRef(dataConnect, getProductByNappiVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.products);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.products);
+});
+```
+
 ## ListProducts
 You can execute the `ListProducts` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
@@ -1456,6 +2512,7 @@ export interface ListProductsData {
     nappiCode?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturerReference?: string | null;
     description?: string | null;
     imageUrl?: string | null;
@@ -1463,13 +2520,14 @@ export interface ListProductsData {
     active: boolean;
     createdAt: TimestampString;
     manufacturer: {
+      id: UUIDString;
       name: string;
       country?: string | null;
       email?: string | null;
       phone?: string | null;
       createdAt: TimestampString;
       updatedAt: TimestampString;
-    };
+    } & Manufacturer_Key;
     productBatches: ({
       id: UUIDString;
       batchNumber: string;
@@ -1597,8 +2655,10 @@ export interface GetProductByBarcodeData {
     sku: string;
     gtin?: string | null;
     nappiCode?: string | null;
+    description?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturer: {
       id: UUIDString;
       name: string;
@@ -2198,8 +3258,12 @@ export interface CreateProductVariables {
   name: string;
   sku: string;
   manufacturerId: UUIDString;
-  category?: string | null;
+  gtin?: string | null;
   nappiCode?: string | null;
+  description?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  landedCost?: number | null;
   minimumStock?: number | null;
 }
 ```
@@ -2223,8 +3287,12 @@ const createProductVars: CreateProductVariables = {
   name: ..., 
   sku: ..., 
   manufacturerId: ..., 
-  category: ..., // optional
+  gtin: ..., // optional
   nappiCode: ..., // optional
+  description: ..., // optional
+  category: ..., // optional
+  unit: ..., // optional
+  landedCost: ..., // optional
   minimumStock: ..., // optional
 };
 
@@ -2232,7 +3300,7 @@ const createProductVars: CreateProductVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createProduct(createProductVars);
 // Variables can be defined inline as well.
-const { data } = await createProduct({ name: ..., sku: ..., manufacturerId: ..., category: ..., nappiCode: ..., minimumStock: ..., });
+const { data } = await createProduct({ name: ..., sku: ..., manufacturerId: ..., gtin: ..., nappiCode: ..., description: ..., category: ..., unit: ..., landedCost: ..., minimumStock: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2258,15 +3326,19 @@ const createProductVars: CreateProductVariables = {
   name: ..., 
   sku: ..., 
   manufacturerId: ..., 
-  category: ..., // optional
+  gtin: ..., // optional
   nappiCode: ..., // optional
+  description: ..., // optional
+  category: ..., // optional
+  unit: ..., // optional
+  landedCost: ..., // optional
   minimumStock: ..., // optional
 };
 
 // Call the `createProductRef()` function to get a reference to the mutation.
 const ref = createProductRef(createProductVars);
 // Variables can be defined inline as well.
-const ref = createProductRef({ name: ..., sku: ..., manufacturerId: ..., category: ..., nappiCode: ..., minimumStock: ..., });
+const ref = createProductRef({ name: ..., sku: ..., manufacturerId: ..., gtin: ..., nappiCode: ..., description: ..., category: ..., unit: ..., landedCost: ..., minimumStock: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2324,7 +3396,10 @@ export interface CreateProductBatchVariables {
   batchNumber: string;
   quantityReceived: number;
   purchasePrice: number;
+  landedCost?: number | null;
   status: BatchStatus;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
 }
 ```
 ### Return Type
@@ -2349,14 +3424,17 @@ const createProductBatchVars: CreateProductBatchVariables = {
   batchNumber: ..., 
   quantityReceived: ..., 
   purchasePrice: ..., 
+  landedCost: ..., // optional
   status: ..., 
+  manufactureDate: ..., // optional
+  expiryDate: ..., // optional
 };
 
 // Call the `createProductBatch()` function to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createProductBatch(createProductBatchVars);
 // Variables can be defined inline as well.
-const { data } = await createProductBatch({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., status: ..., });
+const { data } = await createProductBatch({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., landedCost: ..., status: ..., manufactureDate: ..., expiryDate: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2384,17 +3462,159 @@ const createProductBatchVars: CreateProductBatchVariables = {
   batchNumber: ..., 
   quantityReceived: ..., 
   purchasePrice: ..., 
+  landedCost: ..., // optional
   status: ..., 
+  manufactureDate: ..., // optional
+  expiryDate: ..., // optional
 };
 
 // Call the `createProductBatchRef()` function to get a reference to the mutation.
 const ref = createProductBatchRef(createProductBatchVars);
 // Variables can be defined inline as well.
-const ref = createProductBatchRef({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., status: ..., });
+const ref = createProductBatchRef({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., landedCost: ..., status: ..., manufactureDate: ..., expiryDate: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
 const ref = createProductBatchRef(dataConnect, createProductBatchVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.productBatch_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.productBatch_insert);
+});
+```
+
+## CreateFullInventoryRecord
+You can execute the `CreateFullInventoryRecord` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createFullInventoryRecord(vars: CreateFullInventoryRecordVariables): MutationPromise<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+
+interface CreateFullInventoryRecordRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateFullInventoryRecordVariables): MutationRef<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+}
+export const createFullInventoryRecordRef: CreateFullInventoryRecordRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createFullInventoryRecord(dc: DataConnect, vars: CreateFullInventoryRecordVariables): MutationPromise<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+
+interface CreateFullInventoryRecordRef {
+  ...
+  (dc: DataConnect, vars: CreateFullInventoryRecordVariables): MutationRef<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+}
+export const createFullInventoryRecordRef: CreateFullInventoryRecordRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createFullInventoryRecordRef:
+```typescript
+const name = createFullInventoryRecordRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateFullInventoryRecord` mutation requires an argument of type `CreateFullInventoryRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateFullInventoryRecordVariables {
+  productId: UUIDString;
+  supplierId: UUIDString;
+  batchNumber: string;
+  quantityReceived: number;
+  purchasePrice: number;
+  landedCost?: number | null;
+  status: BatchStatus;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
+  locationId: UUIDString;
+  inventoryQuantity: number;
+}
+```
+### Return Type
+Recall that executing the `CreateFullInventoryRecord` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateFullInventoryRecordData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateFullInventoryRecordData {
+  productBatch_insert: ProductBatch_Key;
+}
+```
+### Using `CreateFullInventoryRecord`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createFullInventoryRecord, CreateFullInventoryRecordVariables } from '@dataconnect/generated';
+
+// The `CreateFullInventoryRecord` mutation requires an argument of type `CreateFullInventoryRecordVariables`:
+const createFullInventoryRecordVars: CreateFullInventoryRecordVariables = {
+  productId: ..., 
+  supplierId: ..., 
+  batchNumber: ..., 
+  quantityReceived: ..., 
+  purchasePrice: ..., 
+  landedCost: ..., // optional
+  status: ..., 
+  manufactureDate: ..., // optional
+  expiryDate: ..., // optional
+  locationId: ..., 
+  inventoryQuantity: ..., 
+};
+
+// Call the `createFullInventoryRecord()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createFullInventoryRecord(createFullInventoryRecordVars);
+// Variables can be defined inline as well.
+const { data } = await createFullInventoryRecord({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., landedCost: ..., status: ..., manufactureDate: ..., expiryDate: ..., locationId: ..., inventoryQuantity: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createFullInventoryRecord(dataConnect, createFullInventoryRecordVars);
+
+console.log(data.productBatch_insert);
+
+// Or, you can use the `Promise` API.
+createFullInventoryRecord(createFullInventoryRecordVars).then((response) => {
+  const data = response.data;
+  console.log(data.productBatch_insert);
+});
+```
+
+### Using `CreateFullInventoryRecord`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createFullInventoryRecordRef, CreateFullInventoryRecordVariables } from '@dataconnect/generated';
+
+// The `CreateFullInventoryRecord` mutation requires an argument of type `CreateFullInventoryRecordVariables`:
+const createFullInventoryRecordVars: CreateFullInventoryRecordVariables = {
+  productId: ..., 
+  supplierId: ..., 
+  batchNumber: ..., 
+  quantityReceived: ..., 
+  purchasePrice: ..., 
+  landedCost: ..., // optional
+  status: ..., 
+  manufactureDate: ..., // optional
+  expiryDate: ..., // optional
+  locationId: ..., 
+  inventoryQuantity: ..., 
+};
+
+// Call the `createFullInventoryRecordRef()` function to get a reference to the mutation.
+const ref = createFullInventoryRecordRef(createFullInventoryRecordVars);
+// Variables can be defined inline as well.
+const ref = createFullInventoryRecordRef({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., landedCost: ..., status: ..., manufactureDate: ..., expiryDate: ..., locationId: ..., inventoryQuantity: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createFullInventoryRecordRef(dataConnect, createFullInventoryRecordVars);
 
 // Call `executeMutation()` on the reference to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
@@ -2562,7 +3782,9 @@ export interface UpsertInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
   createdById: string;
+  orderId?: UUIDString | null;
   status: InvoiceStatus;
+  dueDate?: DateString | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -2589,7 +3811,9 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
   invoiceNumber: ..., 
   hospitalId: ..., 
   createdById: ..., 
+  orderId: ..., // optional
   status: ..., 
+  dueDate: ..., // optional
   subtotal: ..., 
   tax: ..., 
   total: ..., 
@@ -2599,7 +3823,7 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await upsertInvoice(upsertInvoiceVars);
 // Variables can be defined inline as well.
-const { data } = await upsertInvoice({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const { data } = await upsertInvoice({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2626,7 +3850,9 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
   invoiceNumber: ..., 
   hospitalId: ..., 
   createdById: ..., 
+  orderId: ..., // optional
   status: ..., 
+  dueDate: ..., // optional
   subtotal: ..., 
   tax: ..., 
   total: ..., 
@@ -2635,7 +3861,7 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
 // Call the `upsertInvoiceRef()` function to get a reference to the mutation.
 const ref = upsertInvoiceRef(upsertInvoiceVars);
 // Variables can be defined inline as well.
-const ref = upsertInvoiceRef({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const ref = upsertInvoiceRef({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2691,7 +3917,9 @@ export interface CreateInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
   createdById: string;
+  orderId?: UUIDString | null;
   status: InvoiceStatus;
+  dueDate?: DateString | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -2717,7 +3945,9 @@ const createInvoiceVars: CreateInvoiceVariables = {
   invoiceNumber: ..., 
   hospitalId: ..., 
   createdById: ..., 
+  orderId: ..., // optional
   status: ..., 
+  dueDate: ..., // optional
   subtotal: ..., 
   tax: ..., 
   total: ..., 
@@ -2727,7 +3957,7 @@ const createInvoiceVars: CreateInvoiceVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createInvoice(createInvoiceVars);
 // Variables can be defined inline as well.
-const { data } = await createInvoice({ invoiceNumber: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const { data } = await createInvoice({ invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2753,7 +3983,9 @@ const createInvoiceVars: CreateInvoiceVariables = {
   invoiceNumber: ..., 
   hospitalId: ..., 
   createdById: ..., 
+  orderId: ..., // optional
   status: ..., 
+  dueDate: ..., // optional
   subtotal: ..., 
   tax: ..., 
   total: ..., 
@@ -2762,7 +3994,7 @@ const createInvoiceVars: CreateInvoiceVariables = {
 // Call the `createInvoiceRef()` function to get a reference to the mutation.
 const ref = createInvoiceRef(createInvoiceVars);
 // Variables can be defined inline as well.
-const ref = createInvoiceRef({ invoiceNumber: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const ref = createInvoiceRef({ invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2778,6 +4010,124 @@ console.log(data.invoice_insert);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.invoice_insert);
+});
+```
+
+## CreateInvoiceItem
+You can execute the `CreateInvoiceItem` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createInvoiceItem(vars: CreateInvoiceItemVariables): MutationPromise<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+
+interface CreateInvoiceItemRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateInvoiceItemVariables): MutationRef<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+}
+export const createInvoiceItemRef: CreateInvoiceItemRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createInvoiceItem(dc: DataConnect, vars: CreateInvoiceItemVariables): MutationPromise<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+
+interface CreateInvoiceItemRef {
+  ...
+  (dc: DataConnect, vars: CreateInvoiceItemVariables): MutationRef<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+}
+export const createInvoiceItemRef: CreateInvoiceItemRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createInvoiceItemRef:
+```typescript
+const name = createInvoiceItemRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateInvoiceItem` mutation requires an argument of type `CreateInvoiceItemVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateInvoiceItemVariables {
+  invoiceId: UUIDString;
+  productId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+```
+### Return Type
+Recall that executing the `CreateInvoiceItem` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateInvoiceItemData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateInvoiceItemData {
+  invoiceItem_insert: InvoiceItem_Key;
+}
+```
+### Using `CreateInvoiceItem`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createInvoiceItem, CreateInvoiceItemVariables } from '@dataconnect/generated';
+
+// The `CreateInvoiceItem` mutation requires an argument of type `CreateInvoiceItemVariables`:
+const createInvoiceItemVars: CreateInvoiceItemVariables = {
+  invoiceId: ..., 
+  productId: ..., 
+  quantity: ..., 
+  unitPrice: ..., 
+};
+
+// Call the `createInvoiceItem()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createInvoiceItem(createInvoiceItemVars);
+// Variables can be defined inline as well.
+const { data } = await createInvoiceItem({ invoiceId: ..., productId: ..., quantity: ..., unitPrice: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createInvoiceItem(dataConnect, createInvoiceItemVars);
+
+console.log(data.invoiceItem_insert);
+
+// Or, you can use the `Promise` API.
+createInvoiceItem(createInvoiceItemVars).then((response) => {
+  const data = response.data;
+  console.log(data.invoiceItem_insert);
+});
+```
+
+### Using `CreateInvoiceItem`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createInvoiceItemRef, CreateInvoiceItemVariables } from '@dataconnect/generated';
+
+// The `CreateInvoiceItem` mutation requires an argument of type `CreateInvoiceItemVariables`:
+const createInvoiceItemVars: CreateInvoiceItemVariables = {
+  invoiceId: ..., 
+  productId: ..., 
+  quantity: ..., 
+  unitPrice: ..., 
+};
+
+// Call the `createInvoiceItemRef()` function to get a reference to the mutation.
+const ref = createInvoiceItemRef(createInvoiceItemVars);
+// Variables can be defined inline as well.
+const ref = createInvoiceItemRef({ invoiceId: ..., productId: ..., quantity: ..., unitPrice: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createInvoiceItemRef(dataConnect, createInvoiceItemVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.invoiceItem_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.invoiceItem_insert);
 });
 ```
 
@@ -2816,7 +4166,9 @@ The `UpdateInvoice` mutation requires an argument of type `UpdateInvoiceVariable
 ```typescript
 export interface UpdateInvoiceVariables {
   id: UUIDString;
-  status: InvoiceStatus;
+  status?: InvoiceStatus | null;
+  dueDate?: DateString | null;
+  orderId?: UUIDString | null;
 }
 ```
 ### Return Type
@@ -2837,14 +4189,16 @@ import { connectorConfig, updateInvoice, UpdateInvoiceVariables } from '@datacon
 // The `UpdateInvoice` mutation requires an argument of type `UpdateInvoiceVariables`:
 const updateInvoiceVars: UpdateInvoiceVariables = {
   id: ..., 
-  status: ..., 
+  status: ..., // optional
+  dueDate: ..., // optional
+  orderId: ..., // optional
 };
 
 // Call the `updateInvoice()` function to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await updateInvoice(updateInvoiceVars);
 // Variables can be defined inline as well.
-const { data } = await updateInvoice({ id: ..., status: ..., });
+const { data } = await updateInvoice({ id: ..., status: ..., dueDate: ..., orderId: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2868,13 +4222,15 @@ import { connectorConfig, updateInvoiceRef, UpdateInvoiceVariables } from '@data
 // The `UpdateInvoice` mutation requires an argument of type `UpdateInvoiceVariables`:
 const updateInvoiceVars: UpdateInvoiceVariables = {
   id: ..., 
-  status: ..., 
+  status: ..., // optional
+  dueDate: ..., // optional
+  orderId: ..., // optional
 };
 
 // Call the `updateInvoiceRef()` function to get a reference to the mutation.
 const ref = updateInvoiceRef(updateInvoiceVars);
 // Variables can be defined inline as well.
-const ref = updateInvoiceRef({ id: ..., status: ..., });
+const ref = updateInvoiceRef({ id: ..., status: ..., dueDate: ..., orderId: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2933,6 +4289,9 @@ export interface CreateOrderVariables {
   subtotal: number;
   tax: number;
   total: number;
+  salesRep?: string | null;
+  deliveryDate?: DateString | null;
+  notes?: string | null;
 }
 ```
 ### Return Type
@@ -2958,13 +4317,16 @@ const createOrderVars: CreateOrderVariables = {
   subtotal: ..., 
   tax: ..., 
   total: ..., 
+  salesRep: ..., // optional
+  deliveryDate: ..., // optional
+  notes: ..., // optional
 };
 
 // Call the `createOrder()` function to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createOrder(createOrderVars);
 // Variables can be defined inline as well.
-const { data } = await createOrder({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., });
+const { data } = await createOrder({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -2993,12 +4355,15 @@ const createOrderVars: CreateOrderVariables = {
   subtotal: ..., 
   tax: ..., 
   total: ..., 
+  salesRep: ..., // optional
+  deliveryDate: ..., // optional
+  notes: ..., // optional
 };
 
 // Call the `createOrderRef()` function to get a reference to the mutation.
 const ref = createOrderRef(createOrderVars);
 // Variables can be defined inline as well.
-const ref = createOrderRef({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., });
+const ref = createOrderRef({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -3014,6 +4379,363 @@ console.log(data.order_insert);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.order_insert);
+});
+```
+
+## CreateOrderItem
+You can execute the `CreateOrderItem` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createOrderItem(vars: CreateOrderItemVariables): MutationPromise<CreateOrderItemData, CreateOrderItemVariables>;
+
+interface CreateOrderItemRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateOrderItemVariables): MutationRef<CreateOrderItemData, CreateOrderItemVariables>;
+}
+export const createOrderItemRef: CreateOrderItemRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createOrderItem(dc: DataConnect, vars: CreateOrderItemVariables): MutationPromise<CreateOrderItemData, CreateOrderItemVariables>;
+
+interface CreateOrderItemRef {
+  ...
+  (dc: DataConnect, vars: CreateOrderItemVariables): MutationRef<CreateOrderItemData, CreateOrderItemVariables>;
+}
+export const createOrderItemRef: CreateOrderItemRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createOrderItemRef:
+```typescript
+const name = createOrderItemRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateOrderItem` mutation requires an argument of type `CreateOrderItemVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateOrderItemVariables {
+  orderId: UUIDString;
+  batchId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+```
+### Return Type
+Recall that executing the `CreateOrderItem` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateOrderItemData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateOrderItemData {
+  orderItem_insert: OrderItem_Key;
+}
+```
+### Using `CreateOrderItem`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createOrderItem, CreateOrderItemVariables } from '@dataconnect/generated';
+
+// The `CreateOrderItem` mutation requires an argument of type `CreateOrderItemVariables`:
+const createOrderItemVars: CreateOrderItemVariables = {
+  orderId: ..., 
+  batchId: ..., 
+  quantity: ..., 
+  unitPrice: ..., 
+};
+
+// Call the `createOrderItem()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createOrderItem(createOrderItemVars);
+// Variables can be defined inline as well.
+const { data } = await createOrderItem({ orderId: ..., batchId: ..., quantity: ..., unitPrice: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createOrderItem(dataConnect, createOrderItemVars);
+
+console.log(data.orderItem_insert);
+
+// Or, you can use the `Promise` API.
+createOrderItem(createOrderItemVars).then((response) => {
+  const data = response.data;
+  console.log(data.orderItem_insert);
+});
+```
+
+### Using `CreateOrderItem`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createOrderItemRef, CreateOrderItemVariables } from '@dataconnect/generated';
+
+// The `CreateOrderItem` mutation requires an argument of type `CreateOrderItemVariables`:
+const createOrderItemVars: CreateOrderItemVariables = {
+  orderId: ..., 
+  batchId: ..., 
+  quantity: ..., 
+  unitPrice: ..., 
+};
+
+// Call the `createOrderItemRef()` function to get a reference to the mutation.
+const ref = createOrderItemRef(createOrderItemVars);
+// Variables can be defined inline as well.
+const ref = createOrderItemRef({ orderId: ..., batchId: ..., quantity: ..., unitPrice: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createOrderItemRef(dataConnect, createOrderItemVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.orderItem_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.orderItem_insert);
+});
+```
+
+## UpdateInventoryQuantity
+You can execute the `UpdateInventoryQuantity` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+updateInventoryQuantity(vars: UpdateInventoryQuantityVariables): MutationPromise<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+
+interface UpdateInventoryQuantityRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateInventoryQuantityVariables): MutationRef<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+}
+export const updateInventoryQuantityRef: UpdateInventoryQuantityRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+updateInventoryQuantity(dc: DataConnect, vars: UpdateInventoryQuantityVariables): MutationPromise<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+
+interface UpdateInventoryQuantityRef {
+  ...
+  (dc: DataConnect, vars: UpdateInventoryQuantityVariables): MutationRef<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+}
+export const updateInventoryQuantityRef: UpdateInventoryQuantityRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the updateInventoryQuantityRef:
+```typescript
+const name = updateInventoryQuantityRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `UpdateInventoryQuantity` mutation requires an argument of type `UpdateInventoryQuantityVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface UpdateInventoryQuantityVariables {
+  batchId: UUIDString;
+  locationId: UUIDString;
+  quantity: number;
+}
+```
+### Return Type
+Recall that executing the `UpdateInventoryQuantity` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `UpdateInventoryQuantityData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface UpdateInventoryQuantityData {
+  inventory_update?: Inventory_Key | null;
+}
+```
+### Using `UpdateInventoryQuantity`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, updateInventoryQuantity, UpdateInventoryQuantityVariables } from '@dataconnect/generated';
+
+// The `UpdateInventoryQuantity` mutation requires an argument of type `UpdateInventoryQuantityVariables`:
+const updateInventoryQuantityVars: UpdateInventoryQuantityVariables = {
+  batchId: ..., 
+  locationId: ..., 
+  quantity: ..., 
+};
+
+// Call the `updateInventoryQuantity()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await updateInventoryQuantity(updateInventoryQuantityVars);
+// Variables can be defined inline as well.
+const { data } = await updateInventoryQuantity({ batchId: ..., locationId: ..., quantity: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await updateInventoryQuantity(dataConnect, updateInventoryQuantityVars);
+
+console.log(data.inventory_update);
+
+// Or, you can use the `Promise` API.
+updateInventoryQuantity(updateInventoryQuantityVars).then((response) => {
+  const data = response.data;
+  console.log(data.inventory_update);
+});
+```
+
+### Using `UpdateInventoryQuantity`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, updateInventoryQuantityRef, UpdateInventoryQuantityVariables } from '@dataconnect/generated';
+
+// The `UpdateInventoryQuantity` mutation requires an argument of type `UpdateInventoryQuantityVariables`:
+const updateInventoryQuantityVars: UpdateInventoryQuantityVariables = {
+  batchId: ..., 
+  locationId: ..., 
+  quantity: ..., 
+};
+
+// Call the `updateInventoryQuantityRef()` function to get a reference to the mutation.
+const ref = updateInventoryQuantityRef(updateInventoryQuantityVars);
+// Variables can be defined inline as well.
+const ref = updateInventoryQuantityRef({ batchId: ..., locationId: ..., quantity: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = updateInventoryQuantityRef(dataConnect, updateInventoryQuantityVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.inventory_update);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.inventory_update);
+});
+```
+
+## RecordStockMovement
+You can execute the `RecordStockMovement` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+recordStockMovement(vars: RecordStockMovementVariables): MutationPromise<RecordStockMovementData, RecordStockMovementVariables>;
+
+interface RecordStockMovementRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RecordStockMovementVariables): MutationRef<RecordStockMovementData, RecordStockMovementVariables>;
+}
+export const recordStockMovementRef: RecordStockMovementRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+recordStockMovement(dc: DataConnect, vars: RecordStockMovementVariables): MutationPromise<RecordStockMovementData, RecordStockMovementVariables>;
+
+interface RecordStockMovementRef {
+  ...
+  (dc: DataConnect, vars: RecordStockMovementVariables): MutationRef<RecordStockMovementData, RecordStockMovementVariables>;
+}
+export const recordStockMovementRef: RecordStockMovementRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the recordStockMovementRef:
+```typescript
+const name = recordStockMovementRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `RecordStockMovement` mutation requires an argument of type `RecordStockMovementVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface RecordStockMovementVariables {
+  batchId: UUIDString;
+  locationId?: UUIDString | null;
+  userId: string;
+  movementType: MovementType;
+  quantity: number;
+  notes?: string | null;
+}
+```
+### Return Type
+Recall that executing the `RecordStockMovement` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `RecordStockMovementData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface RecordStockMovementData {
+  stockMovement_insert: StockMovement_Key;
+}
+```
+### Using `RecordStockMovement`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, recordStockMovement, RecordStockMovementVariables } from '@dataconnect/generated';
+
+// The `RecordStockMovement` mutation requires an argument of type `RecordStockMovementVariables`:
+const recordStockMovementVars: RecordStockMovementVariables = {
+  batchId: ..., 
+  locationId: ..., // optional
+  userId: ..., 
+  movementType: ..., 
+  quantity: ..., 
+  notes: ..., // optional
+};
+
+// Call the `recordStockMovement()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await recordStockMovement(recordStockMovementVars);
+// Variables can be defined inline as well.
+const { data } = await recordStockMovement({ batchId: ..., locationId: ..., userId: ..., movementType: ..., quantity: ..., notes: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await recordStockMovement(dataConnect, recordStockMovementVars);
+
+console.log(data.stockMovement_insert);
+
+// Or, you can use the `Promise` API.
+recordStockMovement(recordStockMovementVars).then((response) => {
+  const data = response.data;
+  console.log(data.stockMovement_insert);
+});
+```
+
+### Using `RecordStockMovement`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, recordStockMovementRef, RecordStockMovementVariables } from '@dataconnect/generated';
+
+// The `RecordStockMovement` mutation requires an argument of type `RecordStockMovementVariables`:
+const recordStockMovementVars: RecordStockMovementVariables = {
+  batchId: ..., 
+  locationId: ..., // optional
+  userId: ..., 
+  movementType: ..., 
+  quantity: ..., 
+  notes: ..., // optional
+};
+
+// Call the `recordStockMovementRef()` function to get a reference to the mutation.
+const ref = recordStockMovementRef(recordStockMovementVars);
+// Variables can be defined inline as well.
+const ref = recordStockMovementRef({ batchId: ..., locationId: ..., userId: ..., movementType: ..., quantity: ..., notes: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = recordStockMovementRef(dataConnect, recordStockMovementVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.stockMovement_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.stockMovement_insert);
 });
 ```
 
@@ -3495,6 +5217,124 @@ console.log(data.quote_insert);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.quote_insert);
+});
+```
+
+## CreateQuoteItem
+You can execute the `CreateQuoteItem` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createQuoteItem(vars: CreateQuoteItemVariables): MutationPromise<CreateQuoteItemData, CreateQuoteItemVariables>;
+
+interface CreateQuoteItemRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateQuoteItemVariables): MutationRef<CreateQuoteItemData, CreateQuoteItemVariables>;
+}
+export const createQuoteItemRef: CreateQuoteItemRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createQuoteItem(dc: DataConnect, vars: CreateQuoteItemVariables): MutationPromise<CreateQuoteItemData, CreateQuoteItemVariables>;
+
+interface CreateQuoteItemRef {
+  ...
+  (dc: DataConnect, vars: CreateQuoteItemVariables): MutationRef<CreateQuoteItemData, CreateQuoteItemVariables>;
+}
+export const createQuoteItemRef: CreateQuoteItemRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createQuoteItemRef:
+```typescript
+const name = createQuoteItemRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateQuoteItem` mutation requires an argument of type `CreateQuoteItemVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateQuoteItemVariables {
+  quoteId: UUIDString;
+  productId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+```
+### Return Type
+Recall that executing the `CreateQuoteItem` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateQuoteItemData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateQuoteItemData {
+  quoteItem_insert: QuoteItem_Key;
+}
+```
+### Using `CreateQuoteItem`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createQuoteItem, CreateQuoteItemVariables } from '@dataconnect/generated';
+
+// The `CreateQuoteItem` mutation requires an argument of type `CreateQuoteItemVariables`:
+const createQuoteItemVars: CreateQuoteItemVariables = {
+  quoteId: ..., 
+  productId: ..., 
+  quantity: ..., 
+  unitPrice: ..., 
+};
+
+// Call the `createQuoteItem()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createQuoteItem(createQuoteItemVars);
+// Variables can be defined inline as well.
+const { data } = await createQuoteItem({ quoteId: ..., productId: ..., quantity: ..., unitPrice: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createQuoteItem(dataConnect, createQuoteItemVars);
+
+console.log(data.quoteItem_insert);
+
+// Or, you can use the `Promise` API.
+createQuoteItem(createQuoteItemVars).then((response) => {
+  const data = response.data;
+  console.log(data.quoteItem_insert);
+});
+```
+
+### Using `CreateQuoteItem`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createQuoteItemRef, CreateQuoteItemVariables } from '@dataconnect/generated';
+
+// The `CreateQuoteItem` mutation requires an argument of type `CreateQuoteItemVariables`:
+const createQuoteItemVars: CreateQuoteItemVariables = {
+  quoteId: ..., 
+  productId: ..., 
+  quantity: ..., 
+  unitPrice: ..., 
+};
+
+// Call the `createQuoteItemRef()` function to get a reference to the mutation.
+const ref = createQuoteItemRef(createQuoteItemVars);
+// Variables can be defined inline as well.
+const ref = createQuoteItemRef({ quoteId: ..., productId: ..., quantity: ..., unitPrice: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createQuoteItemRef(dataConnect, createQuoteItemVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.quoteItem_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.quoteItem_insert);
 });
 ```
 

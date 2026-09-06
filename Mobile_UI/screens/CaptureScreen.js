@@ -20,6 +20,7 @@ import BottomNavigation from "../components/BottomNavigation";
 
 export default function CaptureScreen({ navigation }) {
   const { data: manufacturerData } = useListManufacturers();
+  const { mutateAsync: createProduct } = useCreateProduct();
 
   const manufacturers = manufacturerData?.manufacturers ?? [];
   const [permission, requestPermission] = useCameraPermissions();
@@ -75,7 +76,6 @@ export default function CaptureScreen({ navigation }) {
     setShowCamera(true);
   };
 
-  const { mutateAsync: createProduct } = useCreateProduct();
 
   const handleSave = async () => {
     if (!productName || !sku || !manufacturerId) {

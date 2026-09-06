@@ -1,18 +1,35 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, Save, Plus, Trash2, Info } from "lucide-react";
+import { ArrowLeft, Save, Plus, Trash2, Info, AlertTriangle } from "lucide-react";
 
 import {
   useGetOrderFormData,
+  useCreateOrder,
+  useCreateOrderItem,
+  useUpdateInventoryQuantity,
+  useRecordStockMovement,
+  useListOrders,
 } from "@dataconnect/generated/react";
 
 import type {
   GetOrderFormDataData,
+  MovementType,
 } from "@dataconnect/generated";
+
+import { isBatchUsable, validateOrderStock } from "../../services/stockService";
 
 interface OrderItem {
   itemId: string;
   quantity: number;
+}
+
+interface StockIssue {
+  itemId: string;
+  batchId?: string;
+  productName?: string;
+  requested: number;
+  available: number;
+  reason: string;
 }
 
 const fmt = (v: number) =>
@@ -27,6 +44,9 @@ export default function CreateOrder() {
   const [hospital, setHospital] = useState("");
   const [salesRep, setSalesRep] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
+  const [orderNumber, setOrderNumber] = useState(
+    `ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
+  );
 
   const [orderItems, setOrderItems] = useState<OrderItem[]>([
     { itemId: "", quantity: 1 },
@@ -34,11 +54,21 @@ export default function CreateOrder() {
 
   const [notes, setNotes] = useState("");
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [stockIssues, setStockIssues] = useState<StockIssue[] | null>(null);
+
   const {
     data,
-    isLoading,
-    error,
+    refetch,
   } = useGetOrderFormData();
+
+  const { refetch: refetchOrders } = useListOrders();
+
+  const { mutateAsync: createOrder } = useCreateOrder();
+  const { mutateAsync: createOrderItem } = useCreateOrderItem();
+  const { mutateAsync: updateInventoryQuantity } = useUpdateInventoryQuantity();
+  const { mutateAsync: recordStockMovement } = useRecordStockMovement();
 
   const queryData: GetOrderFormDataData | undefined = data;
 
@@ -46,27 +76,30 @@ export default function CreateOrder() {
   const products = queryData?.products ?? [];
 
   const inventoryData = products.flatMap((product) =>
-    product.productBatches.flatMap((batch) => {
-      const quantity = batch.inventory.reduce(
-        (total, inventory) => total + inventory.quantity,
-        0
-      );
+    product.productBatches
+      .filter((batch) => isBatchUsable(batch))
+      .flatMap((batch) => {
+        const quantity = batch.inventory.reduce(
+          (total, inventory) => total + inventory.quantity,
+          0
+        );
 
-      return {
-        id: batch.id,
-        name: product.name,
-        nappiCode: product.nappiCode ?? "",
-        unitPriceZAR:
-          batch.landedCost ??
-          batch.purchasePrice ??
-          0,
-        quantity,
-        unit: product.unit ?? "",
-        lotNumber:
-          batch.lotNumber ??
-          batch.batchNumber,
-      };
-    })
+        return {
+          id: batch.id,
+          name: product.name,
+          nappiCode: product.nappiCode ?? "",
+          unitPriceZAR:
+            batch.landedCost ??
+            batch.purchasePrice ??
+            0,
+          quantity,
+          unit: product.unit ?? "",
+          lotNumber:
+            batch.lotNumber ??
+            batch.batchNumber,
+          inventoryLocations: batch.inventory,
+        };
+      })
   );
 
   const handleAddItem = () =>
@@ -111,9 +144,135 @@ export default function CreateOrder() {
   const vat = subtotal * 0.15;
   const total = subtotal + vat;
 
+  const processOrderCreation = async (itemsToProcess: OrderItem[]) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setErrorMessage(null);
+    setStockIssues(null);
+
+    try {
+      // 1. Idempotency Check - Check if order with orderNumber already exists
+      const ordersRes = await refetchOrders();
+      const existing = ordersRes.data?.orders?.find(
+        (o) => o.orderNumber?.toLowerCase() === orderNumber.trim().toLowerCase()
+      );
+      if (existing) {
+        setErrorMessage(`Order ${orderNumber.trim()} has already been submitted and created.`);
+        setIsSubmitting(false);
+        setTimeout(() => navigate("/orders"), 2000);
+        return;
+      }
+
+      // 2. Validate latest stock concurrently
+      const refetchResult = await refetch();
+      const latestProducts = refetchResult.data?.products || products;
+
+      const validation = validateOrderStock(itemsToProcess, latestProducts);
+      if (!validation.valid) {
+        setStockIssues(validation.errors as StockIssue[]);
+        setIsSubmitting(false);
+        return;
+      }
+
+      // 3. Batch/Transaction order creation and stock decrements
+      const orderResult = await createOrder({
+        hospitalId: hospital,
+        createdById: "current-user",
+        orderNumber: orderNumber.trim(),
+        subtotal,
+        tax: vat,
+        total,
+        salesRep: salesRep || undefined,
+        deliveryDate: deliveryDate || undefined,
+        notes: notes || undefined,
+      });
+
+      const newOrderId = orderResult.order_insert.id;
+
+      for (const item of itemsToProcess) {
+        if (!item.itemId) continue;
+
+        const productBatchInfo = inventoryData.find((p) => p.id === item.itemId);
+        if (!productBatchInfo) continue;
+
+        const unitPrice = productBatchInfo.unitPriceZAR;
+
+        await createOrderItem({
+          orderId: newOrderId,
+          batchId: item.itemId,
+          quantity: item.quantity,
+          unitPrice,
+        });
+
+        let remainingToDeduct = item.quantity;
+        for (const invLocation of productBatchInfo.inventoryLocations || []) {
+          if (remainingToDeduct <= 0) break;
+          const currentQty = invLocation.quantity || 0;
+          if (currentQty <= 0) continue;
+
+          const deduct = Math.min(currentQty, remainingToDeduct);
+          const newQty = currentQty - deduct;
+
+          if (invLocation.location?.id) {
+            await updateInventoryQuantity({
+              batchId: item.itemId,
+              locationId: invLocation.location.id,
+              quantity: newQty,
+            });
+
+            await recordStockMovement({
+              batchId: item.itemId,
+              locationId: invLocation.location.id,
+              userId: "current-user",
+              movementType: "SHIPMENT" as MovementType,
+              quantity: -deduct,
+              notes: `Order ${orderNumber.trim()} decrement`,
+            });
+          }
+
+          remainingToDeduct -= deduct;
+        }
+      }
+
+      navigate("/orders");
+    } catch (err: any) {
+      console.error("Failed to create order:", err);
+      setErrorMessage(err?.message || "Failed to create order. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate("/orders");
+
+    if (!hospital) {
+      setErrorMessage("Please select a hospital.");
+      return;
+    }
+
+    if (orderItems.length === 0 || orderItems.some((item) => !item.itemId)) {
+      setErrorMessage("Please select a product batch for each line item.");
+      return;
+    }
+
+    processOrderCreation(orderItems);
+  };
+
+  const handleCancelAffectedBatch = (failedItemId: string) => {
+    const updated = orderItems.filter((i) => i.itemId !== failedItemId);
+    setStockIssues(null);
+    if (updated.length === 0) {
+      setErrorMessage("All line items were cancelled. Order creation cancelled.");
+      return;
+    }
+    setOrderItems(updated);
+    processOrderCreation(updated);
+  };
+
+  const handleCancelEntireOrder = () => {
+    setStockIssues(null);
+    setErrorMessage("Order creation cancelled due to stock availability issues.");
   };
 
   const inputClass =
@@ -135,6 +294,52 @@ export default function CreateOrder() {
         </div>
       </div>
 
+      {errorMessage && (
+        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm flex justify-between items-center">
+          <span>{errorMessage}</span>
+          <button onClick={() => setErrorMessage(null)} className="text-red-500 font-bold hover:text-red-700">✕</button>
+        </div>
+      )}
+
+      {/* Stock Issues Modal / Prompt */}
+      {stockIssues && (
+        <div className="p-5 bg-amber-50 border border-amber-300 rounded-xl space-y-4">
+          <div className="flex items-center gap-2 text-amber-900 font-semibold text-base">
+            <AlertTriangle className="text-amber-600" size={20} />
+            Concurrent Stock Changes / Insufficient Stock Detected
+          </div>
+          <p className="text-sm text-amber-800">
+            Stock availability changed during order placement or requested quantities exceed available stock:
+          </p>
+          <div className="space-y-2">
+            {stockIssues.map((issue, idx) => (
+              <div key={idx} className="p-3 bg-white rounded-lg border border-amber-200 text-sm flex justify-between items-center">
+                <div>
+                  <span className="font-semibold text-slate-900">{issue.productName || "Product"}</span>
+                  <p className="text-xs text-slate-500">{issue.reason}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCancelAffectedBatch(issue.itemId)}
+                  className="px-3 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-lg transition-colors"
+                >
+                  Cancel this line item & Proceed
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-3 justify-end pt-2">
+            <button
+              type="button"
+              onClick={handleCancelEntireOrder}
+              className="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-300 bg-white hover:bg-slate-50 rounded-lg transition-colors"
+            >
+              Cancel Entire Order
+            </button>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
           {/* Order Information */}
@@ -153,6 +358,16 @@ export default function CreateOrder() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <label className={labelClass}>Order Number *</label>
+                <input
+                  type="text"
+                  value={orderNumber}
+                  onChange={(e) => setOrderNumber(e.target.value)}
+                  className={inputClass}
+                  required
+                />
               </div>
               <div>
                 <label className={labelClass}>Sales Representative *</label>
@@ -203,17 +418,17 @@ export default function CreateOrder() {
                   <div key={index} className="p-4 border border-slate-200 rounded-xl bg-slate-50/50">
                     <div className="grid grid-cols-12 gap-3 items-end">
                       <div className="col-span-6">
-                        <label className={labelClass}>Product</label>
+                        <label className={labelClass}>Product Batch</label>
                         <select
                           value={item.itemId}
                           onChange={(e) => handleItemChange(index, "itemId", e.target.value)}
                           className={inputClass}
                           required
                         >
-                          <option value="">Select product…</option>
+                          <option value="">Select product batch…</option>
                           {inventoryData.map((product) => (
                             <option key={product.id} value={product.id}>
-                              {product.name} (NAPPI: {product.nappiCode})
+                              {product.name} (Lot: {product.lotNumber}) - Available: {product.quantity}
                             </option>
                           ))}
                         </select>
@@ -251,7 +466,7 @@ export default function CreateOrder() {
                       <div className="mt-2 flex gap-3 text-xs text-slate-500">
                         <span>Unit: R {product.unitPriceZAR.toFixed(2)} ZAR</span>
                         <span>·</span>
-                        <span>Stock: {product.quantity} {product.unit}</span>
+                        <span>Available Stock: {product.quantity} {product.unit}</span>
                         <span>·</span>
                         <span>Lot: {product.lotNumber}</span>
                       </div>
@@ -297,11 +512,12 @@ export default function CreateOrder() {
             <div className="space-y-2 pt-2">
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-colors"
+                disabled={isSubmitting}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-colors disabled:opacity-50"
                 style={{ background: "var(--ih-blue)" }}
               >
                 <Save size={15} />
-                Create Order
+                {isSubmitting ? "Processing Order..." : "Create Order"}
               </button>
               <Link
                 to="/orders"

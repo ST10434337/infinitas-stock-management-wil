@@ -1,13 +1,104 @@
-query ListInvoices @auth(level: USER) {
+query ListInvoices @auth(level: PUBLIC) {
   invoices {
     id
     invoiceNumber
     status
+    subtotal
+    tax
     total
     createdAt
     dueDate
     hospital {
+      id
       name
+    }
+    order {
+      id
+      orderNumber
+    }
+    createdBy {
+      id
+      firstName
+      lastName
+    }
+    items: invoiceItems_on_invoice {
+      product {
+        id
+        name
+        sku
+      }
+      quantity
+      unitPrice
+    }
+  }
+}
+
+query GetInvoiceFormData @auth(level: PUBLIC) {
+  hospitals {
+    id
+    name
+    customerCode
+  }
+
+  orders {
+    id
+    orderNumber
+    status
+    total
+    hospital {
+      id
+      name
+    }
+  }
+
+  products {
+    id
+    name
+    sku
+    nappiCode
+    unit
+    landedCost
+  }
+}
+
+query GetInvoiceByNumber($invoiceNumber: String!) @auth(level: PUBLIC) {
+  invoices(where: { invoiceNumber: { eq: $invoiceNumber } }) {
+    id
+    invoiceNumber
+  }
+}
+
+query GetInvoiceById($id: UUID!) @auth(level: PUBLIC) {
+  invoice(id: $id) {
+    id
+    invoiceNumber
+    status
+    subtotal
+    tax
+    total
+    createdAt
+    dueDate
+    hospital {
+      id
+      name
+    }
+    order {
+      id
+      orderNumber
+    }
+    createdBy {
+      id
+      firstName
+      lastName
+    }
+    items: invoiceItems_on_invoice {
+      product {
+        id
+        name
+        sku
+      }
+      quantity
+      unitPrice
     }
   }
 }

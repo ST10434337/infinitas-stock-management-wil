@@ -15,7 +15,7 @@ export enum BatchStatus {
   DISPATCHED = "DISPATCHED",
   EXPIRED = "EXPIRED",
   RECALLED = "RECALLED",
-}
+};
 
 export enum InvoiceStatus {
   DRAFT = "DRAFT",
@@ -23,7 +23,15 @@ export enum InvoiceStatus {
   PAID = "PAID",
   OVERDUE = "OVERDUE",
   CANCELLED = "CANCELLED",
-}
+};
+
+export enum MovementType {
+  INTAKE = "INTAKE",
+  ADJUSTMENT = "ADJUSTMENT",
+  SHIPMENT = "SHIPMENT",
+  RETURN = "RETURN",
+  EXPIRED = "EXPIRED",
+};
 
 export enum OrderStatus {
   PENDING = "PENDING",
@@ -31,14 +39,14 @@ export enum OrderStatus {
   SHIPPED = "SHIPPED",
   DELIVERED = "DELIVERED",
   CANCELLED = "CANCELLED",
-}
+};
 
 export enum QuoteStatus {
   DRAFT = "DRAFT",
   SENT = "SENT",
   ACCEPTED = "ACCEPTED",
   REJECTED = "REJECTED",
-}
+};
 
 export enum ShipmentStatus {
   PREPARING = "PREPARING",
@@ -46,7 +54,7 @@ export enum ShipmentStatus {
   DELIVERED = "DELIVERED",
   DELAYED = "DELAYED",
   CANCELLED = "CANCELLED",
-}
+};
 
 export enum UserRole {
   ADMIN = "ADMIN",
@@ -54,7 +62,7 @@ export enum UserRole {
   SALES_REP = "SALES_REP",
   INVENTORY_CLERK = "INVENTORY_CLERK",
   SUPPLIER_COORDINATOR = "SUPPLIER_COORDINATOR",
-}
+};
 
 
 
@@ -66,6 +74,24 @@ export interface AuditLog_Key {
 export interface BarcodeScan_Key {
   id: UUIDString;
   __typename?: 'BarcodeScan_Key';
+}
+
+export interface CreateFullInventoryRecordData {
+  productBatch_insert: ProductBatch_Key;
+}
+
+export interface CreateFullInventoryRecordVariables {
+  productId: UUIDString;
+  supplierId: UUIDString;
+  batchNumber: string;
+  quantityReceived: number;
+  purchasePrice: number;
+  landedCost?: number | null;
+  status: BatchStatus;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
+  locationId: UUIDString;
+  inventoryQuantity: number;
 }
 
 export interface CreateInventoryData {
@@ -82,11 +108,24 @@ export interface CreateInvoiceData {
   invoice_insert: Invoice_Key;
 }
 
+export interface CreateInvoiceItemData {
+  invoiceItem_insert: InvoiceItem_Key;
+}
+
+export interface CreateInvoiceItemVariables {
+  invoiceId: UUIDString;
+  productId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+
 export interface CreateInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
   createdById: string;
+  orderId?: UUIDString | null;
   status: InvoiceStatus;
+  dueDate?: DateString | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -107,6 +146,17 @@ export interface CreateOrderData {
   order_insert: Order_Key;
 }
 
+export interface CreateOrderItemData {
+  orderItem_insert: OrderItem_Key;
+}
+
+export interface CreateOrderItemVariables {
+  orderId: UUIDString;
+  batchId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+
 export interface CreateOrderVariables {
   hospitalId: UUIDString;
   createdById: string;
@@ -114,6 +164,9 @@ export interface CreateOrderVariables {
   subtotal: number;
   tax: number;
   total: number;
+  salesRep?: string | null;
+  deliveryDate?: DateString | null;
+  notes?: string | null;
 }
 
 export interface CreateProductBatchData {
@@ -126,7 +179,10 @@ export interface CreateProductBatchVariables {
   batchNumber: string;
   quantityReceived: number;
   purchasePrice: number;
+  landedCost?: number | null;
   status: BatchStatus;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
 }
 
 export interface CreateProductData {
@@ -137,13 +193,28 @@ export interface CreateProductVariables {
   name: string;
   sku: string;
   manufacturerId: UUIDString;
-  category?: string | null;
+  gtin?: string | null;
   nappiCode?: string | null;
+  description?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  landedCost?: number | null;
   minimumStock?: number | null;
 }
 
 export interface CreateQuoteData {
   quote_insert: Quote_Key;
+}
+
+export interface CreateQuoteItemData {
+  quoteItem_insert: QuoteItem_Key;
+}
+
+export interface CreateQuoteItemVariables {
+  quoteId: UUIDString;
+  productId: UUIDString;
+  quantity: number;
+  unitPrice: number;
 }
 
 export interface CreateQuoteVariables {
@@ -174,6 +245,102 @@ export interface GetCurrentUserData {
   } & User_Key)[];
 }
 
+export interface GetInvoiceByIdData {
+  invoice?: {
+    id: UUIDString;
+    invoiceNumber: string;
+    status: InvoiceStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    dueDate?: DateString | null;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+    order?: {
+      id: UUIDString;
+      orderNumber: string;
+    } & Order_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
+  } & Invoice_Key;
+}
+
+export interface GetInvoiceByIdVariables {
+  id: UUIDString;
+}
+
+export interface GetInvoiceByNumberData {
+  invoices: ({
+    id: UUIDString;
+    invoiceNumber: string;
+  } & Invoice_Key)[];
+}
+
+export interface GetInvoiceByNumberVariables {
+  invoiceNumber: string;
+}
+
+export interface GetInvoiceFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+    customerCode: string;
+  } & Hospital_Key)[];
+  orders: ({
+    id: UUIDString;
+    orderNumber: string;
+    status: OrderStatus;
+    total: number;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+  } & Order_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+  } & Product_Key)[];
+}
+
+export interface GetOrderByOrderNumberData {
+  orders: ({
+    id: UUIDString;
+    orderNumber: string;
+    status: OrderStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+  } & Order_Key)[];
+}
+
+export interface GetOrderByOrderNumberVariables {
+  orderNumber: string;
+}
+
 export interface GetOrderFormDataData {
   hospitals: ({
     id: UUIDString;
@@ -191,6 +358,7 @@ export interface GetOrderFormDataData {
       purchasePrice: number;
       landedCost?: number | null;
       status: BatchStatus;
+      expiryDate?: DateString | null;
       inventory: ({
         quantity: number;
         location: {
@@ -209,8 +377,10 @@ export interface GetProductByBarcodeData {
     sku: string;
     gtin?: string | null;
     nappiCode?: string | null;
+    description?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturer: {
       id: UUIDString;
       name: string;
@@ -243,8 +413,10 @@ export interface GetProductByGtinData {
     sku: string;
     gtin?: string | null;
     nappiCode?: string | null;
+    description?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturer: {
       id: UUIDString;
       name: string;
@@ -270,6 +442,123 @@ export interface GetProductByGtinVariables {
   gtin: string;
 }
 
+export interface GetProductByNappiData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    description?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+
+export interface GetProductByNappiVariables {
+  nappiCode: string;
+}
+
+export interface GetProductBySkuData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    description?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+
+export interface GetProductBySkuVariables {
+  sku: string;
+}
+
+export interface GetQuoteByIdData {
+  quote?: {
+    id: UUIDString;
+    status: QuoteStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    updatedAt: TimestampString;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
+  } & Quote_Key;
+}
+
+export interface GetQuoteByIdVariables {
+  id: UUIDString;
+}
+
+export interface GetQuoteFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+    customerCode: string;
+  } & Hospital_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+  } & Product_Key)[];
+}
+
 export interface Hospital_Key {
   id: UUIDString;
   __typename?: 'Hospital_Key';
@@ -284,6 +573,12 @@ export interface Inventory_Key {
   batchId: UUIDString;
   locationId: UUIDString;
   __typename?: 'Inventory_Key';
+}
+
+export interface InvoiceItem_Key {
+  invoiceId: UUIDString;
+  productId: UUIDString;
+  __typename?: 'InvoiceItem_Key';
 }
 
 export interface Invoice_Key {
@@ -373,12 +668,33 @@ export interface ListInvoicesData {
     id: UUIDString;
     invoiceNumber: string;
     status: InvoiceStatus;
+    subtotal: number;
+    tax: number;
     total: number;
     createdAt: TimestampString;
     dueDate?: DateString | null;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
+    order?: {
+      id: UUIDString;
+      orderNumber: string;
+    } & Order_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
   } & Invoice_Key)[];
 }
 
@@ -405,12 +721,14 @@ export interface ListOrdersData {
     notes?: string | null;
     createdAt: TimestampString;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
     createdBy: {
+      id: string;
       firstName: string;
       lastName: string;
-    };
+    } & User_Key;
   } & Order_Key)[];
 }
 
@@ -423,6 +741,7 @@ export interface ListProductsData {
     nappiCode?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturerReference?: string | null;
     description?: string | null;
     imageUrl?: string | null;
@@ -430,13 +749,14 @@ export interface ListProductsData {
     active: boolean;
     createdAt: TimestampString;
     manufacturer: {
+      id: UUIDString;
       name: string;
       country?: string | null;
       email?: string | null;
       phone?: string | null;
       createdAt: TimestampString;
       updatedAt: TimestampString;
-    };
+    } & Manufacturer_Key;
     productBatches: ({
       id: UUIDString;
       batchNumber: string;
@@ -474,12 +794,23 @@ export interface ListQuotesData {
     createdAt: TimestampString;
     updatedAt: TimestampString;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
     createdBy: {
+      id: string;
       firstName: string;
       lastName: string;
-    };
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
   } & Quote_Key)[];
 }
 
@@ -547,6 +878,19 @@ export interface Quote_Key {
   __typename?: 'Quote_Key';
 }
 
+export interface RecordStockMovementData {
+  stockMovement_insert: StockMovement_Key;
+}
+
+export interface RecordStockMovementVariables {
+  batchId: UUIDString;
+  locationId?: UUIDString | null;
+  userId: string;
+  movementType: MovementType;
+  quantity: number;
+  notes?: string | null;
+}
+
 export interface SearchProductTraceabilityData {
   productBatches: ({
     id: UUIDString;
@@ -579,13 +923,25 @@ export interface Supplier_Key {
   __typename?: 'Supplier_Key';
 }
 
+export interface UpdateInventoryQuantityData {
+  inventory_update?: Inventory_Key | null;
+}
+
+export interface UpdateInventoryQuantityVariables {
+  batchId: UUIDString;
+  locationId: UUIDString;
+  quantity: number;
+}
+
 export interface UpdateInvoiceData {
   invoice_update?: Invoice_Key | null;
 }
 
 export interface UpdateInvoiceVariables {
   id: UUIDString;
-  status: InvoiceStatus;
+  status?: InvoiceStatus | null;
+  dueDate?: DateString | null;
+  orderId?: UUIDString | null;
 }
 
 export interface UpdateOrderData {
@@ -656,7 +1012,9 @@ export interface UpsertInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
   createdById: string;
+  orderId?: UUIDString | null;
   status: InvoiceStatus;
+  dueDate?: DateString | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -717,6 +1075,42 @@ export const listInvoicesRef: ListInvoicesRef;
 export function listInvoices(options?: ExecuteQueryOptions): QueryPromise<ListInvoicesData, undefined>;
 export function listInvoices(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListInvoicesData, undefined>;
 
+interface GetInvoiceFormDataRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetInvoiceFormDataData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<GetInvoiceFormDataData, undefined>;
+  operationName: string;
+}
+export const getInvoiceFormDataRef: GetInvoiceFormDataRef;
+
+export function getInvoiceFormData(options?: ExecuteQueryOptions): QueryPromise<GetInvoiceFormDataData, undefined>;
+export function getInvoiceFormData(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceFormDataData, undefined>;
+
+interface GetInvoiceByNumberRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetInvoiceByNumberVariables): QueryRef<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetInvoiceByNumberVariables): QueryRef<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+  operationName: string;
+}
+export const getInvoiceByNumberRef: GetInvoiceByNumberRef;
+
+export function getInvoiceByNumber(vars: GetInvoiceByNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+export function getInvoiceByNumber(dc: DataConnect, vars: GetInvoiceByNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+
+interface GetInvoiceByIdRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetInvoiceByIdVariables): QueryRef<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetInvoiceByIdVariables): QueryRef<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+  operationName: string;
+}
+export const getInvoiceByIdRef: GetInvoiceByIdRef;
+
+export function getInvoiceById(vars: GetInvoiceByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+export function getInvoiceById(dc: DataConnect, vars: GetInvoiceByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+
 interface ListManufacturersRef {
   /* Allow users to create refs without passing in DataConnect */
   (): QueryRef<ListManufacturersData, undefined>;
@@ -741,6 +1135,18 @@ export const listOrdersRef: ListOrdersRef;
 export function listOrders(options?: ExecuteQueryOptions): QueryPromise<ListOrdersData, undefined>;
 export function listOrders(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListOrdersData, undefined>;
 
+interface GetOrderByOrderNumberRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetOrderByOrderNumberVariables): QueryRef<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetOrderByOrderNumberVariables): QueryRef<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+  operationName: string;
+}
+export const getOrderByOrderNumberRef: GetOrderByOrderNumberRef;
+
+export function getOrderByOrderNumber(vars: GetOrderByOrderNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+export function getOrderByOrderNumber(dc: DataConnect, vars: GetOrderByOrderNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+
 interface GetOrderFormDataRef {
   /* Allow users to create refs without passing in DataConnect */
   (): QueryRef<GetOrderFormDataData, undefined>;
@@ -764,6 +1170,30 @@ export const listQuotesRef: ListQuotesRef;
 
 export function listQuotes(options?: ExecuteQueryOptions): QueryPromise<ListQuotesData, undefined>;
 export function listQuotes(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListQuotesData, undefined>;
+
+interface GetQuoteFormDataRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<GetQuoteFormDataData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<GetQuoteFormDataData, undefined>;
+  operationName: string;
+}
+export const getQuoteFormDataRef: GetQuoteFormDataRef;
+
+export function getQuoteFormData(options?: ExecuteQueryOptions): QueryPromise<GetQuoteFormDataData, undefined>;
+export function getQuoteFormData(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<GetQuoteFormDataData, undefined>;
+
+interface GetQuoteByIdRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetQuoteByIdVariables): QueryRef<GetQuoteByIdData, GetQuoteByIdVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetQuoteByIdVariables): QueryRef<GetQuoteByIdData, GetQuoteByIdVariables>;
+  operationName: string;
+}
+export const getQuoteByIdRef: GetQuoteByIdRef;
+
+export function getQuoteById(vars: GetQuoteByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByIdData, GetQuoteByIdVariables>;
+export function getQuoteById(dc: DataConnect, vars: GetQuoteByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByIdData, GetQuoteByIdVariables>;
 
 interface ListShipmentsRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -885,6 +1315,18 @@ export const createProductBatchRef: CreateProductBatchRef;
 export function createProductBatch(vars: CreateProductBatchVariables): MutationPromise<CreateProductBatchData, CreateProductBatchVariables>;
 export function createProductBatch(dc: DataConnect, vars: CreateProductBatchVariables): MutationPromise<CreateProductBatchData, CreateProductBatchVariables>;
 
+interface CreateFullInventoryRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateFullInventoryRecordVariables): MutationRef<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateFullInventoryRecordVariables): MutationRef<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+  operationName: string;
+}
+export const createFullInventoryRecordRef: CreateFullInventoryRecordRef;
+
+export function createFullInventoryRecord(vars: CreateFullInventoryRecordVariables): MutationPromise<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+export function createFullInventoryRecord(dc: DataConnect, vars: CreateFullInventoryRecordVariables): MutationPromise<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+
 interface CreateInventoryRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: CreateInventoryVariables): MutationRef<CreateInventoryData, CreateInventoryVariables>;
@@ -921,6 +1363,18 @@ export const createInvoiceRef: CreateInvoiceRef;
 export function createInvoice(vars: CreateInvoiceVariables): MutationPromise<CreateInvoiceData, CreateInvoiceVariables>;
 export function createInvoice(dc: DataConnect, vars: CreateInvoiceVariables): MutationPromise<CreateInvoiceData, CreateInvoiceVariables>;
 
+interface CreateInvoiceItemRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateInvoiceItemVariables): MutationRef<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateInvoiceItemVariables): MutationRef<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+  operationName: string;
+}
+export const createInvoiceItemRef: CreateInvoiceItemRef;
+
+export function createInvoiceItem(vars: CreateInvoiceItemVariables): MutationPromise<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+export function createInvoiceItem(dc: DataConnect, vars: CreateInvoiceItemVariables): MutationPromise<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+
 interface UpdateInvoiceRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: UpdateInvoiceVariables): MutationRef<UpdateInvoiceData, UpdateInvoiceVariables>;
@@ -944,6 +1398,42 @@ export const createOrderRef: CreateOrderRef;
 
 export function createOrder(vars: CreateOrderVariables): MutationPromise<CreateOrderData, CreateOrderVariables>;
 export function createOrder(dc: DataConnect, vars: CreateOrderVariables): MutationPromise<CreateOrderData, CreateOrderVariables>;
+
+interface CreateOrderItemRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateOrderItemVariables): MutationRef<CreateOrderItemData, CreateOrderItemVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateOrderItemVariables): MutationRef<CreateOrderItemData, CreateOrderItemVariables>;
+  operationName: string;
+}
+export const createOrderItemRef: CreateOrderItemRef;
+
+export function createOrderItem(vars: CreateOrderItemVariables): MutationPromise<CreateOrderItemData, CreateOrderItemVariables>;
+export function createOrderItem(dc: DataConnect, vars: CreateOrderItemVariables): MutationPromise<CreateOrderItemData, CreateOrderItemVariables>;
+
+interface UpdateInventoryQuantityRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateInventoryQuantityVariables): MutationRef<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateInventoryQuantityVariables): MutationRef<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+  operationName: string;
+}
+export const updateInventoryQuantityRef: UpdateInventoryQuantityRef;
+
+export function updateInventoryQuantity(vars: UpdateInventoryQuantityVariables): MutationPromise<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+export function updateInventoryQuantity(dc: DataConnect, vars: UpdateInventoryQuantityVariables): MutationPromise<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+
+interface RecordStockMovementRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RecordStockMovementVariables): MutationRef<RecordStockMovementData, RecordStockMovementVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: RecordStockMovementVariables): MutationRef<RecordStockMovementData, RecordStockMovementVariables>;
+  operationName: string;
+}
+export const recordStockMovementRef: RecordStockMovementRef;
+
+export function recordStockMovement(vars: RecordStockMovementVariables): MutationPromise<RecordStockMovementData, RecordStockMovementVariables>;
+export function recordStockMovement(dc: DataConnect, vars: RecordStockMovementVariables): MutationPromise<RecordStockMovementData, RecordStockMovementVariables>;
 
 interface UpdateOrderStatusRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -993,6 +1483,18 @@ export const createQuoteRef: CreateQuoteRef;
 export function createQuote(vars: CreateQuoteVariables): MutationPromise<CreateQuoteData, CreateQuoteVariables>;
 export function createQuote(dc: DataConnect, vars: CreateQuoteVariables): MutationPromise<CreateQuoteData, CreateQuoteVariables>;
 
+interface CreateQuoteItemRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateQuoteItemVariables): MutationRef<CreateQuoteItemData, CreateQuoteItemVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateQuoteItemVariables): MutationRef<CreateQuoteItemData, CreateQuoteItemVariables>;
+  operationName: string;
+}
+export const createQuoteItemRef: CreateQuoteItemRef;
+
+export function createQuoteItem(vars: CreateQuoteItemVariables): MutationPromise<CreateQuoteItemData, CreateQuoteItemVariables>;
+export function createQuoteItem(dc: DataConnect, vars: CreateQuoteItemVariables): MutationPromise<CreateQuoteItemData, CreateQuoteItemVariables>;
+
 interface UpdateQuoteRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: UpdateQuoteVariables): MutationRef<UpdateQuoteData, UpdateQuoteVariables>;
@@ -1016,6 +1518,30 @@ export const getProductByGtinRef: GetProductByGtinRef;
 
 export function getProductByGtin(vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
 export function getProductByGtin(dc: DataConnect, vars: GetProductByGtinVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByGtinData, GetProductByGtinVariables>;
+
+interface GetProductBySkuRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductBySkuVariables): QueryRef<GetProductBySkuData, GetProductBySkuVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetProductBySkuVariables): QueryRef<GetProductBySkuData, GetProductBySkuVariables>;
+  operationName: string;
+}
+export const getProductBySkuRef: GetProductBySkuRef;
+
+export function getProductBySku(vars: GetProductBySkuVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductBySkuData, GetProductBySkuVariables>;
+export function getProductBySku(dc: DataConnect, vars: GetProductBySkuVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductBySkuData, GetProductBySkuVariables>;
+
+interface GetProductByNappiRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetProductByNappiVariables): QueryRef<GetProductByNappiData, GetProductByNappiVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetProductByNappiVariables): QueryRef<GetProductByNappiData, GetProductByNappiVariables>;
+  operationName: string;
+}
+export const getProductByNappiRef: GetProductByNappiRef;
+
+export function getProductByNappi(vars: GetProductByNappiVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByNappiData, GetProductByNappiVariables>;
+export function getProductByNappi(dc: DataConnect, vars: GetProductByNappiVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByNappiData, GetProductByNappiVariables>;
 
 interface ListProductsRef {
   /* Allow users to create refs without passing in DataConnect */

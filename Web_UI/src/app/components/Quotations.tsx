@@ -9,8 +9,16 @@ import {
   XCircle,
   Send,
   Filter,
+  Trash2,
+  X,
+  Save,
 } from "lucide-react";
-import { useListQuotes } from "@dataconnect/generated/react";
+import {
+  useListQuotes,
+  useGetQuoteFormData,
+  useCreateQuote,
+  useCreateQuoteItem,
+} from "@dataconnect/generated/react";
 import type { ListQuotesData } from "@dataconnect/generated";
 
 type QuoteStatus =
@@ -32,6 +40,12 @@ type Quote = {
   total: number;
   salesRep: string;
 };
+
+interface LineItem {
+  productId: string;
+  quantity: number;
+  unitPrice: number;
+}
 
 function normalizeQuoteStatus(
   status: ListQuotesData["quotes"][number]["status"]
@@ -111,17 +125,31 @@ const formatZAR = (value: number) =>
   })}`;
 
 export default function Quotations() {
-  const [searchTerm, setSearchTerm] =
-    useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
 
-  const [statusFilter, setStatusFilter] =
-    useState("All");
+  // Create Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [hospitalId, setHospitalId] = useState("");
+  const [lineItems, setLineItems] = useState<LineItem[]>([
+    { productId: "", quantity: 1, unitPrice: 0 },
+  ]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const {
     data: queryData,
     isLoading,
     error,
+    refetch,
   } = useListQuotes();
+
+  const { data: formData } = useGetQuoteFormData();
+  const { mutateAsync: createQuote } = useCreateQuote();
+  const { mutateAsync: createQuoteItem } = useCreateQuoteItem();
+
+  const hospitals = formData?.hospitals ?? [];
+  const products = formData?.products ?? [];
 
   const quotes: ListQuotesData["quotes"] =
     queryData?.quotes ?? [];
@@ -129,29 +157,19 @@ export default function Quotations() {
   const quotesData: Quote[] = quotes.map(
     (quote) => ({
       id: quote.id,
-
-      // The current query does not return a quote number.
       quoteNumber: `Quote ${quote.id.slice(0, 8)}`,
-
       hospital:
         quote.hospital?.name ??
         "Unknown Hospital",
-
       createdAt: quote.createdAt,
-
       updatedAt:
         quote.updatedAt ?? quote.createdAt,
-
       status: normalizeQuoteStatus(
         quote.status
       ),
-
       subtotal: quote.subtotal ?? 0,
-
       tax: quote.tax ?? 0,
-
       total: quote.total ?? 0,
-
       salesRep:
         `${quote.createdBy?.firstName ?? ""} ${quote.createdBy?.lastName ?? ""}`.trim() ||
         "—",
@@ -186,45 +204,120 @@ export default function Quotations() {
   );
 
   const totalAccepted = quotesData
-    .filter(
-      (quote) =>
-        quote.status === "Accepted"
-    )
-    .reduce(
-      (sum, quote) =>
-        sum + quote.total,
-      0
-    );
+    .filter((quote) => quote.status === "Accepted")
+    .reduce((sum, quote) => sum + quote.total, 0);
 
-  const pendingQuotes = quotesData.filter(
-    (quote) =>
-      quote.status === "Sent"
-  );
+  const pendingQuotes = quotesData.filter((quote) => quote.status === "Sent");
 
   const totalPending = pendingQuotes.reduce(
-    (sum, quote) =>
-      sum + quote.total,
+    (sum, quote) => sum + quote.total,
     0
   );
 
   const respondedQuotes = quotesData.filter(
-    (quote) =>
-      quote.status !== "Draft"
+    (quote) => quote.status !== "Draft"
   );
 
   const acceptedCount = quotesData.filter(
-    (quote) =>
-      quote.status === "Accepted"
+    (quote) => quote.status === "Accepted"
   ).length;
 
   const conversionRate =
     respondedQuotes.length > 0
-      ? Math.round(
-          (acceptedCount /
-            respondedQuotes.length) *
-            100
-        )
+      ? Math.round((acceptedCount / respondedQuotes.length) * 100)
       : 0;
+
+  // Authoritative calculations for Modal
+  const getItemPrice = (prodId: string) => {
+    const p = products.find((prod) => prod.id === prodId);
+    return p?.landedCost ?? 0;
+  };
+
+  const modalSubtotal = lineItems.reduce(
+    (sum, item) => sum + (item.unitPrice || getItemPrice(item.productId)) * item.quantity,
+    0
+  );
+  const modalTax = modalSubtotal * 0.15;
+  const modalTotal = modalSubtotal + modalTax;
+
+  const handleAddLine = () => {
+    setLineItems([...lineItems, { productId: "", quantity: 1, unitPrice: 0 }]);
+  };
+
+  const handleRemoveLine = (index: number) => {
+    setLineItems(lineItems.filter((_, i) => i !== index));
+  };
+
+  const handleLineChange = (
+    index: number,
+    field: keyof LineItem,
+    value: string | number
+  ) => {
+    const updated = [...lineItems];
+    if (field === "productId") {
+      const pId = value as string;
+      const price = getItemPrice(pId);
+      updated[index] = { ...updated[index], productId: pId, unitPrice: price };
+    } else {
+      updated[index] = { ...updated[index], [field]: value };
+    }
+    setLineItems(updated);
+  };
+
+  const handleCreateQuote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!hospitalId) {
+      setErrorMessage("Please select a hospital from the database list.");
+      return;
+    }
+
+    if (lineItems.length === 0 || lineItems.some((item) => !item.productId)) {
+      setErrorMessage("Please select a product for all line items.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage(null);
+
+    try {
+      // 1. Create main Quote
+      const result = await createQuote({
+        hospitalId,
+        createdById: "current-user",
+        status: "DRAFT",
+        subtotal: modalSubtotal,
+        tax: modalTax,
+        total: modalTotal,
+      });
+
+      const newQuoteId = result?.data?.quote_insert?.id;
+
+      // 2. Transactionally insert QuoteItems
+      if (newQuoteId && createQuoteItem) {
+        for (const item of lineItems) {
+          if (!item.productId) continue;
+          await createQuoteItem({
+            quoteId: newQuoteId,
+            productId: item.productId,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice || getItemPrice(item.productId),
+          });
+        }
+      }
+
+      setIsModalOpen(false);
+      setHospitalId("");
+      setLineItems([{ productId: "", quantity: 1, unitPrice: 0 }]);
+      await refetch();
+    } catch (err: any) {
+      console.error("Failed to create quote:", err);
+      setErrorMessage(err?.message || "Failed to create quote. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -242,6 +335,11 @@ export default function Quotations() {
     );
   }
 
+  const inputClass =
+    "w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-900 bg-slate-50";
+  const labelClass =
+    "block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1";
+
   return (
     <div
       className="p-6 space-y-5"
@@ -257,13 +355,13 @@ export default function Quotations() {
           </h1>
 
           <p className="text-sm text-slate-500 mt-0.5">
-            Manage price quotations and proposals
-            to hospitals
+            Manage price quotations and proposals to hospitals
           </p>
         </div>
 
         <button
-          className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
+          onClick={() => setIsModalOpen(true)}
+          className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer hover:opacity-90"
           style={{
             background: "var(--ih-blue)",
           }}
@@ -299,8 +397,7 @@ export default function Quotations() {
           </p>
 
           <p className="text-xs text-slate-500 mt-0.5">
-            {pendingQuotes.length} quotations awaiting
-            response
+            {pendingQuotes.length} quotations awaiting response
           </p>
         </div>
 
@@ -332,9 +429,7 @@ export default function Quotations() {
               type="text"
               placeholder="Search by quote, hospital, or sales rep…"
               value={searchTerm}
-              onChange={(e) =>
-                setSearchTerm(e.target.value)
-              }
+              onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50 text-slate-900 placeholder-slate-400"
             />
           </div>
@@ -347,34 +442,15 @@ export default function Quotations() {
 
             <select
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value)
-              }
+              onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-700 bg-slate-50"
             >
-              <option value="All">
-                All Status
-              </option>
-
-              <option value="Draft">
-                Draft
-              </option>
-
-              <option value="Sent">
-                Sent
-              </option>
-
-              <option value="Accepted">
-                Accepted
-              </option>
-
-              <option value="Rejected">
-                Rejected
-              </option>
-
-              <option value="Expired">
-                Expired
-              </option>
+              <option value="All">All Status</option>
+              <option value="Draft">Draft</option>
+              <option value="Sent">Sent</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Expired">Expired</option>
             </select>
           </div>
         </div>
@@ -386,31 +462,24 @@ export default function Quotations() {
                 <th className="px-5 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Quote
                 </th>
-
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Hospital
                 </th>
-
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Created
                 </th>
-
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Last Updated
                 </th>
-
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Status
                 </th>
-
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Total (ZAR)
                 </th>
-
                 <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Sales Rep
                 </th>
-
                 <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Actions
                 </th>
@@ -444,25 +513,15 @@ export default function Quotations() {
                     </td>
 
                     <td className="px-4 py-3.5 text-xs text-slate-600">
-                      {new Date(
-                        quote.createdAt
-                      ).toLocaleDateString(
-                        "en-ZA"
-                      )}
+                      {new Date(quote.createdAt).toLocaleDateString("en-ZA")}
                     </td>
 
                     <td className="px-4 py-3.5 text-xs text-slate-600">
-                      {new Date(
-                        quote.updatedAt
-                      ).toLocaleDateString(
-                        "en-ZA"
-                      )}
+                      {new Date(quote.updatedAt).toLocaleDateString("en-ZA")}
                     </td>
 
                     <td className="px-4 py-3.5">
-                      <StatusBadge
-                        status={quote.status}
-                      />
+                      <StatusBadge status={quote.status} />
                     </td>
 
                     <td className="px-4 py-3.5 text-sm font-semibold text-slate-900">
@@ -481,7 +540,6 @@ export default function Quotations() {
                         >
                           <FileText size={15} />
                         </button>
-
                         <button
                           className="p-1.5 text-slate-500 hover:bg-slate-100 rounded-md transition-colors"
                           title="Download PDF"
@@ -511,6 +569,156 @@ export default function Quotations() {
           </p>
         </div>
       </div>
+
+      {/* Create Quotation Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Create New Quotation</h2>
+                <p className="text-xs text-slate-500">Create a transactional quotation with line items</p>
+              </div>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {errorMessage && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                {errorMessage}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateQuote} className="space-y-4">
+              <div>
+                <label className={labelClass}>Database Hospital Selector *</label>
+                <select
+                  value={hospitalId}
+                  onChange={(e) => setHospitalId(e.target.value)}
+                  className={inputClass}
+                  required
+                >
+                  <option value="">Select hospital from database…</option>
+                  {hospitals.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name} ({h.customerCode})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className={labelClass}>Line Items *</label>
+                  <button
+                    type="button"
+                    onClick={handleAddLine}
+                    className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800"
+                  >
+                    <Plus size={13} /> Add Product
+                  </button>
+                </div>
+
+                {lineItems.map((item, idx) => (
+                  <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <div className="grid grid-cols-12 gap-2 items-end">
+                      <div className="col-span-6">
+                        <label className={labelClass}>Product</label>
+                        <select
+                          value={item.productId}
+                          onChange={(e) => handleLineChange(idx, "productId", e.target.value)}
+                          className={inputClass}
+                          required
+                        >
+                          <option value="">Select product…</option>
+                          {products.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name} ({p.sku})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="col-span-2">
+                        <label className={labelClass}>Qty</label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={item.quantity}
+                          onChange={(e) => handleLineChange(idx, "quantity", parseInt(e.target.value) || 1)}
+                          className={inputClass}
+                          required
+                        />
+                      </div>
+                      <div className="col-span-3">
+                        <label className={labelClass}>Unit Price (R)</label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={item.unitPrice}
+                          onChange={(e) => handleLineChange(idx, "unitPrice", parseFloat(e.target.value) || 0)}
+                          className={inputClass}
+                          required
+                        />
+                      </div>
+                      <div className="col-span-1 flex justify-center pb-1">
+                        {lineItems.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveLine(idx)}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Summary Totals */}
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-sm">
+                <div className="flex justify-between text-slate-600">
+                  <span>Subtotal:</span>
+                  <span className="font-semibold text-slate-900">{formatZAR(modalSubtotal)}</span>
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>VAT (15%):</span>
+                  <span className="font-semibold text-slate-900">{formatZAR(modalTax)}</span>
+                </div>
+                <div className="flex justify-between text-slate-900 font-bold border-t border-slate-200 pt-1.5 mt-1.5 text-base">
+                  <span>Grand Total:</span>
+                  <span className="text-blue-700">{formatZAR(modalTotal)}</span>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  disabled={isSubmitting}
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-sm font-semibold transition-colors"
+                >
+                  <Save size={15} />
+                  {isSubmitting ? "Creating Quote..." : "Create Quote"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

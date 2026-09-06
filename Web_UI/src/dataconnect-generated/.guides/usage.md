@@ -12,7 +12,7 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useListHospitals, useListInventory, useListInvoices, useListManufacturers, useListOrders, useGetOrderFormData, useListQuotes, useListShipments, useSearchProductTraceability, useGetCurrentUser } from '@dataconnect/generated/react';
+import { useListHospitals, useListInventory, useListInvoices, useGetInvoiceFormData, useGetInvoiceByNumber, useGetInvoiceById, useListManufacturers, useListOrders, useGetOrderByOrderNumber, useGetOrderFormData } from '@dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useListHospitals();
@@ -21,19 +21,19 @@ const { data, isPending, isSuccess, isError, error } = useListInventory();
 
 const { data, isPending, isSuccess, isError, error } = useListInvoices();
 
+const { data, isPending, isSuccess, isError, error } = useGetInvoiceFormData();
+
+const { data, isPending, isSuccess, isError, error } = useGetInvoiceByNumber(getInvoiceByNumberVars);
+
+const { data, isPending, isSuccess, isError, error } = useGetInvoiceById(getInvoiceByIdVars);
+
 const { data, isPending, isSuccess, isError, error } = useListManufacturers();
 
 const { data, isPending, isSuccess, isError, error } = useListOrders();
 
+const { data, isPending, isSuccess, isError, error } = useGetOrderByOrderNumber(getOrderByOrderNumberVars);
+
 const { data, isPending, isSuccess, isError, error } = useGetOrderFormData();
-
-const { data, isPending, isSuccess, isError, error } = useListQuotes();
-
-const { data, isPending, isSuccess, isError, error } = useListShipments();
-
-const { data, isPending, isSuccess, isError, error } = useSearchProductTraceability();
-
-const { data, isPending, isSuccess, isError, error } = useGetCurrentUser();
 
 ```
 
@@ -72,7 +72,7 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { listHospitals, listInventory, listInvoices, listManufacturers, listOrders, getOrderFormData, listQuotes, listShipments, searchProductTraceability, getCurrentUser } from '@dataconnect/generated';
+import { listHospitals, listInventory, listInvoices, getInvoiceFormData, getInvoiceByNumber, getInvoiceById, listManufacturers, listOrders, getOrderByOrderNumber, getOrderFormData } from '@dataconnect/generated';
 
 
 // Operation ListHospitals: 
@@ -84,26 +84,26 @@ const { data } = await ListInventory(dataConnect);
 // Operation ListInvoices: 
 const { data } = await ListInvoices(dataConnect);
 
+// Operation GetInvoiceFormData: 
+const { data } = await GetInvoiceFormData(dataConnect);
+
+// Operation GetInvoiceByNumber:  For variables, look at type GetInvoiceByNumberVars in ../index.d.ts
+const { data } = await GetInvoiceByNumber(dataConnect, getInvoiceByNumberVars);
+
+// Operation GetInvoiceById:  For variables, look at type GetInvoiceByIdVars in ../index.d.ts
+const { data } = await GetInvoiceById(dataConnect, getInvoiceByIdVars);
+
 // Operation ListManufacturers: 
 const { data } = await ListManufacturers(dataConnect);
 
 // Operation ListOrders: 
 const { data } = await ListOrders(dataConnect);
 
+// Operation GetOrderByOrderNumber:  For variables, look at type GetOrderByOrderNumberVars in ../index.d.ts
+const { data } = await GetOrderByOrderNumber(dataConnect, getOrderByOrderNumberVars);
+
 // Operation GetOrderFormData: 
 const { data } = await GetOrderFormData(dataConnect);
-
-// Operation ListQuotes: 
-const { data } = await ListQuotes(dataConnect);
-
-// Operation ListShipments: 
-const { data } = await ListShipments(dataConnect);
-
-// Operation SearchProductTraceability: 
-const { data } = await SearchProductTraceability(dataConnect);
-
-// Operation GetCurrentUser: 
-const { data } = await GetCurrentUser(dataConnect);
 
 
 ```

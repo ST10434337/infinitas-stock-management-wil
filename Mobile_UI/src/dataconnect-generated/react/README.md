@@ -20,15 +20,23 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*ListHospitals*](#listhospitals)
   - [*ListInventory*](#listinventory)
   - [*ListInvoices*](#listinvoices)
+  - [*GetInvoiceFormData*](#getinvoiceformdata)
+  - [*GetInvoiceByNumber*](#getinvoicebynumber)
+  - [*GetInvoiceById*](#getinvoicebyid)
   - [*ListManufacturers*](#listmanufacturers)
   - [*ListOrders*](#listorders)
+  - [*GetOrderByOrderNumber*](#getorderbyordernumber)
   - [*GetOrderFormData*](#getorderformdata)
   - [*ListQuotes*](#listquotes)
+  - [*GetQuoteFormData*](#getquoteformdata)
+  - [*GetQuoteById*](#getquotebyid)
   - [*ListShipments*](#listshipments)
   - [*SearchProductTraceability*](#searchproducttraceability)
   - [*GetCurrentUser*](#getcurrentuser)
   - [*ListUsers*](#listusers)
   - [*GetProductByGtin*](#getproductbygtin)
+  - [*GetProductBySku*](#getproductbysku)
+  - [*GetProductByNappi*](#getproductbynappi)
   - [*ListProducts*](#listproducts)
   - [*GetProductByBarcode*](#getproductbybarcode)
 - [**Mutations**](#mutations)
@@ -38,15 +46,21 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*CreateManufacturer*](#createmanufacturer)
   - [*CreateProduct*](#createproduct)
   - [*CreateProductBatch*](#createproductbatch)
+  - [*CreateFullInventoryRecord*](#createfullinventoryrecord)
   - [*CreateInventory*](#createinventory)
   - [*UpsertInvoice*](#upsertinvoice)
   - [*CreateInvoice*](#createinvoice)
+  - [*CreateInvoiceItem*](#createinvoiceitem)
   - [*UpdateInvoice*](#updateinvoice)
   - [*CreateOrder*](#createorder)
+  - [*CreateOrderItem*](#createorderitem)
+  - [*UpdateInventoryQuantity*](#updateinventoryquantity)
+  - [*RecordStockMovement*](#recordstockmovement)
   - [*UpdateOrderStatus*](#updateorderstatus)
   - [*UpdateOrder*](#updateorder)
   - [*UpsertQuote*](#upsertquote)
   - [*CreateQuote*](#createquote)
+  - [*CreateQuoteItem*](#createquoteitem)
   - [*UpdateQuote*](#updatequote)
 
 # TanStack Query Firebase & TanStack React Query
@@ -371,12 +385,33 @@ export interface ListInvoicesData {
     id: UUIDString;
     invoiceNumber: string;
     status: InvoiceStatus;
+    subtotal: number;
+    tax: number;
     total: number;
     createdAt: TimestampString;
     dueDate?: DateString | null;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
+    order?: {
+      id: UUIDString;
+      orderNumber: string;
+    } & Order_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
   } & Invoice_Key)[];
 }
 ```
@@ -420,6 +455,297 @@ export default function ListInvoicesComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.invoices);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetInvoiceFormData
+You can execute the `GetInvoiceFormData` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetInvoiceFormData(dc: DataConnect, options?: useDataConnectQueryOptions<GetInvoiceFormDataData>): UseDataConnectQueryResult<GetInvoiceFormDataData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetInvoiceFormData(options?: useDataConnectQueryOptions<GetInvoiceFormDataData>): UseDataConnectQueryResult<GetInvoiceFormDataData, undefined>;
+```
+
+### Variables
+The `GetInvoiceFormData` Query has no variables.
+### Return Type
+Recall that calling the `GetInvoiceFormData` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetInvoiceFormData` Query is of type `GetInvoiceFormDataData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetInvoiceFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+    customerCode: string;
+  } & Hospital_Key)[];
+  orders: ({
+    id: UUIDString;
+    orderNumber: string;
+    status: OrderStatus;
+    total: number;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+  } & Order_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+  } & Product_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetInvoiceFormData`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useGetInvoiceFormData } from '@dataconnect/generated/react'
+
+export default function GetInvoiceFormDataComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetInvoiceFormData();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetInvoiceFormData(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetInvoiceFormData(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetInvoiceFormData(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.hospitals);
+    console.log(query.data.orders);
+    console.log(query.data.products);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetInvoiceByNumber
+You can execute the `GetInvoiceByNumber` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetInvoiceByNumber(dc: DataConnect, vars: GetInvoiceByNumberVariables, options?: useDataConnectQueryOptions<GetInvoiceByNumberData>): UseDataConnectQueryResult<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetInvoiceByNumber(vars: GetInvoiceByNumberVariables, options?: useDataConnectQueryOptions<GetInvoiceByNumberData>): UseDataConnectQueryResult<GetInvoiceByNumberData, GetInvoiceByNumberVariables>;
+```
+
+### Variables
+The `GetInvoiceByNumber` Query requires an argument of type `GetInvoiceByNumberVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetInvoiceByNumberVariables {
+  invoiceNumber: string;
+}
+```
+### Return Type
+Recall that calling the `GetInvoiceByNumber` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetInvoiceByNumber` Query is of type `GetInvoiceByNumberData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetInvoiceByNumberData {
+  invoices: ({
+    id: UUIDString;
+    invoiceNumber: string;
+  } & Invoice_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetInvoiceByNumber`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetInvoiceByNumberVariables } from '@dataconnect/generated';
+import { useGetInvoiceByNumber } from '@dataconnect/generated/react'
+
+export default function GetInvoiceByNumberComponent() {
+  // The `useGetInvoiceByNumber` Query hook requires an argument of type `GetInvoiceByNumberVariables`:
+  const getInvoiceByNumberVars: GetInvoiceByNumberVariables = {
+    invoiceNumber: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetInvoiceByNumber(getInvoiceByNumberVars);
+  // Variables can be defined inline as well.
+  const query = useGetInvoiceByNumber({ invoiceNumber: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetInvoiceByNumber(dataConnect, getInvoiceByNumberVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetInvoiceByNumber(getInvoiceByNumberVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetInvoiceByNumber(dataConnect, getInvoiceByNumberVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.invoices);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetInvoiceById
+You can execute the `GetInvoiceById` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetInvoiceById(dc: DataConnect, vars: GetInvoiceByIdVariables, options?: useDataConnectQueryOptions<GetInvoiceByIdData>): UseDataConnectQueryResult<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetInvoiceById(vars: GetInvoiceByIdVariables, options?: useDataConnectQueryOptions<GetInvoiceByIdData>): UseDataConnectQueryResult<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+```
+
+### Variables
+The `GetInvoiceById` Query requires an argument of type `GetInvoiceByIdVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetInvoiceByIdVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `GetInvoiceById` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetInvoiceById` Query is of type `GetInvoiceByIdData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetInvoiceByIdData {
+  invoice?: {
+    id: UUIDString;
+    invoiceNumber: string;
+    status: InvoiceStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    dueDate?: DateString | null;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+    order?: {
+      id: UUIDString;
+      orderNumber: string;
+    } & Order_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
+  } & Invoice_Key;
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetInvoiceById`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetInvoiceByIdVariables } from '@dataconnect/generated';
+import { useGetInvoiceById } from '@dataconnect/generated/react'
+
+export default function GetInvoiceByIdComponent() {
+  // The `useGetInvoiceById` Query hook requires an argument of type `GetInvoiceByIdVariables`:
+  const getInvoiceByIdVars: GetInvoiceByIdVariables = {
+    id: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetInvoiceById(getInvoiceByIdVars);
+  // Variables can be defined inline as well.
+  const query = useGetInvoiceById({ id: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetInvoiceById(dataConnect, getInvoiceByIdVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetInvoiceById(getInvoiceByIdVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetInvoiceById(dataConnect, getInvoiceByIdVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.invoice);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -533,12 +859,14 @@ export interface ListOrdersData {
     notes?: string | null;
     createdAt: TimestampString;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
     createdBy: {
+      id: string;
       firstName: string;
       lastName: string;
-    };
+    } & User_Key;
   } & Order_Key)[];
 }
 ```
@@ -569,6 +897,100 @@ export default function ListOrdersComponent() {
   const dataConnect = getDataConnect(connectorConfig);
   const options = { staleTime: 5 * 1000 };
   const query = useListOrders(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.orders);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetOrderByOrderNumber
+You can execute the `GetOrderByOrderNumber` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetOrderByOrderNumber(dc: DataConnect, vars: GetOrderByOrderNumberVariables, options?: useDataConnectQueryOptions<GetOrderByOrderNumberData>): UseDataConnectQueryResult<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetOrderByOrderNumber(vars: GetOrderByOrderNumberVariables, options?: useDataConnectQueryOptions<GetOrderByOrderNumberData>): UseDataConnectQueryResult<GetOrderByOrderNumberData, GetOrderByOrderNumberVariables>;
+```
+
+### Variables
+The `GetOrderByOrderNumber` Query requires an argument of type `GetOrderByOrderNumberVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetOrderByOrderNumberVariables {
+  orderNumber: string;
+}
+```
+### Return Type
+Recall that calling the `GetOrderByOrderNumber` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetOrderByOrderNumber` Query is of type `GetOrderByOrderNumberData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetOrderByOrderNumberData {
+  orders: ({
+    id: UUIDString;
+    orderNumber: string;
+    status: OrderStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+  } & Order_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetOrderByOrderNumber`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetOrderByOrderNumberVariables } from '@dataconnect/generated';
+import { useGetOrderByOrderNumber } from '@dataconnect/generated/react'
+
+export default function GetOrderByOrderNumberComponent() {
+  // The `useGetOrderByOrderNumber` Query hook requires an argument of type `GetOrderByOrderNumberVariables`:
+  const getOrderByOrderNumberVars: GetOrderByOrderNumberVariables = {
+    orderNumber: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetOrderByOrderNumber(getOrderByOrderNumberVars);
+  // Variables can be defined inline as well.
+  const query = useGetOrderByOrderNumber({ orderNumber: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetOrderByOrderNumber(dataConnect, getOrderByOrderNumberVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetOrderByOrderNumber(getOrderByOrderNumberVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetOrderByOrderNumber(dataConnect, getOrderByOrderNumberVars, options);
 
   // Then, you can render your component dynamically based on the status of the Query.
   if (query.isPending) {
@@ -624,6 +1046,7 @@ export interface GetOrderFormDataData {
       purchasePrice: number;
       landedCost?: number | null;
       status: BatchStatus;
+      expiryDate?: DateString | null;
       inventory: ({
         quantity: number;
         location: {
@@ -711,12 +1134,23 @@ export interface ListQuotesData {
     createdAt: TimestampString;
     updatedAt: TimestampString;
     hospital: {
+      id: UUIDString;
       name: string;
-    };
+    } & Hospital_Key;
     createdBy: {
+      id: string;
       firstName: string;
       lastName: string;
-    };
+    } & User_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
   } & Quote_Key)[];
 }
 ```
@@ -760,6 +1194,191 @@ export default function ListQuotesComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.quotes);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetQuoteFormData
+You can execute the `GetQuoteFormData` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetQuoteFormData(dc: DataConnect, options?: useDataConnectQueryOptions<GetQuoteFormDataData>): UseDataConnectQueryResult<GetQuoteFormDataData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetQuoteFormData(options?: useDataConnectQueryOptions<GetQuoteFormDataData>): UseDataConnectQueryResult<GetQuoteFormDataData, undefined>;
+```
+
+### Variables
+The `GetQuoteFormData` Query has no variables.
+### Return Type
+Recall that calling the `GetQuoteFormData` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetQuoteFormData` Query is of type `GetQuoteFormDataData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetQuoteFormDataData {
+  hospitals: ({
+    id: UUIDString;
+    name: string;
+    customerCode: string;
+  } & Hospital_Key)[];
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    nappiCode?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+  } & Product_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetQuoteFormData`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useGetQuoteFormData } from '@dataconnect/generated/react'
+
+export default function GetQuoteFormDataComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetQuoteFormData();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetQuoteFormData(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetQuoteFormData(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetQuoteFormData(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.hospitals);
+    console.log(query.data.products);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetQuoteById
+You can execute the `GetQuoteById` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetQuoteById(dc: DataConnect, vars: GetQuoteByIdVariables, options?: useDataConnectQueryOptions<GetQuoteByIdData>): UseDataConnectQueryResult<GetQuoteByIdData, GetQuoteByIdVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetQuoteById(vars: GetQuoteByIdVariables, options?: useDataConnectQueryOptions<GetQuoteByIdData>): UseDataConnectQueryResult<GetQuoteByIdData, GetQuoteByIdVariables>;
+```
+
+### Variables
+The `GetQuoteById` Query requires an argument of type `GetQuoteByIdVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetQuoteByIdVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `GetQuoteById` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetQuoteById` Query is of type `GetQuoteByIdData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetQuoteByIdData {
+  quote?: {
+    id: UUIDString;
+    status: QuoteStatus;
+    subtotal: number;
+    tax: number;
+    total: number;
+    createdAt: TimestampString;
+    updatedAt: TimestampString;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+    items: ({
+      product: {
+        id: UUIDString;
+        name: string;
+        sku: string;
+      } & Product_Key;
+      quantity: number;
+      unitPrice: number;
+    })[];
+  } & Quote_Key;
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetQuoteById`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetQuoteByIdVariables } from '@dataconnect/generated';
+import { useGetQuoteById } from '@dataconnect/generated/react'
+
+export default function GetQuoteByIdComponent() {
+  // The `useGetQuoteById` Query hook requires an argument of type `GetQuoteByIdVariables`:
+  const getQuoteByIdVars: GetQuoteByIdVariables = {
+    id: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetQuoteById(getQuoteByIdVars);
+  // Variables can be defined inline as well.
+  const query = useGetQuoteById({ id: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetQuoteById(dataConnect, getQuoteByIdVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetQuoteById(getQuoteByIdVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetQuoteById(dataConnect, getQuoteByIdVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.quote);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -1116,8 +1735,10 @@ export interface GetProductByGtinData {
     sku: string;
     gtin?: string | null;
     nappiCode?: string | null;
+    description?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturer: {
       id: UUIDString;
       name: string;
@@ -1191,6 +1812,226 @@ export default function GetProductByGtinComponent() {
 }
 ```
 
+## GetProductBySku
+You can execute the `GetProductBySku` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetProductBySku(dc: DataConnect, vars: GetProductBySkuVariables, options?: useDataConnectQueryOptions<GetProductBySkuData>): UseDataConnectQueryResult<GetProductBySkuData, GetProductBySkuVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetProductBySku(vars: GetProductBySkuVariables, options?: useDataConnectQueryOptions<GetProductBySkuData>): UseDataConnectQueryResult<GetProductBySkuData, GetProductBySkuVariables>;
+```
+
+### Variables
+The `GetProductBySku` Query requires an argument of type `GetProductBySkuVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetProductBySkuVariables {
+  sku: string;
+}
+```
+### Return Type
+Recall that calling the `GetProductBySku` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetProductBySku` Query is of type `GetProductBySkuData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetProductBySkuData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    description?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetProductBySku`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetProductBySkuVariables } from '@dataconnect/generated';
+import { useGetProductBySku } from '@dataconnect/generated/react'
+
+export default function GetProductBySkuComponent() {
+  // The `useGetProductBySku` Query hook requires an argument of type `GetProductBySkuVariables`:
+  const getProductBySkuVars: GetProductBySkuVariables = {
+    sku: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetProductBySku(getProductBySkuVars);
+  // Variables can be defined inline as well.
+  const query = useGetProductBySku({ sku: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetProductBySku(dataConnect, getProductBySkuVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetProductBySku(getProductBySkuVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetProductBySku(dataConnect, getProductBySkuVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.products);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## GetProductByNappi
+You can execute the `GetProductByNappi` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useGetProductByNappi(dc: DataConnect, vars: GetProductByNappiVariables, options?: useDataConnectQueryOptions<GetProductByNappiData>): UseDataConnectQueryResult<GetProductByNappiData, GetProductByNappiVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useGetProductByNappi(vars: GetProductByNappiVariables, options?: useDataConnectQueryOptions<GetProductByNappiData>): UseDataConnectQueryResult<GetProductByNappiData, GetProductByNappiVariables>;
+```
+
+### Variables
+The `GetProductByNappi` Query requires an argument of type `GetProductByNappiVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface GetProductByNappiVariables {
+  nappiCode: string;
+}
+```
+### Return Type
+Recall that calling the `GetProductByNappi` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `GetProductByNappi` Query is of type `GetProductByNappiData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface GetProductByNappiData {
+  products: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+    nappiCode?: string | null;
+    description?: string | null;
+    category?: string | null;
+    unit?: string | null;
+    landedCost?: number | null;
+    manufacturer: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+    productBatches: ({
+      id: UUIDString;
+      batchNumber: string;
+      lotNumber?: string | null;
+      status: BatchStatus;
+      expiryDate?: DateString | null;
+      inventory: ({
+        quantity: number;
+        location: {
+          id: UUIDString;
+          name: string;
+        } & InventoryLocation_Key;
+      })[];
+    } & ProductBatch_Key)[];
+  } & Product_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `GetProductByNappi`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, GetProductByNappiVariables } from '@dataconnect/generated';
+import { useGetProductByNappi } from '@dataconnect/generated/react'
+
+export default function GetProductByNappiComponent() {
+  // The `useGetProductByNappi` Query hook requires an argument of type `GetProductByNappiVariables`:
+  const getProductByNappiVars: GetProductByNappiVariables = {
+    nappiCode: ..., 
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useGetProductByNappi(getProductByNappiVars);
+  // Variables can be defined inline as well.
+  const query = useGetProductByNappi({ nappiCode: ..., });
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useGetProductByNappi(dataConnect, getProductByNappiVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetProductByNappi(getProductByNappiVars, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useGetProductByNappi(dataConnect, getProductByNappiVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.products);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
 ## ListProducts
 You can execute the `ListProducts` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
 
@@ -1220,6 +2061,7 @@ export interface ListProductsData {
     nappiCode?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturerReference?: string | null;
     description?: string | null;
     imageUrl?: string | null;
@@ -1227,13 +2069,14 @@ export interface ListProductsData {
     active: boolean;
     createdAt: TimestampString;
     manufacturer: {
+      id: UUIDString;
       name: string;
       country?: string | null;
       email?: string | null;
       phone?: string | null;
       createdAt: TimestampString;
       updatedAt: TimestampString;
-    };
+    } & Manufacturer_Key;
     productBatches: ({
       id: UUIDString;
       batchNumber: string;
@@ -1339,8 +2182,10 @@ export interface GetProductByBarcodeData {
     sku: string;
     gtin?: string | null;
     nappiCode?: string | null;
+    description?: string | null;
     category?: string | null;
     unit?: string | null;
+    landedCost?: number | null;
     manufacturer: {
       id: UUIDString;
       name: string;
@@ -1851,8 +2696,12 @@ export interface CreateProductVariables {
   name: string;
   sku: string;
   manufacturerId: UUIDString;
-  category?: string | null;
+  gtin?: string | null;
   nappiCode?: string | null;
+  description?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  landedCost?: number | null;
   minimumStock?: number | null;
 }
 ```
@@ -1906,13 +2755,17 @@ export default function CreateProductComponent() {
     name: ..., 
     sku: ..., 
     manufacturerId: ..., 
-    category: ..., // optional
+    gtin: ..., // optional
     nappiCode: ..., // optional
+    description: ..., // optional
+    category: ..., // optional
+    unit: ..., // optional
+    landedCost: ..., // optional
     minimumStock: ..., // optional
   };
   mutation.mutate(createProductVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ name: ..., sku: ..., manufacturerId: ..., category: ..., nappiCode: ..., minimumStock: ..., });
+  mutation.mutate({ name: ..., sku: ..., manufacturerId: ..., gtin: ..., nappiCode: ..., description: ..., category: ..., unit: ..., landedCost: ..., minimumStock: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -1957,7 +2810,10 @@ export interface CreateProductBatchVariables {
   batchNumber: string;
   quantityReceived: number;
   purchasePrice: number;
+  landedCost?: number | null;
   status: BatchStatus;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
 }
 ```
 ### Return Type
@@ -2012,17 +2868,134 @@ export default function CreateProductBatchComponent() {
     batchNumber: ..., 
     quantityReceived: ..., 
     purchasePrice: ..., 
+    landedCost: ..., // optional
     status: ..., 
+    manufactureDate: ..., // optional
+    expiryDate: ..., // optional
   };
   mutation.mutate(createProductBatchVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., status: ..., });
+  mutation.mutate({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., landedCost: ..., status: ..., manufactureDate: ..., expiryDate: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
     onSuccess: () => { console.log('Mutation succeeded!'); }
   };
   mutation.mutate(createProductBatchVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.productBatch_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateFullInventoryRecord
+You can execute the `CreateFullInventoryRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateFullInventoryRecord(options?: useDataConnectMutationOptions<CreateFullInventoryRecordData, FirebaseError, CreateFullInventoryRecordVariables>): UseDataConnectMutationResult<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateFullInventoryRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateFullInventoryRecordData, FirebaseError, CreateFullInventoryRecordVariables>): UseDataConnectMutationResult<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+```
+
+### Variables
+The `CreateFullInventoryRecord` Mutation requires an argument of type `CreateFullInventoryRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateFullInventoryRecordVariables {
+  productId: UUIDString;
+  supplierId: UUIDString;
+  batchNumber: string;
+  quantityReceived: number;
+  purchasePrice: number;
+  landedCost?: number | null;
+  status: BatchStatus;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
+  locationId: UUIDString;
+  inventoryQuantity: number;
+}
+```
+### Return Type
+Recall that calling the `CreateFullInventoryRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateFullInventoryRecord` Mutation is of type `CreateFullInventoryRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateFullInventoryRecordData {
+  productBatch_insert: ProductBatch_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateFullInventoryRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateFullInventoryRecordVariables } from '@dataconnect/generated';
+import { useCreateFullInventoryRecord } from '@dataconnect/generated/react'
+
+export default function CreateFullInventoryRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateFullInventoryRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateFullInventoryRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateFullInventoryRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateFullInventoryRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateFullInventoryRecord` Mutation requires an argument of type `CreateFullInventoryRecordVariables`:
+  const createFullInventoryRecordVars: CreateFullInventoryRecordVariables = {
+    productId: ..., 
+    supplierId: ..., 
+    batchNumber: ..., 
+    quantityReceived: ..., 
+    purchasePrice: ..., 
+    landedCost: ..., // optional
+    status: ..., 
+    manufactureDate: ..., // optional
+    expiryDate: ..., // optional
+    locationId: ..., 
+    inventoryQuantity: ..., 
+  };
+  mutation.mutate(createFullInventoryRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ productId: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., landedCost: ..., status: ..., manufactureDate: ..., expiryDate: ..., locationId: ..., inventoryQuantity: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createFullInventoryRecordVars, options);
 
   // Then, you can render your component dynamically based on the status of the Mutation.
   if (mutation.isPending) {
@@ -2158,7 +3131,9 @@ export interface UpsertInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
   createdById: string;
+  orderId?: UUIDString | null;
   status: InvoiceStatus;
+  dueDate?: DateString | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -2215,14 +3190,16 @@ export default function UpsertInvoiceComponent() {
     invoiceNumber: ..., 
     hospitalId: ..., 
     createdById: ..., 
+    orderId: ..., // optional
     status: ..., 
+    dueDate: ..., // optional
     subtotal: ..., 
     tax: ..., 
     total: ..., 
   };
   mutation.mutate(upsertInvoiceVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+  mutation.mutate({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -2265,7 +3242,9 @@ export interface CreateInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
   createdById: string;
+  orderId?: UUIDString | null;
   status: InvoiceStatus;
+  dueDate?: DateString | null;
   subtotal: number;
   tax: number;
   total: number;
@@ -2321,14 +3300,16 @@ export default function CreateInvoiceComponent() {
     invoiceNumber: ..., 
     hospitalId: ..., 
     createdById: ..., 
+    orderId: ..., // optional
     status: ..., 
+    dueDate: ..., // optional
     subtotal: ..., 
     tax: ..., 
     total: ..., 
   };
   mutation.mutate(createInvoiceVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ invoiceNumber: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+  mutation.mutate({ invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -2353,6 +3334,106 @@ export default function CreateInvoiceComponent() {
 }
 ```
 
+## CreateInvoiceItem
+You can execute the `CreateInvoiceItem` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateInvoiceItem(options?: useDataConnectMutationOptions<CreateInvoiceItemData, FirebaseError, CreateInvoiceItemVariables>): UseDataConnectMutationResult<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateInvoiceItem(dc: DataConnect, options?: useDataConnectMutationOptions<CreateInvoiceItemData, FirebaseError, CreateInvoiceItemVariables>): UseDataConnectMutationResult<CreateInvoiceItemData, CreateInvoiceItemVariables>;
+```
+
+### Variables
+The `CreateInvoiceItem` Mutation requires an argument of type `CreateInvoiceItemVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateInvoiceItemVariables {
+  invoiceId: UUIDString;
+  productId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+```
+### Return Type
+Recall that calling the `CreateInvoiceItem` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateInvoiceItem` Mutation is of type `CreateInvoiceItemData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateInvoiceItemData {
+  invoiceItem_insert: InvoiceItem_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateInvoiceItem`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateInvoiceItemVariables } from '@dataconnect/generated';
+import { useCreateInvoiceItem } from '@dataconnect/generated/react'
+
+export default function CreateInvoiceItemComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateInvoiceItem();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateInvoiceItem(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateInvoiceItem(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateInvoiceItem(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateInvoiceItem` Mutation requires an argument of type `CreateInvoiceItemVariables`:
+  const createInvoiceItemVars: CreateInvoiceItemVariables = {
+    invoiceId: ..., 
+    productId: ..., 
+    quantity: ..., 
+    unitPrice: ..., 
+  };
+  mutation.mutate(createInvoiceItemVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ invoiceId: ..., productId: ..., quantity: ..., unitPrice: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createInvoiceItemVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.invoiceItem_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
 ## UpdateInvoice
 You can execute the `UpdateInvoice` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
 ```javascript
@@ -2369,7 +3450,9 @@ The `UpdateInvoice` Mutation requires an argument of type `UpdateInvoiceVariable
 ```javascript
 export interface UpdateInvoiceVariables {
   id: UUIDString;
-  status: InvoiceStatus;
+  status?: InvoiceStatus | null;
+  dueDate?: DateString | null;
+  orderId?: UUIDString | null;
 }
 ```
 ### Return Type
@@ -2420,11 +3503,13 @@ export default function UpdateInvoiceComponent() {
   // The `useUpdateInvoice` Mutation requires an argument of type `UpdateInvoiceVariables`:
   const updateInvoiceVars: UpdateInvoiceVariables = {
     id: ..., 
-    status: ..., 
+    status: ..., // optional
+    dueDate: ..., // optional
+    orderId: ..., // optional
   };
   mutation.mutate(updateInvoiceVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ id: ..., status: ..., });
+  mutation.mutate({ id: ..., status: ..., dueDate: ..., orderId: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -2470,6 +3555,9 @@ export interface CreateOrderVariables {
   subtotal: number;
   tax: number;
   total: number;
+  salesRep?: string | null;
+  deliveryDate?: DateString | null;
+  notes?: string | null;
 }
 ```
 ### Return Type
@@ -2525,10 +3613,13 @@ export default function CreateOrderComponent() {
     subtotal: ..., 
     tax: ..., 
     total: ..., 
+    salesRep: ..., // optional
+    deliveryDate: ..., // optional
+    notes: ..., // optional
   };
   mutation.mutate(createOrderVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., });
+  mutation.mutate({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -2548,6 +3639,308 @@ export default function CreateOrderComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.order_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateOrderItem
+You can execute the `CreateOrderItem` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateOrderItem(options?: useDataConnectMutationOptions<CreateOrderItemData, FirebaseError, CreateOrderItemVariables>): UseDataConnectMutationResult<CreateOrderItemData, CreateOrderItemVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateOrderItem(dc: DataConnect, options?: useDataConnectMutationOptions<CreateOrderItemData, FirebaseError, CreateOrderItemVariables>): UseDataConnectMutationResult<CreateOrderItemData, CreateOrderItemVariables>;
+```
+
+### Variables
+The `CreateOrderItem` Mutation requires an argument of type `CreateOrderItemVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateOrderItemVariables {
+  orderId: UUIDString;
+  batchId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+```
+### Return Type
+Recall that calling the `CreateOrderItem` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateOrderItem` Mutation is of type `CreateOrderItemData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateOrderItemData {
+  orderItem_insert: OrderItem_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateOrderItem`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateOrderItemVariables } from '@dataconnect/generated';
+import { useCreateOrderItem } from '@dataconnect/generated/react'
+
+export default function CreateOrderItemComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateOrderItem();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateOrderItem(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateOrderItem(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateOrderItem(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateOrderItem` Mutation requires an argument of type `CreateOrderItemVariables`:
+  const createOrderItemVars: CreateOrderItemVariables = {
+    orderId: ..., 
+    batchId: ..., 
+    quantity: ..., 
+    unitPrice: ..., 
+  };
+  mutation.mutate(createOrderItemVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ orderId: ..., batchId: ..., quantity: ..., unitPrice: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createOrderItemVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.orderItem_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## UpdateInventoryQuantity
+You can execute the `UpdateInventoryQuantity` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useUpdateInventoryQuantity(options?: useDataConnectMutationOptions<UpdateInventoryQuantityData, FirebaseError, UpdateInventoryQuantityVariables>): UseDataConnectMutationResult<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useUpdateInventoryQuantity(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateInventoryQuantityData, FirebaseError, UpdateInventoryQuantityVariables>): UseDataConnectMutationResult<UpdateInventoryQuantityData, UpdateInventoryQuantityVariables>;
+```
+
+### Variables
+The `UpdateInventoryQuantity` Mutation requires an argument of type `UpdateInventoryQuantityVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface UpdateInventoryQuantityVariables {
+  batchId: UUIDString;
+  locationId: UUIDString;
+  quantity: number;
+}
+```
+### Return Type
+Recall that calling the `UpdateInventoryQuantity` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `UpdateInventoryQuantity` Mutation is of type `UpdateInventoryQuantityData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface UpdateInventoryQuantityData {
+  inventory_update?: Inventory_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `UpdateInventoryQuantity`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, UpdateInventoryQuantityVariables } from '@dataconnect/generated';
+import { useUpdateInventoryQuantity } from '@dataconnect/generated/react'
+
+export default function UpdateInventoryQuantityComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useUpdateInventoryQuantity();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useUpdateInventoryQuantity(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useUpdateInventoryQuantity(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useUpdateInventoryQuantity(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useUpdateInventoryQuantity` Mutation requires an argument of type `UpdateInventoryQuantityVariables`:
+  const updateInventoryQuantityVars: UpdateInventoryQuantityVariables = {
+    batchId: ..., 
+    locationId: ..., 
+    quantity: ..., 
+  };
+  mutation.mutate(updateInventoryQuantityVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ batchId: ..., locationId: ..., quantity: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(updateInventoryQuantityVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.inventory_update);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## RecordStockMovement
+You can execute the `RecordStockMovement` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useRecordStockMovement(options?: useDataConnectMutationOptions<RecordStockMovementData, FirebaseError, RecordStockMovementVariables>): UseDataConnectMutationResult<RecordStockMovementData, RecordStockMovementVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useRecordStockMovement(dc: DataConnect, options?: useDataConnectMutationOptions<RecordStockMovementData, FirebaseError, RecordStockMovementVariables>): UseDataConnectMutationResult<RecordStockMovementData, RecordStockMovementVariables>;
+```
+
+### Variables
+The `RecordStockMovement` Mutation requires an argument of type `RecordStockMovementVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface RecordStockMovementVariables {
+  batchId: UUIDString;
+  locationId?: UUIDString | null;
+  userId: string;
+  movementType: MovementType;
+  quantity: number;
+  notes?: string | null;
+}
+```
+### Return Type
+Recall that calling the `RecordStockMovement` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `RecordStockMovement` Mutation is of type `RecordStockMovementData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface RecordStockMovementData {
+  stockMovement_insert: StockMovement_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `RecordStockMovement`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, RecordStockMovementVariables } from '@dataconnect/generated';
+import { useRecordStockMovement } from '@dataconnect/generated/react'
+
+export default function RecordStockMovementComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useRecordStockMovement();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useRecordStockMovement(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRecordStockMovement(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useRecordStockMovement(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useRecordStockMovement` Mutation requires an argument of type `RecordStockMovementVariables`:
+  const recordStockMovementVars: RecordStockMovementVariables = {
+    batchId: ..., 
+    locationId: ..., // optional
+    userId: ..., 
+    movementType: ..., 
+    quantity: ..., 
+    notes: ..., // optional
+  };
+  mutation.mutate(recordStockMovementVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ batchId: ..., locationId: ..., userId: ..., movementType: ..., quantity: ..., notes: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(recordStockMovementVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.stockMovement_insert);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -2954,6 +4347,106 @@ export default function CreateQuoteComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.quote_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateQuoteItem
+You can execute the `CreateQuoteItem` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateQuoteItem(options?: useDataConnectMutationOptions<CreateQuoteItemData, FirebaseError, CreateQuoteItemVariables>): UseDataConnectMutationResult<CreateQuoteItemData, CreateQuoteItemVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateQuoteItem(dc: DataConnect, options?: useDataConnectMutationOptions<CreateQuoteItemData, FirebaseError, CreateQuoteItemVariables>): UseDataConnectMutationResult<CreateQuoteItemData, CreateQuoteItemVariables>;
+```
+
+### Variables
+The `CreateQuoteItem` Mutation requires an argument of type `CreateQuoteItemVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateQuoteItemVariables {
+  quoteId: UUIDString;
+  productId: UUIDString;
+  quantity: number;
+  unitPrice: number;
+}
+```
+### Return Type
+Recall that calling the `CreateQuoteItem` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateQuoteItem` Mutation is of type `CreateQuoteItemData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateQuoteItemData {
+  quoteItem_insert: QuoteItem_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateQuoteItem`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateQuoteItemVariables } from '@dataconnect/generated';
+import { useCreateQuoteItem } from '@dataconnect/generated/react'
+
+export default function CreateQuoteItemComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateQuoteItem();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateQuoteItem(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateQuoteItem(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateQuoteItem(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateQuoteItem` Mutation requires an argument of type `CreateQuoteItemVariables`:
+  const createQuoteItemVars: CreateQuoteItemVariables = {
+    quoteId: ..., 
+    productId: ..., 
+    quantity: ..., 
+    unitPrice: ..., 
+  };
+  mutation.mutate(createQuoteItemVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ quoteId: ..., productId: ..., quantity: ..., unitPrice: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createQuoteItemVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.quoteItem_insert);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }

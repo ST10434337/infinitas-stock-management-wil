@@ -86,6 +86,16 @@ type User @table(key: ["id"]) {
   updatedAt: Timestamp!
 }
 
+type InvoiceItem @table(key: ["invoice", "product"]) {
+  invoice: Invoice!
+
+  product: Product!
+
+  quantity: Int!
+
+  unitPrice: Float! @col(dataType: "numeric")
+}
+
 type Manufacturer @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
 
@@ -129,7 +139,7 @@ type Product @table(key: ["id"]) {
 
   manufacturerReference: String @index
 
-  nappiCode: String @index
+  nappiCode: String @unique @index
 
   name: String! @index
 
@@ -139,6 +149,8 @@ type Product @table(key: ["id"]) {
 
   unit: String
 
+  landedCost: Float @col(dataType:"numeric")
+  
   imageUrl: String
 
   minimumStock: Int

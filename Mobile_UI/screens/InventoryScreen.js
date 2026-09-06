@@ -12,6 +12,7 @@ import {MaterialCommunityIcons,Ionicons,} from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListInventory } from "@dataconnect/generated/react";
+import {isBatchUsable} from "../src/services/stockService";
 
 export default function InventoryScreen({ navigation }) {
  const {
@@ -21,7 +22,25 @@ export default function InventoryScreen({ navigation }) {
     } = useListInventory();
 
     const inventory =
-        data?.inventories?.map((item) => ({
+          data?.inventories?.map((item) => {
+            const isUsable = isBatchUsable(item?.batch);
+            const status = !isUsable
+                ? "Blocked / Expired"
+                : (item?.quantity ?? 0) === 0
+                    ? "Out of Stock"
+                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
+                        ? "Low Stock"
+                        : "In Stock";
+
+            const color = !isUsable
+                ? "#D32F2F"
+                : (item?.quantity ?? 0) === 0
+                    ? "#F44336"
+                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
+                        ? "#FFC107"
+                        : "#4CAF50";
+
+            return {
             id: item?.batch?.batchNumber ?? Math.random().toString(),
 
             productName: item?.batch?.product?.name ?? "Unknown Product",
@@ -43,22 +62,11 @@ export default function InventoryScreen({ navigation }) {
             expiryDate: item?.batch?.expiryDate ?? "-",
 
             description: item?.batch?.product?.description ?? "",
-
-            status:
-                (item?.quantity ?? 0) === 0
-                    ? "Out of Stock"
-                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
-                        ? "Low Stock"
-                        : "In Stock",
-
-            color:
-                (item?.quantity ?? 0) === 0
-                    ? "#F44336"
-                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
-                        ? "#FFC107"
-                        : "#4CAF50",
-        })) ?? [];
-
+            status,
+            color,
+            isUsable,
+            };
+          }) ?? [];
     const totalItems = inventory.reduce(
         (total, item) => total + item.quantity,
         0
