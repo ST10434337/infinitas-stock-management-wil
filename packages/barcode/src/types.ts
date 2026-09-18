@@ -29,3 +29,7 @@ export interface ApplicationIdentifier {
 
   formatter?: (value: string) => string;
 }
+
+export type ParseResult =
+  | { success: true; data: GS1Data }
+  | { success: false; error: string };
