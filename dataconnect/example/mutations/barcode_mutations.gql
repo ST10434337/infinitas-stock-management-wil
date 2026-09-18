@@ -1,0 +1,25 @@
+mutation CreateBarcodeScan(
+    $batchId: UUID
+    $userId: String
+    $gtin:String
+    $batchNumber: String
+    $serialNumber: String
+    $lotNumber: String
+    $scanner: String
+    $deviceName: String
+    $successful:Boolean
+)@auth (level: PUBLIC){
+    barcodeScan_insert(data:{
+        batchId: $batchId
+        userId: $userId
+        rawBarcode: $rawBarcode
+        gtin:$gtin
+        batchNumber: $batchNumber
+        serialNumber: $serialNumber
+        lotNumber: $lotNumber
+        scanner:$scanner
+        deviceName:$deviceName
+        successful:$successful
+        scannedAt_expr:"request.time"
+    })
+}

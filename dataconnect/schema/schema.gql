@@ -218,6 +218,14 @@ type BarcodeScan @table(key: ["id"]) {
 
   rawBarcode: String!
 
+  gtin:String @index
+
+  batchNumber: String @index
+
+  serialNumber:String @index
+
+  lotNumber: String
+
   scanner: String
 
   deviceName: String
@@ -327,6 +335,8 @@ type StockMovement @table(key: ["id"]) {
   batch: ProductBatch! @index
 
   location: InventoryLocation @index
+
+  order: Order @index
 
   user: User! @index
 
