@@ -9,6 +9,22 @@ const BatchStatus = {
 }
 exports.BatchStatus = BatchStatus;
 
+const EntityType = {
+  PRODUCT: "PRODUCT",
+  PRODUCT_BATCH: "PRODUCT_BATCH",
+  INVENTORY: "INVENTORY",
+  ORDER: "ORDER",
+  QUOTE: "QUOTE",
+  USER: "USER",
+  HOSPITAL: "HOSPITAL",
+  SUPPLIER: "SUPPLIER",
+  MANUFACTURER: "MANUFACTURER",
+  BARCODE_SCAN: "BARCODE_SCAN",
+  INVOICE: "INVOICE",
+  SHIPMENT: "SHIPMENT",
+}
+exports.EntityType = EntityType;
+
 const InvoiceStatus = {
   DRAFT: "DRAFT",
   PENDING: "PENDING",
@@ -369,6 +385,34 @@ exports.updateUserRef = updateUserRef;
 exports.updateUser = function updateUser(dcOrVars, vars) {
   const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
   return executeMutation(updateUserRef(dcInstance, inputVars));
+}
+;
+
+const createAuditLogRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateAuditLog', inputVars);
+}
+createAuditLogRef.operationName = 'CreateAuditLog';
+exports.createAuditLogRef = createAuditLogRef;
+
+exports.createAuditLog = function createAuditLog(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createAuditLogRef(dcInstance, inputVars));
+}
+;
+
+const createBarcodeScanRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateBarcodeScan', inputVars);
+}
+createBarcodeScanRef.operationName = 'CreateBarcodeScan';
+exports.createBarcodeScanRef = createBarcodeScanRef;
+
+exports.createBarcodeScan = function createBarcodeScan(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createBarcodeScanRef(dcInstance, inputVars));
 }
 ;
 

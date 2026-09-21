@@ -1,4 +1,11 @@
-query ListOrders @auth(level: PUBLIC, insecureReason: "Temporary UI development") {
+query ListOrders @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot view orders."
+    )
+  }
+
   orders {
     id
     orderNumber
@@ -26,8 +33,22 @@ query ListOrders @auth(level: PUBLIC, insecureReason: "Temporary UI development"
   }
 }
 
-query GetOrderByOrderNumber($orderNumber: String!) @auth(level: PUBLIC){
-  orders(where:{orderNumber:{eq: $orderNumber}}){
+
+query GetOrderByOrderNumber(
+  $orderNumber: String!
+) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot view orders."
+    )
+  }
+
+  orders(
+    where: {
+      orderNumber: { eq: $orderNumber }
+    }
+  ) {
     id
     orderNumber
     status
@@ -35,14 +56,23 @@ query GetOrderByOrderNumber($orderNumber: String!) @auth(level: PUBLIC){
     tax
     total
     createdAt
-    hospital{
+
+    hospital {
       id
       name
     }
   }
 }
 
-query GetOrderFormData @auth(level: PUBLIC) {
+
+query GetOrderFormData @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot access order form data."
+    )
+  }
+
   hospitals {
     id
     name
@@ -62,7 +92,7 @@ query GetOrderFormData @auth(level: PUBLIC) {
       landedCost
       status
       expiryDate
-      
+
       inventory: inventories_on_batch {
         quantity
 

@@ -6,40 +6,46 @@ query SearchProductTraceability @auth(level: USER) {
     serialNumber
     status
     expiryDate
+
     product {
       id
       name
       gtin
       nappiCode
     }
+
     supplier {
       id
       name
     }
 
-    stockMovents: stockMovents_on_batch{
-      id 
+    stockMovents: stockMovements_on_batch {
+      id
       movementType
       quantity
       createdAt
-      order{
+
+      order {
         id
         orderNumber
         status
         createdAt
-        hospital{
+
+        hospital {
           id
           name
           customerCode
         }
-        shipments: shipments_on_order{
-          id 
+
+        shipments: shipments_on_order {
+          id
           shipmentNumber
-          carrier 
+          carrier
           trackingNumber
           status
-          hospital{
-            id 
+
+          hospital {
+            id
             name
           }
         }

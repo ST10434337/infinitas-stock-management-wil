@@ -1,4 +1,11 @@
-query ListInvoices @auth(level: PUBLIC) {
+query ListInvoices @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot view invoices."
+    )
+  }
+
   invoices {
     id
     invoiceNumber
@@ -8,19 +15,23 @@ query ListInvoices @auth(level: PUBLIC) {
     total
     createdAt
     dueDate
+
     hospital {
       id
       name
     }
+
     order {
       id
       orderNumber
     }
+
     createdBy {
       id
       firstName
       lastName
     }
+
     items: invoiceItems_on_invoice {
       product {
         id
@@ -33,7 +44,15 @@ query ListInvoices @auth(level: PUBLIC) {
   }
 }
 
-query GetInvoiceFormData @auth(level: PUBLIC) {
+
+query GetInvoiceFormData @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot access invoice form data."
+    )
+  }
+
   hospitals {
     id
     name
@@ -45,6 +64,7 @@ query GetInvoiceFormData @auth(level: PUBLIC) {
     orderNumber
     status
     total
+
     hospital {
       id
       name
@@ -61,14 +81,38 @@ query GetInvoiceFormData @auth(level: PUBLIC) {
   }
 }
 
-query GetInvoiceByNumber($invoiceNumber: String!) @auth(level: PUBLIC) {
-  invoices(where: { invoiceNumber: { eq: $invoiceNumber } }) {
+
+query GetInvoiceByNumber(
+  $invoiceNumber: String!
+) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot view invoices."
+    )
+  }
+
+  invoices(
+    where: {
+      invoiceNumber: { eq: $invoiceNumber }
+    }
+  ) {
     id
     invoiceNumber
   }
 }
 
-query GetInvoiceById($id: UUID!) @auth(level: PUBLIC) {
+
+query GetInvoiceById(
+  $id: UUID!
+) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot view invoices."
+    )
+  }
+
   invoice(id: $id) {
     id
     invoiceNumber
@@ -78,19 +122,23 @@ query GetInvoiceById($id: UUID!) @auth(level: PUBLIC) {
     total
     createdAt
     dueDate
+
     hospital {
       id
       name
     }
+
     order {
       id
       orderNumber
     }
+
     createdBy {
       id
       firstName
       lastName
     }
+
     items: invoiceItems_on_invoice {
       product {
         id

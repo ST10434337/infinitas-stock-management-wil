@@ -3,19 +3,28 @@ mutation UpsertInvoice(
   $id: UUID!
   $invoiceNumber: String!
   $hospitalId: UUID!
-  $createdById: String!
+  $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
   $orderId: UUID
   $status: InvoiceStatus!
   $dueDate: Date
   $subtotal: Float!
   $tax: Float!
   $total: Float!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot perform invoice operations."
+      )
+    }
+  }
+
   invoice_upsert(data: {
     id: $id
     invoiceNumber: $invoiceNumber
     hospitalId: $hospitalId
-    createdById: $createdById
+    createdById_expr: "auth.uid"
     orderId: $orderId
     status: $status
     dueDate: $dueDate
@@ -26,22 +35,32 @@ mutation UpsertInvoice(
   })
 }
 
+
 # 2. Create new Invoice
 mutation CreateInvoice(
   $invoiceNumber: String!
   $hospitalId: UUID!
-  $createdById: String!
   $orderId: UUID
   $status: InvoiceStatus!
   $dueDate: Date
   $subtotal: Float!
   $tax: Float!
   $total: Float!
-) @auth(level: PUBLIC) {
+  $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create invoices."
+      )
+    }
+  }
+
   invoice_insert(data: {
     invoiceNumber: $invoiceNumber
     hospitalId: $hospitalId
-    createdById: $createdById
+    createdById_expr: "auth.uid"
     orderId: $orderId
     status: $status
     dueDate: $dueDate
@@ -51,6 +70,7 @@ mutation CreateInvoice(
     updatedAt_expr: "request.time"
   })
 }
+
 
 # 3. Create Invoice Line Item
 mutation CreateInvoiceItem(
@@ -58,7 +78,16 @@ mutation CreateInvoiceItem(
   $productId: UUID!
   $quantity: Int!
   $unitPrice: Float!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create invoice items."
+      )
+    }
+  }
+
   invoiceItem_insert(data: {
     invoiceId: $invoiceId
     productId: $productId
@@ -67,13 +96,23 @@ mutation CreateInvoiceItem(
   })
 }
 
+
 # 4. Update Invoice
 mutation UpdateInvoice(
   $id: UUID!
   $status: InvoiceStatus
   $dueDate: Date
   $orderId: UUID
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot update invoices."
+      )
+    }
+  }
+
   invoice_update(
     key: { id: $id }
     data: {
