@@ -1,56 +1,60 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeft, ScanBarcode, Camera, Search, CheckCircle2, XCircle, Package } from "lucide-react";
+import { ArrowLeft, Search, CheckCircle2, XCircle, Package } from "lucide-react";
 import { useGetProductByBarcode } from "@dataconnect/generated/react";
+import CameraScanner from "./CameraScanner";
 
 export default function BarcodeScan() {
   const navigate = useNavigate();
   const [barcode, setBarcode] = useState("");
   const [scannedItem, setScannedItem] = useState<any>(null);
   const [notFound, setNotFound] = useState(false);
-  const [scanning, setScanning] = useState(false);
 
   const { refetch: getProductByBarcode } = useGetProductByBarcode(
     { barcode: barcode.trim() },
     { enabled: false }
   );
 
-const handleScan = async () => {
-  if (!barcode.trim()) return;
+  const performLookup = async (searchBarcode: string) => {
+    if (!searchBarcode.trim()) return;
 
-  setScannedItem(null);
-  setNotFound(false);
+    setScannedItem(null);
+    setNotFound(false);
 
-  try {
-    const result = await getProductByBarcode();
+    try {
+      const result = await getProductByBarcode();
 
-    const item = result.data?.products?.[0];
+      const item = result.data?.products?.[0];
 
-    if (!item) {
+      if (!item) {
+        setScannedItem(null);
+        setNotFound(true);
+        return;
+      }
+
+      const firstBatch = item.productBatches?.[0];
+      const firstInventory = firstBatch?.inventory?.[0];
+
+      setScannedItem({
+        ...item,
+        lotNumber: firstBatch?.lotNumber || "N/A",
+        expiryDate: firstBatch?.expiryDate || null,
+        quantity: firstInventory?.quantity || 0,
+        status: firstBatch?.status || "N/A",
+        location: firstInventory?.location?.name || "N/A",
+      });
+
+      setNotFound(false);
+    } catch (error) {
+      console.error("Barcode lookup failed:", error);
       setScannedItem(null);
       setNotFound(true);
-      return;
     }
+  };
 
-    const firstBatch = item.productBatches?.[0];
-    const firstInventory = firstBatch?.inventory?.[0];
-
-    setScannedItem({
-      ...item,
-      lotNumber: firstBatch?.lotNumber || "N/A",
-      expiryDate: firstBatch?.expiryDate || null,
-      quantity: firstInventory?.quantity || 0,
-      status: firstBatch?.status || "N/A",
-      location: firstInventory?.location?.name || "N/A",
-    });
-
-    setNotFound(false);
-  } catch (error) {
-    console.error("Barcode lookup failed:", error);
-    setScannedItem(null);
-    setNotFound(true);
-  }
-};
+  const handleScan = () => {
+    performLookup(barcode);
+  };
 
   const statusColors: Record<string, string> = {
     "In Stock": "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -79,39 +83,15 @@ const handleScan = async () => {
             <h3 className="text-sm font-semibold text-slate-900">Camera Scanner</h3>
           </div>
           <div className="p-5 space-y-5">
-            {/* Camera Preview */}
-            <div className="relative aspect-video bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center">
-              {scanning ? (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center text-white space-y-3">
-                    <div className="animate-pulse">
-                      <ScanBarcode size={56} className="mx-auto" />
-                    </div>
-                    <p className="text-sm font-medium">Scanning…</p>
-                  </div>
-                  {/* Scanning line animation */}
-                  <div className="absolute inset-x-8 h-0.5 bg-blue-400/80 animate-bounce" style={{ top: "50%" }} />
-                  <div className="absolute inset-4 border-2 border-blue-400/40 rounded-xl" />
-                </div>
-              ) : (
-                <div className="text-center text-slate-500 space-y-3">
-                  <Camera size={48} className="mx-auto text-slate-600" />
-                  <div>
-                    <p className="text-sm text-slate-400">Camera preview area</p>
-                    <p className="text-xs text-slate-500 mt-1">Click "Start Scan" to activate camera</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={handleScan}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-colors"
-              style={{ background: "var(--ih-blue)" }}
-            >
-              <ScanBarcode size={18} />
-              Search Barcode
-            </button>
+            {/* Live Camera Scanner */}
+            <CameraScanner
+              onScanSuccess={(parsedData) => {
+                if (parsedData.gtin) {
+                  setBarcode(parsedData.gtin);
+                  performLookup(parsedData.gtin);
+                }
+              }}
+            />
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">

@@ -160,3 +160,25 @@ export function validateOrderStock(orderItems = [], products = []) {
     errors,
   };
 }
+export function formatInventoryMutationAuditLog({
+  batchId,
+  userId = null,
+  action = 'SCAN_MUTATE_INVENTORY',
+  quantityChange = 0,
+  movementType = 'ADJUSTMENT',
+  additionalDetails = {},
+}) {
+  return {
+    userId,
+    entity: 'INVENTORY',
+    entityId: batchId || null,
+    action,
+    details: JSON.stringify({
+      quantityChange,
+      movementType,
+      timestamp: new Date().toISOString(),
+      ...additionalDetails,
+    }),
+    createdAt: new Date().toISOString(),
+  };
+}
