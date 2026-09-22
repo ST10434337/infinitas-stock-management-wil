@@ -1,9 +1,9 @@
 name: IHMS Tests
 
 on:
-  push:
-    branches:
-      - "**"
+  #push:
+  # branches:
+  #    - "**"
 
   workflow_dispatch:
 
