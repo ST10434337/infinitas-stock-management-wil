@@ -9,7 +9,10 @@
   "scripts": {
     "dev": "npm run dev -w @ihms/web-ui",
     "build": "npm run build -w @ihms/web-ui",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:web": "vitest run --project web",
+    "test:barcode": "vitest run --project packages"
+
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "^4.63.1"
