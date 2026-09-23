@@ -16,6 +16,8 @@ import UserManagementScreen from "../screens/UserManagementScreen";
 import HomeScreen from "../screens/HomeScreen";
 import CaptureScreen from "../screens/CaptureScreen";
 
+// Drawer navigation - provide convenient side navigation drawer.
+// Vector icons - provides intuitive icons to improve user navigation of app.
 
 const Drawer = createDrawerNavigator();
 
