@@ -16,6 +16,12 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { signOut } from "firebase/auth";
 import { auth } from "../src/firebase/firebase"; // adjust path if needed
 
+// React Navigation provides DrawerContentScrollView and DrawerItem components
+// for the side navigation drawer menu.
+// Section icons are used throughout the drawer to indicate different sections.
+
+// Signs the currently authenticated Firebase user out of the application.
+
 const handleLogout = async () => {
   try {
     await signOut(auth);
@@ -25,6 +31,12 @@ const handleLogout = async () => {
     console.error(error);
   }
 };
+
+// (React Navigation, 2026a)
+
+// Define's the drawer's navigation groups.
+
+// (Expo, 2026)
 
 const SECTIONS = [
   {
@@ -119,6 +131,8 @@ const SECTIONS = [
 ];
 
 export default function CustomDrawer(props) {
+
+// Stores which navigation sections are currently expanded.
 
   const [expandedSections, setExpandedSections] = useState({
     OPERATIONS: true,
@@ -326,16 +340,14 @@ export default function CustomDrawer(props) {
 
 const styles = StyleSheet.create({
 
-  /* Entire Drawer */
+// STYLING FOR DRAWER
 
   container: {
     flex: 1,
     backgroundColor: "#121212",
   },
 
-  /* ==========================
-     Header
-     ========================== */
+ // HEADER
 
   header: {
     alignItems: "center",
@@ -365,9 +377,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  /* ==========================
-     Divider
-     ========================== */
+ // DIVIDER (MARK DIFFERENT SECTIONS IN DRAWER MENU)
 
   separator: {
     height: 1,
@@ -376,9 +386,7 @@ const styles = StyleSheet.create({
     marginVertical: 18,
   },
 
-  /* ==========================
-     Section Headings
-     ========================== */
+ // SECTION HEADINGS 
 
   sectionHeader: {
     flexDirection: "row",
@@ -405,12 +413,10 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
 
-  /* ==========================
-     Sub Menu Items
-     ========================== */
+  // SUB MENU ITEMS
 
   drawerItem: {
-    marginLeft: 34,          // <<< Nice indentation
+    marginLeft: 34,          
     marginRight: 12,
 
     borderRadius: 12,
@@ -427,7 +433,7 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
 
-  /* Active Menu */
+ // ACTIVE MENU - HIGHLIGHTS THE SECTION WHERE THE USER IS AT THE MOMENT
 
   activeItem: {
     backgroundColor: "#242424",
@@ -443,9 +449,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  /* ==========================
-     Logout
-     ========================== */
+  // LOGOUT
 
   logoutContainer: {
     marginTop: 28,
@@ -474,9 +478,9 @@ const styles = StyleSheet.create({
     marginLeft: 14,
   },
 
-  /* ==========================
-     Footer
-     ========================== */
+  // FOOTER
+  // The footer remains separate from the scrollable navigation.
+  // This keeps the Logout action visible at the bottom.
 
   footer: {
     paddingTop: 12,
