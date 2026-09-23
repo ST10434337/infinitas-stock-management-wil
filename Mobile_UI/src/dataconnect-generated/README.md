@@ -36,6 +36,8 @@ This README will guide you through the process of using the generated JavaScript
   - [*UpdateUserStatus*](#updateuserstatus)
   - [*UpdateUserRole*](#updateuserrole)
   - [*UpdateUser*](#updateuser)
+  - [*CreateAuditLog*](#createauditlog)
+  - [*CreateBarcodeScan*](#createbarcodescan)
   - [*CreateManufacturer*](#createmanufacturer)
   - [*CreateProduct*](#createproduct)
   - [*CreateProductBatch*](#createproductbatch)
@@ -1791,15 +1793,47 @@ export interface SearchProductTraceabilityData {
     id: UUIDString;
     batchNumber: string;
     lotNumber?: string | null;
+    serialNumber?: string | null;
     status: BatchStatus;
     expiryDate?: DateString | null;
     product: {
+      id: UUIDString;
       name: string;
+      gtin?: string | null;
       nappiCode?: string | null;
-    };
+    } & Product_Key;
     supplier: {
+      id: UUIDString;
       name: string;
-    };
+    } & Supplier_Key;
+    stockMovents: ({
+      id: UUIDString;
+      movementType: MovementType;
+      quantity: number;
+      createdAt: TimestampString;
+      order?: {
+        id: UUIDString;
+        orderNumber: string;
+        status: OrderStatus;
+        createdAt: TimestampString;
+        hospital: {
+          id: UUIDString;
+          name: string;
+          customerCode: string;
+        } & Hospital_Key;
+        shipments: ({
+          id: UUIDString;
+          shipmentNumber: string;
+          carrier: string;
+          trackingNumber?: string | null;
+          status: ShipmentStatus;
+          hospital: {
+            id: UUIDString;
+            name: string;
+          } & Hospital_Key;
+        } & Shipment_Key)[];
+      } & Order_Key;
+    } & StockMovement_Key)[];
   } & ProductBatch_Key)[];
 }
 ```
@@ -3103,6 +3137,257 @@ executeMutation(ref).then((response) => {
 });
 ```
 
+## CreateAuditLog
+You can execute the `CreateAuditLog` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createAuditLog(vars: CreateAuditLogVariables): MutationPromise<CreateAuditLogData, CreateAuditLogVariables>;
+
+interface CreateAuditLogRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateAuditLogVariables): MutationRef<CreateAuditLogData, CreateAuditLogVariables>;
+}
+export const createAuditLogRef: CreateAuditLogRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createAuditLog(dc: DataConnect, vars: CreateAuditLogVariables): MutationPromise<CreateAuditLogData, CreateAuditLogVariables>;
+
+interface CreateAuditLogRef {
+  ...
+  (dc: DataConnect, vars: CreateAuditLogVariables): MutationRef<CreateAuditLogData, CreateAuditLogVariables>;
+}
+export const createAuditLogRef: CreateAuditLogRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createAuditLogRef:
+```typescript
+const name = createAuditLogRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateAuditLog` mutation requires an argument of type `CreateAuditLogVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateAuditLogVariables {
+  entity: EntityType;
+  entityId?: UUIDString | null;
+  action: string;
+  details?: string | null;
+}
+```
+### Return Type
+Recall that executing the `CreateAuditLog` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateAuditLogData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateAuditLogData {
+  auditLog_insert: AuditLog_Key;
+}
+```
+### Using `CreateAuditLog`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createAuditLog, CreateAuditLogVariables } from '@dataconnect/generated';
+
+// The `CreateAuditLog` mutation requires an argument of type `CreateAuditLogVariables`:
+const createAuditLogVars: CreateAuditLogVariables = {
+  entity: ..., 
+  entityId: ..., // optional
+  action: ..., 
+  details: ..., // optional
+};
+
+// Call the `createAuditLog()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createAuditLog(createAuditLogVars);
+// Variables can be defined inline as well.
+const { data } = await createAuditLog({ entity: ..., entityId: ..., action: ..., details: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createAuditLog(dataConnect, createAuditLogVars);
+
+console.log(data.auditLog_insert);
+
+// Or, you can use the `Promise` API.
+createAuditLog(createAuditLogVars).then((response) => {
+  const data = response.data;
+  console.log(data.auditLog_insert);
+});
+```
+
+### Using `CreateAuditLog`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createAuditLogRef, CreateAuditLogVariables } from '@dataconnect/generated';
+
+// The `CreateAuditLog` mutation requires an argument of type `CreateAuditLogVariables`:
+const createAuditLogVars: CreateAuditLogVariables = {
+  entity: ..., 
+  entityId: ..., // optional
+  action: ..., 
+  details: ..., // optional
+};
+
+// Call the `createAuditLogRef()` function to get a reference to the mutation.
+const ref = createAuditLogRef(createAuditLogVars);
+// Variables can be defined inline as well.
+const ref = createAuditLogRef({ entity: ..., entityId: ..., action: ..., details: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createAuditLogRef(dataConnect, createAuditLogVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.auditLog_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.auditLog_insert);
+});
+```
+
+## CreateBarcodeScan
+You can execute the `CreateBarcodeScan` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createBarcodeScan(vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+
+interface CreateBarcodeScanRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+}
+export const createBarcodeScanRef: CreateBarcodeScanRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createBarcodeScan(dc: DataConnect, vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+
+interface CreateBarcodeScanRef {
+  ...
+  (dc: DataConnect, vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+}
+export const createBarcodeScanRef: CreateBarcodeScanRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createBarcodeScanRef:
+```typescript
+const name = createBarcodeScanRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateBarcodeScan` mutation requires an argument of type `CreateBarcodeScanVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateBarcodeScanVariables {
+  batchId?: UUIDString | null;
+  rawBarcode: string;
+  gtin?: string | null;
+  batchNumber?: string | null;
+  serialNumber?: string | null;
+  lotNumber?: string | null;
+  scanner?: string | null;
+  deviceName?: string | null;
+  successful?: boolean | null;
+}
+```
+### Return Type
+Recall that executing the `CreateBarcodeScan` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateBarcodeScanData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateBarcodeScanData {
+  barcodeScan_insert: BarcodeScan_Key;
+}
+```
+### Using `CreateBarcodeScan`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createBarcodeScan, CreateBarcodeScanVariables } from '@dataconnect/generated';
+
+// The `CreateBarcodeScan` mutation requires an argument of type `CreateBarcodeScanVariables`:
+const createBarcodeScanVars: CreateBarcodeScanVariables = {
+  batchId: ..., // optional
+  rawBarcode: ..., 
+  gtin: ..., // optional
+  batchNumber: ..., // optional
+  serialNumber: ..., // optional
+  lotNumber: ..., // optional
+  scanner: ..., // optional
+  deviceName: ..., // optional
+  successful: ..., // optional
+};
+
+// Call the `createBarcodeScan()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createBarcodeScan(createBarcodeScanVars);
+// Variables can be defined inline as well.
+const { data } = await createBarcodeScan({ batchId: ..., rawBarcode: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createBarcodeScan(dataConnect, createBarcodeScanVars);
+
+console.log(data.barcodeScan_insert);
+
+// Or, you can use the `Promise` API.
+createBarcodeScan(createBarcodeScanVars).then((response) => {
+  const data = response.data;
+  console.log(data.barcodeScan_insert);
+});
+```
+
+### Using `CreateBarcodeScan`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createBarcodeScanRef, CreateBarcodeScanVariables } from '@dataconnect/generated';
+
+// The `CreateBarcodeScan` mutation requires an argument of type `CreateBarcodeScanVariables`:
+const createBarcodeScanVars: CreateBarcodeScanVariables = {
+  batchId: ..., // optional
+  rawBarcode: ..., 
+  gtin: ..., // optional
+  batchNumber: ..., // optional
+  serialNumber: ..., // optional
+  lotNumber: ..., // optional
+  scanner: ..., // optional
+  deviceName: ..., // optional
+  successful: ..., // optional
+};
+
+// Call the `createBarcodeScanRef()` function to get a reference to the mutation.
+const ref = createBarcodeScanRef(createBarcodeScanVars);
+// Variables can be defined inline as well.
+const ref = createBarcodeScanRef({ batchId: ..., rawBarcode: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createBarcodeScanRef(dataConnect, createBarcodeScanVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.barcodeScan_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.barcodeScan_insert);
+});
+```
+
 ## CreateManufacturer
 You can execute the `CreateManufacturer` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
@@ -3781,7 +4066,6 @@ export interface UpsertInvoiceVariables {
   id: UUIDString;
   invoiceNumber: string;
   hospitalId: UUIDString;
-  createdById: string;
   orderId?: UUIDString | null;
   status: InvoiceStatus;
   dueDate?: DateString | null;
@@ -3810,7 +4094,6 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
   id: ..., 
   invoiceNumber: ..., 
   hospitalId: ..., 
-  createdById: ..., 
   orderId: ..., // optional
   status: ..., 
   dueDate: ..., // optional
@@ -3823,7 +4106,7 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await upsertInvoice(upsertInvoiceVars);
 // Variables can be defined inline as well.
-const { data } = await upsertInvoice({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
+const { data } = await upsertInvoice({ id: ..., invoiceNumber: ..., hospitalId: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -3849,7 +4132,6 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
   id: ..., 
   invoiceNumber: ..., 
   hospitalId: ..., 
-  createdById: ..., 
   orderId: ..., // optional
   status: ..., 
   dueDate: ..., // optional
@@ -3861,7 +4143,7 @@ const upsertInvoiceVars: UpsertInvoiceVariables = {
 // Call the `upsertInvoiceRef()` function to get a reference to the mutation.
 const ref = upsertInvoiceRef(upsertInvoiceVars);
 // Variables can be defined inline as well.
-const ref = upsertInvoiceRef({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
+const ref = upsertInvoiceRef({ id: ..., invoiceNumber: ..., hospitalId: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -3916,7 +4198,6 @@ The `CreateInvoice` mutation requires an argument of type `CreateInvoiceVariable
 export interface CreateInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
-  createdById: string;
   orderId?: UUIDString | null;
   status: InvoiceStatus;
   dueDate?: DateString | null;
@@ -3944,7 +4225,6 @@ import { connectorConfig, createInvoice, CreateInvoiceVariables } from '@datacon
 const createInvoiceVars: CreateInvoiceVariables = {
   invoiceNumber: ..., 
   hospitalId: ..., 
-  createdById: ..., 
   orderId: ..., // optional
   status: ..., 
   dueDate: ..., // optional
@@ -3957,7 +4237,7 @@ const createInvoiceVars: CreateInvoiceVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createInvoice(createInvoiceVars);
 // Variables can be defined inline as well.
-const { data } = await createInvoice({ invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
+const { data } = await createInvoice({ invoiceNumber: ..., hospitalId: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -3982,7 +4262,6 @@ import { connectorConfig, createInvoiceRef, CreateInvoiceVariables } from '@data
 const createInvoiceVars: CreateInvoiceVariables = {
   invoiceNumber: ..., 
   hospitalId: ..., 
-  createdById: ..., 
   orderId: ..., // optional
   status: ..., 
   dueDate: ..., // optional
@@ -3994,7 +4273,7 @@ const createInvoiceVars: CreateInvoiceVariables = {
 // Call the `createInvoiceRef()` function to get a reference to the mutation.
 const ref = createInvoiceRef(createInvoiceVars);
 // Variables can be defined inline as well.
-const ref = createInvoiceRef({ invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
+const ref = createInvoiceRef({ invoiceNumber: ..., hospitalId: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -4284,7 +4563,6 @@ The `CreateOrder` mutation requires an argument of type `CreateOrderVariables`, 
 ```typescript
 export interface CreateOrderVariables {
   hospitalId: UUIDString;
-  createdById: string;
   orderNumber: string;
   subtotal: number;
   tax: number;
@@ -4312,7 +4590,6 @@ import { connectorConfig, createOrder, CreateOrderVariables } from '@dataconnect
 // The `CreateOrder` mutation requires an argument of type `CreateOrderVariables`:
 const createOrderVars: CreateOrderVariables = {
   hospitalId: ..., 
-  createdById: ..., 
   orderNumber: ..., 
   subtotal: ..., 
   tax: ..., 
@@ -4326,7 +4603,7 @@ const createOrderVars: CreateOrderVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createOrder(createOrderVars);
 // Variables can be defined inline as well.
-const { data } = await createOrder({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+const { data } = await createOrder({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -4350,7 +4627,6 @@ import { connectorConfig, createOrderRef, CreateOrderVariables } from '@dataconn
 // The `CreateOrder` mutation requires an argument of type `CreateOrderVariables`:
 const createOrderVars: CreateOrderVariables = {
   hospitalId: ..., 
-  createdById: ..., 
   orderNumber: ..., 
   subtotal: ..., 
   tax: ..., 
@@ -4363,7 +4639,7 @@ const createOrderVars: CreateOrderVariables = {
 // Call the `createOrderRef()` function to get a reference to the mutation.
 const ref = createOrderRef(createOrderVars);
 // Variables can be defined inline as well.
-const ref = createOrderRef({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+const ref = createOrderRef({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -4651,7 +4927,6 @@ The `RecordStockMovement` mutation requires an argument of type `RecordStockMove
 export interface RecordStockMovementVariables {
   batchId: UUIDString;
   locationId?: UUIDString | null;
-  userId: string;
   movementType: MovementType;
   quantity: number;
   notes?: string | null;
@@ -4676,7 +4951,6 @@ import { connectorConfig, recordStockMovement, RecordStockMovementVariables } fr
 const recordStockMovementVars: RecordStockMovementVariables = {
   batchId: ..., 
   locationId: ..., // optional
-  userId: ..., 
   movementType: ..., 
   quantity: ..., 
   notes: ..., // optional
@@ -4686,7 +4960,7 @@ const recordStockMovementVars: RecordStockMovementVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await recordStockMovement(recordStockMovementVars);
 // Variables can be defined inline as well.
-const { data } = await recordStockMovement({ batchId: ..., locationId: ..., userId: ..., movementType: ..., quantity: ..., notes: ..., });
+const { data } = await recordStockMovement({ batchId: ..., locationId: ..., movementType: ..., quantity: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -4711,7 +4985,6 @@ import { connectorConfig, recordStockMovementRef, RecordStockMovementVariables }
 const recordStockMovementVars: RecordStockMovementVariables = {
   batchId: ..., 
   locationId: ..., // optional
-  userId: ..., 
   movementType: ..., 
   quantity: ..., 
   notes: ..., // optional
@@ -4720,7 +4993,7 @@ const recordStockMovementVars: RecordStockMovementVariables = {
 // Call the `recordStockMovementRef()` function to get a reference to the mutation.
 const ref = recordStockMovementRef(recordStockMovementVars);
 // Variables can be defined inline as well.
-const ref = recordStockMovementRef({ batchId: ..., locationId: ..., userId: ..., movementType: ..., quantity: ..., notes: ..., });
+const ref = recordStockMovementRef({ batchId: ..., locationId: ..., movementType: ..., quantity: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -5005,7 +5278,6 @@ The `UpsertQuote` mutation requires an argument of type `UpsertQuoteVariables`, 
 export interface UpsertQuoteVariables {
   id: UUIDString;
   hospitalId: UUIDString;
-  createdById: string;
   status: QuoteStatus;
   subtotal: number;
   tax: number;
@@ -5031,7 +5303,6 @@ import { connectorConfig, upsertQuote, UpsertQuoteVariables } from '@dataconnect
 const upsertQuoteVars: UpsertQuoteVariables = {
   id: ..., 
   hospitalId: ..., 
-  createdById: ..., 
   status: ..., 
   subtotal: ..., 
   tax: ..., 
@@ -5042,7 +5313,7 @@ const upsertQuoteVars: UpsertQuoteVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await upsertQuote(upsertQuoteVars);
 // Variables can be defined inline as well.
-const { data } = await upsertQuote({ id: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const { data } = await upsertQuote({ id: ..., hospitalId: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -5067,7 +5338,6 @@ import { connectorConfig, upsertQuoteRef, UpsertQuoteVariables } from '@dataconn
 const upsertQuoteVars: UpsertQuoteVariables = {
   id: ..., 
   hospitalId: ..., 
-  createdById: ..., 
   status: ..., 
   subtotal: ..., 
   tax: ..., 
@@ -5077,7 +5347,7 @@ const upsertQuoteVars: UpsertQuoteVariables = {
 // Call the `upsertQuoteRef()` function to get a reference to the mutation.
 const ref = upsertQuoteRef(upsertQuoteVars);
 // Variables can be defined inline as well.
-const ref = upsertQuoteRef({ id: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const ref = upsertQuoteRef({ id: ..., hospitalId: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -5131,7 +5401,6 @@ The `CreateQuote` mutation requires an argument of type `CreateQuoteVariables`, 
 ```typescript
 export interface CreateQuoteVariables {
   hospitalId: UUIDString;
-  createdById: string;
   status: QuoteStatus;
   subtotal: number;
   tax: number;
@@ -5156,7 +5425,6 @@ import { connectorConfig, createQuote, CreateQuoteVariables } from '@dataconnect
 // The `CreateQuote` mutation requires an argument of type `CreateQuoteVariables`:
 const createQuoteVars: CreateQuoteVariables = {
   hospitalId: ..., 
-  createdById: ..., 
   status: ..., 
   subtotal: ..., 
   tax: ..., 
@@ -5167,7 +5435,7 @@ const createQuoteVars: CreateQuoteVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createQuote(createQuoteVars);
 // Variables can be defined inline as well.
-const { data } = await createQuote({ hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const { data } = await createQuote({ hospitalId: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -5191,7 +5459,6 @@ import { connectorConfig, createQuoteRef, CreateQuoteVariables } from '@dataconn
 // The `CreateQuote` mutation requires an argument of type `CreateQuoteVariables`:
 const createQuoteVars: CreateQuoteVariables = {
   hospitalId: ..., 
-  createdById: ..., 
   status: ..., 
   subtotal: ..., 
   tax: ..., 
@@ -5201,7 +5468,7 @@ const createQuoteVars: CreateQuoteVariables = {
 // Call the `createQuoteRef()` function to get a reference to the mutation.
 const ref = createQuoteRef(createQuoteVars);
 // Variables can be defined inline as well.
-const ref = createQuoteRef({ hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+const ref = createQuoteRef({ hospitalId: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);

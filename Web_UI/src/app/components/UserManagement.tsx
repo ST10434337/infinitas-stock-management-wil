@@ -47,7 +47,7 @@ const roleValues: UserRole[] = [
 ];
 
 function RoleBadge({ role }: { role: UserRole }) {
-  const colors: Record<UserRole, string> = {
+  const colors: Record<string, string> = {
     ADMIN:
       "bg-violet-50 text-violet-700 border-violet-200",
     MANAGER:
@@ -60,11 +60,14 @@ function RoleBadge({ role }: { role: UserRole }) {
       "bg-cyan-50 text-cyan-700 border-cyan-200",
   };
 
+  const badgeClass = colors[role] ?? "bg-slate-50 text-slate-700 border-slate-200";
+  const label = roleLabels[role] ?? String(role ?? "User");
+
   return (
     <span
-      className={`px-2 py-0.5 text-xs font-medium rounded-full border ${colors[role]}`}
+      className={`px-2 py-0.5 text-xs font-medium rounded-full border ${badgeClass}`}
     >
-      {roleLabels[role]}
+      {label}
     </span>
   );
 }
@@ -126,6 +129,8 @@ export default function UserManagement() {
     error,
   } = useListUsers();
 
+  console.log("[DEBUG UserManagement] usersData:", usersData, "isLoading:", isLoading, "error:", error);
+
   const users: User[] =
     usersData?.users ?? [];
 
@@ -142,25 +147,28 @@ export default function UserManagement() {
     currentUserData?.users?.[0];
 
   const filteredData = users.filter((user) => {
-    const fullName =
-      `${user.firstName} ${user.lastName}`;
+    const firstName = user?.firstName ?? "";
+    const lastName = user?.lastName ?? "";
+    const email = user?.email ?? "";
+    const username = user?.username ?? "";
+    const fullName = `${firstName} ${lastName}`.trim();
 
     const matchesSearch =
       fullName
         .toLowerCase()
         .includes(searchTerm.toLowerCase()) ||
-      user.email
+      email
         .toLowerCase()
         .includes(searchTerm.toLowerCase()) ||
-      (user.username ?? "")
+      username
         .toLowerCase()
         .includes(searchTerm.toLowerCase());
 
     const matchesRole =
       roleFilter === "All" ||
-      user.role === roleFilter;
+      user?.role === roleFilter;
 
-    const userStatus = user.active
+    const userStatus = user?.active
       ? "Active"
       : "Inactive";
 
@@ -570,11 +578,9 @@ export default function UserManagement() {
                       </td>
 
                       <td className="px-4 py-3.5 text-xs text-slate-500">
-                        {new Date(
-                          user.createdAt
-                        ).toLocaleDateString(
-                          "en-ZA"
-                        )}
+                        {user?.createdAt && !isNaN(new Date(user.createdAt).getTime())
+                          ? new Date(user.createdAt).toLocaleDateString("en-ZA")
+                          : "—"}
                       </td>
 
                       <td className="px-4 py-3.5">

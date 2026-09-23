@@ -128,6 +128,20 @@ extend type Query {
     first: Invoice_FirstRow
   ): Invoice @fdc_generated(from: "Invoice", purpose: QUERY_SINGLE)
   """
+  ✨ Look up a single `InvoiceItem` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  invoiceItem(
+    """
+    The key used to identify the object.
+    """
+    key: InvoiceItem_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: InvoiceItem_FirstRow
+  ): InvoiceItem @fdc_generated(from: "InvoiceItem", purpose: QUERY_SINGLE)
+  """
   ✨ Look up a single `Manufacturer` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
   """
   manufacturer(
@@ -569,6 +583,40 @@ extend type Query {
     """
     having: Invoice_Having
   ): [Invoice!]! @fdc_generated(from: "Invoice", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `InvoiceItem` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  invoiceItems(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: InvoiceItem_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [InvoiceItem_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: InvoiceItem_Having
+  ): [InvoiceItem!]! @fdc_generated(from: "InvoiceItem", purpose: QUERY_MULTIPLE)
   """
   ✨ List `Manufacturer` objects in the table and return selected fields, optionally filtered by `where` conditions
   """

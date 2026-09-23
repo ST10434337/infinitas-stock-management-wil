@@ -28,7 +28,13 @@ query ListQuotes @auth(level: PUBLIC, insecureReason: "Temporary UI development"
   }
 }
 
-query GetQuoteFormData @auth(level: PUBLIC) {
+query GetQuoteFormData @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot access quote form data."
+    )
+  }
   hospitals {
     id
     name
@@ -45,7 +51,13 @@ query GetQuoteFormData @auth(level: PUBLIC) {
   }
 }
 
-query GetQuoteById($id: UUID!) @auth(level: PUBLIC) {
+query GetQuoteById($id: UUID!) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot view quotes."
+    )
+  }
   quote(id: $id) {
     id
     status

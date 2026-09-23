@@ -1,0 +1,68 @@
+name: IHMS Tests
+
+on:
+  #push:
+  # branches:
+  #    - "**"
+
+  workflow_dispatch:
+
+jobs:
+  test-and-compile:
+    name: Test & Compile
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            Web_UI/package-lock.json
+            Mobile_UI/package-lock.json
+
+      # -------------------------
+      # Firebase Data Connect
+      # -------------------------
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools@15.30.2
+
+      - name: Compile Data Connect
+        run: firebase dataconnect:compile
+
+      # -------------------------
+      # Web UI
+      # -------------------------
+      - name: Install Web UI dependencies
+        working-directory: Web_UI
+        run: npm ci
+
+      - name: Build Web UI
+        working-directory: Web_UI
+        run: npm run build
+
+      # -------------------------
+      # Mobile UI
+      # -------------------------
+      - name: Install Mobile UI dependencies
+        working-directory: Mobile_UI
+        run: npm ci
+
+      - name: Build Mobile UI
+        working-directory: Mobile_UI
+        run: npm run build
+
+      # -------------------------
+      # Tests
+      # -------------------------
+      - name: Run Web UI tests
+        working-directory: Web_UI
+        run: npm test -- --run
+
+      - name: Run Mobile UI tests
+        working-directory: Mobile_UI
+        run: npm test -- --run

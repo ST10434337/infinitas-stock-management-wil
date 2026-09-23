@@ -1,4 +1,4 @@
-query ListShipments @auth(level: USER) {
+query ListShipments @auth(level: PUBLIC, insecureReason: "Temporary UI development") {
   shipments {
     id
     shipmentNumber

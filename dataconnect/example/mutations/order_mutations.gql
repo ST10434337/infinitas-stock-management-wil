@@ -1,20 +1,29 @@
 # 1. Create a new Order
 mutation CreateOrder(
   $hospitalId: UUID!
-  $createdById: String!
+  $createdById: String @retired(reason: "No longer accepted; createdById is derived from auth.uid.")
   $orderNumber: String!
   $subtotal: Float!
   $tax: Float!
   $total: Float!
   $salesRep: String
-  $deliveryDate:Date
+  $deliveryDate: Date
   $notes: String
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create orders."
+      )
+    }
+  }
+
   order_insert(data: {
     hospitalId: $hospitalId
-    createdById: $createdById
+    createdById_expr: "auth.uid"
     orderNumber: $orderNumber
-    salesRep:$salesRep
+    salesRep: $salesRep
     deliveryDate: $deliveryDate
     notes: $notes
     status: PENDING
@@ -26,60 +35,102 @@ mutation CreateOrder(
   })
 }
 
-# 2. Insert Order OrderItem
+
+# 2. Insert Order Item
 mutation CreateOrderItem(
   $orderId: UUID!
   $batchId: UUID!
   $quantity: Int!
   $unitPrice: Float!
-) @auth(level: PUBLIC){
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create order items."
+      )
+    }
+  }
+
   orderItem_insert(data: {
     orderId: $orderId
     batchId: $batchId
-    quantity:$quantity
-    unitPrice:$unitPrice
+    quantity: $quantity
+    unitPrice: $unitPrice
   })
 }
 
+
 # 3. Update Inventory Quantity for batch
 mutation UpdateInventoryQuantity(
-  $batchId:UUID!
-  $locationId:UUID!
+  $batchId: UUID!
+  $locationId: UUID!
   $quantity: Int!
-) @auth(level: PUBLIC){
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot modify inventory."
+      )
+    }
+  }
+
   inventory_update(
-    key:{ batchId: $batchId, locationId: $locationId}
-    data:{
-      quantity:$quantity
+    key: {
+      batchId: $batchId
+      locationId: $locationId
+    }
+    data: {
+      quantity: $quantity
     }
   )
 }
 
-#4. Create Stock Movement record for stock tracking
+
+# 4. Create Stock Movement record
 mutation RecordStockMovement(
   $batchId: UUID!
   $locationId: UUID
-  $userId: String!
   $movementType: MovementType!
   $quantity: Int!
   $notes: String
-) @auth(level: PUBLIC){
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot record stock movements."
+      )
+    }
+  }
+
   stockMovement_insert(data: {
     batchId: $batchId
     locationId: $locationId
-    userId:$userId
-    movementType:$movementType
-    quantity:$quantity
-    notes:$notes
-    createdAt_expr:"request.time"
+    userId_expr: "auth.uid"
+    movementType: $movementType
+    quantity: $quantity
+    notes: $notes
+    createdAt_expr: "request.time"
   })
 }
 
-# 5. Update Order Status (Used for Approve / Cancel)
+
+# 5. Update Order Status
 mutation UpdateOrderStatus(
   $id: UUID!
   $status: OrderStatus!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot update orders."
+      )
+    }
+  }
+
   order_update(
     key: { id: $id }
     data: {
@@ -89,13 +140,23 @@ mutation UpdateOrderStatus(
   )
 }
 
+
 # 6. Edit Order Details
 mutation UpdateOrder(
   $id: UUID!
   $subtotal: Float!
   $tax: Float!
   $total: Float!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot update orders."
+      )
+    }
+  }
+
   order_update(
     key: { id: $id }
     data: {

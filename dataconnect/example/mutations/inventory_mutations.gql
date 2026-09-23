@@ -77,12 +77,21 @@ mutation CreateFullInventoryRecord(
   $purchasePrice: Float!
   $landedCost: Float
   $status: BatchStatus!
-  $manufactureDate:Date
-  $expiryDate:Date
+  $manufactureDate: Date
+  $expiryDate: Date
   $locationId: UUID!
   $inventoryQuantity: Int!
-) @auth(level: PUBLIC){
-  productBatch_insert(data:{
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create inventory."
+      )
+    }
+  }
+
+  productBatch_insert(data: {
     productId: $productId
     supplierId: $supplierId
     batchNumber: $batchNumber
@@ -93,14 +102,13 @@ mutation CreateFullInventoryRecord(
     manufactureDate: $manufactureDate
     expiryDate: $expiryDate
     receivedDate_expr: "request.time"
-    updatedAt_expr:"request.time"
-    inventories_on_batch:[
+    updatedAt_expr: "request.time"
+    inventories_on_batch: [
       {
-        locationId:$locationId
-        quantity:$inventoryQuantity
+        locationId: $locationId
+        quantity: $inventoryQuantity
       }
     ]
-
   })
 }
 

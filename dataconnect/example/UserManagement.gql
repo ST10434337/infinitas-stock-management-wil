@@ -1,4 +1,4 @@
-query GetCurrentUser @auth(level: USER) {
+query GetCurrentUser @auth( level: PUBLIC, insecureReason: "Temporary UI development") {
   users(
     where: {
       id: { eq_expr: "auth.uid" }
@@ -16,7 +16,22 @@ query GetCurrentUser @auth(level: USER) {
   }
 }
 
+
 query ListUsers @auth(level: USER) {
+  currentUser: users(
+    where: {
+      id: { eq_expr: "auth.uid" }
+    }
+  )
+    @redact
+    @check(
+      expr: "this.exists(u, u.active == true && u.role == 'ADMIN')"
+      message: "Administrator access required."
+    ) {
+    role
+    active
+  }
+
   users {
     id
     firstName
@@ -31,14 +46,53 @@ query ListUsers @auth(level: USER) {
 }
 
 
-mutation UpdateUserStatus($id: String!, $active: Boolean!) @auth(level: USER) {
-  user_update(id: $id, data: { active: $active })
+mutation UpdateUserStatus(
+  $id: String!
+  $active: Boolean!
+) @auth(level: USER) @transaction {
+  query @redact {
+    currentUser: users(
+      where: {
+        id: { eq_expr: "auth.uid" }
+      }
+    )
+      @check(
+        expr: "this.exists(u, u.active == true && u.role == 'ADMIN')"
+        message: "Administrator access required."
+      ) {
+      role
+      active
+    }
+  }
+
+  user_update(
+    id: $id
+    data: {
+      active: $active
+    }
+  )
 }
+
 
 mutation UpdateUserRole(
   $id: String!
   $role: UserRole!
-) @auth(level: USER) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    currentUser: users(
+      where: {
+        id: { eq_expr: "auth.uid" }
+      }
+    )
+      @check(
+        expr: "this.exists(u, u.active == true && u.role == 'ADMIN' && vars.id != auth.uid)"
+        message: "Administrator access required. You cannot change your own role."
+      ) {
+      role
+      active
+    }
+  }
+
   user_update(
     id: $id
     data: {
@@ -47,13 +101,29 @@ mutation UpdateUserRole(
   )
 }
 
+
 mutation UpdateUser(
   $id: String!
   $firstName: String!
   $lastName: String!
   $username: String
   $email: String!
-) @auth(level: USER) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    currentUser: users(
+      where: {
+        id: { eq_expr: "auth.uid" }
+      }
+    )
+      @check(
+        expr: "this.exists(u, u.active == true && (u.role == 'ADMIN' || vars.id == auth.uid))"
+        message: "You can only update your own profile unless you are an administrator."
+      ) {
+      role
+      active
+    }
+  }
+
   user_update(
     id: $id
     data: {

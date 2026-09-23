@@ -2,6 +2,7 @@ mutation CreateBarcodeScan(
     $batchId: UUID
     $userId: String
     $gtin:String
+    $rawBarcode:String
     $batchNumber: String
     $serialNumber: String
     $lotNumber: String

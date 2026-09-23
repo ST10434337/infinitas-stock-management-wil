@@ -1,16 +1,16 @@
 mutation CreateAuditLog(
-    $userId: String
-    $entity:EntityType!
-    $entityId:UUID
-    $action:String!
-    $details: String
-) @auth(level: PUBLIC){
-    auditLog_insert(data:{
-        userId: $userId
-        entity:$entity
-        entityId:$entityId
-        action:$action
-        details:$details
-        createdAt_expr:"request.time"
-    })
+  $userId: String
+  $entity: EntityType!
+  $entityId: UUID
+  $action: String!
+  $details: String
+) @auth(level: PUBLIC) {
+  auditLog_insert(data: {
+    userId: $userId
+    entity: $entity
+    entityId: $entityId
+    action: $action
+    details: $details
+    createdAt_expr: "request.time"
+  })
 }
