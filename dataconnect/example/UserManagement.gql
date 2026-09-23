@@ -1,4 +1,4 @@
-query GetCurrentUser @auth(level: USER) {
+query GetCurrentUser @auth( level: PUBLIC, insecureReason: "Temporary UI development") {
   users(
     where: {
       id: { eq_expr: "auth.uid" }

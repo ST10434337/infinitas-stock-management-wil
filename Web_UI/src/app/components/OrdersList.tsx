@@ -122,24 +122,28 @@ export default function OrdersList() {
     error,
   } = useListOrders();
 
+  console.log("[DEBUG OrdersList] queryData:", queryData, "isLoading:", isLoading, "error:", error);
+
   const orders: ListOrdersData["orders"] =
     queryData?.orders ?? [];
 
   const ordersData: Order[] = orders.map(
-    (order) => ({
-      id: order.id,
-      orderNumber: order.orderNumber,
-      hospital:
-        order.hospital?.name ?? "Unknown Hospital",
-      date: order.createdAt,
-      status: normalizeOrderStatus(order.status),
-      items: 0,
-      totalAmount: order.total ?? 0,
-      salesRep:
-        order.salesRep ??
-        `${order.createdBy?.firstName ?? ""} ${order.createdBy?.lastName ?? ""}`.trim() ??
-        "—",
-    })
+    (order) => {
+      const createdByFullName = `${order?.createdBy?.firstName ?? ""} ${order?.createdBy?.lastName ?? ""}`.trim();
+      const rep = order?.salesRep || (createdByFullName ? createdByFullName : "—");
+
+      return {
+        id: order?.id ?? "",
+        orderNumber: order?.orderNumber ?? "—",
+        hospital:
+          order?.hospital?.name ?? "Unknown Hospital",
+        date: order?.createdAt ?? new Date().toISOString(),
+        status: normalizeOrderStatus(order?.status),
+        items: 0,
+        totalAmount: order?.total ?? 0,
+        salesRep: rep,
+      };
+    }
   );
 
   const filteredData = ordersData.filter((order) => {
@@ -395,9 +399,9 @@ export default function OrdersList() {
                     </td>
 
                     <td className="px-4 py-3.5 text-xs text-slate-600">
-                      {new Date(
-                        order.date
-                      ).toLocaleDateString("en-ZA")}
+                      {isNaN(new Date(order.date).getTime())
+                        ? "—"
+                        : new Date(order.date).toLocaleDateString("en-ZA")}
                     </td>
 
                     <td className="px-4 py-3.5">

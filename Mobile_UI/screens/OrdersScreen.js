@@ -11,7 +11,7 @@ import {
 
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
-import { useListOrders } from "../src/dataconnect-generated/react";
+import { useListOrders } from "@dataconnect/generated/react";
 
 export default function OrdersScreen({ navigation }) {
     const [refreshing, setRefreshing] = useState(false);

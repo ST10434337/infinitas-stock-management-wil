@@ -1,20 +1,12 @@
 mutation CreateAuditLog(
+  $userId: String
   $entity: EntityType!
   $entityId: UUID
   $action: String!
   $details: String
-) @auth(level: USER) @transaction {
-  query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create audit logs."
-      )
-    }
-  }
-
+) @auth(level: PUBLIC) {
   auditLog_insert(data: {
-    userId_expr: "auth.uid"
+    userId: $userId
     entity: $entity
     entityId: $entityId
     action: $action

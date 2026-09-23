@@ -160,18 +160,18 @@ export default function Invoices() {
   const invoices: ListInvoicesData["invoices"] = queryData?.invoices ?? [];
 
   const invoicesData: Invoice[] = invoices.map((invoice) => ({
-    id: invoice.id,
-    invoiceNumber: invoice.invoiceNumber,
-    orderNumber: invoice.order?.orderNumber ?? "—",
-    hospital: invoice.hospital?.name ?? "Unknown Hospital",
-    date: invoice.createdAt,
-    dueDate: invoice.dueDate ?? invoice.createdAt,
-    status: normalizeInvoiceStatus(invoice.status),
-    rawStatus: invoice.status,
-    amount: invoice.total ?? 0,
+    id: invoice?.id ?? "",
+    invoiceNumber: invoice?.invoiceNumber ?? "—",
+    orderNumber: invoice?.order?.orderNumber ?? "—",
+    hospital: invoice?.hospital?.name ?? "Unknown Hospital",
+    date: invoice?.createdAt ?? new Date().toISOString(),
+    dueDate: invoice?.dueDate ?? invoice?.createdAt ?? new Date().toISOString(),
+    status: normalizeInvoiceStatus(invoice?.status),
+    rawStatus: invoice?.status ?? "PENDING",
+    amount: invoice?.total ?? 0,
     paidAmount:
-      normalizeInvoiceStatus(invoice.status) === "Paid"
-        ? invoice.total ?? 0
+      normalizeInvoiceStatus(invoice?.status) === "Paid"
+        ? invoice?.total ?? 0
         : 0,
   }));
 
@@ -203,8 +203,10 @@ export default function Invoices() {
     })}`;
 
   const daysOverdue = (dueDateStr: string) => {
+    const time = new Date(dueDateStr).getTime();
+    if (isNaN(time)) return 0;
     return Math.ceil(
-      (Date.now() - new Date(dueDateStr).getTime()) / (1000 * 60 * 60 * 24)
+      (Date.now() - time) / (1000 * 60 * 60 * 24)
     );
   };
 
@@ -523,7 +525,9 @@ export default function Invoices() {
                     </td>
 
                     <td className="px-4 py-3.5 text-xs text-slate-600">
-                      {new Date(invoice.date).toLocaleDateString("en-ZA")}
+                      {isNaN(new Date(invoice.date).getTime())
+                        ? "—"
+                        : new Date(invoice.date).toLocaleDateString("en-ZA")}
                     </td>
 
                     <td className="px-4 py-3.5">
@@ -534,7 +538,9 @@ export default function Invoices() {
                             : "text-slate-600"
                         }`}
                       >
-                        {new Date(invoice.dueDate).toLocaleDateString("en-ZA")}
+                        {isNaN(new Date(invoice.dueDate).getTime())
+                          ? "—"
+                          : new Date(invoice.dueDate).toLocaleDateString("en-ZA")}
                       </p>
                       {overdueDays > 0 && (
                         <p className="text-xs text-red-600">
