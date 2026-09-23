@@ -6,12 +6,14 @@ import {
   useCreateProduct,
 } from "@dataconnect/generated/react";
 import { BatchStatus } from "@dataconnect/generated";
+import { useInventoryLookups } from "../hooks/useInventoryLookups";
 
 export default function AddInventory() {
   const navigate = useNavigate();
   const { mutateAsync: createProduct } = useCreateProduct();
   const { mutateAsync: createFullInventoryRecord } =
     useCreateFullInventoryRecord();
+  const { manufacturers, suppliers, locations } = useInventoryLookups();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -188,16 +190,23 @@ export default function AddInventory() {
               </div>
 
               <div>
-                <label className={labelClass}>Manufacturer ID *</label>
+                <label className={labelClass}>Manufacturer *</label>
 
-                <input
-                  type="text"
+                <select
                   name="manufacturerId"
                   value={formData.manufacturerId}
                   onChange={handleChange}
                   className={inputClass}
                   required
-                />
+                >
+                  <option value="">Select a manufacturer</option>
+                  {manufacturers.data?.map((manufacturer) => (
+                    <option key={manufacturer.id} value={manufacturer.id}>
+                      {manufacturer.name}
+                      {manufacturer.country ? ` (${manufacturer.country})` : ""}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -299,16 +308,22 @@ export default function AddInventory() {
               </div>
 
               <div>
-                <label className={labelClass}>Supplier ID *</label>
+                <label className={labelClass}>Supplier *</label>
 
-                <input
-                  type="text"
+                <select
                   name="supplierId"
                   value={formData.supplierId}
                   onChange={handleChange}
                   className={inputClass}
                   required
-                />
+                >
+                  <option value="">Select a supplier</option>
+                  {suppliers.data?.map((supplier) => (
+                    <option key={supplier.id} value={supplier.id}>
+                      {supplier.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -377,16 +392,22 @@ export default function AddInventory() {
             </div>
 
             <div className="p-5">
-              <label className={labelClass}>Location ID *</label>
+              <label className={labelClass}>Inventory Location *</label>
 
-              <input
-                type="text"
+              <select
                 name="locationId"
                 value={formData.locationId}
                 onChange={handleChange}
                 className={inputClass}
                 required
-              />
+              >
+                <option value="">Select a location</option>
+                {locations.data?.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
