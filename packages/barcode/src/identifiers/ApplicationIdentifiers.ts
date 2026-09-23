@@ -2,7 +2,7 @@ import DateParser from "../parsers/DateParser";
 import { ApplicationIdentifier } from "../types";
 
 export interface ExtendedApplicationIdentifier extends ApplicationIdentifier{
-    maxLenght?: number;
+    maxLength?: number;
 }
 
 export const APPLICATION_IDENTIFIERS: Record<string,ExtendedApplicationIdentifier> ={
@@ -13,7 +13,7 @@ export const APPLICATION_IDENTIFIERS: Record<string,ExtendedApplicationIdentifie
     "10":{
         field:"lot",
         variable:true,
-        maxLenght:20,
+        maxLength:20,
     },
     "11":{
         field: "manufactureDate",
@@ -37,16 +37,16 @@ export const APPLICATION_IDENTIFIERS: Record<string,ExtendedApplicationIdentifie
     "21":{
         field:"serial",
         variable: true,
-        maxLenght:20,
+        maxLength:20,
     },
     "22":{
         field:"variant",
         variable:true,
-        maxLenght:20,
+        maxLength:20,
     },
     "240":{
         field:"manufacturerReference",
         variable:true,
-        maxLenght:30,
+        maxLength:30,
     },
 };

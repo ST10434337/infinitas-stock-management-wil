@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { GS1Parser, GS1Data } from "@ihms/barcode";
 import { toast } from "sonner";
-import { saveBarcodeScan } from "./services/barcodeService";
+import { saveBarcodeScan } from "../../services/barcodeService";
 import { Camera, CheckCircle2, AlertTriangle, RefreshCw, Play, Square } from "lucide-react";
 
 export interface CameraScannerProps {

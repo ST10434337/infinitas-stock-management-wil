@@ -6,6 +6,11 @@
     "Web_UI",
     "packages/*"
   ],
+  "scripts": {
+    "dev": "npm run dev -w @ihms/web-ui",
+    "build": "npm run build -w @ihms/web-ui",
+    "test": "vitest run"
+  },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "^4.63.1"
   },
