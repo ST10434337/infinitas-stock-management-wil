@@ -70,20 +70,16 @@ enum BatchStatus {
 }
 
 
-type User @table(key: ["id"]) {
-  id: String! @default(expr: "auth.uid")
-
-  role: UserRole!
-
+type User @table {
+  id: String! @default(expr: "uuidV4()")
   firstName: String!
   lastName: String!
-  username: String @unique
-  email: String! @unique @index
-
-  active: Boolean! @default(value: true)
-
+  username: String
+  email: String!
+  role: UserRole!
+  active: Boolean!
   createdAt: Timestamp! @default(expr: "request.time")
-  updatedAt: Timestamp!
+  updatedAt: Timestamp! @default(expr: "request.time")
 }
 
 type InvoiceItem @table(key: ["invoice", "product"]) {

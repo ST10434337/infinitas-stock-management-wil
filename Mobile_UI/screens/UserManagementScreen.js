@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
     View,
     Text,
@@ -8,23 +8,74 @@ import {
     TextInput,
     ActivityIndicator,
     Alert,
+    Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
-import { useListUsers } from "@dataconnect/generated/react";
+import { useListUsers, useCreateUser } from "@dataconnect/generated/react";
+
+const ROLES = [
+    { label: "Administrator", value: "ADMIN" },
+    { label: "Manager", value: "MANAGER" },
+    { label: "Sales Representative", value: "SALES_REP" },
+    { label: "Inventory Clerk", value: "INVENTORY_CLERK" },
+    { label: "Supplier Coordinator", value: "SUPPLIER_COORDINATOR" },
+];
 
 export default function UserManagementScreen({ navigation }) {
     const [search, setSearch] = useState("");
+    const [modalVisible, setModalVisible] = useState(false);
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
+    const [role, setRole] = useState("SALES_REP");
+
     const {
         data,
         isPending: loading,
         error,
+        refetch,
     } = useListUsers();
+
+    const createUserMutation = useCreateUser();
 
     const users = data?.users ?? [];
     const handleFeatureUnavailable = (actionName) => {
         Alert.alert("Feature Unavailable", `${actionName} is coming soon.`);
+    };
+
+    const handleCreateUser = () => {
+        if (!firstName || !lastName || !email) {
+            Alert.alert("Missing Information", "First name, last name, and email are required.");
+            return;
+        }
+
+        createUserMutation.mutate(
+            {
+                firstName: firstName.trim(),
+                lastName: lastName.trim(),
+                username: username.trim() || null,
+                email: email.trim(),
+                role: role,
+            },
+            {
+                onSuccess: () => {
+                    Alert.alert("Success", "User created successfully.");
+                    setModalVisible(false);
+                    setFirstName("");
+                    setLastName("");
+                    setUsername("");
+                    setEmail("");
+                    setRole("SALES_REP");
+                    refetch();
+                },
+                onError: (err) => {
+                    Alert.alert("Error", err.message || "Failed to create user.");
+                },
+            }
+        );
     };
     const filteredUsers = users.filter(
         (u) =>
@@ -59,7 +110,7 @@ export default function UserManagementScreen({ navigation }) {
                 {/* Add User */}
                 <TouchableOpacity
                     style={styles.addButton}
-                    onPress={() => handleFeatureUnavailable("Add New User")}
+                    onPress={() => setModalVisible(true)}
                 >
                     <Ionicons name="person-add" size={22} color="#FFFFFF" />
                     <Text style={styles.addButtonText}>Add New User</Text>
@@ -131,6 +182,99 @@ export default function UserManagementScreen({ navigation }) {
                 </TouchableOpacity>
             </ScrollView>
 
+            {/* Create User Modal */}
+            <Modal
+                visible={modalVisible}
+                animationType="slide"
+                transparent={true}
+                onRequestClose={() => setModalVisible(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContent}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Create New User</Text>
+                            <TouchableOpacity onPress={() => setModalVisible(false)}>
+                                <Ionicons name="close" size={24} color="#888888" />
+                            </TouchableOpacity>
+                        </View>
+
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            <Text style={styles.modalLabel}>First Name *</Text>
+                            <TextInput
+                                style={styles.modalInput}
+                                value={firstName}
+                                onChangeText={setFirstName}
+                                placeholder="First Name"
+                                placeholderTextColor="#777"
+                            />
+
+                            <Text style={styles.modalLabel}>Last Name *</Text>
+                            <TextInput
+                                style={styles.modalInput}
+                                value={lastName}
+                                onChangeText={setLastName}
+                                placeholder="Last Name"
+                                placeholderTextColor="#777"
+                            />
+
+                            <Text style={styles.modalLabel}>Username</Text>
+                            <TextInput
+                                style={styles.modalInput}
+                                value={username}
+                                onChangeText={setUsername}
+                                placeholder="Username"
+                                placeholderTextColor="#777"
+                                autoCapitalize="none"
+                            />
+
+                            <Text style={styles.modalLabel}>Email Address *</Text>
+                            <TextInput
+                                style={styles.modalInput}
+                                value={email}
+                                onChangeText={setEmail}
+                                placeholder="Email Address"
+                                placeholderTextColor="#777"
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                            />
+
+                            <Text style={styles.modalLabel}>Role *</Text>
+                            <View style={{ marginBottom: 15 }}>
+                                {ROLES.map((r) => (
+                                    <TouchableOpacity
+                                        key={r.value}
+                                        style={[
+                                            styles.roleSelectOption,
+                                            role === r.value && styles.selectedRoleOption,
+                                        ]}
+                                        onPress={() => setRole(r.value)}
+                                    >
+                                        <Text
+                                            style={[
+                                                styles.roleSelectText,
+                                                role === r.value && styles.selectedRoleText,
+                                            ]}
+                                        >
+                                            {r.label}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+
+                            <TouchableOpacity
+                                style={styles.submitCreateButton}
+                                onPress={handleCreateUser}
+                                disabled={createUserMutation.isPending}
+                            >
+                                <Text style={styles.submitCreateText}>
+                                    {createUserMutation.isPending ? "Creating..." : "Save User"}
+                                </Text>
+                            </TouchableOpacity>
+                        </ScrollView>
+                    </View>
+                </View>
+            </Modal>
+
             <BottomNavigation navigation={navigation} currentScreen="User Management" />
         </SafeAreaView>
     );
@@ -158,4 +302,17 @@ const styles = StyleSheet.create({
     homeButton: { backgroundColor: "#1565C0", height: 58, borderRadius: 14, justifyContent: "center", alignItems: "center", flexDirection: "row", marginTop: 15, marginBottom: 110 },
     homeButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginLeft: 10 },
     emptyText: { color: "#888888", textAlign: "center", marginTop: 20, fontSize: 16 },
+
+    modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+    modalContent: { backgroundColor: "#1E1E1E", borderRadius: 18, padding: 20, maxHeight: "85%", borderWidth: 1, borderColor: "#333333" },
+    modalHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 15 },
+    modalTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700" },
+    modalLabel: { color: "#AAAAAA", fontSize: 13, fontWeight: "600", marginBottom: 6 },
+    modalInput: { backgroundColor: "#111111", borderWidth: 1, borderColor: "#333333", borderRadius: 10, color: "#FFFFFF", paddingHorizontal: 12, height: 48, fontSize: 15, marginBottom: 14 },
+    roleSelectOption: { backgroundColor: "#111111", borderRadius: 10, borderWidth: 1, borderColor: "#333333", paddingVertical: 10, paddingHorizontal: 14, marginBottom: 8 },
+    selectedRoleOption: { backgroundColor: "#1565C0", borderColor: "#1E88E5" },
+    roleSelectText: { color: "#888888", fontSize: 14, fontWeight: "600" },
+    selectedRoleText: { color: "#FFFFFF" },
+    submitCreateButton: { backgroundColor: "#1565C0", borderRadius: 12, height: 50, justifyContent: "center", alignItems: "center", marginTop: 10, marginBottom: 10 },
+    submitCreateText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
 });

@@ -1,69 +1,124 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Eye, EyeOff, Shield, Activity } from "lucide-react";
+import { Eye, EyeOff, Shield, Activity, UserPlus, LogIn } from "lucide-react";
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   setPersistence,
   browserLocalPersistence,
   browserSessionPersistence,
 } from "firebase/auth";
 
-import { auth } from "../../firebase/firebase.ts"
+import { auth } from "../../firebase/firebase.ts";
+import { useCreateUser } from "@dataconnect/generated/react";
+import { UserRole } from "@dataconnect/generated";
 
 export default function Login() {
   const navigate = useNavigate();
+  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [username, setUsername] = useState("");
+  const [role, setRole] = useState<UserRole>(UserRole.SALES_REP);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+
+  const createUserMutation = useCreateUser();
 
   const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-
+    e.preventDefault();
     setError("");
+    setSuccessMsg("");
     setIsLoading(true);
 
-    try {
-      await setPersistence(
-        auth,
-        rememberMe
-          ? browserLocalPersistence
-          : browserSessionPersistence
-      );
-
-      await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-    
-      navigate("/dashboard");
-
-    } catch (error: any) {
-
-    console.error(error);
-
-      switch (error.code) {
-
-          case "auth/too-many-requests":
-              setError("Too many failed login attempts. Please try again later.");
-              break;
-
-          case "auth/network-request-failed":
-              setError("Unable to connect. Please check your internet connection.");
-              break;
-
-          default:
-              setError("Invalid email or password.");
-              break;
+    if (isSignUp) {
+      if (!firstName || !lastName || !email || !password) {
+        setError("Please fill in all required fields.");
+        setIsLoading(false);
+        return;
       }
 
-    } finally {
+      if (role === UserRole.ADMIN || role === UserRole.MANAGER) {
+        setError("Registration as Manager or Administrator is restricted.");
+        setIsLoading(false);
+        return;
+      }
 
-      setIsLoading(false);
+      try {
+        const userCred = await createUserWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
 
+        await createUserMutation.mutateAsync({
+          id: userCred.user.uid,
+          firstName,
+          lastName,
+          username: username.trim() || null,
+          email,
+          role,
+        });
+
+        navigate("/dashboard");
+      } catch (err: any) {
+        console.error(err);
+        if (err.code === "auth/email-already-in-use") {
+          setError("Email address is already in use.");
+        } else if (err.code === "auth/weak-password") {
+          setError("Password should be at least 6 characters.");
+        } else {
+          setError(err.message || "Failed to create profile. Please try again.");
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      try {
+        await setPersistence(
+          auth,
+          rememberMe
+            ? browserLocalPersistence
+            : browserSessionPersistence
+        );
+
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+      
+        navigate("/dashboard");
+
+      } catch (error: any) {
+
+      console.error(error);
+
+        switch (error.code) {
+
+            case "auth/too-many-requests":
+                setError("Too many failed login attempts. Please try again later.");
+                break;
+
+            case "auth/network-request-failed":
+                setError("Unable to connect. Please check your internet connection.");
+                break;
+
+            default:
+                setError("Invalid email or password.");
+                break;
+        }
+
+      } finally {
+
+        setIsLoading(false);
+
+      }
     }
   };
 
@@ -154,9 +209,47 @@ export default function Login() {
           </div>
 
           <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-            <div className="mb-7">
-              <h2 className="text-2xl font-bold text-slate-900 mb-1">Sign in</h2>
-              <p className="text-slate-500 text-sm">Access your supply management dashboard</p>
+            {/* Mode Switcher Tabs */}
+            <div className="flex border-b border-slate-200 mb-6">
+              <button
+                type="button"
+                className={`flex-1 py-2 text-sm font-semibold border-b-2 text-center transition-colors ${
+                  !isSignUp
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+                onClick={() => {
+                  setIsSignUp(false);
+                  setError("");
+                }}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                className={`flex-1 py-2 text-sm font-semibold border-b-2 text-center transition-colors ${
+                  isSignUp
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-slate-500 hover:text-slate-700"
+                }`}
+                onClick={() => {
+                  setIsSignUp(true);
+                  setError("");
+                }}
+              >
+                Create Profile
+              </button>
+            </div>
+
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-slate-900 mb-1">
+                {isSignUp ? "Create your Profile" : "Sign in"}
+              </h2>
+              <p className="text-slate-500 text-sm">
+                {isSignUp
+                  ? "Select your role and enter your details to register"
+                  : "Access your supply management dashboard"}
+              </p>
             </div>
 
             {error && (
@@ -165,35 +258,99 @@ export default function Login() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {isSignUp && (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="firstName" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        First Name *
+                      </label>
+                      <input
+                        type="text"
+                        id="firstName"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:outline-none focus:border-blue-600"
+                        placeholder="John"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="lastName" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Last Name *
+                      </label>
+                      <input
+                        type="text"
+                        id="lastName"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:outline-none focus:border-blue-600"
+                        placeholder="Doe"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="username" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                      Username (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      id="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:outline-none focus:border-blue-600"
+                      placeholder="johndoe"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="role" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                      Role / Position *
+                    </label>
+                    <select
+                      id="role"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value as UserRole)}
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-900 text-sm focus:outline-none focus:border-blue-600 bg-white"
+                      required
+                    >
+                      <option value={UserRole.SALES_REP}>Sales Representative</option>
+                      <option value={UserRole.INVENTORY_CLERK}>Inventory Clerk</option>
+                      <option value={UserRole.SUPPLIER_COORDINATOR}>Supplier Coordinator</option>
+                    </select>
+                  </div>
+                </>
+              )}
+
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
-                  Email Address
+                <label htmlFor="email" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  Email Address *
                 </label>
                 <input
                   type="email"
                   id="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:border-transparent text-sm transition-colors"
-                  style={{ "--tw-ring-color": "var(--ih-blue)" } as React.CSSProperties}
-                  onFocus={(e) => e.target.style.borderColor = "var(--ih-blue)"}
-                  onBlur={(e) => e.target.style.borderColor = "#cbd5e1"}
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none text-sm"
                   placeholder="you@infinitashealth.co.za"
                   required
                 />
               </div>
 
               <div>
+                <label htmlFor="password" className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  Password *
+                </label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     id="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 pr-10 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none text-sm transition-colors"
-                    onFocus={(e) => e.target.style.borderColor = "var(--ih-blue)"}
-                    onBlur={(e) => e.target.style.borderColor = "#cbd5e1"}
+                    className="w-full px-3.5 py-2.5 pr-10 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none text-sm"
                     placeholder="Enter your password"
                     required
                   />
@@ -207,32 +364,26 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="remember"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300"
-                />
-                <label htmlFor="remember" className="text-sm text-slate-600">
-                  Keep me signed in
-                </label>
-              </div>
+              {!isSignUp && (
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="remember"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-blue-600"
+                  />
+                  <label htmlFor="remember" className="text-sm text-slate-600">
+                    Keep me signed in
+                  </label>
+                </div>
+              )}
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-all disabled:opacity-70"
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white rounded-lg transition-all disabled:opacity-70 mt-4 flex items-center justify-center gap-2"
                 style={{ background: "var(--ih-blue)" }}
-                onMouseEnter={(e) => {
-                  if (!isLoading) {
-                    (e.target as HTMLElement).style.background = "#1a56a4cc";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  (e.target as HTMLElement).style.background = "var(--ih-blue)";
-                }}
               >
                 {isLoading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -251,10 +402,16 @@ export default function Login() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                       />
                     </svg>
-                    Signing in...
+                    Processing...
                   </span>
+                ) : isSignUp ? (
+                  <>
+                    <UserPlus size={16} /> Create Profile
+                  </>
                 ) : (
-                  "Sign In"
+                  <>
+                    <LogIn size={16} /> Sign In
+                  </>
                 )}
               </button>
             </form>

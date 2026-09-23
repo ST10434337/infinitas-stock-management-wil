@@ -51,7 +51,7 @@ export default function App() {
         const result = await getCurrentUser();
         if (result?.data?.users?.length === 0) {
           await signOut(auth);
-          alert("This account has not been created by an administrator.");
+         alert("No profile found for this user in IHMS database.");
           return;
         }
 
