@@ -1,0 +1,7 @@
+query ListInventoryLocations @auth(level: USER) {
+  inventoryLocations {
+    id
+    name
+    description
+  }
+}

@@ -1,0 +1,13 @@
+query ListSuppliers @auth(level: USER) {
+  suppliers {
+    id
+    name
+    email
+    phone
+    currency
+    manufacturer {
+      id
+      name
+    }
+  }
+}
