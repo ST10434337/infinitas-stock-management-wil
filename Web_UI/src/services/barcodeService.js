@@ -1,3 +1,6 @@
+import { createBarcodeScan } from '@dataconnect/generated';
+import { dataConnect } from '../firebase/firebase';
+
 export function formatBarcodeScanRecord(scanData = {}) {
   // Check after trimming, so a whitespace-only barcode is rejected too.
   const rawBarcode = String(scanData.rawBarcode ?? '').trim();
@@ -29,8 +32,13 @@ export function formatBarcodeScanRecord(scanData = {}) {
   };
 }
 export async function saveBarcodeScan(scanData) {
-  const payload = formatBarcodeScanRecord(scanData);
-  return payload;
+  const record = formatBarcodeScanRecord(scanData);
+
+  // The server fills in userId (from the signed-in user) and scannedAt itself.
+  const { userId, scannedAt, ...vars } = record;
+  await createBarcodeScan(dataConnect, vars);
+
+  return record;
 }
 
 export function buildTraceabilityChain(batch) {

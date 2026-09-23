@@ -17,6 +17,21 @@ export enum BatchStatus {
   RECALLED = "RECALLED",
 };
 
+export enum EntityType {
+  PRODUCT = "PRODUCT",
+  PRODUCT_BATCH = "PRODUCT_BATCH",
+  INVENTORY = "INVENTORY",
+  ORDER = "ORDER",
+  QUOTE = "QUOTE",
+  USER = "USER",
+  HOSPITAL = "HOSPITAL",
+  SUPPLIER = "SUPPLIER",
+  MANUFACTURER = "MANUFACTURER",
+  BARCODE_SCAN = "BARCODE_SCAN",
+  INVOICE = "INVOICE",
+  SHIPMENT = "SHIPMENT",
+};
+
 export enum InvoiceStatus {
   DRAFT = "DRAFT",
   PENDING = "PENDING",
@@ -74,6 +89,34 @@ export interface AuditLog_Key {
 export interface BarcodeScan_Key {
   id: UUIDString;
   __typename?: 'BarcodeScan_Key';
+}
+
+export interface CreateAuditLogData {
+  auditLog_insert: AuditLog_Key;
+}
+
+export interface CreateAuditLogVariables {
+  userId?: string | null;
+  entity: EntityType;
+  entityId?: UUIDString | null;
+  action: string;
+  details?: string | null;
+}
+
+export interface CreateBarcodeScanData {
+  barcodeScan_insert: BarcodeScan_Key;
+}
+
+export interface CreateBarcodeScanVariables {
+  rawBarcode: string;
+  batchId?: UUIDString | null;
+  gtin?: string | null;
+  batchNumber?: string | null;
+  serialNumber?: string | null;
+  lotNumber?: string | null;
+  scanner?: string | null;
+  deviceName?: string | null;
+  successful?: boolean | null;
 }
 
 export interface CreateFullInventoryRecordData {
@@ -896,15 +939,47 @@ export interface SearchProductTraceabilityData {
     id: UUIDString;
     batchNumber: string;
     lotNumber?: string | null;
+    serialNumber?: string | null;
     status: BatchStatus;
     expiryDate?: DateString | null;
     product: {
+      id: UUIDString;
       name: string;
+      gtin?: string | null;
       nappiCode?: string | null;
-    };
+    } & Product_Key;
     supplier: {
+      id: UUIDString;
       name: string;
-    };
+    } & Supplier_Key;
+    stockMovements: ({
+      id: UUIDString;
+      movementType: MovementType;
+      quantity: number;
+      createdAt: TimestampString;
+      order?: {
+        id: UUIDString;
+        orderNumber: string;
+        status: OrderStatus;
+        createdAt: TimestampString;
+        hospital: {
+          id: UUIDString;
+          name: string;
+          customerCode: string;
+        } & Hospital_Key;
+        shipments: ({
+          id: UUIDString;
+          shipmentNumber: string;
+          carrier: string;
+          trackingNumber?: string | null;
+          status: ShipmentStatus;
+          hospital: {
+            id: UUIDString;
+            name: string;
+          } & Hospital_Key;
+        } & Shipment_Key)[];
+      } & Order_Key;
+    } & StockMovement_Key)[];
   } & ProductBatch_Key)[];
 }
 
@@ -1278,6 +1353,30 @@ export const updateUserRef: UpdateUserRef;
 
 export function updateUser(vars: UpdateUserVariables): MutationPromise<UpdateUserData, UpdateUserVariables>;
 export function updateUser(dc: DataConnect, vars: UpdateUserVariables): MutationPromise<UpdateUserData, UpdateUserVariables>;
+
+interface CreateAuditLogRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateAuditLogVariables): MutationRef<CreateAuditLogData, CreateAuditLogVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateAuditLogVariables): MutationRef<CreateAuditLogData, CreateAuditLogVariables>;
+  operationName: string;
+}
+export const createAuditLogRef: CreateAuditLogRef;
+
+export function createAuditLog(vars: CreateAuditLogVariables): MutationPromise<CreateAuditLogData, CreateAuditLogVariables>;
+export function createAuditLog(dc: DataConnect, vars: CreateAuditLogVariables): MutationPromise<CreateAuditLogData, CreateAuditLogVariables>;
+
+interface CreateBarcodeScanRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  operationName: string;
+}
+export const createBarcodeScanRef: CreateBarcodeScanRef;
+
+export function createBarcodeScan(vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function createBarcodeScan(dc: DataConnect, vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
 interface CreateManufacturerRef {
   /* Allow users to create refs without passing in DataConnect */

@@ -43,6 +43,8 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*UpdateUserStatus*](#updateuserstatus)
   - [*UpdateUserRole*](#updateuserrole)
   - [*UpdateUser*](#updateuser)
+  - [*CreateAuditLog*](#createauditlog)
+  - [*CreateBarcodeScan*](#createbarcodescan)
   - [*CreateManufacturer*](#createmanufacturer)
   - [*CreateProduct*](#createproduct)
   - [*CreateProductBatch*](#createproductbatch)
@@ -1487,15 +1489,47 @@ export interface SearchProductTraceabilityData {
     id: UUIDString;
     batchNumber: string;
     lotNumber?: string | null;
+    serialNumber?: string | null;
     status: BatchStatus;
     expiryDate?: DateString | null;
     product: {
+      id: UUIDString;
       name: string;
+      gtin?: string | null;
       nappiCode?: string | null;
-    };
+    } & Product_Key;
     supplier: {
+      id: UUIDString;
       name: string;
-    };
+    } & Supplier_Key;
+    stockMovements: ({
+      id: UUIDString;
+      movementType: MovementType;
+      quantity: number;
+      createdAt: TimestampString;
+      order?: {
+        id: UUIDString;
+        orderNumber: string;
+        status: OrderStatus;
+        createdAt: TimestampString;
+        hospital: {
+          id: UUIDString;
+          name: string;
+          customerCode: string;
+        } & Hospital_Key;
+        shipments: ({
+          id: UUIDString;
+          shipmentNumber: string;
+          carrier: string;
+          trackingNumber?: string | null;
+          status: ShipmentStatus;
+          hospital: {
+            id: UUIDString;
+            name: string;
+          } & Hospital_Key;
+        } & Shipment_Key)[];
+      } & Order_Key;
+    } & StockMovement_Key)[];
   } & ProductBatch_Key)[];
 }
 ```
@@ -2573,6 +2607,218 @@ export default function UpdateUserComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.user_update);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateAuditLog
+You can execute the `CreateAuditLog` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateAuditLog(options?: useDataConnectMutationOptions<CreateAuditLogData, FirebaseError, CreateAuditLogVariables>): UseDataConnectMutationResult<CreateAuditLogData, CreateAuditLogVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateAuditLog(dc: DataConnect, options?: useDataConnectMutationOptions<CreateAuditLogData, FirebaseError, CreateAuditLogVariables>): UseDataConnectMutationResult<CreateAuditLogData, CreateAuditLogVariables>;
+```
+
+### Variables
+The `CreateAuditLog` Mutation requires an argument of type `CreateAuditLogVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateAuditLogVariables {
+  userId?: string | null;
+  entity: EntityType;
+  entityId?: UUIDString | null;
+  action: string;
+  details?: string | null;
+}
+```
+### Return Type
+Recall that calling the `CreateAuditLog` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateAuditLog` Mutation is of type `CreateAuditLogData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateAuditLogData {
+  auditLog_insert: AuditLog_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateAuditLog`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateAuditLogVariables } from '@dataconnect/generated';
+import { useCreateAuditLog } from '@dataconnect/generated/react'
+
+export default function CreateAuditLogComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateAuditLog();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateAuditLog(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateAuditLog(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateAuditLog(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateAuditLog` Mutation requires an argument of type `CreateAuditLogVariables`:
+  const createAuditLogVars: CreateAuditLogVariables = {
+    userId: ..., // optional
+    entity: ..., 
+    entityId: ..., // optional
+    action: ..., 
+    details: ..., // optional
+  };
+  mutation.mutate(createAuditLogVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ userId: ..., entity: ..., entityId: ..., action: ..., details: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createAuditLogVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.auditLog_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateBarcodeScan
+You can execute the `CreateBarcodeScan` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateBarcodeScan(options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateBarcodeScan(dc: DataConnect, options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+```
+
+### Variables
+The `CreateBarcodeScan` Mutation requires an argument of type `CreateBarcodeScanVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateBarcodeScanVariables {
+  rawBarcode: string;
+  batchId?: UUIDString | null;
+  gtin?: string | null;
+  batchNumber?: string | null;
+  serialNumber?: string | null;
+  lotNumber?: string | null;
+  scanner?: string | null;
+  deviceName?: string | null;
+  successful?: boolean | null;
+}
+```
+### Return Type
+Recall that calling the `CreateBarcodeScan` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateBarcodeScan` Mutation is of type `CreateBarcodeScanData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateBarcodeScanData {
+  barcodeScan_insert: BarcodeScan_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateBarcodeScan`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateBarcodeScanVariables } from '@dataconnect/generated';
+import { useCreateBarcodeScan } from '@dataconnect/generated/react'
+
+export default function CreateBarcodeScanComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateBarcodeScan();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateBarcodeScan(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateBarcodeScan(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateBarcodeScan(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateBarcodeScan` Mutation requires an argument of type `CreateBarcodeScanVariables`:
+  const createBarcodeScanVars: CreateBarcodeScanVariables = {
+    rawBarcode: ..., 
+    batchId: ..., // optional
+    gtin: ..., // optional
+    batchNumber: ..., // optional
+    serialNumber: ..., // optional
+    lotNumber: ..., // optional
+    scanner: ..., // optional
+    deviceName: ..., // optional
+    successful: ..., // optional
+  };
+  mutation.mutate(createBarcodeScanVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ rawBarcode: ..., batchId: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createBarcodeScanVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.barcodeScan_insert);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }

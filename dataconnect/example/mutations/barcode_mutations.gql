@@ -1,25 +1,28 @@
+# Only signed-in users can record scans. The scanning user is taken from the auth
+# token (auth.uid) rather than a variable, so a client cannot record scans as someone
+# else. The signed-in user must have a matching row in the User table.
 mutation CreateBarcodeScan(
+    $rawBarcode: String!
     $batchId: UUID
-    $userId: String
-    $gtin:String
+    $gtin: String
     $batchNumber: String
     $serialNumber: String
     $lotNumber: String
     $scanner: String
     $deviceName: String
-    $successful:Boolean
-)@auth (level: PUBLIC){
-    barcodeScan_insert(data:{
+    $successful: Boolean
+) @auth(level: USER) {
+    barcodeScan_insert(data: {
         batchId: $batchId
-        userId: $userId
+        userId_expr: "auth.uid"
         rawBarcode: $rawBarcode
-        gtin:$gtin
+        gtin: $gtin
         batchNumber: $batchNumber
         serialNumber: $serialNumber
         lotNumber: $lotNumber
-        scanner:$scanner
-        deviceName:$deviceName
-        successful:$successful
-        scannedAt_expr:"request.time"
+        scanner: $scanner
+        deviceName: $deviceName
+        successful: $successful
+        scannedAt_expr: "request.time"
     })
 }

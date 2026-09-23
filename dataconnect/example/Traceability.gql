@@ -17,7 +17,7 @@ query SearchProductTraceability @auth(level: USER) {
       name
     }
 
-    stockMovents: stockMovents_on_batch{
+    stockMovements: stockMovements_on_batch{
       id 
       movementType
       quantity

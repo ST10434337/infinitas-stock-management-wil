@@ -1,10 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { createBarcodeScan } from '@dataconnect/generated'
+import { dataConnect } from '@/firebase/firebase'
 import {
   formatBarcodeScanRecord,
   saveBarcodeScan,
   buildTraceabilityChain,
   formatAuditLogRecord,
 } from './barcodeService'
+
+// Stand-in for the generated Data Connect SDK, so no test talks to a real database.
+vi.mock('@dataconnect/generated', () => ({ createBarcodeScan: vi.fn() }))
 
 const NOW = new Date('2026-09-23T10:00:00.000Z')
 
@@ -99,12 +104,58 @@ describe('formatBarcodeScanRecord', () => {
 })
 
 describe('saveBarcodeScan', () => {
+  beforeEach(() => {
+    vi.mocked(createBarcodeScan).mockReset()
+    vi.mocked(createBarcodeScan).mockResolvedValue({ data: { barcodeScan_insert: { id: 'scan-1' } } })
+  })
+
+  it('saves the cleaned-up scan through CreateBarcodeScan', async () => {
+    await saveBarcodeScan({
+      rawBarcode: ' 0100614141000032 ',
+      gtin: ' 00614141000032 ',
+      batchNumber: 'B1',
+      serialNumber: 'S1',
+      lotNumber: 'L1',
+      batchId: 'batch-1',
+      scanner: 'BROWSER_CAMERA',
+      deviceName: 'Chrome',
+      successful: true,
+    })
+
+    expect(createBarcodeScan).toHaveBeenCalledTimes(1)
+    expect(createBarcodeScan).toHaveBeenCalledWith(dataConnect, {
+      rawBarcode: '0100614141000032',
+      gtin: '00614141000032',
+      batchNumber: 'B1',
+      serialNumber: 'S1',
+      lotNumber: 'L1',
+      batchId: 'batch-1',
+      scanner: 'BROWSER_CAMERA',
+      deviceName: 'Chrome',
+      successful: true,
+    })
+  })
+
+  it('does not send userId or scannedAt, because the server sets them', async () => {
+    await saveBarcodeScan({ rawBarcode: 'ABC', userId: 'someone-else', scannedAt: '2025-01-01T00:00:00Z' })
+
+    const [, vars] = vi.mocked(createBarcodeScan).mock.calls[0]
+    expect(vars).not.toHaveProperty('userId')
+    expect(vars).not.toHaveProperty('scannedAt')
+  })
+
   it('resolves to the formatted scan record', async () => {
     await expect(saveBarcodeScan({ rawBarcode: ' ABC ' })).resolves.toMatchObject({ rawBarcode: 'ABC' })
   })
 
-  it('rejects when the barcode is missing', async () => {
+  it('rejects without touching the database when the barcode is missing', async () => {
     await expect(saveBarcodeScan({})).rejects.toThrow('rawBarcode is required')
+    expect(createBarcodeScan).not.toHaveBeenCalled()
+  })
+
+  it('rejects when the database call fails, so callers do not report a false success', async () => {
+    vi.mocked(createBarcodeScan).mockRejectedValueOnce(new Error('permission denied'))
+    await expect(saveBarcodeScan({ rawBarcode: 'ABC' })).rejects.toThrow('permission denied')
   })
 })
 
