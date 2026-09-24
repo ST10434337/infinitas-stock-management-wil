@@ -183,12 +183,39 @@ describe('AddInventory', () => {
     expect(mocks.createProduct).toHaveBeenCalledTimes(2)
     expect(screen.queryByText(PRODUCT_FAILED_MESSAGE)).toBeNull()
   })
+
+  it('does not start a second save while the first is still in progress', async () => {
+    // The first save never finishes, so the form stays mid-save.
+    mocks.createProduct.mockReturnValue(new Promise(() => {}))
+    const user = userEvent.setup({ delay: null })
+    renderAddInventory()
+
+    await fillRequiredFields(user)
+    const saveButton = screen.getByRole('button', { name: 'Save to Inventory' })
+    await user.click(saveButton)
+    await user.click(saveButton)
+
+    expect(mocks.createProduct).toHaveBeenCalledOnce()
+  })
+
+  it('returns to the inventory list without saving when Cancel is clicked', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderAddInventory()
+
+    await fillRequiredFields(user)
+    await user.click(screen.getByRole('link', { name: 'Cancel' }))
+
+    await screen.findByRole('heading', { name: 'Inventory list' })
+    expect(mocks.createProduct).not.toHaveBeenCalled()
+    expect(mocks.createFullInventoryRecord).not.toHaveBeenCalled()
+  })
 })
 
 // Gaps found while writing these tests, parked for later discussion.
 describe('AddInventory: known gaps', () => {
   it.todo('saves the Received Date the user enters (CreateFullInventoryRecord ignores it and stores request.time)')
   it.todo('leaves no product without a batch if CreateFullInventoryRecord fails after CreateProduct (backend/integration test)')
+  it.todo('stops a resubmit after a partial save (the message says "Please do not submit again", but Save is enabled again)')
   it.todo('finds each field by its label (the labels are not linked to their inputs yet)')
   it.todo('announces save errors to screen readers (the error banner has no role="alert")')
 })
