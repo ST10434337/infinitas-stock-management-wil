@@ -18,6 +18,7 @@ import {
   Bell,
   ChevronDown,
   Plus,
+  Database,
 } from "lucide-react";
 import { useState } from "react";
 import { signOut } from "firebase/auth";
@@ -58,6 +59,7 @@ const navSections = [
     label: "ADMIN",
     items: [
       { path: "/user-management", label: "User Management", icon: Users },
+      { path: "/management-data", label: "Management Data", icon: Database },
     ],
   },
 ];

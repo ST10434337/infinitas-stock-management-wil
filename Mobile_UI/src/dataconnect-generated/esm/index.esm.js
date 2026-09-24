@@ -171,6 +171,139 @@ export function getInvoiceById(dcOrVars, varsOrOptions, options) {
   return executeQuery(getInvoiceByIdRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 
+export const createManufacturerRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateManufacturerRecord', inputVars);
+}
+createManufacturerRecordRef.operationName = 'CreateManufacturerRecord';
+
+export function createManufacturerRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createManufacturerRecordRef(dcInstance, inputVars));
+}
+
+export const deleteManufacturerRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteManufacturerRecord', inputVars);
+}
+deleteManufacturerRecordRef.operationName = 'DeleteManufacturerRecord';
+
+export function deleteManufacturerRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteManufacturerRecordRef(dcInstance, inputVars));
+}
+
+export const createSupplierRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateSupplierRecord', inputVars);
+}
+createSupplierRecordRef.operationName = 'CreateSupplierRecord';
+
+export function createSupplierRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createSupplierRecordRef(dcInstance, inputVars));
+}
+
+export const deleteSupplierRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteSupplierRecord', inputVars);
+}
+deleteSupplierRecordRef.operationName = 'DeleteSupplierRecord';
+
+export function deleteSupplierRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteSupplierRecordRef(dcInstance, inputVars));
+}
+
+export const createLocationRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateLocationRecord', inputVars);
+}
+createLocationRecordRef.operationName = 'CreateLocationRecord';
+
+export function createLocationRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createLocationRecordRef(dcInstance, inputVars));
+}
+
+export const deleteLocationRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteLocationRecord', inputVars);
+}
+deleteLocationRecordRef.operationName = 'DeleteLocationRecord';
+
+export function deleteLocationRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteLocationRecordRef(dcInstance, inputVars));
+}
+
+export const createHospitalRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateHospitalRecord', inputVars);
+}
+createHospitalRecordRef.operationName = 'CreateHospitalRecord';
+
+export function createHospitalRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createHospitalRecordRef(dcInstance, inputVars));
+}
+
+export const deleteHospitalRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteHospitalRecord', inputVars);
+}
+deleteHospitalRecordRef.operationName = 'DeleteHospitalRecord';
+
+export function deleteHospitalRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteHospitalRecordRef(dcInstance, inputVars));
+}
+
+export const createSalesRepUserRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateSalesRepUser', inputVars);
+}
+createSalesRepUserRef.operationName = 'CreateSalesRepUser';
+
+export function createSalesRepUser(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createSalesRepUserRef(dcInstance, inputVars));
+}
+
+export const deleteUserRecordRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteUserRecord', inputVars);
+}
+deleteUserRecordRef.operationName = 'DeleteUserRecord';
+
+export function deleteUserRecord(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteUserRecordRef(dcInstance, inputVars));
+}
+
+export const listSalesRepsRef = (dc) => {
+  const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListSalesReps');
+}
+listSalesRepsRef.operationName = 'ListSalesReps';
+
+export function listSalesReps(dcOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
+  return executeQuery(listSalesRepsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
 export const listManufacturersRef = (dc) => {
   const { dc: dcInstance} = validateArgs(connectorConfig, dc, undefined);
   dcInstance._useGeneratedSdk();
