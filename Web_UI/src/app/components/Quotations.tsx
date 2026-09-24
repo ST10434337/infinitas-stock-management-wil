@@ -20,6 +20,7 @@ import {
   useCreateQuoteItem,
 } from "@dataconnect/generated/react";
 import type { ListQuotesData } from "@dataconnect/generated";
+import { QuoteStatus as DataConnectQuoteStatus } from "@dataconnect/generated";
 
 type QuoteStatus =
   | "Draft"
@@ -286,13 +287,13 @@ export default function Quotations() {
       const result = await createQuote({
         hospitalId,
         createdById: "current-user",
-        status: "DRAFT",
+        status: DataConnectQuoteStatus.DRAFT,
         subtotal: modalSubtotal,
         tax: modalTax,
         total: modalTotal,
       });
 
-      const newQuoteId = result?.data?.quote_insert?.id;
+      const newQuoteId = result?.quote_insert?.id;
 
       // 2. Transactionally insert QuoteItems
       if (newQuoteId && createQuoteItem) {

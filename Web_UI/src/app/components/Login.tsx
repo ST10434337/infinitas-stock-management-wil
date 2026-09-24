@@ -8,7 +8,7 @@ import {
   browserSessionPersistence,
 } from "firebase/auth";
 
-import { auth } from "../../firebase/firebase.ts"
+import { auth } from "../../firebase/firebase"
 
 export default function Login() {
   const navigate = useNavigate();

@@ -9,6 +9,7 @@ const parsed: GS1Data = {
   gtin: '00614141000032',
   lot: 'BATCH123',
   serial: 'SERIAL999',
+  unknown: {},
 }
 
 afterEach(() => {
@@ -30,13 +31,13 @@ describe('toScanRecord', () => {
   })
 
   it('stores the GS1 batch/lot (AI 10) as both batchNumber and lotNumber', () => {
-    const record = toScanRecord(RAW, { raw: RAW, lot: 'L-42' }, 'Test Device')
+    const record = toScanRecord(RAW, { raw: RAW, lot: 'L-42', unknown: {} }, 'Test Device')
     expect(record.batchNumber).toBe('L-42')
     expect(record.lotNumber).toBe('L-42')
   })
 
   it('leaves fields the barcode did not contain undefined, so the service stores null', () => {
-    const record = toScanRecord(RAW, { raw: RAW, gtin: '00614141000032' }, 'Test Device')
+    const record = toScanRecord(RAW, { raw: RAW, gtin: '00614141000032', unknown: {} }, 'Test Device')
     expect(record.batchNumber).toBeUndefined()
     expect(record.serialNumber).toBeUndefined()
     expect(record.lotNumber).toBeUndefined()

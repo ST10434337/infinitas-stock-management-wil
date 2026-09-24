@@ -24,7 +24,7 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
   const [lastErrorMsg, setLastErrorMsg] = useState<string | null>(null);
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
-  const autoResumeTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const autoResumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastErrorToastTimeRef = useRef<number>(0);
   const regionId = "camera-scanner-viewport";
 
