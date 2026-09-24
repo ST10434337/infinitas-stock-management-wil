@@ -18,11 +18,13 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*Connecting to the local Emulator*](#connecting-to-the-local-emulator)
 - [**Queries**](#queries)
   - [*ListHospitals*](#listhospitals)
+  - [*ListInventoryLocations*](#listinventorylocations)
   - [*ListInventory*](#listinventory)
   - [*ListInvoices*](#listinvoices)
   - [*GetInvoiceFormData*](#getinvoiceformdata)
   - [*GetInvoiceByNumber*](#getinvoicebynumber)
   - [*GetInvoiceById*](#getinvoicebyid)
+  - [*ListSalesReps*](#listsalesreps)
   - [*ListManufacturers*](#listmanufacturers)
   - [*ListOrders*](#listorders)
   - [*GetOrderByOrderNumber*](#getorderbyordernumber)
@@ -31,6 +33,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*GetQuoteFormData*](#getquoteformdata)
   - [*GetQuoteById*](#getquotebyid)
   - [*ListShipments*](#listshipments)
+  - [*ListSuppliers*](#listsuppliers)
   - [*SearchProductTraceability*](#searchproducttraceability)
   - [*GetCurrentUser*](#getcurrentuser)
   - [*ListUsers*](#listusers)
@@ -40,6 +43,16 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*ListProducts*](#listproducts)
   - [*GetProductByBarcode*](#getproductbybarcode)
 - [**Mutations**](#mutations)
+  - [*CreateManufacturerRecord*](#createmanufacturerrecord)
+  - [*DeleteManufacturerRecord*](#deletemanufacturerrecord)
+  - [*CreateSupplierRecord*](#createsupplierrecord)
+  - [*DeleteSupplierRecord*](#deletesupplierrecord)
+  - [*CreateLocationRecord*](#createlocationrecord)
+  - [*DeleteLocationRecord*](#deletelocationrecord)
+  - [*CreateHospitalRecord*](#createhospitalrecord)
+  - [*DeleteHospitalRecord*](#deletehospitalrecord)
+  - [*CreateSalesRepUser*](#createsalesrepuser)
+  - [*DeleteUserRecord*](#deleteuserrecord)
   - [*UpdateUserStatus*](#updateuserstatus)
   - [*CreateUser*](#createuser)
   - [*UpdateUserRole*](#updateuserrole)
@@ -227,6 +240,79 @@ export default function ListHospitalsComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.hospitals);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListInventoryLocations
+You can execute the `ListInventoryLocations` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListInventoryLocations(dc: DataConnect, options?: useDataConnectQueryOptions<ListInventoryLocationsData>): UseDataConnectQueryResult<ListInventoryLocationsData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListInventoryLocations(options?: useDataConnectQueryOptions<ListInventoryLocationsData>): UseDataConnectQueryResult<ListInventoryLocationsData, undefined>;
+```
+
+### Variables
+The `ListInventoryLocations` Query has no variables.
+### Return Type
+Recall that calling the `ListInventoryLocations` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListInventoryLocations` Query is of type `ListInventoryLocationsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListInventoryLocationsData {
+  inventoryLocations: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+  } & InventoryLocation_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListInventoryLocations`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useListInventoryLocations } from '@dataconnect/generated/react'
+
+export default function ListInventoryLocationsComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListInventoryLocations();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListInventoryLocations(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListInventoryLocations(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListInventoryLocations(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.inventoryLocations);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -749,6 +835,82 @@ export default function GetInvoiceByIdComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.invoice);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListSalesReps
+You can execute the `ListSalesReps` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListSalesReps(dc: DataConnect, options?: useDataConnectQueryOptions<ListSalesRepsData>): UseDataConnectQueryResult<ListSalesRepsData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListSalesReps(options?: useDataConnectQueryOptions<ListSalesRepsData>): UseDataConnectQueryResult<ListSalesRepsData, undefined>;
+```
+
+### Variables
+The `ListSalesReps` Query has no variables.
+### Return Type
+Recall that calling the `ListSalesReps` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListSalesReps` Query is of type `ListSalesRepsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListSalesRepsData {
+  users: ({
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    username?: string | null;
+    active: boolean;
+  } & User_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListSalesReps`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useListSalesReps } from '@dataconnect/generated/react'
+
+export default function ListSalesRepsComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListSalesReps();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListSalesReps(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSalesReps(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSalesReps(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.users);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -1460,6 +1622,85 @@ export default function ListShipmentsComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.shipments);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListSuppliers
+You can execute the `ListSuppliers` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListSuppliers(dc: DataConnect, options?: useDataConnectQueryOptions<ListSuppliersData>): UseDataConnectQueryResult<ListSuppliersData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListSuppliers(options?: useDataConnectQueryOptions<ListSuppliersData>): UseDataConnectQueryResult<ListSuppliersData, undefined>;
+```
+
+### Variables
+The `ListSuppliers` Query has no variables.
+### Return Type
+Recall that calling the `ListSuppliers` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListSuppliers` Query is of type `ListSuppliersData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListSuppliersData {
+  suppliers: ({
+    id: UUIDString;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    currency?: string | null;
+    manufacturer?: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+  } & Supplier_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListSuppliers`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useListSuppliers } from '@dataconnect/generated/react'
+
+export default function ListSuppliersComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListSuppliers();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListSuppliers(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSuppliers(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSuppliers(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.suppliers);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -2319,6 +2560,978 @@ Here's a general overview of how to use the generated Mutation hooks in your cod
 
 Below are examples of how to use the `example` connector's generated Mutation hook functions to execute each Mutation. You can also follow the examples from the [Data Connect documentation](https://firebase.google.com/docs/data-connect/web-sdk#operations-react-angular).
 
+## CreateManufacturerRecord
+You can execute the `CreateManufacturerRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateManufacturerRecord(options?: useDataConnectMutationOptions<CreateManufacturerRecordData, FirebaseError, CreateManufacturerRecordVariables>): UseDataConnectMutationResult<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateManufacturerRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateManufacturerRecordData, FirebaseError, CreateManufacturerRecordVariables>): UseDataConnectMutationResult<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+```
+
+### Variables
+The `CreateManufacturerRecord` Mutation requires an argument of type `CreateManufacturerRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateManufacturerRecordVariables {
+  name: string;
+  country?: string | null;
+  email?: string | null;
+  phone?: string | null;
+}
+```
+### Return Type
+Recall that calling the `CreateManufacturerRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateManufacturerRecord` Mutation is of type `CreateManufacturerRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateManufacturerRecordData {
+  manufacturer_insert: Manufacturer_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateManufacturerRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateManufacturerRecordVariables } from '@dataconnect/generated';
+import { useCreateManufacturerRecord } from '@dataconnect/generated/react'
+
+export default function CreateManufacturerRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateManufacturerRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateManufacturerRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateManufacturerRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateManufacturerRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateManufacturerRecord` Mutation requires an argument of type `CreateManufacturerRecordVariables`:
+  const createManufacturerRecordVars: CreateManufacturerRecordVariables = {
+    name: ..., 
+    country: ..., // optional
+    email: ..., // optional
+    phone: ..., // optional
+  };
+  mutation.mutate(createManufacturerRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ name: ..., country: ..., email: ..., phone: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createManufacturerRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.manufacturer_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## DeleteManufacturerRecord
+You can execute the `DeleteManufacturerRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useDeleteManufacturerRecord(options?: useDataConnectMutationOptions<DeleteManufacturerRecordData, FirebaseError, DeleteManufacturerRecordVariables>): UseDataConnectMutationResult<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useDeleteManufacturerRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteManufacturerRecordData, FirebaseError, DeleteManufacturerRecordVariables>): UseDataConnectMutationResult<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+```
+
+### Variables
+The `DeleteManufacturerRecord` Mutation requires an argument of type `DeleteManufacturerRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface DeleteManufacturerRecordVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `DeleteManufacturerRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `DeleteManufacturerRecord` Mutation is of type `DeleteManufacturerRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface DeleteManufacturerRecordData {
+  manufacturer_delete?: Manufacturer_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `DeleteManufacturerRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, DeleteManufacturerRecordVariables } from '@dataconnect/generated';
+import { useDeleteManufacturerRecord } from '@dataconnect/generated/react'
+
+export default function DeleteManufacturerRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useDeleteManufacturerRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useDeleteManufacturerRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteManufacturerRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteManufacturerRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useDeleteManufacturerRecord` Mutation requires an argument of type `DeleteManufacturerRecordVariables`:
+  const deleteManufacturerRecordVars: DeleteManufacturerRecordVariables = {
+    id: ..., 
+  };
+  mutation.mutate(deleteManufacturerRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(deleteManufacturerRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.manufacturer_delete);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateSupplierRecord
+You can execute the `CreateSupplierRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateSupplierRecord(options?: useDataConnectMutationOptions<CreateSupplierRecordData, FirebaseError, CreateSupplierRecordVariables>): UseDataConnectMutationResult<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateSupplierRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateSupplierRecordData, FirebaseError, CreateSupplierRecordVariables>): UseDataConnectMutationResult<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+```
+
+### Variables
+The `CreateSupplierRecord` Mutation requires an argument of type `CreateSupplierRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateSupplierRecordVariables {
+  name: string;
+  manufacturerId?: UUIDString | null;
+  email?: string | null;
+  phone?: string | null;
+  currency?: string | null;
+}
+```
+### Return Type
+Recall that calling the `CreateSupplierRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateSupplierRecord` Mutation is of type `CreateSupplierRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateSupplierRecordData {
+  supplier_insert: Supplier_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateSupplierRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateSupplierRecordVariables } from '@dataconnect/generated';
+import { useCreateSupplierRecord } from '@dataconnect/generated/react'
+
+export default function CreateSupplierRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateSupplierRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateSupplierRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateSupplierRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateSupplierRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateSupplierRecord` Mutation requires an argument of type `CreateSupplierRecordVariables`:
+  const createSupplierRecordVars: CreateSupplierRecordVariables = {
+    name: ..., 
+    manufacturerId: ..., // optional
+    email: ..., // optional
+    phone: ..., // optional
+    currency: ..., // optional
+  };
+  mutation.mutate(createSupplierRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ name: ..., manufacturerId: ..., email: ..., phone: ..., currency: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createSupplierRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.supplier_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## DeleteSupplierRecord
+You can execute the `DeleteSupplierRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useDeleteSupplierRecord(options?: useDataConnectMutationOptions<DeleteSupplierRecordData, FirebaseError, DeleteSupplierRecordVariables>): UseDataConnectMutationResult<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useDeleteSupplierRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteSupplierRecordData, FirebaseError, DeleteSupplierRecordVariables>): UseDataConnectMutationResult<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+```
+
+### Variables
+The `DeleteSupplierRecord` Mutation requires an argument of type `DeleteSupplierRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface DeleteSupplierRecordVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `DeleteSupplierRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `DeleteSupplierRecord` Mutation is of type `DeleteSupplierRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface DeleteSupplierRecordData {
+  supplier_delete?: Supplier_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `DeleteSupplierRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, DeleteSupplierRecordVariables } from '@dataconnect/generated';
+import { useDeleteSupplierRecord } from '@dataconnect/generated/react'
+
+export default function DeleteSupplierRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useDeleteSupplierRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useDeleteSupplierRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteSupplierRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteSupplierRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useDeleteSupplierRecord` Mutation requires an argument of type `DeleteSupplierRecordVariables`:
+  const deleteSupplierRecordVars: DeleteSupplierRecordVariables = {
+    id: ..., 
+  };
+  mutation.mutate(deleteSupplierRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(deleteSupplierRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.supplier_delete);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateLocationRecord
+You can execute the `CreateLocationRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateLocationRecord(options?: useDataConnectMutationOptions<CreateLocationRecordData, FirebaseError, CreateLocationRecordVariables>): UseDataConnectMutationResult<CreateLocationRecordData, CreateLocationRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateLocationRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateLocationRecordData, FirebaseError, CreateLocationRecordVariables>): UseDataConnectMutationResult<CreateLocationRecordData, CreateLocationRecordVariables>;
+```
+
+### Variables
+The `CreateLocationRecord` Mutation requires an argument of type `CreateLocationRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateLocationRecordVariables {
+  name: string;
+  description?: string | null;
+}
+```
+### Return Type
+Recall that calling the `CreateLocationRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateLocationRecord` Mutation is of type `CreateLocationRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateLocationRecordData {
+  inventoryLocation_insert: InventoryLocation_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateLocationRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateLocationRecordVariables } from '@dataconnect/generated';
+import { useCreateLocationRecord } from '@dataconnect/generated/react'
+
+export default function CreateLocationRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateLocationRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateLocationRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateLocationRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateLocationRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateLocationRecord` Mutation requires an argument of type `CreateLocationRecordVariables`:
+  const createLocationRecordVars: CreateLocationRecordVariables = {
+    name: ..., 
+    description: ..., // optional
+  };
+  mutation.mutate(createLocationRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ name: ..., description: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createLocationRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.inventoryLocation_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## DeleteLocationRecord
+You can execute the `DeleteLocationRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useDeleteLocationRecord(options?: useDataConnectMutationOptions<DeleteLocationRecordData, FirebaseError, DeleteLocationRecordVariables>): UseDataConnectMutationResult<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useDeleteLocationRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteLocationRecordData, FirebaseError, DeleteLocationRecordVariables>): UseDataConnectMutationResult<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+```
+
+### Variables
+The `DeleteLocationRecord` Mutation requires an argument of type `DeleteLocationRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface DeleteLocationRecordVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `DeleteLocationRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `DeleteLocationRecord` Mutation is of type `DeleteLocationRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface DeleteLocationRecordData {
+  inventoryLocation_delete?: InventoryLocation_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `DeleteLocationRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, DeleteLocationRecordVariables } from '@dataconnect/generated';
+import { useDeleteLocationRecord } from '@dataconnect/generated/react'
+
+export default function DeleteLocationRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useDeleteLocationRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useDeleteLocationRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteLocationRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteLocationRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useDeleteLocationRecord` Mutation requires an argument of type `DeleteLocationRecordVariables`:
+  const deleteLocationRecordVars: DeleteLocationRecordVariables = {
+    id: ..., 
+  };
+  mutation.mutate(deleteLocationRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(deleteLocationRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.inventoryLocation_delete);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateHospitalRecord
+You can execute the `CreateHospitalRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateHospitalRecord(options?: useDataConnectMutationOptions<CreateHospitalRecordData, FirebaseError, CreateHospitalRecordVariables>): UseDataConnectMutationResult<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateHospitalRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateHospitalRecordData, FirebaseError, CreateHospitalRecordVariables>): UseDataConnectMutationResult<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+```
+
+### Variables
+The `CreateHospitalRecord` Mutation requires an argument of type `CreateHospitalRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateHospitalRecordVariables {
+  customerCode: string;
+  name: string;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+}
+```
+### Return Type
+Recall that calling the `CreateHospitalRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateHospitalRecord` Mutation is of type `CreateHospitalRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateHospitalRecordData {
+  hospital_insert: Hospital_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateHospitalRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateHospitalRecordVariables } from '@dataconnect/generated';
+import { useCreateHospitalRecord } from '@dataconnect/generated/react'
+
+export default function CreateHospitalRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateHospitalRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateHospitalRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateHospitalRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateHospitalRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateHospitalRecord` Mutation requires an argument of type `CreateHospitalRecordVariables`:
+  const createHospitalRecordVars: CreateHospitalRecordVariables = {
+    customerCode: ..., 
+    name: ..., 
+    address: ..., // optional
+    phone: ..., // optional
+    email: ..., // optional
+  };
+  mutation.mutate(createHospitalRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ customerCode: ..., name: ..., address: ..., phone: ..., email: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createHospitalRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.hospital_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## DeleteHospitalRecord
+You can execute the `DeleteHospitalRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useDeleteHospitalRecord(options?: useDataConnectMutationOptions<DeleteHospitalRecordData, FirebaseError, DeleteHospitalRecordVariables>): UseDataConnectMutationResult<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useDeleteHospitalRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteHospitalRecordData, FirebaseError, DeleteHospitalRecordVariables>): UseDataConnectMutationResult<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+```
+
+### Variables
+The `DeleteHospitalRecord` Mutation requires an argument of type `DeleteHospitalRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface DeleteHospitalRecordVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `DeleteHospitalRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `DeleteHospitalRecord` Mutation is of type `DeleteHospitalRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface DeleteHospitalRecordData {
+  hospital_delete?: Hospital_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `DeleteHospitalRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, DeleteHospitalRecordVariables } from '@dataconnect/generated';
+import { useDeleteHospitalRecord } from '@dataconnect/generated/react'
+
+export default function DeleteHospitalRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useDeleteHospitalRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useDeleteHospitalRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteHospitalRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteHospitalRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useDeleteHospitalRecord` Mutation requires an argument of type `DeleteHospitalRecordVariables`:
+  const deleteHospitalRecordVars: DeleteHospitalRecordVariables = {
+    id: ..., 
+  };
+  mutation.mutate(deleteHospitalRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(deleteHospitalRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.hospital_delete);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## CreateSalesRepUser
+You can execute the `CreateSalesRepUser` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateSalesRepUser(options?: useDataConnectMutationOptions<CreateSalesRepUserData, FirebaseError, CreateSalesRepUserVariables>): UseDataConnectMutationResult<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateSalesRepUser(dc: DataConnect, options?: useDataConnectMutationOptions<CreateSalesRepUserData, FirebaseError, CreateSalesRepUserVariables>): UseDataConnectMutationResult<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+```
+
+### Variables
+The `CreateSalesRepUser` Mutation requires an argument of type `CreateSalesRepUserVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateSalesRepUserVariables {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  username?: string | null;
+}
+```
+### Return Type
+Recall that calling the `CreateSalesRepUser` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateSalesRepUser` Mutation is of type `CreateSalesRepUserData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateSalesRepUserData {
+  user_insert: User_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateSalesRepUser`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateSalesRepUserVariables } from '@dataconnect/generated';
+import { useCreateSalesRepUser } from '@dataconnect/generated/react'
+
+export default function CreateSalesRepUserComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateSalesRepUser();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateSalesRepUser(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateSalesRepUser(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateSalesRepUser(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateSalesRepUser` Mutation requires an argument of type `CreateSalesRepUserVariables`:
+  const createSalesRepUserVars: CreateSalesRepUserVariables = {
+    id: ..., 
+    firstName: ..., 
+    lastName: ..., 
+    email: ..., 
+    username: ..., // optional
+  };
+  mutation.mutate(createSalesRepUserVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., firstName: ..., lastName: ..., email: ..., username: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createSalesRepUserVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.user_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## DeleteUserRecord
+You can execute the `DeleteUserRecord` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useDeleteUserRecord(options?: useDataConnectMutationOptions<DeleteUserRecordData, FirebaseError, DeleteUserRecordVariables>): UseDataConnectMutationResult<DeleteUserRecordData, DeleteUserRecordVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useDeleteUserRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteUserRecordData, FirebaseError, DeleteUserRecordVariables>): UseDataConnectMutationResult<DeleteUserRecordData, DeleteUserRecordVariables>;
+```
+
+### Variables
+The `DeleteUserRecord` Mutation requires an argument of type `DeleteUserRecordVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface DeleteUserRecordVariables {
+  id: string;
+}
+```
+### Return Type
+Recall that calling the `DeleteUserRecord` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `DeleteUserRecord` Mutation is of type `DeleteUserRecordData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface DeleteUserRecordData {
+  user_delete?: User_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `DeleteUserRecord`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, DeleteUserRecordVariables } from '@dataconnect/generated';
+import { useDeleteUserRecord } from '@dataconnect/generated/react'
+
+export default function DeleteUserRecordComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useDeleteUserRecord();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useDeleteUserRecord(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteUserRecord(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteUserRecord(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useDeleteUserRecord` Mutation requires an argument of type `DeleteUserRecordVariables`:
+  const deleteUserRecordVars: DeleteUserRecordVariables = {
+    id: ..., 
+  };
+  mutation.mutate(deleteUserRecordVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(deleteUserRecordVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.user_delete);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
 ## UpdateUserStatus
 You can execute the `UpdateUserStatus` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
 ```javascript
@@ -2430,6 +3643,7 @@ The `CreateUser` Mutation requires an argument of type `CreateUserVariables`, wh
 
 ```javascript
 export interface CreateUserVariables {
+  id: string;
   firstName: string;
   lastName: string;
   username?: string | null;
@@ -2484,6 +3698,7 @@ export default function CreateUserComponent() {
   // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
   // The `useCreateUser` Mutation requires an argument of type `CreateUserVariables`:
   const createUserVars: CreateUserVariables = {
+    id: ..., 
     firstName: ..., 
     lastName: ..., 
     username: ..., // optional
@@ -2492,7 +3707,7 @@ export default function CreateUserComponent() {
   };
   mutation.mutate(createUserVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ firstName: ..., lastName: ..., username: ..., email: ..., role: ..., });
+  mutation.mutate({ id: ..., firstName: ..., lastName: ..., username: ..., email: ..., role: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {

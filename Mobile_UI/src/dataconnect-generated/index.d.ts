@@ -138,6 +138,18 @@ export interface CreateFullInventoryRecordVariables {
   inventoryQuantity: number;
 }
 
+export interface CreateHospitalRecordData {
+  hospital_insert: Hospital_Key;
+}
+
+export interface CreateHospitalRecordVariables {
+  customerCode: string;
+  name: string;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
+}
+
 export interface CreateInventoryData {
   inventory_insert: Inventory_Key;
 }
@@ -174,8 +186,28 @@ export interface CreateInvoiceVariables {
   total: number;
 }
 
+export interface CreateLocationRecordData {
+  inventoryLocation_insert: InventoryLocation_Key;
+}
+
+export interface CreateLocationRecordVariables {
+  name: string;
+  description?: string | null;
+}
+
 export interface CreateManufacturerData {
   manufacturer_insert: Manufacturer_Key;
+}
+
+export interface CreateManufacturerRecordData {
+  manufacturer_insert: Manufacturer_Key;
+}
+
+export interface CreateManufacturerRecordVariables {
+  name: string;
+  country?: string | null;
+  email?: string | null;
+  phone?: string | null;
 }
 
 export interface CreateManufacturerVariables {
@@ -267,16 +299,81 @@ export interface CreateQuoteVariables {
   total: number;
 }
 
+export interface CreateSalesRepUserData {
+  user_insert: User_Key;
+}
+
+export interface CreateSalesRepUserVariables {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  username?: string | null;
+}
+
+export interface CreateSupplierRecordData {
+  supplier_insert: Supplier_Key;
+}
+
+export interface CreateSupplierRecordVariables {
+  name: string;
+  manufacturerId?: UUIDString | null;
+  email?: string | null;
+  phone?: string | null;
+  currency?: string | null;
+}
+
 export interface CreateUserData {
   user_insert: User_Key;
 }
 
 export interface CreateUserVariables {
+  id: string;
   firstName: string;
   lastName: string;
   username?: string | null;
   email: string;
   role: UserRole;
+}
+
+export interface DeleteHospitalRecordData {
+  hospital_delete?: Hospital_Key | null;
+}
+
+export interface DeleteHospitalRecordVariables {
+  id: UUIDString;
+}
+
+export interface DeleteLocationRecordData {
+  inventoryLocation_delete?: InventoryLocation_Key | null;
+}
+
+export interface DeleteLocationRecordVariables {
+  id: UUIDString;
+}
+
+export interface DeleteManufacturerRecordData {
+  manufacturer_delete?: Manufacturer_Key | null;
+}
+
+export interface DeleteManufacturerRecordVariables {
+  id: UUIDString;
+}
+
+export interface DeleteSupplierRecordData {
+  supplier_delete?: Supplier_Key | null;
+}
+
+export interface DeleteSupplierRecordVariables {
+  id: UUIDString;
+}
+
+export interface DeleteUserRecordData {
+  user_delete?: User_Key | null;
+}
+
+export interface DeleteUserRecordVariables {
+  id: string;
 }
 
 export interface ExchangeRate_Key {
@@ -716,6 +813,14 @@ export interface ListInventoryData {
   })[];
 }
 
+export interface ListInventoryLocationsData {
+  inventoryLocations: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+  } & InventoryLocation_Key)[];
+}
+
 export interface ListInvoicesData {
   invoices: ({
     id: UUIDString;
@@ -867,6 +972,17 @@ export interface ListQuotesData {
   } & Quote_Key)[];
 }
 
+export interface ListSalesRepsData {
+  users: ({
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    username?: string | null;
+    active: boolean;
+  } & User_Key)[];
+}
+
 export interface ListShipmentsData {
   shipments: ({
     id: UUIDString;
@@ -878,6 +994,20 @@ export interface ListShipmentsData {
       name: string;
     };
   } & Shipment_Key)[];
+}
+
+export interface ListSuppliersData {
+  suppliers: ({
+    id: UUIDString;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    currency?: string | null;
+    manufacturer?: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+  } & Supplier_Key)[];
 }
 
 export interface ListUsersData {
@@ -1133,6 +1263,18 @@ export const listHospitalsRef: ListHospitalsRef;
 export function listHospitals(options?: ExecuteQueryOptions): QueryPromise<ListHospitalsData, undefined>;
 export function listHospitals(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListHospitalsData, undefined>;
 
+interface ListInventoryLocationsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListInventoryLocationsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListInventoryLocationsData, undefined>;
+  operationName: string;
+}
+export const listInventoryLocationsRef: ListInventoryLocationsRef;
+
+export function listInventoryLocations(options?: ExecuteQueryOptions): QueryPromise<ListInventoryLocationsData, undefined>;
+export function listInventoryLocations(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListInventoryLocationsData, undefined>;
+
 interface ListInventoryRef {
   /* Allow users to create refs without passing in DataConnect */
   (): QueryRef<ListInventoryData, undefined>;
@@ -1192,6 +1334,138 @@ export const getInvoiceByIdRef: GetInvoiceByIdRef;
 
 export function getInvoiceById(vars: GetInvoiceByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByIdData, GetInvoiceByIdVariables>;
 export function getInvoiceById(dc: DataConnect, vars: GetInvoiceByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+
+interface CreateManufacturerRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateManufacturerRecordVariables): MutationRef<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateManufacturerRecordVariables): MutationRef<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+  operationName: string;
+}
+export const createManufacturerRecordRef: CreateManufacturerRecordRef;
+
+export function createManufacturerRecord(vars: CreateManufacturerRecordVariables): MutationPromise<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+export function createManufacturerRecord(dc: DataConnect, vars: CreateManufacturerRecordVariables): MutationPromise<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+
+interface DeleteManufacturerRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteManufacturerRecordVariables): MutationRef<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteManufacturerRecordVariables): MutationRef<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+  operationName: string;
+}
+export const deleteManufacturerRecordRef: DeleteManufacturerRecordRef;
+
+export function deleteManufacturerRecord(vars: DeleteManufacturerRecordVariables): MutationPromise<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+export function deleteManufacturerRecord(dc: DataConnect, vars: DeleteManufacturerRecordVariables): MutationPromise<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+
+interface CreateSupplierRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateSupplierRecordVariables): MutationRef<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateSupplierRecordVariables): MutationRef<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+  operationName: string;
+}
+export const createSupplierRecordRef: CreateSupplierRecordRef;
+
+export function createSupplierRecord(vars: CreateSupplierRecordVariables): MutationPromise<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+export function createSupplierRecord(dc: DataConnect, vars: CreateSupplierRecordVariables): MutationPromise<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+
+interface DeleteSupplierRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteSupplierRecordVariables): MutationRef<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteSupplierRecordVariables): MutationRef<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+  operationName: string;
+}
+export const deleteSupplierRecordRef: DeleteSupplierRecordRef;
+
+export function deleteSupplierRecord(vars: DeleteSupplierRecordVariables): MutationPromise<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+export function deleteSupplierRecord(dc: DataConnect, vars: DeleteSupplierRecordVariables): MutationPromise<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+
+interface CreateLocationRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateLocationRecordVariables): MutationRef<CreateLocationRecordData, CreateLocationRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateLocationRecordVariables): MutationRef<CreateLocationRecordData, CreateLocationRecordVariables>;
+  operationName: string;
+}
+export const createLocationRecordRef: CreateLocationRecordRef;
+
+export function createLocationRecord(vars: CreateLocationRecordVariables): MutationPromise<CreateLocationRecordData, CreateLocationRecordVariables>;
+export function createLocationRecord(dc: DataConnect, vars: CreateLocationRecordVariables): MutationPromise<CreateLocationRecordData, CreateLocationRecordVariables>;
+
+interface DeleteLocationRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteLocationRecordVariables): MutationRef<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteLocationRecordVariables): MutationRef<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+  operationName: string;
+}
+export const deleteLocationRecordRef: DeleteLocationRecordRef;
+
+export function deleteLocationRecord(vars: DeleteLocationRecordVariables): MutationPromise<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+export function deleteLocationRecord(dc: DataConnect, vars: DeleteLocationRecordVariables): MutationPromise<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+
+interface CreateHospitalRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateHospitalRecordVariables): MutationRef<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateHospitalRecordVariables): MutationRef<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+  operationName: string;
+}
+export const createHospitalRecordRef: CreateHospitalRecordRef;
+
+export function createHospitalRecord(vars: CreateHospitalRecordVariables): MutationPromise<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+export function createHospitalRecord(dc: DataConnect, vars: CreateHospitalRecordVariables): MutationPromise<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+
+interface DeleteHospitalRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteHospitalRecordVariables): MutationRef<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteHospitalRecordVariables): MutationRef<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+  operationName: string;
+}
+export const deleteHospitalRecordRef: DeleteHospitalRecordRef;
+
+export function deleteHospitalRecord(vars: DeleteHospitalRecordVariables): MutationPromise<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+export function deleteHospitalRecord(dc: DataConnect, vars: DeleteHospitalRecordVariables): MutationPromise<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+
+interface CreateSalesRepUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateSalesRepUserVariables): MutationRef<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateSalesRepUserVariables): MutationRef<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+  operationName: string;
+}
+export const createSalesRepUserRef: CreateSalesRepUserRef;
+
+export function createSalesRepUser(vars: CreateSalesRepUserVariables): MutationPromise<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+export function createSalesRepUser(dc: DataConnect, vars: CreateSalesRepUserVariables): MutationPromise<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+
+interface DeleteUserRecordRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteUserRecordVariables): MutationRef<DeleteUserRecordData, DeleteUserRecordVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteUserRecordVariables): MutationRef<DeleteUserRecordData, DeleteUserRecordVariables>;
+  operationName: string;
+}
+export const deleteUserRecordRef: DeleteUserRecordRef;
+
+export function deleteUserRecord(vars: DeleteUserRecordVariables): MutationPromise<DeleteUserRecordData, DeleteUserRecordVariables>;
+export function deleteUserRecord(dc: DataConnect, vars: DeleteUserRecordVariables): MutationPromise<DeleteUserRecordData, DeleteUserRecordVariables>;
+
+interface ListSalesRepsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListSalesRepsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListSalesRepsData, undefined>;
+  operationName: string;
+}
+export const listSalesRepsRef: ListSalesRepsRef;
+
+export function listSalesReps(options?: ExecuteQueryOptions): QueryPromise<ListSalesRepsData, undefined>;
+export function listSalesReps(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListSalesRepsData, undefined>;
 
 interface ListManufacturersRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1288,6 +1562,18 @@ export const listShipmentsRef: ListShipmentsRef;
 
 export function listShipments(options?: ExecuteQueryOptions): QueryPromise<ListShipmentsData, undefined>;
 export function listShipments(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListShipmentsData, undefined>;
+
+interface ListSuppliersRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListSuppliersData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListSuppliersData, undefined>;
+  operationName: string;
+}
+export const listSuppliersRef: ListSuppliersRef;
+
+export function listSuppliers(options?: ExecuteQueryOptions): QueryPromise<ListSuppliersData, undefined>;
+export function listSuppliers(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListSuppliersData, undefined>;
 
 interface SearchProductTraceabilityRef {
   /* Allow users to create refs without passing in DataConnect */

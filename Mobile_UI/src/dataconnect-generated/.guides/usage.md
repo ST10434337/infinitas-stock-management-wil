@@ -12,10 +12,12 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useListHospitals, useListInventory, useListInvoices, useGetInvoiceFormData, useGetInvoiceByNumber, useGetInvoiceById, useListManufacturers, useListOrders, useGetOrderByOrderNumber, useGetOrderFormData } from '@dataconnect/generated/react';
+import { useListHospitals, useListInventoryLocations, useListInventory, useListInvoices, useGetInvoiceFormData, useGetInvoiceByNumber, useGetInvoiceById, useCreateManufacturerRecord, useDeleteManufacturerRecord, useCreateSupplierRecord } from '@dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useListHospitals();
+
+const { data, isPending, isSuccess, isError, error } = useListInventoryLocations();
 
 const { data, isPending, isSuccess, isError, error } = useListInventory();
 
@@ -27,13 +29,11 @@ const { data, isPending, isSuccess, isError, error } = useGetInvoiceByNumber(get
 
 const { data, isPending, isSuccess, isError, error } = useGetInvoiceById(getInvoiceByIdVars);
 
-const { data, isPending, isSuccess, isError, error } = useListManufacturers();
+const { data, isPending, isSuccess, isError, error } = useCreateManufacturerRecord(createManufacturerRecordVars);
 
-const { data, isPending, isSuccess, isError, error } = useListOrders();
+const { data, isPending, isSuccess, isError, error } = useDeleteManufacturerRecord(deleteManufacturerRecordVars);
 
-const { data, isPending, isSuccess, isError, error } = useGetOrderByOrderNumber(getOrderByOrderNumberVars);
-
-const { data, isPending, isSuccess, isError, error } = useGetOrderFormData();
+const { data, isPending, isSuccess, isError, error } = useCreateSupplierRecord(createSupplierRecordVars);
 
 ```
 
@@ -72,11 +72,14 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { listHospitals, listInventory, listInvoices, getInvoiceFormData, getInvoiceByNumber, getInvoiceById, listManufacturers, listOrders, getOrderByOrderNumber, getOrderFormData } from '@dataconnect/generated';
+import { listHospitals, listInventoryLocations, listInventory, listInvoices, getInvoiceFormData, getInvoiceByNumber, getInvoiceById, createManufacturerRecord, deleteManufacturerRecord, createSupplierRecord } from '@dataconnect/generated';
 
 
 // Operation ListHospitals: 
 const { data } = await ListHospitals(dataConnect);
+
+// Operation ListInventoryLocations: 
+const { data } = await ListInventoryLocations(dataConnect);
 
 // Operation ListInventory: 
 const { data } = await ListInventory(dataConnect);
@@ -93,17 +96,14 @@ const { data } = await GetInvoiceByNumber(dataConnect, getInvoiceByNumberVars);
 // Operation GetInvoiceById:  For variables, look at type GetInvoiceByIdVars in ../index.d.ts
 const { data } = await GetInvoiceById(dataConnect, getInvoiceByIdVars);
 
-// Operation ListManufacturers: 
-const { data } = await ListManufacturers(dataConnect);
+// Operation CreateManufacturerRecord:  For variables, look at type CreateManufacturerRecordVars in ../index.d.ts
+const { data } = await CreateManufacturerRecord(dataConnect, createManufacturerRecordVars);
 
-// Operation ListOrders: 
-const { data } = await ListOrders(dataConnect);
+// Operation DeleteManufacturerRecord:  For variables, look at type DeleteManufacturerRecordVars in ../index.d.ts
+const { data } = await DeleteManufacturerRecord(dataConnect, deleteManufacturerRecordVars);
 
-// Operation GetOrderByOrderNumber:  For variables, look at type GetOrderByOrderNumberVars in ../index.d.ts
-const { data } = await GetOrderByOrderNumber(dataConnect, getOrderByOrderNumberVars);
-
-// Operation GetOrderFormData: 
-const { data } = await GetOrderFormData(dataConnect);
+// Operation CreateSupplierRecord:  For variables, look at type CreateSupplierRecordVars in ../index.d.ts
+const { data } = await CreateSupplierRecord(dataConnect, createSupplierRecordVars);
 
 
 ```
