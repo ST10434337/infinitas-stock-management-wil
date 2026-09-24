@@ -38,6 +38,16 @@ extend type Invoice {
   """
   orderId: UUID @fdc_generated(from: "Invoice.order", purpose: IMPLICIT_REF_FIELD)
 }
+extend type InvoiceItem {
+  """
+  ✨ Implicit foreign key field based on `InvoiceItem`.`invoice`. It must match the value of `Invoice`.`id`. See `@ref` for how to customize it.
+  """
+  invoiceId: UUID! @fdc_generated(from: "InvoiceItem.invoice", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `InvoiceItem`.`product`. It must match the value of `Product`.`id`. See `@ref` for how to customize it.
+  """
+  productId: UUID! @fdc_generated(from: "InvoiceItem.product", purpose: IMPLICIT_REF_FIELD)
+}
 extend type Order {
   """
   ✨ Implicit foreign key field based on `Order`.`createdBy`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
@@ -121,6 +131,10 @@ extend type StockMovement {
   ✨ Implicit foreign key field based on `StockMovement`.`location`. It must match the value of `InventoryLocation`.`id`. See `@ref` for how to customize it.
   """
   locationId: UUID @fdc_generated(from: "StockMovement.location", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `StockMovement`.`order`. It must match the value of `Order`.`id`. See `@ref` for how to customize it.
+  """
+  orderId: UUID @fdc_generated(from: "StockMovement.order", purpose: IMPLICIT_REF_FIELD)
   """
   ✨ Implicit foreign key field based on `StockMovement`.`user`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
   """

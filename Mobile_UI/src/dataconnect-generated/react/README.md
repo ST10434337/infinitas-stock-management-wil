@@ -18,6 +18,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*Connecting to the local Emulator*](#connecting-to-the-local-emulator)
 - [**Queries**](#queries)
   - [*ListHospitals*](#listhospitals)
+  - [*ListInventoryLocations*](#listinventorylocations)
   - [*ListInventory*](#listinventory)
   - [*ListInvoices*](#listinvoices)
   - [*GetInvoiceFormData*](#getinvoiceformdata)
@@ -31,6 +32,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*GetQuoteFormData*](#getquoteformdata)
   - [*GetQuoteById*](#getquotebyid)
   - [*ListShipments*](#listshipments)
+  - [*ListSuppliers*](#listsuppliers)
   - [*SearchProductTraceability*](#searchproducttraceability)
   - [*GetCurrentUser*](#getcurrentuser)
   - [*ListUsers*](#listusers)
@@ -41,6 +43,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*GetProductByBarcode*](#getproductbybarcode)
 - [**Mutations**](#mutations)
   - [*UpdateUserStatus*](#updateuserstatus)
+  - [*CreateUser*](#createuser)
   - [*UpdateUserRole*](#updateuserrole)
   - [*UpdateUser*](#updateuser)
   - [*CreateAuditLog*](#createauditlog)
@@ -226,6 +229,79 @@ export default function ListHospitalsComponent() {
   // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
   if (query.isSuccess) {
     console.log(query.data.hospitals);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListInventoryLocations
+You can execute the `ListInventoryLocations` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListInventoryLocations(dc: DataConnect, options?: useDataConnectQueryOptions<ListInventoryLocationsData>): UseDataConnectQueryResult<ListInventoryLocationsData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListInventoryLocations(options?: useDataConnectQueryOptions<ListInventoryLocationsData>): UseDataConnectQueryResult<ListInventoryLocationsData, undefined>;
+```
+
+### Variables
+The `ListInventoryLocations` Query has no variables.
+### Return Type
+Recall that calling the `ListInventoryLocations` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListInventoryLocations` Query is of type `ListInventoryLocationsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListInventoryLocationsData {
+  inventoryLocations: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+  } & InventoryLocation_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListInventoryLocations`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useListInventoryLocations } from '@dataconnect/generated/react'
+
+export default function ListInventoryLocationsComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListInventoryLocations();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListInventoryLocations(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListInventoryLocations(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListInventoryLocations(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.inventoryLocations);
   }
   return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
 }
@@ -1464,6 +1540,85 @@ export default function ListShipmentsComponent() {
 }
 ```
 
+## ListSuppliers
+You can execute the `ListSuppliers` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListSuppliers(dc: DataConnect, options?: useDataConnectQueryOptions<ListSuppliersData>): UseDataConnectQueryResult<ListSuppliersData, undefined>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListSuppliers(options?: useDataConnectQueryOptions<ListSuppliersData>): UseDataConnectQueryResult<ListSuppliersData, undefined>;
+```
+
+### Variables
+The `ListSuppliers` Query has no variables.
+### Return Type
+Recall that calling the `ListSuppliers` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListSuppliers` Query is of type `ListSuppliersData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListSuppliersData {
+  suppliers: ({
+    id: UUIDString;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    currency?: string | null;
+    manufacturer?: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+  } & Supplier_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListSuppliers`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@dataconnect/generated';
+import { useListSuppliers } from '@dataconnect/generated/react'
+
+export default function ListSuppliersComponent() {
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListSuppliers();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListSuppliers(dataConnect);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSuppliers(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSuppliers(dataConnect, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.suppliers);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
 ## SearchProductTraceability
 You can execute the `SearchProductTraceability` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
 
@@ -2414,6 +2569,110 @@ export default function UpdateUserStatusComponent() {
 }
 ```
 
+## CreateUser
+You can execute the `CreateUser` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useCreateUser(options?: useDataConnectMutationOptions<CreateUserData, FirebaseError, CreateUserVariables>): UseDataConnectMutationResult<CreateUserData, CreateUserVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useCreateUser(dc: DataConnect, options?: useDataConnectMutationOptions<CreateUserData, FirebaseError, CreateUserVariables>): UseDataConnectMutationResult<CreateUserData, CreateUserVariables>;
+```
+
+### Variables
+The `CreateUser` Mutation requires an argument of type `CreateUserVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface CreateUserVariables {
+  id: string;
+  firstName: string;
+  lastName: string;
+  username?: string | null;
+  email: string;
+  role: UserRole;
+}
+```
+### Return Type
+Recall that calling the `CreateUser` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `CreateUser` Mutation is of type `CreateUserData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface CreateUserData {
+  user_insert: User_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `CreateUser`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, CreateUserVariables } from '@dataconnect/generated';
+import { useCreateUser } from '@dataconnect/generated/react'
+
+export default function CreateUserComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useCreateUser();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useCreateUser(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateUser(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useCreateUser(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useCreateUser` Mutation requires an argument of type `CreateUserVariables`:
+  const createUserVars: CreateUserVariables = {
+    id: ..., 
+    firstName: ..., 
+    lastName: ..., 
+    username: ..., // optional
+    email: ..., 
+    role: ..., 
+  };
+  mutation.mutate(createUserVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., firstName: ..., lastName: ..., username: ..., email: ..., role: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(createUserVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.user_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
 ## UpdateUserRole
 You can execute the `UpdateUserRole` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
 ```javascript
@@ -2627,7 +2886,6 @@ The `CreateAuditLog` Mutation requires an argument of type `CreateAuditLogVariab
 
 ```javascript
 export interface CreateAuditLogVariables {
-  userId?: string | null;
   entity: EntityType;
   entityId?: UUIDString | null;
   action: string;
@@ -2681,7 +2939,6 @@ export default function CreateAuditLogComponent() {
   // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
   // The `useCreateAuditLog` Mutation requires an argument of type `CreateAuditLogVariables`:
   const createAuditLogVars: CreateAuditLogVariables = {
-    userId: ..., // optional
     entity: ..., 
     entityId: ..., // optional
     action: ..., 
@@ -2689,7 +2946,7 @@ export default function CreateAuditLogComponent() {
   };
   mutation.mutate(createAuditLogVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ userId: ..., entity: ..., entityId: ..., action: ..., details: ..., });
+  mutation.mutate({ entity: ..., entityId: ..., action: ..., details: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -2729,8 +2986,8 @@ The `CreateBarcodeScan` Mutation requires an argument of type `CreateBarcodeScan
 
 ```javascript
 export interface CreateBarcodeScanVariables {
-  rawBarcode: string;
   batchId?: UUIDString | null;
+  rawBarcode: string;
   gtin?: string | null;
   batchNumber?: string | null;
   serialNumber?: string | null;
@@ -2787,8 +3044,8 @@ export default function CreateBarcodeScanComponent() {
   // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
   // The `useCreateBarcodeScan` Mutation requires an argument of type `CreateBarcodeScanVariables`:
   const createBarcodeScanVars: CreateBarcodeScanVariables = {
-    rawBarcode: ..., 
     batchId: ..., // optional
+    rawBarcode: ..., 
     gtin: ..., // optional
     batchNumber: ..., // optional
     serialNumber: ..., // optional
@@ -2799,7 +3056,7 @@ export default function CreateBarcodeScanComponent() {
   };
   mutation.mutate(createBarcodeScanVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ rawBarcode: ..., batchId: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
+  mutation.mutate({ batchId: ..., rawBarcode: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -3376,7 +3633,6 @@ export interface UpsertInvoiceVariables {
   id: UUIDString;
   invoiceNumber: string;
   hospitalId: UUIDString;
-  createdById: string;
   orderId?: UUIDString | null;
   status: InvoiceStatus;
   dueDate?: DateString | null;
@@ -3435,7 +3691,6 @@ export default function UpsertInvoiceComponent() {
     id: ..., 
     invoiceNumber: ..., 
     hospitalId: ..., 
-    createdById: ..., 
     orderId: ..., // optional
     status: ..., 
     dueDate: ..., // optional
@@ -3445,7 +3700,7 @@ export default function UpsertInvoiceComponent() {
   };
   mutation.mutate(upsertInvoiceVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ id: ..., invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
+  mutation.mutate({ id: ..., invoiceNumber: ..., hospitalId: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -3487,7 +3742,6 @@ The `CreateInvoice` Mutation requires an argument of type `CreateInvoiceVariable
 export interface CreateInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
-  createdById: string;
   orderId?: UUIDString | null;
   status: InvoiceStatus;
   dueDate?: DateString | null;
@@ -3545,7 +3799,6 @@ export default function CreateInvoiceComponent() {
   const createInvoiceVars: CreateInvoiceVariables = {
     invoiceNumber: ..., 
     hospitalId: ..., 
-    createdById: ..., 
     orderId: ..., // optional
     status: ..., 
     dueDate: ..., // optional
@@ -3555,7 +3808,7 @@ export default function CreateInvoiceComponent() {
   };
   mutation.mutate(createInvoiceVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ invoiceNumber: ..., hospitalId: ..., createdById: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
+  mutation.mutate({ invoiceNumber: ..., hospitalId: ..., orderId: ..., status: ..., dueDate: ..., subtotal: ..., tax: ..., total: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -3796,7 +4049,6 @@ The `CreateOrder` Mutation requires an argument of type `CreateOrderVariables`, 
 ```javascript
 export interface CreateOrderVariables {
   hospitalId: UUIDString;
-  createdById: string;
   orderNumber: string;
   subtotal: number;
   tax: number;
@@ -3854,7 +4106,6 @@ export default function CreateOrderComponent() {
   // The `useCreateOrder` Mutation requires an argument of type `CreateOrderVariables`:
   const createOrderVars: CreateOrderVariables = {
     hospitalId: ..., 
-    createdById: ..., 
     orderNumber: ..., 
     subtotal: ..., 
     tax: ..., 
@@ -3865,7 +4116,7 @@ export default function CreateOrderComponent() {
   };
   mutation.mutate(createOrderVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ hospitalId: ..., createdById: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+  mutation.mutate({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -4105,7 +4356,6 @@ The `RecordStockMovement` Mutation requires an argument of type `RecordStockMove
 export interface RecordStockMovementVariables {
   batchId: UUIDString;
   locationId?: UUIDString | null;
-  userId: string;
   movementType: MovementType;
   quantity: number;
   notes?: string | null;
@@ -4160,14 +4410,13 @@ export default function RecordStockMovementComponent() {
   const recordStockMovementVars: RecordStockMovementVariables = {
     batchId: ..., 
     locationId: ..., // optional
-    userId: ..., 
     movementType: ..., 
     quantity: ..., 
     notes: ..., // optional
   };
   mutation.mutate(recordStockMovementVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ batchId: ..., locationId: ..., userId: ..., movementType: ..., quantity: ..., notes: ..., });
+  mutation.mutate({ batchId: ..., locationId: ..., movementType: ..., quantity: ..., notes: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -4405,7 +4654,6 @@ The `UpsertQuote` Mutation requires an argument of type `UpsertQuoteVariables`, 
 export interface UpsertQuoteVariables {
   id: UUIDString;
   hospitalId: UUIDString;
-  createdById: string;
   status: QuoteStatus;
   subtotal: number;
   tax: number;
@@ -4461,7 +4709,6 @@ export default function UpsertQuoteComponent() {
   const upsertQuoteVars: UpsertQuoteVariables = {
     id: ..., 
     hospitalId: ..., 
-    createdById: ..., 
     status: ..., 
     subtotal: ..., 
     tax: ..., 
@@ -4469,7 +4716,7 @@ export default function UpsertQuoteComponent() {
   };
   mutation.mutate(upsertQuoteVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ id: ..., hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+  mutation.mutate({ id: ..., hospitalId: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -4510,7 +4757,6 @@ The `CreateQuote` Mutation requires an argument of type `CreateQuoteVariables`, 
 ```javascript
 export interface CreateQuoteVariables {
   hospitalId: UUIDString;
-  createdById: string;
   status: QuoteStatus;
   subtotal: number;
   tax: number;
@@ -4565,7 +4811,6 @@ export default function CreateQuoteComponent() {
   // The `useCreateQuote` Mutation requires an argument of type `CreateQuoteVariables`:
   const createQuoteVars: CreateQuoteVariables = {
     hospitalId: ..., 
-    createdById: ..., 
     status: ..., 
     subtotal: ..., 
     tax: ..., 
@@ -4573,7 +4818,7 @@ export default function CreateQuoteComponent() {
   };
   mutation.mutate(createQuoteVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ hospitalId: ..., createdById: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
+  mutation.mutate({ hospitalId: ..., status: ..., subtotal: ..., tax: ..., total: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {

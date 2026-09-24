@@ -1,5 +1,19 @@
-query GetProductByGtin($gtin: String!) @auth(level: PUBLIC) {
-  products(where: { gtin: { eq: $gtin } }) {
+# 1. Get Product by GTIN
+query GetProductByGtin(
+  $gtin: String!
+) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot search for products."
+    )
+  }
+
+  products(
+    where: {
+      gtin: { eq: $gtin }
+    }
+  ) {
     id
     name
     sku
@@ -34,8 +48,23 @@ query GetProductByGtin($gtin: String!) @auth(level: PUBLIC) {
   }
 }
 
-query GetProductBySku($sku: String!) @auth(level: PUBLIC) {
-  products(where: { sku: { eq: $sku } }) {
+
+# 2. Get Product by SKU
+query GetProductBySku(
+  $sku: String!
+) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot search for products."
+    )
+  }
+
+  products(
+    where: {
+      sku: { eq: $sku }
+    }
+  ) {
     id
     name
     sku
@@ -70,8 +99,23 @@ query GetProductBySku($sku: String!) @auth(level: PUBLIC) {
   }
 }
 
-query GetProductByNappi($nappiCode: String!) @auth(level: PUBLIC) {
-  products(where: { nappiCode: { eq: $nappiCode } }) {
+
+# 3. Get Product by NAPPI
+query GetProductByNappi(
+  $nappiCode: String!
+) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot search for products."
+    )
+  }
+
+  products(
+    where: {
+      nappiCode: { eq: $nappiCode }
+    }
+  ) {
     id
     name
     sku
@@ -106,7 +150,16 @@ query GetProductByNappi($nappiCode: String!) @auth(level: PUBLIC) {
   }
 }
 
-query ListProducts @auth(level: PUBLIC) {
+
+# 4. List Products
+query ListProducts @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot list products."
+    )
+  }
+
   products {
     id
     name
@@ -163,7 +216,18 @@ query ListProducts @auth(level: PUBLIC) {
   }
 }
 
-query GetProductByBarcode($barcode: String!) @auth(level: PUBLIC) {
+
+# 5. Get Product by Barcode
+query GetProductByBarcode(
+  $barcode: String!
+) @auth(level: USER) {
+  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
+    active @check(
+      expr: "this == true"
+      message: "Inactive users cannot search for products."
+    )
+  }
+
   products(
     where: {
       _or: [
@@ -182,18 +246,22 @@ query GetProductByBarcode($barcode: String!) @auth(level: PUBLIC) {
     category
     unit
     landedCost
+
     manufacturer {
       id
       name
     }
+
     productBatches: productBatches_on_product {
       id
       batchNumber
       lotNumber
       status
       expiryDate
+
       inventory: inventories_on_batch {
         quantity
+
         location {
           id
           name

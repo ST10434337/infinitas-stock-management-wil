@@ -5,13 +5,6 @@ import DateParser from "./DateParser";
 import { GS1Data, ParseResult } from "../types";
 
 export class GS1Parser {
-  /**
-   * Parses a raw GS1 barcode string into structured AI fields.
-   * Supports both human-readable parenthesized format e.g. "(01)00614141000057(10)LOT123"
-   * and raw stream format using FNC1 / ASCII 29 (\u001D) group separators.
-   *
-   * Returns a typed ParseResult object ({ success: true, data: GS1Data } or { success: false, error: string }).
-   */
   static parse(raw: string): ParseResult {
     if (typeof raw !== "string" || raw.trim().length === 0) {
       return { success: false, error: "Input string is empty or invalid." };
@@ -27,9 +20,6 @@ export class GS1Parser {
     }
   }
 
-  /**
-   * Helper to parse parenthesized GS1 strings like "(01)00614141000057(10)LOT123"
-   */
   private static parseParenthesized(cleanRaw: string, originalRaw: string): ParseResult {
     const result: GS1Data = {
       raw: originalRaw,
@@ -79,9 +69,7 @@ export class GS1Parser {
     return { success: true, data: result };
   }
 
-  /**
-   * Helper to parse raw stream GS1 strings with FNC1 / ASCII 29 separators.
-   */
+  // Helper to parse raw stream GS1 strings with FNC1 / ASCII 29 separators.
   private static parseRawStream(cleanRaw: string, originalRaw: string): ParseResult {
     const result: GS1Data = {
       raw: originalRaw,
@@ -149,9 +137,8 @@ export class GS1Parser {
     return { success: true, data: result };
   }
 
-  /**
-   * Helper to validate and format AI value according to definition constraints.
-   */
+   // Helper to validate and format AI value according to definition constraints.
+  
   private static validateAndFormatAIValue(
     ai: string,
     definition: ExtendedApplicationIdentifier,

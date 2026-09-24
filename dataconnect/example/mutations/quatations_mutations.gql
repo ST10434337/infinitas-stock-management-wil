@@ -1,16 +1,26 @@
+# 1. Upsert Quote
 mutation UpsertQuote(
   $id: UUID!
   $hospitalId: UUID!
-  $createdById: String!
+  $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
   $status: QuoteStatus!
   $subtotal: Float!
   $tax: Float!
   $total: Float!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot perform quote operations."
+      )
+    }
+  }
+
   quote_upsert(data: {
     id: $id
     hospitalId: $hospitalId
-    createdById: $createdById
+    createdById_expr: "auth.uid"
     status: $status
     subtotal: $subtotal
     tax: $tax
@@ -18,17 +28,29 @@ mutation UpsertQuote(
     updatedAt_expr: "request.time"
   })
 }
+
+
+# 2. Create Quote
 mutation CreateQuote(
   $hospitalId: UUID!
-  $createdById: String!
+  $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
   $status: QuoteStatus!
   $subtotal: Float!
   $tax: Float!
   $total: Float!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create quotes."
+      )
+    }
+  }
+
   quote_insert(data: {
     hospitalId: $hospitalId
-    createdById: $createdById
+    createdById_expr: "auth.uid"
     status: $status
     subtotal: $subtotal
     tax: $tax
@@ -36,12 +58,24 @@ mutation CreateQuote(
     updatedAt_expr: "request.time"
   })
 }
+
+
+# 3. Create Quote Item
 mutation CreateQuoteItem(
   $quoteId: UUID!
   $productId: UUID!
   $quantity: Int!
   $unitPrice: Float!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create quote items."
+      )
+    }
+  }
+
   quoteItem_insert(data: {
     quoteId: $quoteId
     productId: $productId
@@ -49,10 +83,22 @@ mutation CreateQuoteItem(
     unitPrice: $unitPrice
   })
 }
+
+
+# 4. Update Quote
 mutation UpdateQuote(
   $id: UUID!
   $status: QuoteStatus!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot update quotes."
+      )
+    }
+  }
+
   quote_update(
     key: { id: $id }
     data: {

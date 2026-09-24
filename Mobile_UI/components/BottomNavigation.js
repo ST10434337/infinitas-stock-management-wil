@@ -15,7 +15,7 @@ export default function BottomNavigation({
   currentScreen,
 }) {
 
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets() || { top: 0, right: 0, bottom: 0, left: 0 };
 
   const pages = ScreenOrder;
 

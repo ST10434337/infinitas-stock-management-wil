@@ -2,17 +2,18 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { ArrowLeft, Save } from "lucide-react";
 import {
-  useCreateProduct,
   useCreateFullInventoryRecord,
+  useCreateProduct,
 } from "@dataconnect/generated/react";
 import { BatchStatus } from "@dataconnect/generated";
+import { useInventoryLookups } from "../hooks/useInventoryLookups";
 
 export default function AddInventory() {
   const navigate = useNavigate();
-
   const { mutateAsync: createProduct } = useCreateProduct();
   const { mutateAsync: createFullInventoryRecord } =
     useCreateFullInventoryRecord();
+  const { manufacturers, suppliers, locations } = useInventoryLookups();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -35,70 +36,65 @@ export default function AddInventory() {
     locationId: "",
   });
 
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
+    if (isSubmitting) return;
+
     setIsSubmitting(true);
+    setErrorMessage(null);
 
-    let productId: string;
     try {
-      // Blank optional fields are left out rather than sent as "":
-      // GTIN and NAPPI code are unique, so a second "" would clash.
+      const quantityReceived = Number(formData.quantityReceived);
+      const purchasePrice = Number(formData.purchasePrice);
+      const minimumStock = formData.minimumStock
+        ? Number(formData.minimumStock)
+        : null;
+
+      if (quantityReceived < 0 || purchasePrice < 0 || (minimumStock ?? 0) < 0) {
+        throw new Error("Inventory quantities and prices cannot be negative.");
+      }
+
+
       const productResult = await createProduct({
-        name: formData.name,
-        sku: formData.sku,
-        manufacturerId: formData.manufacturerId,
-        gtin: formData.gtin || undefined,
-        nappiCode: formData.nappiCode || undefined,
-        description: formData.description || undefined,
-        category: formData.category || undefined,
-        unit: formData.unit || undefined,
-        minimumStock: formData.minimumStock
-          ? Number(formData.minimumStock)
-          : undefined,
+        name: formData.name.trim(),
+        sku: formData.sku.trim(),
+        manufacturerId: formData.manufacturerId.trim(),
+        gtin: formData.gtin.trim() || null,
+        nappiCode: formData.nappiCode.trim() || null,
+        description: formData.description.trim() || null,
+        category: formData.category.trim() || null,
+        unit: formData.unit.trim() || null,
+        minimumStock,
       });
-      productId = productResult.product_insert.id;
-    } catch (err) {
-      console.error("Failed to create product:", err);
-      setErrorMessage("Could not save the product. Please try again.");
-      setIsSubmitting(false);
-      return;
-    }
 
-    const quantityReceived = Number(formData.quantityReceived);
-
-    try {
-      // Creates the batch and its stock at the chosen location in one mutation.
-      // NOTE: The mutation stores request.time as the received date, so
-      // formData.receivedDate is not saved yet.
       await createFullInventoryRecord({
-        productId,
-        supplierId: formData.supplierId,
-        batchNumber: formData.batchNumber,
+        productId: productResult.product_insert.id,
+        supplierId: formData.supplierId.trim(),
+        batchNumber: formData.batchNumber.trim(),
         quantityReceived,
-        purchasePrice: Number(formData.purchasePrice),
+        purchasePrice,
         status: BatchStatus.AVAILABLE,
-        expiryDate: formData.expiryDate || undefined,
-        locationId: formData.locationId,
+        expiryDate: formData.expiryDate || null,
+        locationId: formData.locationId.trim(),
         inventoryQuantity: quantityReceived,
       });
-    } catch (err) {
-      // NOTE: The product is already saved (the two mutations are not one
-      // transaction), so submitting again would fail on its now-duplicate SKU.
-      console.error("Failed to create batch and stock:", err);
+
+      navigate("/inventory");
+    } catch (error) {
+      console.error("Failed to add inventory:", error);
       setErrorMessage(
-        "The product was created, but its batch and stock could not be saved. Please do not submit again."
+        error instanceof Error
+          ? error.message
+          : "Failed to add inventory. Please try again."
       );
-      // TODO: Save is enabled again here even though the message says not to
-      // submit again. Left as is for now (see the known gaps in the tests).
+    } finally {
       setIsSubmitting(false);
-      return;
     }
 
-    navigate("/inventory");
+    // navigate("/inventory");
   };
 
   const handleChange = (
@@ -140,8 +136,16 @@ export default function AddInventory() {
       </div>
 
       {errorMessage && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
-          {errorMessage}
+        <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="font-bold text-red-500 hover:text-red-700"
+            aria-label="Dismiss error"
+          >
+            x
+          </button>
         </div>
       )}
 
@@ -186,16 +190,23 @@ export default function AddInventory() {
               </div>
 
               <div>
-                <label className={labelClass}>Manufacturer ID *</label>
+                <label className={labelClass}>Manufacturer *</label>
 
-                <input
-                  type="text"
+                <select
                   name="manufacturerId"
                   value={formData.manufacturerId}
                   onChange={handleChange}
                   className={inputClass}
                   required
-                />
+                >
+                  <option value="">Select a manufacturer</option>
+                  {manufacturers.data?.map((manufacturer) => (
+                    <option key={manufacturer.id} value={manufacturer.id}>
+                      {manufacturer.name}
+                      {manufacturer.country ? ` (${manufacturer.country})` : ""}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -297,16 +308,22 @@ export default function AddInventory() {
               </div>
 
               <div>
-                <label className={labelClass}>Supplier ID *</label>
+                <label className={labelClass}>Supplier *</label>
 
-                <input
-                  type="text"
+                <select
                   name="supplierId"
                   value={formData.supplierId}
                   onChange={handleChange}
                   className={inputClass}
                   required
-                />
+                >
+                  <option value="">Select a supplier</option>
+                  {suppliers.data?.map((supplier) => (
+                    <option key={supplier.id} value={supplier.id}>
+                      {supplier.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -375,16 +392,22 @@ export default function AddInventory() {
             </div>
 
             <div className="p-5">
-              <label className={labelClass}>Location ID *</label>
+              <label className={labelClass}>Inventory Location *</label>
 
-              <input
-                type="text"
+              <select
                 name="locationId"
                 value={formData.locationId}
                 onChange={handleChange}
                 className={inputClass}
                 required
-              />
+              >
+                <option value="">Select a location</option>
+                {locations.data?.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
@@ -403,7 +426,7 @@ export default function AddInventory() {
                 style={{ background: "var(--ih-blue)" }}
               >
                 <Save size={16} />
-                Save to Inventory
+                {isSubmitting ? "Saving..." : "Save to Inventory"}
               </button>
 
               <Link

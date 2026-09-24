@@ -46,6 +46,11 @@ export function webUiConfig(appDir: string) {
       },
     },
 
+    // Pre-bundle these for the dev server (from main's page-load fix).
+    optimizeDeps: {
+      include: ['react-router', 'sonner', 'lucide-react', '@ihms/barcode'],
+    },
+
     // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
     assetsInclude: ['**/*.svg', '**/*.csv'],
   })

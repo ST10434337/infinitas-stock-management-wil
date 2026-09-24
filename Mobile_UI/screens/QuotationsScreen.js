@@ -11,7 +11,7 @@ import {
 
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
-import { useListQuotes } from "../src/dataconnect-generated/react";
+import { useListQuotes } from "@dataconnect/generated/react";
 
 export default function QuotationsScreen({ navigation }) {
     const [refreshing, setRefreshing] = useState(false);

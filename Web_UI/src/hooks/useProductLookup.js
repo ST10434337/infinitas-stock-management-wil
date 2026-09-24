@@ -8,7 +8,7 @@ import {
     useGetProductBySku,
     useGetProductByNappi,
     useGetProductByBarcode,
-} from '../dataconnect-generated/react';
+} from  '@dataconnect/generated/react';
 import {cleanCode, findProductByCode} from '../services/productService';
 
 export function useGetProductBySku(sku, options){

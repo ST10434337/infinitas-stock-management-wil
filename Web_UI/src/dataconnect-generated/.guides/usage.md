@@ -12,10 +12,12 @@ For each operation, there is a wrapper hook that can be used to call the operati
 
 Here are all of the hooks that get generated:
 ```ts
-import { useListHospitals, useListInventory, useListInvoices, useGetInvoiceFormData, useGetInvoiceByNumber, useGetInvoiceById, useListManufacturers, useListOrders, useGetOrderByOrderNumber, useGetOrderFormData } from '@dataconnect/generated/react';
+import { useListHospitals, useListInventoryLocations, useListInventory, useListInvoices, useGetInvoiceFormData, useGetInvoiceByNumber, useGetInvoiceById, useListManufacturers, useListOrders, useGetOrderByOrderNumber } from '@dataconnect/generated/react';
 // The types of these hooks are available in react/index.d.ts
 
 const { data, isPending, isSuccess, isError, error } = useListHospitals();
+
+const { data, isPending, isSuccess, isError, error } = useListInventoryLocations();
 
 const { data, isPending, isSuccess, isError, error } = useListInventory();
 
@@ -32,8 +34,6 @@ const { data, isPending, isSuccess, isError, error } = useListManufacturers();
 const { data, isPending, isSuccess, isError, error } = useListOrders();
 
 const { data, isPending, isSuccess, isError, error } = useGetOrderByOrderNumber(getOrderByOrderNumberVars);
-
-const { data, isPending, isSuccess, isError, error } = useGetOrderFormData();
 
 ```
 
@@ -72,11 +72,14 @@ If a user is not using a supported framework, they can use the generated SDK dir
 Here's an example of how to use it with the first 5 operations:
 
 ```js
-import { listHospitals, listInventory, listInvoices, getInvoiceFormData, getInvoiceByNumber, getInvoiceById, listManufacturers, listOrders, getOrderByOrderNumber, getOrderFormData } from '@dataconnect/generated';
+import { listHospitals, listInventoryLocations, listInventory, listInvoices, getInvoiceFormData, getInvoiceByNumber, getInvoiceById, listManufacturers, listOrders, getOrderByOrderNumber } from '@dataconnect/generated';
 
 
 // Operation ListHospitals: 
 const { data } = await ListHospitals(dataConnect);
+
+// Operation ListInventoryLocations: 
+const { data } = await ListInventoryLocations(dataConnect);
 
 // Operation ListInventory: 
 const { data } = await ListInventory(dataConnect);
@@ -101,9 +104,6 @@ const { data } = await ListOrders(dataConnect);
 
 // Operation GetOrderByOrderNumber:  For variables, look at type GetOrderByOrderNumberVars in ../index.d.ts
 const { data } = await GetOrderByOrderNumber(dataConnect, getOrderByOrderNumberVars);
-
-// Operation GetOrderFormData: 
-const { data } = await GetOrderFormData(dataConnect);
 
 
 ```

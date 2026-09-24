@@ -96,7 +96,6 @@ export interface CreateAuditLogData {
 }
 
 export interface CreateAuditLogVariables {
-  userId?: string | null;
   entity: EntityType;
   entityId?: UUIDString | null;
   action: string;
@@ -108,8 +107,8 @@ export interface CreateBarcodeScanData {
 }
 
 export interface CreateBarcodeScanVariables {
-  rawBarcode: string;
   batchId?: UUIDString | null;
+  rawBarcode: string;
   gtin?: string | null;
   batchNumber?: string | null;
   serialNumber?: string | null;
@@ -165,7 +164,6 @@ export interface CreateInvoiceItemVariables {
 export interface CreateInvoiceVariables {
   invoiceNumber: string;
   hospitalId: UUIDString;
-  createdById: string;
   orderId?: UUIDString | null;
   status: InvoiceStatus;
   dueDate?: DateString | null;
@@ -202,7 +200,6 @@ export interface CreateOrderItemVariables {
 
 export interface CreateOrderVariables {
   hospitalId: UUIDString;
-  createdById: string;
   orderNumber: string;
   subtotal: number;
   tax: number;
@@ -262,11 +259,23 @@ export interface CreateQuoteItemVariables {
 
 export interface CreateQuoteVariables {
   hospitalId: UUIDString;
-  createdById: string;
   status: QuoteStatus;
   subtotal: number;
   tax: number;
   total: number;
+}
+
+export interface CreateUserData {
+  user_insert: User_Key;
+}
+
+export interface CreateUserVariables {
+  id: string;
+  firstName: string;
+  lastName: string;
+  username?: string | null;
+  email: string;
+  role: UserRole;
 }
 
 export interface ExchangeRate_Key {
@@ -706,6 +715,14 @@ export interface ListInventoryData {
   })[];
 }
 
+export interface ListInventoryLocationsData {
+  inventoryLocations: ({
+    id: UUIDString;
+    name: string;
+    description?: string | null;
+  } & InventoryLocation_Key)[];
+}
+
 export interface ListInvoicesData {
   invoices: ({
     id: UUIDString;
@@ -870,6 +887,20 @@ export interface ListShipmentsData {
   } & Shipment_Key)[];
 }
 
+export interface ListSuppliersData {
+  suppliers: ({
+    id: UUIDString;
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    currency?: string | null;
+    manufacturer?: {
+      id: UUIDString;
+      name: string;
+    } & Manufacturer_Key;
+  } & Supplier_Key)[];
+}
+
 export interface ListUsersData {
   users: ({
     id: string;
@@ -928,7 +959,6 @@ export interface RecordStockMovementData {
 export interface RecordStockMovementVariables {
   batchId: UUIDString;
   locationId?: UUIDString | null;
-  userId: string;
   movementType: MovementType;
   quantity: number;
   notes?: string | null;
@@ -1086,7 +1116,6 @@ export interface UpsertInvoiceVariables {
   id: UUIDString;
   invoiceNumber: string;
   hospitalId: UUIDString;
-  createdById: string;
   orderId?: UUIDString | null;
   status: InvoiceStatus;
   dueDate?: DateString | null;
@@ -1102,7 +1131,6 @@ export interface UpsertQuoteData {
 export interface UpsertQuoteVariables {
   id: UUIDString;
   hospitalId: UUIDString;
-  createdById: string;
   status: QuoteStatus;
   subtotal: number;
   tax: number;
@@ -1125,6 +1153,18 @@ export const listHospitalsRef: ListHospitalsRef;
 
 export function listHospitals(options?: ExecuteQueryOptions): QueryPromise<ListHospitalsData, undefined>;
 export function listHospitals(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListHospitalsData, undefined>;
+
+interface ListInventoryLocationsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListInventoryLocationsData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListInventoryLocationsData, undefined>;
+  operationName: string;
+}
+export const listInventoryLocationsRef: ListInventoryLocationsRef;
+
+export function listInventoryLocations(options?: ExecuteQueryOptions): QueryPromise<ListInventoryLocationsData, undefined>;
+export function listInventoryLocations(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListInventoryLocationsData, undefined>;
 
 interface ListInventoryRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1282,6 +1322,18 @@ export const listShipmentsRef: ListShipmentsRef;
 export function listShipments(options?: ExecuteQueryOptions): QueryPromise<ListShipmentsData, undefined>;
 export function listShipments(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListShipmentsData, undefined>;
 
+interface ListSuppliersRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (): QueryRef<ListSuppliersData, undefined>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect): QueryRef<ListSuppliersData, undefined>;
+  operationName: string;
+}
+export const listSuppliersRef: ListSuppliersRef;
+
+export function listSuppliers(options?: ExecuteQueryOptions): QueryPromise<ListSuppliersData, undefined>;
+export function listSuppliers(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListSuppliersData, undefined>;
+
 interface SearchProductTraceabilityRef {
   /* Allow users to create refs without passing in DataConnect */
   (): QueryRef<SearchProductTraceabilityData, undefined>;
@@ -1329,6 +1381,18 @@ export const updateUserStatusRef: UpdateUserStatusRef;
 
 export function updateUserStatus(vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
 export function updateUserStatus(dc: DataConnect, vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
+
+interface CreateUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateUserVariables): MutationRef<CreateUserData, CreateUserVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateUserVariables): MutationRef<CreateUserData, CreateUserVariables>;
+  operationName: string;
+}
+export const createUserRef: CreateUserRef;
+
+export function createUser(vars: CreateUserVariables): MutationPromise<CreateUserData, CreateUserVariables>;
+export function createUser(dc: DataConnect, vars: CreateUserVariables): MutationPromise<CreateUserData, CreateUserVariables>;
 
 interface UpdateUserRoleRef {
   /* Allow users to create refs without passing in DataConnect */
