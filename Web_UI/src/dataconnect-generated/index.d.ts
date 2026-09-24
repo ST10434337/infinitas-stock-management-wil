@@ -274,6 +274,30 @@ export interface CreateProductVariables {
   minimumStock?: number | null;
 }
 
+export interface CreateProductWithInventoryData {
+  product_insert: Product_Key;
+  productBatch_insert: ProductBatch_Key;
+  inventory_insert: Inventory_Key;
+}
+
+export interface CreateProductWithInventoryVariables {
+  name: string;
+  sku: string;
+  manufacturerId: UUIDString;
+  gtin?: string | null;
+  nappiCode?: string | null;
+  description?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  minimumStock?: number | null;
+  supplierId: UUIDString;
+  batchNumber: string;
+  quantityReceived: number;
+  purchasePrice: number;
+  expiryDate?: DateString | null;
+  locationId: UUIDString;
+}
+
 export interface CreateQuoteData {
   quote_insert: Quote_Key;
 }
@@ -1728,6 +1752,18 @@ export const createFullInventoryRecordRef: CreateFullInventoryRecordRef;
 
 export function createFullInventoryRecord(vars: CreateFullInventoryRecordVariables): MutationPromise<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
 export function createFullInventoryRecord(dc: DataConnect, vars: CreateFullInventoryRecordVariables): MutationPromise<CreateFullInventoryRecordData, CreateFullInventoryRecordVariables>;
+
+interface CreateProductWithInventoryRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateProductWithInventoryVariables): MutationRef<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateProductWithInventoryVariables): MutationRef<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
+  operationName: string;
+}
+export const createProductWithInventoryRef: CreateProductWithInventoryRef;
+
+export function createProductWithInventory(vars: CreateProductWithInventoryVariables): MutationPromise<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
+export function createProductWithInventory(dc: DataConnect, vars: CreateProductWithInventoryVariables): MutationPromise<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
 
 interface CreateInventoryRef {
   /* Allow users to create refs without passing in DataConnect */

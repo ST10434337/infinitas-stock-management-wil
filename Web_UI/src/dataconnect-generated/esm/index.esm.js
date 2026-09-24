@@ -580,6 +580,18 @@ export function createFullInventoryRecord(dcOrVars, vars) {
   return executeMutation(createFullInventoryRecordRef(dcInstance, inputVars));
 }
 
+export const createProductWithInventoryRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateProductWithInventory', inputVars);
+}
+createProductWithInventoryRef.operationName = 'CreateProductWithInventory';
+
+export function createProductWithInventory(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createProductWithInventoryRef(dcInstance, inputVars));
+}
+
 export const createInventoryRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();

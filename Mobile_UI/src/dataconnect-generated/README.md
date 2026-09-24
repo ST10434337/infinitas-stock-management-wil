@@ -56,6 +56,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*CreateProduct*](#createproduct)
   - [*CreateProductBatch*](#createproductbatch)
   - [*CreateFullInventoryRecord*](#createfullinventoryrecord)
+  - [*CreateProductWithInventory*](#createproductwithinventory)
   - [*CreateInventory*](#createinventory)
   - [*UpsertInvoice*](#upsertinvoice)
   - [*CreateInvoice*](#createinvoice)
@@ -5481,6 +5482,167 @@ console.log(data.productBatch_insert);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.productBatch_insert);
+});
+```
+
+## CreateProductWithInventory
+You can execute the `CreateProductWithInventory` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createProductWithInventory(vars: CreateProductWithInventoryVariables): MutationPromise<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
+
+interface CreateProductWithInventoryRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateProductWithInventoryVariables): MutationRef<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
+}
+export const createProductWithInventoryRef: CreateProductWithInventoryRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createProductWithInventory(dc: DataConnect, vars: CreateProductWithInventoryVariables): MutationPromise<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
+
+interface CreateProductWithInventoryRef {
+  ...
+  (dc: DataConnect, vars: CreateProductWithInventoryVariables): MutationRef<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
+}
+export const createProductWithInventoryRef: CreateProductWithInventoryRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createProductWithInventoryRef:
+```typescript
+const name = createProductWithInventoryRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateProductWithInventory` mutation requires an argument of type `CreateProductWithInventoryVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateProductWithInventoryVariables {
+  name: string;
+  sku: string;
+  manufacturerId: UUIDString;
+  gtin?: string | null;
+  nappiCode?: string | null;
+  description?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  minimumStock?: number | null;
+  supplierId: UUIDString;
+  batchNumber: string;
+  quantityReceived: number;
+  purchasePrice: number;
+  expiryDate?: DateString | null;
+  locationId: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `CreateProductWithInventory` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateProductWithInventoryData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateProductWithInventoryData {
+  product_insert: Product_Key;
+  productBatch_insert: ProductBatch_Key;
+  inventory_insert: Inventory_Key;
+}
+```
+### Using `CreateProductWithInventory`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createProductWithInventory, CreateProductWithInventoryVariables } from '@dataconnect/generated';
+
+// The `CreateProductWithInventory` mutation requires an argument of type `CreateProductWithInventoryVariables`:
+const createProductWithInventoryVars: CreateProductWithInventoryVariables = {
+  name: ..., 
+  sku: ..., 
+  manufacturerId: ..., 
+  gtin: ..., // optional
+  nappiCode: ..., // optional
+  description: ..., // optional
+  category: ..., // optional
+  unit: ..., // optional
+  minimumStock: ..., // optional
+  supplierId: ..., 
+  batchNumber: ..., 
+  quantityReceived: ..., 
+  purchasePrice: ..., 
+  expiryDate: ..., // optional
+  locationId: ..., 
+};
+
+// Call the `createProductWithInventory()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createProductWithInventory(createProductWithInventoryVars);
+// Variables can be defined inline as well.
+const { data } = await createProductWithInventory({ name: ..., sku: ..., manufacturerId: ..., gtin: ..., nappiCode: ..., description: ..., category: ..., unit: ..., minimumStock: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., expiryDate: ..., locationId: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createProductWithInventory(dataConnect, createProductWithInventoryVars);
+
+console.log(data.product_insert);
+console.log(data.productBatch_insert);
+console.log(data.inventory_insert);
+
+// Or, you can use the `Promise` API.
+createProductWithInventory(createProductWithInventoryVars).then((response) => {
+  const data = response.data;
+  console.log(data.product_insert);
+  console.log(data.productBatch_insert);
+  console.log(data.inventory_insert);
+});
+```
+
+### Using `CreateProductWithInventory`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createProductWithInventoryRef, CreateProductWithInventoryVariables } from '@dataconnect/generated';
+
+// The `CreateProductWithInventory` mutation requires an argument of type `CreateProductWithInventoryVariables`:
+const createProductWithInventoryVars: CreateProductWithInventoryVariables = {
+  name: ..., 
+  sku: ..., 
+  manufacturerId: ..., 
+  gtin: ..., // optional
+  nappiCode: ..., // optional
+  description: ..., // optional
+  category: ..., // optional
+  unit: ..., // optional
+  minimumStock: ..., // optional
+  supplierId: ..., 
+  batchNumber: ..., 
+  quantityReceived: ..., 
+  purchasePrice: ..., 
+  expiryDate: ..., // optional
+  locationId: ..., 
+};
+
+// Call the `createProductWithInventoryRef()` function to get a reference to the mutation.
+const ref = createProductWithInventoryRef(createProductWithInventoryVars);
+// Variables can be defined inline as well.
+const ref = createProductWithInventoryRef({ name: ..., sku: ..., manufacturerId: ..., gtin: ..., nappiCode: ..., description: ..., category: ..., unit: ..., minimumStock: ..., supplierId: ..., batchNumber: ..., quantityReceived: ..., purchasePrice: ..., expiryDate: ..., locationId: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createProductWithInventoryRef(dataConnect, createProductWithInventoryVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.product_insert);
+console.log(data.productBatch_insert);
+console.log(data.inventory_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.product_insert);
+  console.log(data.productBatch_insert);
+  console.log(data.inventory_insert);
 });
 ```
 

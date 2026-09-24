@@ -1,20 +1,18 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { ArrowLeft, Save } from "lucide-react";
-import {
-  useCreateFullInventoryRecord,
-  useCreateProduct,
-} from "@dataconnect/generated/react";
-import { BatchStatus } from "@dataconnect/generated";
+import { useCreateProductWithInventory } from "@dataconnect/generated/react";
 import { useInventoryLookups } from "../hooks/useInventoryLookups";
 
 export default function AddInventory() {
   const navigate = useNavigate();
-  const { mutateAsync: createProduct } = useCreateProduct();
-  const { mutateAsync: createFullInventoryRecord } =
-    useCreateFullInventoryRecord();
+  // Saves the product, its batch and its stock in one Data Connect transaction
+  const { mutateAsync: createProductWithInventory } =
+    useCreateProductWithInventory();
+  // Options for the manufacturer, supplier and location dropdowns
   const { manufacturers, suppliers, locations } = useInventoryLookups();
 
+  // Every field is kept as text while editing and converted when the form is saved
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -36,11 +34,14 @@ export default function AddInventory() {
     locationId: "",
   });
 
+  // True while a save is running, which disables Save and ignores repeat submits
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Shown in the banner above the form, null hides the banner
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Ignore a second submit while the first is still saving, e.g. a double click
     if (isSubmitting) return;
 
     setIsSubmitting(true);
@@ -49,48 +50,48 @@ export default function AddInventory() {
     try {
       const quantityReceived = Number(formData.quantityReceived);
       const purchasePrice = Number(formData.purchasePrice);
+      // A blank minimum stock is saved as null rather than 0
       const minimumStock = formData.minimumStock
         ? Number(formData.minimumStock)
         : null;
 
+      // Backup for min="0" on the number inputs, which normally blocks negatives first
       if (quantityReceived < 0 || purchasePrice < 0 || (minimumStock ?? 0) < 0) {
-        throw new Error("Inventory quantities and prices cannot be negative.");
+        setErrorMessage("Inventory quantities and prices cannot be negative.");
+        return;
       }
 
-
-      const productResult = await createProduct({
+      // One transaction: the product, its batch and its stock are all saved, or none are
+      // The database sets the received date to the save time and the batch status to AVAILABLE
+      await createProductWithInventory({
+        // Text is trimmed so a SKU with extra spaces can't be saved as a duplicate
         name: formData.name.trim(),
         sku: formData.sku.trim(),
         manufacturerId: formData.manufacturerId.trim(),
+        // Blank optional fields are sent as null, since a second "" GTIN or NAPPI code would clash
         gtin: formData.gtin.trim() || null,
         nappiCode: formData.nappiCode.trim() || null,
         description: formData.description.trim() || null,
         category: formData.category.trim() || null,
         unit: formData.unit.trim() || null,
         minimumStock,
-      });
-
-      await createFullInventoryRecord({
-        productId: productResult.product_insert.id,
         supplierId: formData.supplierId.trim(),
         batchNumber: formData.batchNumber.trim(),
         quantityReceived,
         purchasePrice,
-        status: BatchStatus.AVAILABLE,
         expiryDate: formData.expiryDate || null,
+        // All of the received stock is placed at this one location
         locationId: formData.locationId.trim(),
-        inventoryQuantity: quantityReceived,
       });
 
+      // Only reached once everything has been saved
       navigate("/inventory");
     } catch (error) {
+      // Any failure (e.g. a duplicate SKU) saves nothing, so show a clean message and log the real error
       console.error("Failed to add inventory:", error);
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Failed to add inventory. Please try again."
-      );
+      setErrorMessage("Failed to save item. Please try again.");
     } finally {
+      // Re-enable Save after a failure so the user can fix the form and try again
       setIsSubmitting(false);
     }
 
@@ -102,6 +103,7 @@ export default function AddInventory() {
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
     >
   ) => {
+    // Updates the field whose key matches the input's name attribute
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -149,6 +151,7 @@ export default function AddInventory() {
         </div>
       )}
 
+      {/* Inputs marked * are required, so the browser blocks the submit until they are filled */}
       <form
         onSubmit={handleSubmit}
         className="grid grid-cols-1 lg:grid-cols-3 gap-5"
@@ -419,6 +422,7 @@ export default function AddInventory() {
             </h3>
 
             <div className="space-y-3">
+              {/* Disabled while saving so a double click only saves once */}
               <button
                 type="submit"
                 disabled={isSubmitting}
@@ -429,6 +433,7 @@ export default function AddInventory() {
                 {isSubmitting ? "Saving..." : "Save to Inventory"}
               </button>
 
+              {/* A link rather than a button, so Cancel can never submit the form */}
               <Link
                 to="/inventory"
                 className="block w-full text-center py-2.5 px-4 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50"
