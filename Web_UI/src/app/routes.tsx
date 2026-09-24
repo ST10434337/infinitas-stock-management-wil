@@ -18,6 +18,7 @@ import ShipmentTracking from "./components/ShipmentTracking";
 import ExchangeRate from "./components/ExchangeRate";
 import ValuationReport from "./components/ValuationReport";
 import UserManagement from "./components/UserManagement";
+import ManagementData from "./components/ManagementData";
 
 export const router = createBrowserRouter([
   {
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
           { path: "exchange-rate", Component: ExchangeRate },
           { path: "valuation-report", Component: ValuationReport },
           { path: "user-management", Component: UserManagement },
+          { path: "management-data", Component: ManagementData },
         ],
       },
     ],

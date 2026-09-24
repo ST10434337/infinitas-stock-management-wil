@@ -1,0 +1,112 @@
+mutation CreateManufacturerRecord(
+  $name: String!
+  $country: String
+  $email: String
+  $phone: String
+) @auth(level: PUBLIC) {
+  manufacturer_insert(data: {
+    name: $name
+    country: $country
+    email: $email
+    phone: $phone
+    updatedAt_expr: "request.time"
+  })
+}
+
+mutation DeleteManufacturerRecord($id: UUID!) @auth(level: PUBLIC) {
+  manufacturer_delete(id: $id)
+}
+
+
+mutation CreateSupplierRecord(
+  $name: String!
+  $manufacturerId: UUID
+  $email: String
+  $phone: String
+  $currency: String
+) @auth(level: PUBLIC) {
+  supplier_insert(data: {
+    name: $name
+    manufacturerId: $manufacturerId
+    email: $email
+    phone: $phone
+    currency: $currency
+    updatedAt_expr: "request.time"
+  })
+}
+
+mutation DeleteSupplierRecord($id: UUID!) @auth(level: PUBLIC) {
+  supplier_delete(id: $id)
+}
+
+
+mutation CreateLocationRecord(
+  $name: String!
+  $description: String
+) @auth(level: PUBLIC) {
+  inventoryLocation_insert(data: {
+    name: $name
+    description: $description
+  })
+}
+
+mutation DeleteLocationRecord($id: UUID!) @auth(level: PUBLIC) {
+  inventoryLocation_delete(id: $id)
+}
+
+
+mutation CreateHospitalRecord(
+  $customerCode: String!
+  $name: String!
+  $address: String
+  $phone: String
+  $email: String
+) @auth(level: PUBLIC) {
+  hospital_insert(data: {
+    customerCode: $customerCode
+    name: $name
+    address: $address
+    phone: $phone
+    email: $email
+  })
+}
+
+mutation DeleteHospitalRecord($id: UUID!) @auth(level: PUBLIC) {
+  hospital_delete(id: $id)
+}
+
+
+mutation CreateSalesRepUser(
+  $id: String!
+  $firstName: String!
+  $lastName: String!
+  $email: String!
+  $username: String
+) @auth(level: PUBLIC) {
+  user_insert(data: {
+    id: $id
+    firstName: $firstName
+    lastName: $lastName
+    email: $email
+    username: $username
+    role: SALES_REP
+    active: true
+    updatedAt_expr: "request.time"
+  })
+}
+
+mutation DeleteUserRecord($id: String!) @auth(level: PUBLIC) {
+  user_delete(id: $id)
+}
+
+
+query ListSalesReps @auth(level: PUBLIC) {
+  users(where: { role: { eq: SALES_REP } }) {
+    id
+    firstName
+    lastName
+    email
+    username
+    active
+  }
+}
