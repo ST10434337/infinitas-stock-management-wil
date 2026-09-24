@@ -1,9 +1,18 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { ArrowLeft, Save } from "lucide-react";
+import {
+  useCreateProduct,
+  useCreateFullInventoryRecord,
+} from "@dataconnect/generated/react";
+import { BatchStatus } from "@dataconnect/generated";
 
 export default function AddInventory() {
   const navigate = useNavigate();
+
+  const { mutateAsync: createProduct } = useCreateProduct();
+  const { mutateAsync: createFullInventoryRecord } =
+    useCreateFullInventoryRecord();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -26,11 +35,62 @@ export default function AddInventory() {
     locationId: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    // Connect Product -> ProductBatch -> Inventory mutations here
-    console.log(formData);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    let productId: string;
+    try {
+      // Blank optional fields are left out rather than sent as "":
+      // GTIN and NAPPI code are unique, so a second "" would clash.
+      const productResult = await createProduct({
+        name: formData.name,
+        sku: formData.sku,
+        manufacturerId: formData.manufacturerId,
+        gtin: formData.gtin || undefined,
+        nappiCode: formData.nappiCode || undefined,
+        description: formData.description || undefined,
+        category: formData.category || undefined,
+        unit: formData.unit || undefined,
+        minimumStock: formData.minimumStock
+          ? Number(formData.minimumStock)
+          : undefined,
+      });
+      productId = productResult.product_insert.id;
+    } catch (err) {
+      console.error("Failed to create product:", err);
+      setErrorMessage("Could not save the product. Please try again.");
+      return;
+    }
+
+    const quantityReceived = Number(formData.quantityReceived);
+
+    try {
+      // Creates the batch and its stock at the chosen location in one mutation.
+      // NOTE: The mutation stores request.time as the received date, so
+      // formData.receivedDate is not saved yet.
+      await createFullInventoryRecord({
+        productId,
+        supplierId: formData.supplierId,
+        batchNumber: formData.batchNumber,
+        quantityReceived,
+        purchasePrice: Number(formData.purchasePrice),
+        status: BatchStatus.AVAILABLE,
+        expiryDate: formData.expiryDate || undefined,
+        locationId: formData.locationId,
+        inventoryQuantity: quantityReceived,
+      });
+    } catch (err) {
+      // NOTE: The product is already saved (the two mutations are not one
+      // transaction), so submitting again would fail on its now-duplicate SKU.
+      console.error("Failed to create batch and stock:", err);
+      setErrorMessage(
+        "The product was created, but its batch and stock could not be saved. Please do not submit again."
+      );
+      return;
+    }
 
     navigate("/inventory");
   };
@@ -72,6 +132,12 @@ export default function AddInventory() {
           </p>
         </div>
       </div>
+
+      {errorMessage && (
+        <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
+          {errorMessage}
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit}
