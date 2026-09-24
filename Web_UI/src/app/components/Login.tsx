@@ -63,7 +63,7 @@ export default function Login() {
           username: username.trim() || null,
           email,
           role,
-        });
+        } as any);
 
         navigate("/dashboard");
       } catch (err: any) {

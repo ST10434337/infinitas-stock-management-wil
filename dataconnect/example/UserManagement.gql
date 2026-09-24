@@ -74,6 +74,7 @@ mutation UpdateUserStatus(
 }
 
 mutation CreateUser(
+  $id: String!
   $firstName: String!
   $lastName: String!
   $username: String
@@ -82,6 +83,7 @@ mutation CreateUser(
 ) @auth(level: PUBLIC, insecureReason: "User self-registration and creation") {
   user_insert(
     data: {
+      id: $id
       firstName: $firstName
       lastName: $lastName
       username: $username
