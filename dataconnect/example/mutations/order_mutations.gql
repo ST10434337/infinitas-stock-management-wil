@@ -167,3 +167,52 @@ mutation UpdateOrder(
     }
   )
 }
+
+
+# 7. Take stock for an order from one location and record the movement, all or nothing
+# Reduces the quantity instead of overwriting it, so two orders at once can't undo each other
+mutation TakeStockForOrder(
+  $batchId: UUID!
+  $locationId: UUID!
+  $quantity: Int!
+  $notes: String
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot take stock for orders."
+      )
+      # A quantity of 0 or less would add stock instead of taking it
+      id @check(
+        expr: "vars.quantity > 0"
+        message: "The quantity to take must be more than 0."
+      )
+    }
+  }
+
+  # Only reduces when the location still has enough, otherwise the whole call fails
+  inventory_updateMany(
+    where: {
+      batchId: { eq: $batchId }
+      locationId: { eq: $locationId }
+      quantity: { ge: $quantity }
+    }
+    data: {
+      quantity_update: { dec: $quantity }
+    }
+  ) @check(
+    expr: "this == 1"
+    message: "Not enough stock left at this location."
+  )
+
+  stockMovement_insert(data: {
+    batchId: $batchId
+    locationId: $locationId
+    userId_expr: "auth.uid"
+    movementType: SHIPMENT
+    quantity_expr: "-vars.quantity"
+    notes: $notes
+    createdAt_expr: "request.time"
+  })
+}

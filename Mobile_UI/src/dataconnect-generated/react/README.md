@@ -75,6 +75,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*RecordStockMovement*](#recordstockmovement)
   - [*UpdateOrderStatus*](#updateorderstatus)
   - [*UpdateOrder*](#updateorder)
+  - [*TakeStockForOrder*](#takestockfororder)
   - [*UpsertQuote*](#upsertquote)
   - [*CreateQuote*](#createquote)
   - [*CreateQuoteItem*](#createquoteitem)
@@ -5818,6 +5819,108 @@ export default function UpdateOrderComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.order_update);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## TakeStockForOrder
+You can execute the `TakeStockForOrder` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useTakeStockForOrder(options?: useDataConnectMutationOptions<TakeStockForOrderData, FirebaseError, TakeStockForOrderVariables>): UseDataConnectMutationResult<TakeStockForOrderData, TakeStockForOrderVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useTakeStockForOrder(dc: DataConnect, options?: useDataConnectMutationOptions<TakeStockForOrderData, FirebaseError, TakeStockForOrderVariables>): UseDataConnectMutationResult<TakeStockForOrderData, TakeStockForOrderVariables>;
+```
+
+### Variables
+The `TakeStockForOrder` Mutation requires an argument of type `TakeStockForOrderVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface TakeStockForOrderVariables {
+  batchId: UUIDString;
+  locationId: UUIDString;
+  quantity: number;
+  notes?: string | null;
+}
+```
+### Return Type
+Recall that calling the `TakeStockForOrder` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `TakeStockForOrder` Mutation is of type `TakeStockForOrderData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface TakeStockForOrderData {
+  inventory_updateMany: number;
+  stockMovement_insert: StockMovement_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `TakeStockForOrder`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, TakeStockForOrderVariables } from '@dataconnect/generated';
+import { useTakeStockForOrder } from '@dataconnect/generated/react'
+
+export default function TakeStockForOrderComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useTakeStockForOrder();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useTakeStockForOrder(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useTakeStockForOrder(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useTakeStockForOrder(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useTakeStockForOrder` Mutation requires an argument of type `TakeStockForOrderVariables`:
+  const takeStockForOrderVars: TakeStockForOrderVariables = {
+    batchId: ..., 
+    locationId: ..., 
+    quantity: ..., 
+    notes: ..., // optional
+  };
+  mutation.mutate(takeStockForOrderVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ batchId: ..., locationId: ..., quantity: ..., notes: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(takeStockForOrderVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.inventory_updateMany);
+    console.log(mutation.data.stockMovement_insert);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }

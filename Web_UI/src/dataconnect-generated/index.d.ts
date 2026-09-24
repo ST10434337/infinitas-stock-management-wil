@@ -1159,6 +1159,18 @@ export interface Supplier_Key {
   __typename?: 'Supplier_Key';
 }
 
+export interface TakeStockForOrderData {
+  inventory_updateMany: number;
+  stockMovement_insert: StockMovement_Key;
+}
+
+export interface TakeStockForOrderVariables {
+  batchId: UUIDString;
+  locationId: UUIDString;
+  quantity: number;
+  notes?: string | null;
+}
+
 export interface UpdateInventoryQuantityData {
   inventory_update?: Inventory_Key | null;
 }
@@ -1896,6 +1908,18 @@ export const updateOrderRef: UpdateOrderRef;
 
 export function updateOrder(vars: UpdateOrderVariables): MutationPromise<UpdateOrderData, UpdateOrderVariables>;
 export function updateOrder(dc: DataConnect, vars: UpdateOrderVariables): MutationPromise<UpdateOrderData, UpdateOrderVariables>;
+
+interface TakeStockForOrderRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: TakeStockForOrderVariables): MutationRef<TakeStockForOrderData, TakeStockForOrderVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: TakeStockForOrderVariables): MutationRef<TakeStockForOrderData, TakeStockForOrderVariables>;
+  operationName: string;
+}
+export const takeStockForOrderRef: TakeStockForOrderRef;
+
+export function takeStockForOrder(vars: TakeStockForOrderVariables): MutationPromise<TakeStockForOrderData, TakeStockForOrderVariables>;
+export function takeStockForOrder(dc: DataConnect, vars: TakeStockForOrderVariables): MutationPromise<TakeStockForOrderData, TakeStockForOrderVariables>;
 
 interface UpsertQuoteRef {
   /* Allow users to create refs without passing in DataConnect */

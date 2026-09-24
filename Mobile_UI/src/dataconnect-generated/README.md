@@ -68,6 +68,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*RecordStockMovement*](#recordstockmovement)
   - [*UpdateOrderStatus*](#updateorderstatus)
   - [*UpdateOrder*](#updateorder)
+  - [*TakeStockForOrder*](#takestockfororder)
   - [*UpsertQuote*](#upsertquote)
   - [*CreateQuote*](#createquote)
   - [*CreateQuoteItem*](#createquoteitem)
@@ -6971,6 +6972,129 @@ console.log(data.order_update);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.order_update);
+});
+```
+
+## TakeStockForOrder
+You can execute the `TakeStockForOrder` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+takeStockForOrder(vars: TakeStockForOrderVariables): MutationPromise<TakeStockForOrderData, TakeStockForOrderVariables>;
+
+interface TakeStockForOrderRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: TakeStockForOrderVariables): MutationRef<TakeStockForOrderData, TakeStockForOrderVariables>;
+}
+export const takeStockForOrderRef: TakeStockForOrderRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+takeStockForOrder(dc: DataConnect, vars: TakeStockForOrderVariables): MutationPromise<TakeStockForOrderData, TakeStockForOrderVariables>;
+
+interface TakeStockForOrderRef {
+  ...
+  (dc: DataConnect, vars: TakeStockForOrderVariables): MutationRef<TakeStockForOrderData, TakeStockForOrderVariables>;
+}
+export const takeStockForOrderRef: TakeStockForOrderRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the takeStockForOrderRef:
+```typescript
+const name = takeStockForOrderRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `TakeStockForOrder` mutation requires an argument of type `TakeStockForOrderVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface TakeStockForOrderVariables {
+  batchId: UUIDString;
+  locationId: UUIDString;
+  quantity: number;
+  notes?: string | null;
+}
+```
+### Return Type
+Recall that executing the `TakeStockForOrder` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `TakeStockForOrderData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface TakeStockForOrderData {
+  inventory_updateMany: number;
+  stockMovement_insert: StockMovement_Key;
+}
+```
+### Using `TakeStockForOrder`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, takeStockForOrder, TakeStockForOrderVariables } from '@dataconnect/generated';
+
+// The `TakeStockForOrder` mutation requires an argument of type `TakeStockForOrderVariables`:
+const takeStockForOrderVars: TakeStockForOrderVariables = {
+  batchId: ..., 
+  locationId: ..., 
+  quantity: ..., 
+  notes: ..., // optional
+};
+
+// Call the `takeStockForOrder()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await takeStockForOrder(takeStockForOrderVars);
+// Variables can be defined inline as well.
+const { data } = await takeStockForOrder({ batchId: ..., locationId: ..., quantity: ..., notes: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await takeStockForOrder(dataConnect, takeStockForOrderVars);
+
+console.log(data.inventory_updateMany);
+console.log(data.stockMovement_insert);
+
+// Or, you can use the `Promise` API.
+takeStockForOrder(takeStockForOrderVars).then((response) => {
+  const data = response.data;
+  console.log(data.inventory_updateMany);
+  console.log(data.stockMovement_insert);
+});
+```
+
+### Using `TakeStockForOrder`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, takeStockForOrderRef, TakeStockForOrderVariables } from '@dataconnect/generated';
+
+// The `TakeStockForOrder` mutation requires an argument of type `TakeStockForOrderVariables`:
+const takeStockForOrderVars: TakeStockForOrderVariables = {
+  batchId: ..., 
+  locationId: ..., 
+  quantity: ..., 
+  notes: ..., // optional
+};
+
+// Call the `takeStockForOrderRef()` function to get a reference to the mutation.
+const ref = takeStockForOrderRef(takeStockForOrderVars);
+// Variables can be defined inline as well.
+const ref = takeStockForOrderRef({ batchId: ..., locationId: ..., quantity: ..., notes: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = takeStockForOrderRef(dataConnect, takeStockForOrderVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.inventory_updateMany);
+console.log(data.stockMovement_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.inventory_updateMany);
+  console.log(data.stockMovement_insert);
 });
 ```
 

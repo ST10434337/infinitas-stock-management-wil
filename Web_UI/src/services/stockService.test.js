@@ -4,6 +4,7 @@ import {
   filterUsableBatches,
   calculateUsableStock,
   allocateStock,
+  combineOrderLines,
   validateOrderStock,
   formatInventoryMutationAuditLog,
 } from './stockService'
@@ -223,6 +224,23 @@ describe('allocateStock', () => {
   })
 })
 
+describe('combineOrderLines', () => {
+  it('adds up lines for the same batch, keeping the order they were first added', () => {
+    const lines = [
+      { itemId: 'b1', quantity: 3 },
+      { itemId: 'b2', quantity: 1 },
+      { itemId: 'b1', quantity: 5 },
+    ]
+
+    expect(combineOrderLines(lines)).toEqual([
+      { itemId: 'b1', quantity: 8 },
+      { itemId: 'b2', quantity: 1 },
+    ])
+    // The lines are the page's form state, so they must not be changed
+    expect(lines[0]).toEqual({ itemId: 'b1', quantity: 3 })
+  })
+})
+
 describe('validateOrderStock', () => {
   function makeProducts(batchOverrides = {}, inventory = [{ quantity: 6 }, { quantity: 4 }]) {
     return [{ id: 'p1', name: 'Panado 500mg', productBatches: [makeBatch({ id: 'b1', ...batchOverrides, inventory })] }]
@@ -254,7 +272,25 @@ describe('validateOrderStock', () => {
     const result = validateOrderStock([{ itemId: 'b1', quantity: 11 }], makeProducts())
     expect(result.valid).toBe(false)
     expect(result.errors[0]).toMatchObject({ batchId: 'b1', requested: 11, available: 10 })
-    expect(result.errors[0].reason).toContain('Insufficient stock')
+    expect(result.errors[0].reason).toBe(
+      'Insufficient stock: Panado 500mg (batch B-001) has 10 available, but this order requires 11.',
+    )
+  })
+
+  it('checks lines for the same batch against its stock as one combined quantity', () => {
+    // 6 + 5 = 11, but only 10 are in stock
+    const result = validateOrderStock(
+      [
+        { itemId: 'b1', quantity: 6 },
+        { itemId: 'b1', quantity: 5 },
+      ],
+      makeProducts(),
+    )
+
+    expect(result.valid).toBe(false)
+    // One issue for the batch, not one per line
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]).toMatchObject({ batchId: 'b1', requested: 11, available: 10 })
   })
 
   it('reports an error for every failing item', () => {
