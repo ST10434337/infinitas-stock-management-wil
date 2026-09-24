@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Power,
   X,
+  UserPlus,
 } from "lucide-react";
 
 import {
@@ -14,6 +15,7 @@ import {
   useUpdateUserStatus,
   useUpdateUserRole,
   useUpdateUser,
+  useCreateUser,
 } from "@dataconnect/generated/react";
 
 import type {
@@ -119,6 +121,16 @@ export default function UserManagement() {
   const [editUser, setEditUser] =
     useState<User | null>(null);
 
+  const [showCreateModal, setShowCreateModal] =
+    useState(false);
+
+  const [createFirstName, setCreateFirstName] = useState("");
+  const [createLastName, setCreateLastName] = useState("");
+  const [createUsername, setCreateUsername] = useState("");
+  const [createEmail, setCreateEmail] = useState("");
+  const [createRole, setCreateRole] = useState<UserRole>(UserRole.SALES_REP);
+  const [createError, setCreateError] = useState("");
+
   const {
     data: currentUserData,
   } = useGetCurrentUser();
@@ -142,6 +154,9 @@ export default function UserManagement() {
 
   const updateUser =
     useUpdateUser();
+
+  const createUser =
+    useCreateUser();
 
   const currentUser =
     currentUserData?.users?.[0];
@@ -350,18 +365,31 @@ export default function UserManagement() {
           </p>
         </div>
 
-        {currentUser && (
-          <div className="text-right">
-            <p className="text-xs text-slate-500">
-              Signed in as
-            </p>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => {
+              setCreateError("");
+              setShowCreateModal(true);
+            }}
+            className="flex items-center gap-2 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
+          >
+            <UserPlus size={16} />
+            Create New User
+          </button>
 
-            <p className="text-sm font-medium text-slate-900">
-              {currentUser.firstName}{" "}
-              {currentUser.lastName}
-            </p>
-          </div>
-        )}
+          {currentUser && (
+            <div className="text-right border-l border-slate-200 pl-4">
+              <p className="text-xs text-slate-500">
+                Signed in as
+              </p>
+
+              <p className="text-sm font-medium text-slate-900">
+                {currentUser.firstName}{" "}
+                {currentUser.lastName}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Role Stats */}
@@ -893,6 +921,160 @@ export default function UserManagement() {
                   : "Activate"}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create User Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-base font-semibold text-slate-900">
+                Create New User
+              </h3>
+
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {createError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                {createError}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setCreateError("");
+
+                createUser.mutate(
+                  {
+                    firstName: createFirstName,
+                    lastName: createLastName,
+                    username: createUsername.trim() || null,
+                    email: createEmail,
+                    role: createRole,
+                  },
+                  {
+                    onSuccess: () => {
+                      setShowCreateModal(false);
+                      setCreateFirstName("");
+                      setCreateLastName("");
+                      setCreateUsername("");
+                      setCreateEmail("");
+                      setCreateRole(UserRole.SALES_REP);
+                    },
+                    onError: (err) => {
+                      setCreateError(err.message || "Failed to create user.");
+                    },
+                  }
+                );
+              }}
+            >
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+                      First Name *
+                    </label>
+                    <input
+                      value={createFirstName}
+                      onChange={(e) => setCreateFirstName(e.target.value)}
+                      required
+                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
+                      placeholder="Jane"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+                      Last Name *
+                    </label>
+                    <input
+                      value={createLastName}
+                      onChange={(e) => setCreateLastName(e.target.value)}
+                      required
+                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
+                      placeholder="Smith"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+                    Username
+                  </label>
+                  <input
+                    value={createUsername}
+                    onChange={(e) => setCreateUsername(e.target.value)}
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
+                    placeholder="janesmith"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    value={createEmail}
+                    onChange={(e) => setCreateEmail(e.target.value)}
+                    required
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
+                    placeholder="jane@infinitashealth.co.za"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+                    Role *
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={createRole}
+                      onChange={(e) => setCreateRole(e.target.value as UserRole)}
+                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-700 bg-slate-50 appearance-none pr-10"
+                    >
+                      {roleValues.map((role) => (
+                        <option key={role} value={role}>
+                          {roleLabels[role]}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size={14}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="flex-1 py-2.5 px-4 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={createUser.isPending}
+                  className="flex-1 py-2.5 px-4 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+                  style={{ background: "var(--ih-blue)" }}
+                >
+                  {createUser.isPending ? "Creating..." : "Create User"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

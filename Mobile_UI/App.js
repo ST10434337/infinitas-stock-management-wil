@@ -4,6 +4,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { enableScreens } from "react-native-screens";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { auth } from "./src/firebase/firebase";
 import { getCurrentUser } from "@dataconnect/generated";
 
@@ -51,7 +52,7 @@ export default function App() {
         const result = await getCurrentUser();
         if (result?.data?.users?.length === 0) {
           await signOut(auth);
-          alert("This account has not been created by an administrator.");
+         alert("No profile found for this user in IHMS database.");
           return;
         }
 
@@ -74,30 +75,32 @@ export default function App() {
   }
 
   return (
+    <SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {user ? (
             <>
               <Stack.Screen name="Main" component={DrawerNavigator} />
-              <Stack.Screen name="Create Invoice" component={CreateInvoiceScreen} />
-              <Stack.Screen name="View Invoice Details" component={ViewInvoiceDetailsScreen} />
-              <Stack.Screen name="Create Quotation" component={CreateQuotationScreen} />
-              <Stack.Screen name="View Quotation" component={ViewQuotationsScreen} />
-              <Stack.Screen name="Order Details" component={ViewOrderDetailsScreen} />
-              <Stack.Screen name="Create Inventory" component={CreateInventoryScreen} />
-              <Stack.Screen name="Roles" component={RolesScreen} />
-              <Stack.Screen name="User Management" component={UserManagementScreen} />
-              <Stack.Screen name="Shipment Tracking" component={ShipmentTrackingScreen} />
-              <Stack.Screen name="Orders" component={OrdersScreen} />
-              <Stack.Screen name="CreateOrders" component={CreateOrdersScreen} />
-              <Stack.Screen name="View Inventory" component={ViewInventoryScreen} />
-            </>
+                <Stack.Screen name="Create Invoice" component={CreateInvoiceScreen} />
+                <Stack.Screen name="View Invoice Details" component={ViewInvoiceDetailsScreen} />
+                <Stack.Screen name="Create Quotation" component={CreateQuotationScreen} />
+                <Stack.Screen name="View Quotation" component={ViewQuotationsScreen} />
+                <Stack.Screen name="Order Details" component={ViewOrderDetailsScreen} />
+                <Stack.Screen name="Create Inventory" component={CreateInventoryScreen} />
+                <Stack.Screen name="Roles" component={RolesScreen} />
+                <Stack.Screen name="User Management" component={UserManagementScreen} />
+                <Stack.Screen name="Shipment Tracking" component={ShipmentTrackingScreen} />
+                <Stack.Screen name="Orders" component={OrdersScreen} />
+                <Stack.Screen name="CreateOrders" component={CreateOrdersScreen} />
+                <Stack.Screen name="View Inventory" component={ViewInventoryScreen} />
+              </>
           ) : (
             <Stack.Screen name="Login" component={LoginScreen} />
           )}
         </Stack.Navigator>
       </NavigationContainer>
     </QueryClientProvider>
+    </SafeAreaProvider>
   );
 }

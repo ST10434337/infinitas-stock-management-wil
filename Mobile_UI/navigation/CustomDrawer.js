@@ -14,13 +14,12 @@ import {
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { signOut } from "firebase/auth";
-import { auth } from "../src/firebase/firebase"; // adjust path if needed
+import { auth } from "../src/firebase/firebase";
+import { useGetCurrentUser } from "@dataconnect/generated/react";
 
 const handleLogout = async () => {
   try {
     await signOut(auth);
-    // App.tsx will detect the auth change and automatically
-    // switch back to the Login screen.
   } catch (error) {
     console.error(error);
   }
@@ -30,16 +29,19 @@ const SECTIONS = [
   {
     title: "OPERATIONS",
     icon: "briefcase-outline",
+    roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
     items: [
       {
         label: "Inventory",
         route: "Inventory",
         icon: "package-variant",
+        roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
       },
       {
         label: "Orders",
         route: "Orders",
         icon: "cart-outline",
+        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
     ],
   },
@@ -47,21 +49,25 @@ const SECTIONS = [
   {
     title: "FINANCIAL",
     icon: "cash-multiple",
+    roles: ["ADMIN", "MANAGER", "SALES_REP"],
     items: [
       {
         label: "Quotations",
         route: "Quotations",
         icon: "file-document-outline",
+        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
       {
         label: "Invoices",
         route: "Invoices",
         icon: "receipt",
+        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
       {
         label: "Exchange Rates",
         route: "Exchange Rates",
         icon: "currency-usd",
+        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
     ],
   },
@@ -69,16 +75,19 @@ const SECTIONS = [
   {
     title: "TRACEABILITY",
     icon: "barcode-scan",
+    roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
     items: [
       {
         label: "Product Traceability",
         route: "Product Traceability",
         icon: "barcode-scan",
+        roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
       },
       {
         label: "Shipment Tracking",
         route: "Shipment Tracking",
         icon: "truck-delivery",
+        roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
       },
     ],
   },
@@ -86,16 +95,19 @@ const SECTIONS = [
   {
     title: "ANALYTICS",
     icon: "chart-line",
+    roles: ["ADMIN", "MANAGER", "SALES_REP"],
     items: [
       {
         label: "Analytics",
         route: "Analytics",
         icon: "chart-bar",
+        roles: ["ADMIN", "MANAGER"],
       },
       {
         label: "Valuation Report",
         route: "Valuation Report",
         icon: "chart-line",
+        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
     ],
   },
@@ -103,22 +115,27 @@ const SECTIONS = [
   {
     title: "ADMIN",
     icon: "shield-account",
+    roles: ["ADMIN"],
     items: [
       {
         label: "User Management",
         route: "User Management",
         icon: "account-group",
+        roles: ["ADMIN"],
       },
       {
         label: "Roles",
         route: "Roles",
         icon: "shield-account",
+        roles: ["ADMIN"],
       },
     ],
   },
 ];
 
 export default function CustomDrawer(props) {
+  const { data: userData } = useGetCurrentUser();
+  const userRole = userData?.users?.[0]?.role ?? "SALES_REP";
 
   const [expandedSections, setExpandedSections] = useState({
     OPERATIONS: true,
@@ -209,89 +226,72 @@ export default function CustomDrawer(props) {
 
         <View style={styles.separator} />
 
-        {SECTIONS.map((section) => (
+        {SECTIONS.filter((section) => section.roles.includes(userRole)).map((section) => {
+          const visibleItems = section.items.filter((item) => item.roles.includes(userRole));
+          if (visibleItems.length === 0) return null;
 
-          <View key={section.title}>
-
-            <TouchableOpacity
-              style={styles.sectionHeader}
-              onPress={() =>
-                toggleSection(section.title)
-              }
-            >
-
-              <View style={styles.sectionTitleContainer}>
+          return (
+            <View key={section.title}>
+              <TouchableOpacity
+                style={styles.sectionHeader}
+                onPress={() => toggleSection(section.title)}
+              >
+                <View style={styles.sectionTitleContainer}>
+                  <MaterialCommunityIcons
+                    name={section.icon}
+                    size={22}
+                    color="#A8A8A8"
+                  />
+                  <Text style={styles.heading}>
+                    {section.title}
+                  </Text>
+                </View>
 
                 <MaterialCommunityIcons
-                  name={section.icon}
-                  size={22}
-                  color="#A8A8A8"
-                />
-
-                <Text style={styles.heading}>
-                  {section.title}
-                </Text>
-
-              </View>
-
-              <MaterialCommunityIcons
-                name={
-                  expandedSections[section.title]
-                    ? "chevron-up"
-                    : "chevron-down"
-                }
-                size={20}
-                color="#888888"
-              />
-
-            </TouchableOpacity>
-
-            {expandedSections[section.title] &&
-              section.items.map((item) => (
-
-                <DrawerItem
-                  key={item.route}
-
-                  style={[
-                    styles.drawerItem,
-                    styles.submenuItem,
-                    currentRoute === item.route &&
-                      styles.activeDrawerItem,
-                  ]}
-
-                  labelStyle={[
-                    styles.drawerLabel,
-                    currentRoute === item.route &&
-                      styles.activeDrawerLabel,
-                  ]}
-
-                  activeTintColor="#FFFFFF"
-                  inactiveTintColor="#FFFFFF"
-
-                  label={item.label}
-
-                  icon={({ color }) => (
-                    <MaterialCommunityIcons
-                      name={item.icon}
-                      size={20}
-                      color={color}
-                    />
-                  )}
-
-                  focused={currentRoute === item.route}
-
-                  onPress={() =>
-                    props.navigation.navigate(item.route)
+                  name={
+                    expandedSections[section.title]
+                      ? "chevron-up"
+                      : "chevron-down"
                   }
-
+                  size={20}
+                  color="#888888"
                 />
+              </TouchableOpacity>
 
-              ))}
-
-          </View>
-          
-
-        ))}
+              {expandedSections[section.title] &&
+                visibleItems.map((item) => (
+                  <DrawerItem
+                    key={item.route}
+                    style={[
+                      styles.drawerItem,
+                      styles.submenuItem,
+                      currentRoute === item.route &&
+                        styles.activeDrawerItem,
+                    ]}
+                    labelStyle={[
+                      styles.drawerLabel,
+                      currentRoute === item.route &&
+                        styles.activeDrawerLabel,
+                    ]}
+                    activeTintColor="#FFFFFF"
+                    inactiveTintColor="#FFFFFF"
+                    label={item.label}
+                    icon={({ color }) => (
+                      <MaterialCommunityIcons
+                        name={item.icon}
+                        size={20}
+                        color={color}
+                      />
+                    )}
+                    focused={currentRoute === item.route}
+                    onPress={() =>
+                      props.navigation.navigate(item.route)
+                    }
+                  />
+                ))}
+            </View>
+          );
+        })}
 
       </DrawerContentScrollView>
 

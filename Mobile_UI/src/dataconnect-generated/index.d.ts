@@ -96,6 +96,7 @@ export interface CreateAuditLogData {
 }
 
 export interface CreateAuditLogVariables {
+  userId?: string | null;
   entity: EntityType;
   entityId?: UUIDString | null;
   action: string;
@@ -108,8 +109,9 @@ export interface CreateBarcodeScanData {
 
 export interface CreateBarcodeScanVariables {
   batchId?: UUIDString | null;
-  rawBarcode: string;
+  userId?: string | null;
   gtin?: string | null;
+  rawBarcode?: string | null;
   batchNumber?: string | null;
   serialNumber?: string | null;
   lotNumber?: string | null;
@@ -263,6 +265,18 @@ export interface CreateQuoteVariables {
   subtotal: number;
   tax: number;
   total: number;
+}
+
+export interface CreateUserData {
+  user_insert: User_Key;
+}
+
+export interface CreateUserVariables {
+  firstName: string;
+  lastName: string;
+  username?: string | null;
+  email: string;
+  role: UserRole;
 }
 
 export interface ExchangeRate_Key {
@@ -1323,6 +1337,18 @@ export const updateUserStatusRef: UpdateUserStatusRef;
 export function updateUserStatus(vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
 export function updateUserStatus(dc: DataConnect, vars: UpdateUserStatusVariables): MutationPromise<UpdateUserStatusData, UpdateUserStatusVariables>;
 
+interface CreateUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateUserVariables): MutationRef<CreateUserData, CreateUserVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateUserVariables): MutationRef<CreateUserData, CreateUserVariables>;
+  operationName: string;
+}
+export const createUserRef: CreateUserRef;
+
+export function createUser(vars: CreateUserVariables): MutationPromise<CreateUserData, CreateUserVariables>;
+export function createUser(dc: DataConnect, vars: CreateUserVariables): MutationPromise<CreateUserData, CreateUserVariables>;
+
 interface UpdateUserRoleRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: UpdateUserRoleVariables): MutationRef<UpdateUserRoleData, UpdateUserRoleVariables>;
@@ -1361,15 +1387,15 @@ export function createAuditLog(dc: DataConnect, vars: CreateAuditLogVariables): 
 
 interface CreateBarcodeScanRef {
   /* Allow users to create refs without passing in DataConnect */
-  (vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  (vars?: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
   /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect, vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  (dc: DataConnect, vars?: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
   operationName: string;
 }
 export const createBarcodeScanRef: CreateBarcodeScanRef;
 
-export function createBarcodeScan(vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
-export function createBarcodeScan(dc: DataConnect, vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function createBarcodeScan(vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function createBarcodeScan(dc: DataConnect, vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
 interface CreateManufacturerRef {
   /* Allow users to create refs without passing in DataConnect */
