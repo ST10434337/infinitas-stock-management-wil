@@ -81,15 +81,15 @@ export default function InventoryList() {
 
   const inventoryData: InventoryItem[] = products.map(
     (product) => {
-      const batches = product.productBatches ?? [];
+      const batches = product?.productBatches ?? [];
 
       const quantity = batches.reduce(
         (total, batch) =>
           total +
-          (batch.inventory ?? []).reduce(
+          (batch?.inventory ?? []).reduce(
             (batchTotal, inventory) =>
               batchTotal +
-              (inventory.quantity ?? 0),
+              (inventory?.quantity ?? 0),
             0
           ),
         0
@@ -102,6 +102,7 @@ export default function InventoryList() {
       const isExpired =
         expiryDate !== null &&
         expiryDate !== undefined &&
+        !isNaN(new Date(expiryDate).getTime()) &&
         new Date(expiryDate).getTime() < Date.now();
 
       const status: InventoryItem["status"] =
@@ -109,25 +110,25 @@ export default function InventoryList() {
           ? "Expired"
           : quantity === 0
             ? "Out of Stock"
-            : quantity <= (product.minimumStock ?? 0)
+            : quantity <= (product?.minimumStock ?? 0)
               ? "Low Stock"
               : "In Stock";
 
       return {
-        id: product.id,
-        name: product.name,
-        sku: product.sku,
-        nappiCode: product.nappiCode,
-        category: product.category,
+        id: product?.id ?? "",
+        name: product?.name ?? "Unknown Product",
+        sku: product?.sku ?? "—",
+        nappiCode: product?.nappiCode,
+        category: product?.category,
         manufacturer:
-          product.manufacturer?.name ?? "Unknown",
+          product?.manufacturer?.name ?? "Unknown",
         lotNumber:
           primaryBatch?.lotNumber ??
           primaryBatch?.batchNumber ??
           "—",
         quantity,
-        unit: product.unit ?? "—",
-        reorderLevel: product.minimumStock ?? 0,
+        unit: product?.unit ?? "—",
+        reorderLevel: product?.minimumStock ?? 0,
         unitPriceZAR:
           primaryBatch?.landedCost ??
           primaryBatch?.purchasePrice ??

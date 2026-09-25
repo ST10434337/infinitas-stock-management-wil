@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../src/firebase/firebase";
+import { createUser } from "@dataconnect/generated";
 
 import {
   View,
@@ -10,32 +11,73 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
+  ScrollView,
 } from "react-native";
 
+const ALLOWED_ROLES = [
+  { label: "Sales Representative", value: "SALES_REP" },
+  { label: "Inventory Clerk", value: "INVENTORY_CLERK" },
+  { label: "Supplier Coordinator", value: "SUPPLIER_COORDINATOR" },
+];
+
 export default function LoginScreen({ navigation }) {
+  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [username, setUsername] = useState("");
+  const [selectedRole, setSelectedRole] = useState("SALES_REP");
   const [loading, setLoading] = useState(false);
 
-  const login = async () => {
+  const handleAuth = async () => {
     if (!email || !password) {
       alert("Please enter your email and password.");
       return;
     }
 
-    try {
-      setLoading(true);
+    if (isSignUp) {
+      if (!firstName || !lastName) {
+        alert("Please enter your first name and last name.");
+        return;
+      }
 
-      await signInWithEmailAndPassword(
+      try {
+        setLoading(true);
+        const userCred = await createUserWithEmailAndPassword(
           auth,
           email.trim(),
           password
-      );
-      
-    } catch (error) {
-      alert("Login failed. Please check your email and password.");
-    } finally {
-      setLoading(false);
+        );
+
+        await createUser({
+          id: userCred.user.uid,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          username: username.trim() || null,
+          email: email.trim(),
+          role: selectedRole,
+        });
+      } catch (error) {
+        console.error(error);
+        alert(error.message || "Failed to create profile. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      try {
+        setLoading(true);
+
+        await signInWithEmailAndPassword(
+            auth,
+            email.trim(),
+            password
+        );
+      } catch (error) {
+        alert("Login failed. Please check your email and password.");
+      } finally {
+        setLoading(false);
+      }
     }
   };
   return (
@@ -46,80 +88,134 @@ export default function LoginScreen({ navigation }) {
         backgroundColor="#111111"
       />
 
-      <View style={styles.card}>
-        <Text style={styles.title}>
-          Sign In
-        </Text>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }} showsVerticalScrollIndicator={false}>
+        <View style={styles.card}>
+          {/* Toggle Buttons */}
+          <View style={styles.tabContainer}>
+            <TouchableOpacity
+              style={[styles.tab, !isSignUp && styles.activeTab]}
+              onPress={() => setIsSignUp(false)}
+            >
+              <Text style={[styles.tabText, !isSignUp && styles.activeTabText]}>
+                Sign In
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, isSignUp && styles.activeTab]}
+              onPress={() => setIsSignUp(true)}
+            >
+              <Text style={[styles.tabText, isSignUp && styles.activeTabText]}>
+                Create Profile
+              </Text>
+            </TouchableOpacity>
+          </View>
 
-        <Text style={styles.subtitle}>
-          Access your Supply Chain Management System
-        </Text>
-
-        {/* Email */}
-
-        <Text style={styles.label}>
-          Email Address
-        </Text>
-
-        <TextInput
-          style={styles.input}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="Email Address"
-          placeholderTextColor="#888"
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-
-        {/* Password */}
-
-        <View style={styles.passwordHeader}>
-
-          <Text style={styles.label}>
-            Password
+          <Text style={styles.title}>
+            {isSignUp ? "Create Profile" : "Sign In"}
           </Text>
 
-          <TouchableOpacity>
-            <Text style={styles.forgot}>
-              Forgot Password?
+          <Text style={styles.subtitle}>
+            {isSignUp ? "Register your user profile" : "Access your Supply Chain Management System"}
+          </Text>
+
+          {isSignUp && (
+            <>
+              <Text style={styles.label}>First Name *</Text>
+              <TextInput
+                style={styles.input}
+                value={firstName}
+                onChangeText={setFirstName}
+                placeholder="First Name"
+                placeholderTextColor="#888"
+              />
+
+              <Text style={styles.label}>Last Name *</Text>
+              <TextInput
+                style={styles.input}
+                value={lastName}
+                onChangeText={setLastName}
+                placeholder="Last Name"
+                placeholderTextColor="#888"
+              />
+
+              <Text style={styles.label}>Username (Optional)</Text>
+              <TextInput
+                style={styles.input}
+                value={username}
+                onChangeText={setUsername}
+                placeholder="Username"
+                placeholderTextColor="#888"
+                autoCapitalize="none"
+              />
+
+              <Text style={styles.label}>Select Role *</Text>
+              <View style={styles.rolesRow}>
+                {ALLOWED_ROLES.map((r) => (
+                  <TouchableOpacity
+                    key={r.value}
+                    style={[
+                      styles.roleChip,
+                      selectedRole === r.value && styles.selectedRoleChip,
+                    ]}
+                    onPress={() => setSelectedRole(r.value)}
+                  >
+                    <Text
+                      style={[
+                        styles.roleChipText,
+                        selectedRole === r.value && styles.selectedRoleChipText,
+                      ]}
+                    >
+                      {r.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          )}
+
+          {/* Email */}
+          <Text style={styles.label}>
+            Email Address *
+          </Text>
+
+          <TextInput
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+            placeholder="Email Address"
+            placeholderTextColor="#888"
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+
+          {/* Password */}
+          <View style={styles.passwordHeader}>
+            <Text style={styles.label}>
+              Password *
+            </Text>
+          </View>
+
+          <TextInput
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Password"
+            placeholderTextColor="#888"
+            secureTextEntry
+          />
+
+          {/* Submit Button */}
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={handleAuth}
+            disabled={loading}
+          >
+            <Text style={styles.loginButtonText}>
+              {loading ? "Processing..." : isSignUp ? "Create Profile" : "Sign In"}
             </Text>
           </TouchableOpacity>
-
         </View>
-
-        <TextInput
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Password"
-          placeholderTextColor="#888"
-          secureTextEntry
-        />
-
-        {/* Remember Me */}
-
-        <TouchableOpacity style={styles.rememberRow}>
-
-          <View style={styles.checkbox} />
-
-          <Text style={styles.rememberText}>
-            Keep me signed in
-          </Text>
-
-        </TouchableOpacity>
-
-        {/* Login Button */}
-
-        <TouchableOpacity
-          style={styles.loginButton}
-          onPress={login}
-          disabled={loading}
-        >
-          <Text style={styles.loginButtonText}>
-            Sign In
-          </Text>
-        </TouchableOpacity>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -189,18 +285,62 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
 
-  checkbox: {
-    width: 20,
-    height: 20,
-    borderWidth: 2,
-    borderColor: "#666",
-    borderRadius: 4,
-    marginRight: 10,
+  tabContainer: {
+    flexDirection: "row",
+    backgroundColor: "#181818",
+    borderRadius: 12,
+    marginBottom: 20,
+    padding: 4,
   },
 
-  rememberText: {
-    color: "#BBBBBB",
-    fontSize: 15,
+  tab: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: "center",
+    borderRadius: 10,
+  },
+
+  activeTab: {
+    backgroundColor: "#D32F2F",
+  },
+
+  tabText: {
+    color: "#888888",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+
+  activeTabText: {
+    color: "#FFFFFF",
+  },
+
+  rolesRow: {
+    marginBottom: 18,
+  },
+
+  roleChip: {
+    backgroundColor: "#181818",
+    borderColor: "#333333",
+    borderWidth: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    marginBottom: 8,
+  },
+
+  selectedRoleChip: {
+    backgroundColor: "#1565C0",
+    borderColor: "#1E88E5",
+  },
+
+  roleChipText: {
+    color: "#AAAAAA",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  selectedRoleChipText: {
+    color: "#FFFFFF",
   },
 
   loginButton: {

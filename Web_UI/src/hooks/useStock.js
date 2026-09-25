@@ -4,7 +4,7 @@ import {
   filterUsableBatches,
   calculateUsableStock,
   allocateStock,
-} from '../services/stockService';
+}  from '../services/stockService';
 
 export function useStockCalculator(batches = []) {
   return useMemo(() => {

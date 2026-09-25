@@ -43,8 +43,8 @@ export default function CreateQuotationScreen({ navigation }) {
     const { data: productData, isPending: isProductsPending } = useListProducts();
     const availableProducts = productData?.products ?? [];
 
-    const { mutateAsync: createQuote } = useCreateQuote();
-    const { mutateAsync: createQuoteItem } = useCreateQuoteItem();
+    const createQuoteMutation = useCreateQuote();
+    const createQuoteItemMutation = useCreateQuoteItem();
 
     const handleSelectProduct = (product) => {
         setSelectedProductId(product.id);
@@ -127,7 +127,7 @@ export default function CreateQuotationScreen({ navigation }) {
             const createdById = user.uid;
 
             // 1. Create main Quote record
-            const result = await createQuote({
+            const result = await createQuoteMutation.mutateAsync({
                 hospitalId,
                 createdById,
                 status: "DRAFT",
@@ -139,9 +139,9 @@ export default function CreateQuotationScreen({ navigation }) {
             const newQuoteId = result?.data?.quote_insert?.id;
 
             // 2. Transactionally add line items if quote insert succeeded
-            if (newQuoteId && createQuoteItem) {
+            if (newQuoteId && createQuoteItemMutation?.mutateAsync) {
                 for (const item of quoteItems) {
-                    await createQuoteItem({
+                    await createQuoteItemMutation.mutateAsync({
                         quoteId: newQuoteId,
                         productId: item.productId,
                         quantity: item.quantity,
@@ -149,7 +149,6 @@ export default function CreateQuotationScreen({ navigation }) {
                     });
                 }
             }
-
             Alert.alert("Success", "Quotation saved successfully!");
             navigation.goBack();
         } catch (error) {

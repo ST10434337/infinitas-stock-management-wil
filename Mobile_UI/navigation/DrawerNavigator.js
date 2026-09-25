@@ -13,6 +13,7 @@ import ProductTraceabilityScreen from "../screens/ProductTraceabilityScreen";
 import ShipmentTrackingScreen from "../screens/ShipmentTrackingScreen";
 import ValuationReportScreen from "../screens/ValuationReportScreen";
 import UserManagementScreen from "../screens/UserManagementScreen";
+import ManagementDataScreen from "../screens/ManagementDataScreen";
 import HomeScreen from "../screens/HomeScreen";
 import CaptureScreen from "../screens/CaptureScreen";
 
@@ -57,6 +58,19 @@ drawerContent={(props)=>(
     drawerIcon: ({ color, size }) => (
       <MaterialCommunityIcons
         name="package-variant"
+        color={color}
+        size={size}
+      />
+    ),
+  }}
+/>
+      <Drawer.Screen
+  name="Management Data"
+  component={ManagementDataScreen}
+  options={{
+    drawerIcon: ({ color, size }) => (
+      <MaterialCommunityIcons
+        name="database"
         color={color}
         size={size}
       />

@@ -1,4 +1,4 @@
-import { ListHospitalsData, ListInventoryData, ListInvoicesData, GetInvoiceFormDataData, GetInvoiceByNumberData, GetInvoiceByNumberVariables, GetInvoiceByIdData, GetInvoiceByIdVariables, ListManufacturersData, ListOrdersData, GetOrderByOrderNumberData, GetOrderByOrderNumberVariables, GetOrderFormDataData, ListQuotesData, GetQuoteFormDataData, GetQuoteByIdData, GetQuoteByIdVariables, ListShipmentsData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, UpdateUserRoleData, UpdateUserRoleVariables, UpdateUserData, UpdateUserVariables, CreateAuditLogData, CreateAuditLogVariables, CreateBarcodeScanData, CreateBarcodeScanVariables, CreateManufacturerData, CreateManufacturerVariables, CreateProductData, CreateProductVariables, CreateProductBatchData, CreateProductBatchVariables, CreateFullInventoryRecordData, CreateFullInventoryRecordVariables, CreateInventoryData, CreateInventoryVariables, UpsertInvoiceData, UpsertInvoiceVariables, CreateInvoiceData, CreateInvoiceVariables, CreateInvoiceItemData, CreateInvoiceItemVariables, UpdateInvoiceData, UpdateInvoiceVariables, CreateOrderData, CreateOrderVariables, CreateOrderItemData, CreateOrderItemVariables, UpdateInventoryQuantityData, UpdateInventoryQuantityVariables, RecordStockMovementData, RecordStockMovementVariables, UpdateOrderStatusData, UpdateOrderStatusVariables, UpdateOrderData, UpdateOrderVariables, UpsertQuoteData, UpsertQuoteVariables, CreateQuoteData, CreateQuoteVariables, CreateQuoteItemData, CreateQuoteItemVariables, UpdateQuoteData, UpdateQuoteVariables, GetProductByGtinData, GetProductByGtinVariables, GetProductBySkuData, GetProductBySkuVariables, GetProductByNappiData, GetProductByNappiVariables, ListProductsData, GetProductByBarcodeData, GetProductByBarcodeVariables } from '../';
+import { ListHospitalsData, ListInventoryLocationsData, ListInventoryData, ListInvoicesData, GetInvoiceFormDataData, GetInvoiceByNumberData, GetInvoiceByNumberVariables, GetInvoiceByIdData, GetInvoiceByIdVariables, CreateManufacturerRecordData, CreateManufacturerRecordVariables, DeleteManufacturerRecordData, DeleteManufacturerRecordVariables, CreateSupplierRecordData, CreateSupplierRecordVariables, DeleteSupplierRecordData, DeleteSupplierRecordVariables, CreateLocationRecordData, CreateLocationRecordVariables, DeleteLocationRecordData, DeleteLocationRecordVariables, CreateHospitalRecordData, CreateHospitalRecordVariables, DeleteHospitalRecordData, DeleteHospitalRecordVariables, CreateSalesRepUserData, CreateSalesRepUserVariables, DeleteUserRecordData, DeleteUserRecordVariables, ListSalesRepsData, ListManufacturersData, ListOrdersData, GetOrderByOrderNumberData, GetOrderByOrderNumberVariables, GetOrderFormDataData, ListQuotesData, GetQuoteFormDataData, GetQuoteByIdData, GetQuoteByIdVariables, ListShipmentsData, ListSuppliersData, SearchProductTraceabilityData, GetCurrentUserData, ListUsersData, UpdateUserStatusData, UpdateUserStatusVariables, CreateUserData, CreateUserVariables, UpdateUserRoleData, UpdateUserRoleVariables, UpdateUserData, UpdateUserVariables, CreateAuditLogData, CreateAuditLogVariables, CreateBarcodeScanData, CreateBarcodeScanVariables, CreateManufacturerData, CreateManufacturerVariables, CreateProductData, CreateProductVariables, CreateProductBatchData, CreateProductBatchVariables, CreateFullInventoryRecordData, CreateFullInventoryRecordVariables, CreateInventoryData, CreateInventoryVariables, UpsertInvoiceData, UpsertInvoiceVariables, CreateInvoiceData, CreateInvoiceVariables, CreateInvoiceItemData, CreateInvoiceItemVariables, UpdateInvoiceData, UpdateInvoiceVariables, CreateOrderData, CreateOrderVariables, CreateOrderItemData, CreateOrderItemVariables, UpdateInventoryQuantityData, UpdateInventoryQuantityVariables, RecordStockMovementData, RecordStockMovementVariables, UpdateOrderStatusData, UpdateOrderStatusVariables, UpdateOrderData, UpdateOrderVariables, UpsertQuoteData, UpsertQuoteVariables, CreateQuoteData, CreateQuoteVariables, CreateQuoteItemData, CreateQuoteItemVariables, UpdateQuoteData, UpdateQuoteVariables, GetProductByGtinData, GetProductByGtinVariables, GetProductBySkuData, GetProductBySkuVariables, GetProductByNappiData, GetProductByNappiVariables, ListProductsData, GetProductByBarcodeData, GetProductByBarcodeVariables } from '../';
 import { UseDataConnectQueryResult, useDataConnectQueryOptions, UseDataConnectMutationResult, useDataConnectMutationOptions} from '@tanstack-query-firebase/react/data-connect';
 import { UseQueryResult, UseMutationResult} from '@tanstack/react-query';
 import { DataConnect } from 'firebase/data-connect';
@@ -7,6 +7,9 @@ import { FirebaseError } from 'firebase/app';
 
 export function useListHospitals(options?: useDataConnectQueryOptions<ListHospitalsData>): UseDataConnectQueryResult<ListHospitalsData, undefined>;
 export function useListHospitals(dc: DataConnect, options?: useDataConnectQueryOptions<ListHospitalsData>): UseDataConnectQueryResult<ListHospitalsData, undefined>;
+
+export function useListInventoryLocations(options?: useDataConnectQueryOptions<ListInventoryLocationsData>): UseDataConnectQueryResult<ListInventoryLocationsData, undefined>;
+export function useListInventoryLocations(dc: DataConnect, options?: useDataConnectQueryOptions<ListInventoryLocationsData>): UseDataConnectQueryResult<ListInventoryLocationsData, undefined>;
 
 export function useListInventory(options?: useDataConnectQueryOptions<ListInventoryData>): UseDataConnectQueryResult<ListInventoryData, undefined>;
 export function useListInventory(dc: DataConnect, options?: useDataConnectQueryOptions<ListInventoryData>): UseDataConnectQueryResult<ListInventoryData, undefined>;
@@ -22,6 +25,39 @@ export function useGetInvoiceByNumber(dc: DataConnect, vars: GetInvoiceByNumberV
 
 export function useGetInvoiceById(vars: GetInvoiceByIdVariables, options?: useDataConnectQueryOptions<GetInvoiceByIdData>): UseDataConnectQueryResult<GetInvoiceByIdData, GetInvoiceByIdVariables>;
 export function useGetInvoiceById(dc: DataConnect, vars: GetInvoiceByIdVariables, options?: useDataConnectQueryOptions<GetInvoiceByIdData>): UseDataConnectQueryResult<GetInvoiceByIdData, GetInvoiceByIdVariables>;
+
+export function useCreateManufacturerRecord(options?: useDataConnectMutationOptions<CreateManufacturerRecordData, FirebaseError, CreateManufacturerRecordVariables>): UseDataConnectMutationResult<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+export function useCreateManufacturerRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateManufacturerRecordData, FirebaseError, CreateManufacturerRecordVariables>): UseDataConnectMutationResult<CreateManufacturerRecordData, CreateManufacturerRecordVariables>;
+
+export function useDeleteManufacturerRecord(options?: useDataConnectMutationOptions<DeleteManufacturerRecordData, FirebaseError, DeleteManufacturerRecordVariables>): UseDataConnectMutationResult<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+export function useDeleteManufacturerRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteManufacturerRecordData, FirebaseError, DeleteManufacturerRecordVariables>): UseDataConnectMutationResult<DeleteManufacturerRecordData, DeleteManufacturerRecordVariables>;
+
+export function useCreateSupplierRecord(options?: useDataConnectMutationOptions<CreateSupplierRecordData, FirebaseError, CreateSupplierRecordVariables>): UseDataConnectMutationResult<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+export function useCreateSupplierRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateSupplierRecordData, FirebaseError, CreateSupplierRecordVariables>): UseDataConnectMutationResult<CreateSupplierRecordData, CreateSupplierRecordVariables>;
+
+export function useDeleteSupplierRecord(options?: useDataConnectMutationOptions<DeleteSupplierRecordData, FirebaseError, DeleteSupplierRecordVariables>): UseDataConnectMutationResult<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+export function useDeleteSupplierRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteSupplierRecordData, FirebaseError, DeleteSupplierRecordVariables>): UseDataConnectMutationResult<DeleteSupplierRecordData, DeleteSupplierRecordVariables>;
+
+export function useCreateLocationRecord(options?: useDataConnectMutationOptions<CreateLocationRecordData, FirebaseError, CreateLocationRecordVariables>): UseDataConnectMutationResult<CreateLocationRecordData, CreateLocationRecordVariables>;
+export function useCreateLocationRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateLocationRecordData, FirebaseError, CreateLocationRecordVariables>): UseDataConnectMutationResult<CreateLocationRecordData, CreateLocationRecordVariables>;
+
+export function useDeleteLocationRecord(options?: useDataConnectMutationOptions<DeleteLocationRecordData, FirebaseError, DeleteLocationRecordVariables>): UseDataConnectMutationResult<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+export function useDeleteLocationRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteLocationRecordData, FirebaseError, DeleteLocationRecordVariables>): UseDataConnectMutationResult<DeleteLocationRecordData, DeleteLocationRecordVariables>;
+
+export function useCreateHospitalRecord(options?: useDataConnectMutationOptions<CreateHospitalRecordData, FirebaseError, CreateHospitalRecordVariables>): UseDataConnectMutationResult<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+export function useCreateHospitalRecord(dc: DataConnect, options?: useDataConnectMutationOptions<CreateHospitalRecordData, FirebaseError, CreateHospitalRecordVariables>): UseDataConnectMutationResult<CreateHospitalRecordData, CreateHospitalRecordVariables>;
+
+export function useDeleteHospitalRecord(options?: useDataConnectMutationOptions<DeleteHospitalRecordData, FirebaseError, DeleteHospitalRecordVariables>): UseDataConnectMutationResult<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+export function useDeleteHospitalRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteHospitalRecordData, FirebaseError, DeleteHospitalRecordVariables>): UseDataConnectMutationResult<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
+
+export function useCreateSalesRepUser(options?: useDataConnectMutationOptions<CreateSalesRepUserData, FirebaseError, CreateSalesRepUserVariables>): UseDataConnectMutationResult<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+export function useCreateSalesRepUser(dc: DataConnect, options?: useDataConnectMutationOptions<CreateSalesRepUserData, FirebaseError, CreateSalesRepUserVariables>): UseDataConnectMutationResult<CreateSalesRepUserData, CreateSalesRepUserVariables>;
+
+export function useDeleteUserRecord(options?: useDataConnectMutationOptions<DeleteUserRecordData, FirebaseError, DeleteUserRecordVariables>): UseDataConnectMutationResult<DeleteUserRecordData, DeleteUserRecordVariables>;
+export function useDeleteUserRecord(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteUserRecordData, FirebaseError, DeleteUserRecordVariables>): UseDataConnectMutationResult<DeleteUserRecordData, DeleteUserRecordVariables>;
+
+export function useListSalesReps(options?: useDataConnectQueryOptions<ListSalesRepsData>): UseDataConnectQueryResult<ListSalesRepsData, undefined>;
+export function useListSalesReps(dc: DataConnect, options?: useDataConnectQueryOptions<ListSalesRepsData>): UseDataConnectQueryResult<ListSalesRepsData, undefined>;
 
 export function useListManufacturers(options?: useDataConnectQueryOptions<ListManufacturersData>): UseDataConnectQueryResult<ListManufacturersData, undefined>;
 export function useListManufacturers(dc: DataConnect, options?: useDataConnectQueryOptions<ListManufacturersData>): UseDataConnectQueryResult<ListManufacturersData, undefined>;
@@ -47,6 +83,9 @@ export function useGetQuoteById(dc: DataConnect, vars: GetQuoteByIdVariables, op
 export function useListShipments(options?: useDataConnectQueryOptions<ListShipmentsData>): UseDataConnectQueryResult<ListShipmentsData, undefined>;
 export function useListShipments(dc: DataConnect, options?: useDataConnectQueryOptions<ListShipmentsData>): UseDataConnectQueryResult<ListShipmentsData, undefined>;
 
+export function useListSuppliers(options?: useDataConnectQueryOptions<ListSuppliersData>): UseDataConnectQueryResult<ListSuppliersData, undefined>;
+export function useListSuppliers(dc: DataConnect, options?: useDataConnectQueryOptions<ListSuppliersData>): UseDataConnectQueryResult<ListSuppliersData, undefined>;
+
 export function useSearchProductTraceability(options?: useDataConnectQueryOptions<SearchProductTraceabilityData>): UseDataConnectQueryResult<SearchProductTraceabilityData, undefined>;
 export function useSearchProductTraceability(dc: DataConnect, options?: useDataConnectQueryOptions<SearchProductTraceabilityData>): UseDataConnectQueryResult<SearchProductTraceabilityData, undefined>;
 
@@ -59,6 +98,9 @@ export function useListUsers(dc: DataConnect, options?: useDataConnectQueryOptio
 export function useUpdateUserStatus(options?: useDataConnectMutationOptions<UpdateUserStatusData, FirebaseError, UpdateUserStatusVariables>): UseDataConnectMutationResult<UpdateUserStatusData, UpdateUserStatusVariables>;
 export function useUpdateUserStatus(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateUserStatusData, FirebaseError, UpdateUserStatusVariables>): UseDataConnectMutationResult<UpdateUserStatusData, UpdateUserStatusVariables>;
 
+export function useCreateUser(options?: useDataConnectMutationOptions<CreateUserData, FirebaseError, CreateUserVariables>): UseDataConnectMutationResult<CreateUserData, CreateUserVariables>;
+export function useCreateUser(dc: DataConnect, options?: useDataConnectMutationOptions<CreateUserData, FirebaseError, CreateUserVariables>): UseDataConnectMutationResult<CreateUserData, CreateUserVariables>;
+
 export function useUpdateUserRole(options?: useDataConnectMutationOptions<UpdateUserRoleData, FirebaseError, UpdateUserRoleVariables>): UseDataConnectMutationResult<UpdateUserRoleData, UpdateUserRoleVariables>;
 export function useUpdateUserRole(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateUserRoleData, FirebaseError, UpdateUserRoleVariables>): UseDataConnectMutationResult<UpdateUserRoleData, UpdateUserRoleVariables>;
 
@@ -68,8 +110,8 @@ export function useUpdateUser(dc: DataConnect, options?: useDataConnectMutationO
 export function useCreateAuditLog(options?: useDataConnectMutationOptions<CreateAuditLogData, FirebaseError, CreateAuditLogVariables>): UseDataConnectMutationResult<CreateAuditLogData, CreateAuditLogVariables>;
 export function useCreateAuditLog(dc: DataConnect, options?: useDataConnectMutationOptions<CreateAuditLogData, FirebaseError, CreateAuditLogVariables>): UseDataConnectMutationResult<CreateAuditLogData, CreateAuditLogVariables>;
 
-export function useCreateBarcodeScan(options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
-export function useCreateBarcodeScan(dc: DataConnect, options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function useCreateBarcodeScan(options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables | void>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function useCreateBarcodeScan(dc: DataConnect, options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables | void>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
 export function useCreateManufacturer(options?: useDataConnectMutationOptions<CreateManufacturerData, FirebaseError, CreateManufacturerVariables>): UseDataConnectMutationResult<CreateManufacturerData, CreateManufacturerVariables>;
 export function useCreateManufacturer(dc: DataConnect, options?: useDataConnectMutationOptions<CreateManufacturerData, FirebaseError, CreateManufacturerVariables>): UseDataConnectMutationResult<CreateManufacturerData, CreateManufacturerVariables>;

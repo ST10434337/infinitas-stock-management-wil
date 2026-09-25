@@ -1,9 +1,19 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { ArrowLeft, Save } from "lucide-react";
+import {
+  useCreateFullInventoryRecord,
+  useCreateProduct,
+} from "@dataconnect/generated/react";
+import { BatchStatus } from "@dataconnect/generated";
+import { useInventoryLookups } from "../hooks/useInventoryLookups";
 
 export default function AddInventory() {
   const navigate = useNavigate();
+  const { mutateAsync: createProduct } = useCreateProduct();
+  const { mutateAsync: createFullInventoryRecord } =
+    useCreateFullInventoryRecord();
+  const { manufacturers, suppliers, locations } = useInventoryLookups();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -26,13 +36,65 @@ export default function AddInventory() {
     locationId: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    // Connect Product -> ProductBatch -> Inventory mutations here
-    console.log(formData);
+    setIsSubmitting(true);
+    setErrorMessage(null);
 
-    navigate("/inventory");
+    try {
+      const quantityReceived = Number(formData.quantityReceived);
+      const purchasePrice = Number(formData.purchasePrice);
+      const minimumStock = formData.minimumStock
+        ? Number(formData.minimumStock)
+        : null;
+
+      if (quantityReceived < 0 || purchasePrice < 0 || (minimumStock ?? 0) < 0) {
+        throw new Error("Inventory quantities and prices cannot be negative.");
+      }
+
+
+      const productResult = await createProduct({
+        name: formData.name.trim(),
+        sku: formData.sku.trim(),
+        manufacturerId: formData.manufacturerId.trim(),
+        gtin: formData.gtin.trim() || null,
+        nappiCode: formData.nappiCode.trim() || null,
+        description: formData.description.trim() || null,
+        category: formData.category.trim() || null,
+        unit: formData.unit.trim() || null,
+        minimumStock,
+      });
+
+      await createFullInventoryRecord({
+        productId: productResult.product_insert.id,
+        supplierId: formData.supplierId.trim(),
+        batchNumber: formData.batchNumber.trim(),
+        quantityReceived,
+        purchasePrice,
+        status: BatchStatus.AVAILABLE,
+        expiryDate: formData.expiryDate || null,
+        locationId: formData.locationId.trim(),
+        inventoryQuantity: quantityReceived,
+      });
+
+      navigate("/inventory");
+    } catch (error) {
+      console.error("Failed to add inventory:", error);
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Failed to add inventory. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    // navigate("/inventory");
   };
 
   const handleChange = (
@@ -72,6 +134,20 @@ export default function AddInventory() {
           </p>
         </div>
       </div>
+
+      {errorMessage && (
+        <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <span>{errorMessage}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="font-bold text-red-500 hover:text-red-700"
+            aria-label="Dismiss error"
+          >
+            x
+          </button>
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit}
@@ -114,16 +190,23 @@ export default function AddInventory() {
               </div>
 
               <div>
-                <label className={labelClass}>Manufacturer ID *</label>
+                <label className={labelClass}>Manufacturer *</label>
 
-                <input
-                  type="text"
+                <select
                   name="manufacturerId"
                   value={formData.manufacturerId}
                   onChange={handleChange}
                   className={inputClass}
                   required
-                />
+                >
+                  <option value="">Select a manufacturer</option>
+                  {manufacturers.data?.map((manufacturer) => (
+                    <option key={manufacturer.id} value={manufacturer.id}>
+                      {manufacturer.name}
+                      {manufacturer.country ? ` (${manufacturer.country})` : ""}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -225,16 +308,22 @@ export default function AddInventory() {
               </div>
 
               <div>
-                <label className={labelClass}>Supplier ID *</label>
+                <label className={labelClass}>Supplier *</label>
 
-                <input
-                  type="text"
+                <select
                   name="supplierId"
                   value={formData.supplierId}
                   onChange={handleChange}
                   className={inputClass}
                   required
-                />
+                >
+                  <option value="">Select a supplier</option>
+                  {suppliers.data?.map((supplier) => (
+                    <option key={supplier.id} value={supplier.id}>
+                      {supplier.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -303,16 +392,22 @@ export default function AddInventory() {
             </div>
 
             <div className="p-5">
-              <label className={labelClass}>Location ID *</label>
+              <label className={labelClass}>Inventory Location *</label>
 
-              <input
-                type="text"
+              <select
                 name="locationId"
                 value={formData.locationId}
                 onChange={handleChange}
                 className={inputClass}
                 required
-              />
+              >
+                <option value="">Select a location</option>
+                {locations.data?.map((location) => (
+                  <option key={location.id} value={location.id}>
+                    {location.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
         </div>
@@ -326,11 +421,12 @@ export default function AddInventory() {
             <div className="space-y-3">
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-semibold text-white rounded-lg"
                 style={{ background: "var(--ih-blue)" }}
               >
                 <Save size={16} />
-                Save to Inventory
+                {isSubmitting ? "Saving..." : "Save to Inventory"}
               </button>
 
               <Link

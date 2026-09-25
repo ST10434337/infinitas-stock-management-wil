@@ -1,34 +1,26 @@
 mutation CreateBarcodeScan(
-  $batchId: UUID
-  $rawBarcode: String!
-  $gtin: String
-  $batchNumber: String
-  $serialNumber: String
-  $lotNumber: String
-  $scanner: String
-  $deviceName: String
-  $successful: Boolean
-) @auth(level: USER) @transaction {
-  query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create barcode scans."
-      )
-    }
-  }
-
-  barcodeScan_insert(data: {
-    batchId: $batchId
-    userId_expr: "auth.uid"
-    rawBarcode: $rawBarcode
-    gtin: $gtin
-    batchNumber: $batchNumber
-    serialNumber: $serialNumber
-    lotNumber: $lotNumber
-    scanner: $scanner
-    deviceName: $deviceName
-    successful: $successful
-    scannedAt_expr: "request.time"
-  })
+    $batchId: UUID
+    $userId: String
+    $gtin:String
+    $rawBarcode:String
+    $batchNumber: String
+    $serialNumber: String
+    $lotNumber: String
+    $scanner: String
+    $deviceName: String
+    $successful:Boolean
+)@auth (level: PUBLIC){
+    barcodeScan_insert(data:{
+        batchId: $batchId
+        userId: $userId
+        rawBarcode: $rawBarcode
+        gtin:$gtin
+        batchNumber: $batchNumber
+        serialNumber: $serialNumber
+        lotNumber: $lotNumber
+        scanner:$scanner
+        deviceName:$deviceName
+        successful:$successful
+        scannedAt_expr:"request.time"
+    })
 }

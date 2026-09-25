@@ -21,9 +21,14 @@ export default function ValuationReportScreen({ navigation }) {
 
     const inventory = data?.inventories ?? [];
     const totalValue = inventory.reduce(
-        (sum, item) => sum + (item.quantity || 0) * (item.batch?.landedCost || item.batch?.purchasePrice || 0),
+        (sum, item) => {
+            const qty = Number(item?.quantity ?? 0);
+            const cost = Number(item?.batch?.landedCost ?? item?.batch?.purchasePrice ?? 0);
+            return sum + (isNaN(qty) || isNaN(cost) ? 0 : qty * cost);
+        },
         0
     );
+
     if (error) {
         return (
             <SafeAreaView style={styles.container}>
@@ -50,14 +55,16 @@ export default function ValuationReportScreen({ navigation }) {
                 ) : inventory.length === 0 ? (
                     <Text style={styles.emptyText}>No inventory records available.</Text>
                 ) : (
-                    inventory.map((item) => {
-                        const price = item.batch?.landedCost || item.batch?.purchasePrice || 0;
-                        const itemTotal = item.quantity * price;
+                    inventory.map((item, index) => {
+                        const price = Number(item?.batch?.landedCost ?? item?.batch?.purchasePrice ?? 0) || 0;
+                        const qty = Number(item?.quantity ?? 0) || 0;
+                        const itemTotal = qty * price;
+                        const cardKey = item?.id || (item?.batch?.batchNumber ? `${item.batch.batchNumber}-${item?.location?.name || index}` : `inv-${index}`);
 
                         return (
-                            <View key={item.id} style={styles.card}>
-                                <Text style={styles.productName}>{item.batch?.product?.name || "Product"}</Text>
-                                <Text style={styles.detail}>Quantity: {item.quantity}</Text>
+                            <View key={cardKey} style={styles.card}>
+                                <Text style={styles.productName}>{item?.batch?.product?.name || "Product"}</Text>
+                                <Text style={styles.detail}>Quantity: {qty}</Text>
                                 <Text style={styles.detail}>Unit Cost: R {price.toLocaleString()}</Text>
                                 <Text style={styles.value}>
                                     Total Value: R {itemTotal.toLocaleString()}

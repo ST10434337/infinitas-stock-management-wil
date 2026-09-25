@@ -4,7 +4,7 @@ import {
     useGetProductByNappi,
     useGetProductByBarcode,
 } from '../dataconnect-generated/react';
-import {cleanCode, findProductByCode} from '../services/productService';
+import {cleanCode, findProductByCode} from  '@dataconnect/generated/react';
 
 export function useGetProductBySku(sku, options){
     const cleaned = cleanCode(sku);

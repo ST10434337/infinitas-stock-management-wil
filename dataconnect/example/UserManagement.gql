@@ -1,4 +1,4 @@
-query GetCurrentUser @auth(level: USER) {
+query GetCurrentUser @auth( level: PUBLIC, insecureReason: "Temporary UI development") {
   users(
     where: {
       id: { eq_expr: "auth.uid" }
@@ -73,6 +73,27 @@ mutation UpdateUserStatus(
   )
 }
 
+mutation CreateUser(
+  $id: String!
+  $firstName: String!
+  $lastName: String!
+  $username: String
+  $email: String!
+  $role: UserRole!
+) @auth(level: PUBLIC, insecureReason: "User self-registration and creation") {
+  user_insert(
+    data: {
+      id: $id
+      firstName: $firstName
+      lastName: $lastName
+      username: $username
+      email: $email
+      role: $role
+      active: true
+      updatedAt_expr: "request.time"
+    }
+  )
+}
 
 mutation UpdateUserRole(
   $id: String!

@@ -1,4 +1,4 @@
-query ListManufacturers @auth(level: PUBLIC) {
+query ListManufacturers @auth(level: USER) {
   manufacturers {
     id
     name
