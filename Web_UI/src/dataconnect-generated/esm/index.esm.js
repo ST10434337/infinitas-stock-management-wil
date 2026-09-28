@@ -784,6 +784,18 @@ export function updateQuote(dcOrVars, vars) {
   return executeMutation(updateQuoteRef(dcInstance, inputVars));
 }
 
+export const deleteDraftQuoteRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteDraftQuote', inputVars);
+}
+deleteDraftQuoteRef.operationName = 'DeleteDraftQuote';
+
+export function deleteDraftQuote(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteDraftQuoteRef(dcInstance, inputVars));
+}
+
 export const getProductByGtinRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();

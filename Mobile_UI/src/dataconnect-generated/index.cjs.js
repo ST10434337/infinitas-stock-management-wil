@@ -909,6 +909,20 @@ exports.updateQuote = function updateQuote(dcOrVars, vars) {
 }
 ;
 
+const deleteDraftQuoteRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteDraftQuote', inputVars);
+}
+deleteDraftQuoteRef.operationName = 'DeleteDraftQuote';
+exports.deleteDraftQuoteRef = deleteDraftQuoteRef;
+
+exports.deleteDraftQuote = function deleteDraftQuote(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteDraftQuoteRef(dcInstance, inputVars));
+}
+;
+
 const getProductByGtinRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();

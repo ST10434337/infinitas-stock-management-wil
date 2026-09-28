@@ -73,6 +73,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*CreateQuote*](#createquote)
   - [*CreateQuoteItem*](#createquoteitem)
   - [*UpdateQuote*](#updatequote)
+  - [*DeleteDraftQuote*](#deletedraftquote)
 
 # Accessing the connector
 A connector is a collection of Queries and Mutations. One SDK is generated for each connector - this SDK is generated for the connector `example`. You can find more information about connectors in the [Data Connect documentation](https://firebase.google.com/docs/data-connect#how-does).
@@ -7570,6 +7571,120 @@ console.log(data.quote_update);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.quote_update);
+});
+```
+
+## DeleteDraftQuote
+You can execute the `DeleteDraftQuote` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+deleteDraftQuote(vars: DeleteDraftQuoteVariables): MutationPromise<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
+
+interface DeleteDraftQuoteRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteDraftQuoteVariables): MutationRef<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
+}
+export const deleteDraftQuoteRef: DeleteDraftQuoteRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+deleteDraftQuote(dc: DataConnect, vars: DeleteDraftQuoteVariables): MutationPromise<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
+
+interface DeleteDraftQuoteRef {
+  ...
+  (dc: DataConnect, vars: DeleteDraftQuoteVariables): MutationRef<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
+}
+export const deleteDraftQuoteRef: DeleteDraftQuoteRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the deleteDraftQuoteRef:
+```typescript
+const name = deleteDraftQuoteRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `DeleteDraftQuote` mutation requires an argument of type `DeleteDraftQuoteVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface DeleteDraftQuoteVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `DeleteDraftQuote` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `DeleteDraftQuoteData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface DeleteDraftQuoteData {
+  quoteItem_deleteMany: number;
+  quote_deleteMany: number;
+}
+```
+### Using `DeleteDraftQuote`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, deleteDraftQuote, DeleteDraftQuoteVariables } from '@dataconnect/generated';
+
+// The `DeleteDraftQuote` mutation requires an argument of type `DeleteDraftQuoteVariables`:
+const deleteDraftQuoteVars: DeleteDraftQuoteVariables = {
+  id: ..., 
+};
+
+// Call the `deleteDraftQuote()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await deleteDraftQuote(deleteDraftQuoteVars);
+// Variables can be defined inline as well.
+const { data } = await deleteDraftQuote({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await deleteDraftQuote(dataConnect, deleteDraftQuoteVars);
+
+console.log(data.quoteItem_deleteMany);
+console.log(data.quote_deleteMany);
+
+// Or, you can use the `Promise` API.
+deleteDraftQuote(deleteDraftQuoteVars).then((response) => {
+  const data = response.data;
+  console.log(data.quoteItem_deleteMany);
+  console.log(data.quote_deleteMany);
+});
+```
+
+### Using `DeleteDraftQuote`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, deleteDraftQuoteRef, DeleteDraftQuoteVariables } from '@dataconnect/generated';
+
+// The `DeleteDraftQuote` mutation requires an argument of type `DeleteDraftQuoteVariables`:
+const deleteDraftQuoteVars: DeleteDraftQuoteVariables = {
+  id: ..., 
+};
+
+// Call the `deleteDraftQuoteRef()` function to get a reference to the mutation.
+const ref = deleteDraftQuoteRef(deleteDraftQuoteVars);
+// Variables can be defined inline as well.
+const ref = deleteDraftQuoteRef({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = deleteDraftQuoteRef(dataConnect, deleteDraftQuoteVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.quoteItem_deleteMany);
+console.log(data.quote_deleteMany);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.quoteItem_deleteMany);
+  console.log(data.quote_deleteMany);
 });
 ```
 

@@ -358,6 +358,15 @@ export interface CreateUserVariables {
   role: UserRole;
 }
 
+export interface DeleteDraftQuoteData {
+  quoteItem_deleteMany: number;
+  quote_deleteMany: number;
+}
+
+export interface DeleteDraftQuoteVariables {
+  id: UUIDString;
+}
+
 export interface DeleteHospitalRecordData {
   hospital_delete?: Hospital_Key | null;
 }
@@ -1968,6 +1977,18 @@ export const updateQuoteRef: UpdateQuoteRef;
 
 export function updateQuote(vars: UpdateQuoteVariables): MutationPromise<UpdateQuoteData, UpdateQuoteVariables>;
 export function updateQuote(dc: DataConnect, vars: UpdateQuoteVariables): MutationPromise<UpdateQuoteData, UpdateQuoteVariables>;
+
+interface DeleteDraftQuoteRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteDraftQuoteVariables): MutationRef<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteDraftQuoteVariables): MutationRef<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
+  operationName: string;
+}
+export const deleteDraftQuoteRef: DeleteDraftQuoteRef;
+
+export function deleteDraftQuote(vars: DeleteDraftQuoteVariables): MutationPromise<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
+export function deleteDraftQuote(dc: DataConnect, vars: DeleteDraftQuoteVariables): MutationPromise<DeleteDraftQuoteData, DeleteDraftQuoteVariables>;
 
 interface GetProductByGtinRef {
   /* Allow users to create refs without passing in DataConnect */

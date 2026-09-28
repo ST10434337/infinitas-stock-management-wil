@@ -18,6 +18,7 @@ import {
   useGetQuoteFormData,
   useCreateQuote,
   useCreateQuoteItem,
+  useDeleteDraftQuote,
 } from "@dataconnect/generated/react";
 import type { ListQuotesData } from "@dataconnect/generated";
 import { QuoteStatus as DataConnectQuoteStatus } from "@dataconnect/generated";
@@ -148,6 +149,7 @@ export default function Quotations() {
   const { data: formData } = useGetQuoteFormData();
   const { mutateAsync: createQuote } = useCreateQuote();
   const { mutateAsync: createQuoteItem } = useCreateQuoteItem();
+  const { mutateAsync: deleteDraftQuote } = useDeleteDraftQuote();
 
   const hospitals = formData?.hospitals ?? [];
   const products = formData?.products ?? [];
@@ -241,6 +243,14 @@ export default function Quotations() {
   const modalTax = modalSubtotal * 0.15;
   const modalTotal = modalSubtotal + modalTax;
 
+  // Closing throws away what was entered, so the form opens empty next time
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setHospitalId("");
+    setLineItems([{ productId: "", quantity: 1, unitPrice: 0 }]);
+    setErrorMessage(null);
+  };
+
   const handleAddLine = () => {
     setLineItems([...lineItems, { productId: "", quantity: 1, unitPrice: 0 }]);
   };
@@ -279,42 +289,65 @@ export default function Quotations() {
       return;
     }
 
+    // A quote can hold each product only once, so a repeated product would fail partway through saving
+    const productIds = lineItems.map((item) => item.productId);
+    if (new Set(productIds).size !== productIds.length) {
+      setErrorMessage("You can't select the same product twice.");
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
 
+    // Set once the quote exists, so a failure after that knows there is a draft to undo
+    let newQuoteId: string | null = null;
+
     try {
       // 1. Create main Quote
+      // The server records the signed-in user as the quote's creator
       const result = await createQuote({
         hospitalId,
-        createdById: "current-user",
         status: DataConnectQuoteStatus.DRAFT,
         subtotal: modalSubtotal,
         tax: modalTax,
         total: modalTotal,
       });
 
-      const newQuoteId = result?.quote_insert?.id;
+      newQuoteId = result.quote_insert.id;
 
-      // 2. Transactionally insert QuoteItems
-      if (newQuoteId && createQuoteItem) {
-        for (const item of lineItems) {
-          if (!item.productId) continue;
-          await createQuoteItem({
-            quoteId: newQuoteId,
-            productId: item.productId,
-            quantity: item.quantity,
-            unitPrice: item.unitPrice || getItemPrice(item.productId),
-          });
+      //  Save each line against the new quote, which is undone below if any line fails
+      for (const item of lineItems) {
+        if (!item.productId) continue;
+        await createQuoteItem({
+          quoteId: newQuoteId,
+          productId: item.productId,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice || getItemPrice(item.productId),
+        });
+      }
+
+      closeModal();
+      await refetch();
+    } catch (err) {
+      // Log the real error, but only tell the user what happened, never the database's text
+      console.error("Failed to create quote:", err);
+
+      if (newQuoteId) {
+        // A line failed after the quote was created, so delete the draft and the lines already saved
+        try {
+          await deleteDraftQuote({ id: newQuoteId });
+        } catch (cleanupErr) {
+          console.error("Failed to delete the partly created quote:", cleanupErr);
+          setErrorMessage(
+            "The quote may have been partially created. Please check the quotations list before trying again."
+          );
+          // Reload the list so the partly created quote can be found there
+          refetch();
+          return;
         }
       }
 
-      setIsModalOpen(false);
-      setHospitalId("");
-      setLineItems([{ productId: "", quantity: 1, unitPrice: 0 }]);
-      await refetch();
-    } catch (err: any) {
-      console.error("Failed to create quote:", err);
-      setErrorMessage(err?.message || "Failed to create quote. Please try again.");
+      setErrorMessage("Could not create the quote. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -581,7 +614,10 @@ export default function Quotations() {
                 <p className="text-xs text-slate-500">Create a transactional quotation with line items</p>
               </div>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
+                aria-label="Close"
+                // Closing mid-save would hide whether the quote was saved
+                disabled={isSubmitting}
                 className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
               >
                 <X size={20} />
@@ -701,7 +737,7 @@ export default function Quotations() {
               <div className="flex gap-3 pt-2 justify-end">
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(false)}
+                  onClick={closeModal}
                   disabled={isSubmitting}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
