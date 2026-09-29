@@ -123,3 +123,41 @@ mutation UpdateInvoice(
     }
   )
 }
+
+
+# 5. Delete Draft Invoice and its lines, all or nothing
+# Used to undo an invoice whose lines could not all be saved, so it only removes the signed-in user's own draft
+mutation DeleteDraftInvoice($id: UUID!) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot delete invoices."
+      )
+    }
+    # Stops before anything is deleted unless this invoice is the signed-in user's own draft
+    invoices(where: {
+      id: { eq: $id }
+      createdById: { eq_expr: "auth.uid" }
+      status: { eq: DRAFT }
+    }) @check(
+      expr: "this.size() == 1"
+      message: "Only your own draft invoices can be deleted."
+    ) {
+      id
+    }
+  }
+
+  # The lines go first because each one points at the invoice
+  invoiceItem_deleteMany(where: { invoiceId: { eq: $id } })
+
+  # Deletes the invoice only while it is still the user's own draft, otherwise the whole call fails
+  invoice_deleteMany(where: {
+    id: { eq: $id }
+    createdById: { eq_expr: "auth.uid" }
+    status: { eq: DRAFT }
+  }) @check(
+    expr: "this == 1"
+    message: "Only your own draft invoices can be deleted."
+  )
+}

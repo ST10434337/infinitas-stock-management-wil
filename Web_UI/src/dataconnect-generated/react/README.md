@@ -69,6 +69,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*CreateInvoice*](#createinvoice)
   - [*CreateInvoiceItem*](#createinvoiceitem)
   - [*UpdateInvoice*](#updateinvoice)
+  - [*DeleteDraftInvoice*](#deletedraftinvoice)
   - [*CreateOrder*](#createorder)
   - [*CreateOrderItem*](#createorderitem)
   - [*UpdateInventoryQuantity*](#updateinventoryquantity)
@@ -5216,6 +5217,102 @@ export default function UpdateInvoiceComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.invoice_update);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## DeleteDraftInvoice
+You can execute the `DeleteDraftInvoice` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useDeleteDraftInvoice(options?: useDataConnectMutationOptions<DeleteDraftInvoiceData, FirebaseError, DeleteDraftInvoiceVariables>): UseDataConnectMutationResult<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useDeleteDraftInvoice(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteDraftInvoiceData, FirebaseError, DeleteDraftInvoiceVariables>): UseDataConnectMutationResult<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+```
+
+### Variables
+The `DeleteDraftInvoice` Mutation requires an argument of type `DeleteDraftInvoiceVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface DeleteDraftInvoiceVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that calling the `DeleteDraftInvoice` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `DeleteDraftInvoice` Mutation is of type `DeleteDraftInvoiceData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface DeleteDraftInvoiceData {
+  invoiceItem_deleteMany: number;
+  invoice_deleteMany: number;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `DeleteDraftInvoice`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, DeleteDraftInvoiceVariables } from '@dataconnect/generated';
+import { useDeleteDraftInvoice } from '@dataconnect/generated/react'
+
+export default function DeleteDraftInvoiceComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useDeleteDraftInvoice();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useDeleteDraftInvoice(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteDraftInvoice(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteDraftInvoice(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useDeleteDraftInvoice` Mutation requires an argument of type `DeleteDraftInvoiceVariables`:
+  const deleteDraftInvoiceVars: DeleteDraftInvoiceVariables = {
+    id: ..., 
+  };
+  mutation.mutate(deleteDraftInvoiceVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(deleteDraftInvoiceVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.invoiceItem_deleteMany);
+    console.log(mutation.data.invoice_deleteMany);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }

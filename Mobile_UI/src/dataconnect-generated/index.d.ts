@@ -358,6 +358,15 @@ export interface CreateUserVariables {
   role: UserRole;
 }
 
+export interface DeleteDraftInvoiceData {
+  invoiceItem_deleteMany: number;
+  invoice_deleteMany: number;
+}
+
+export interface DeleteDraftInvoiceVariables {
+  id: UUIDString;
+}
+
 export interface DeleteDraftQuoteData {
   quoteItem_deleteMany: number;
   quote_deleteMany: number;
@@ -1845,6 +1854,18 @@ export const updateInvoiceRef: UpdateInvoiceRef;
 
 export function updateInvoice(vars: UpdateInvoiceVariables): MutationPromise<UpdateInvoiceData, UpdateInvoiceVariables>;
 export function updateInvoice(dc: DataConnect, vars: UpdateInvoiceVariables): MutationPromise<UpdateInvoiceData, UpdateInvoiceVariables>;
+
+interface DeleteDraftInvoiceRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteDraftInvoiceVariables): MutationRef<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteDraftInvoiceVariables): MutationRef<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+  operationName: string;
+}
+export const deleteDraftInvoiceRef: DeleteDraftInvoiceRef;
+
+export function deleteDraftInvoice(vars: DeleteDraftInvoiceVariables): MutationPromise<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+export function deleteDraftInvoice(dc: DataConnect, vars: DeleteDraftInvoiceVariables): MutationPromise<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
 
 interface CreateOrderRef {
   /* Allow users to create refs without passing in DataConnect */

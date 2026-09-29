@@ -15,13 +15,14 @@ import {
   Save,
 } from "lucide-react";
 
-import { getInvoiceByNumber } from "@dataconnect/generated";
+import { getInvoiceByNumber, InvoiceStatus as DataConnectInvoiceStatus } from "@dataconnect/generated";
 import {
   useListInvoices,
   useGetInvoiceFormData,
   useCreateInvoice,
   useCreateInvoiceItem,
   useUpdateInvoice,
+  useDeleteDraftInvoice,
   //useGetInvoiceByNumberLazy,
 } from "@dataconnect/generated/react";
 import type { ListInvoicesData } from "@dataconnect/generated";
@@ -120,19 +121,21 @@ function normalizeInvoiceStatus(status: string): InvoiceStatus {
   }
 }
 
+// A random number to start the create form with, which the user can change
+const suggestInvoiceNumber = () =>
+  `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
 export default function Invoices() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
   // Create Modal State
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [invoiceNumber, setInvoiceNumber] = useState(
-    `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
-  );
+  const [invoiceNumber, setInvoiceNumber] = useState(suggestInvoiceNumber);
   const [hospitalId, setHospitalId] = useState("");
   const [orderId, setOrderId] = useState("");
   const [dueDate, setDueDate] = useState("");
-  const [status, setStatus] = useState("PENDING");
+  const [status, setStatus] = useState<DataConnectInvoiceStatus>(DataConnectInvoiceStatus.PENDING);
   const [lineItems, setLineItems] = useState<InvoiceLineItem[]>([
     { productId: "", quantity: 1, unitPrice: 0 },
   ]);
@@ -152,9 +155,14 @@ export default function Invoices() {
   const { mutateAsync: createInvoice } = useCreateInvoice();
   const { mutateAsync: createInvoiceItem } = useCreateInvoiceItem();
   const { mutateAsync: updateInvoice } = useUpdateInvoice();
+  const { mutateAsync: deleteDraftInvoice } = useDeleteDraftInvoice();
 
   const hospitals = formData?.hospitals ?? [];
   const orders = formData?.orders ?? [];
+  // Only the chosen hospital's orders can be linked, and never a cancelled one
+  const hospitalOrders = orders.filter(
+    (o) => o.hospital?.id === hospitalId && o.status !== "CANCELLED"
+  );
   const products = formData?.products ?? [];
 
   const invoices: ListInvoicesData["invoices"] = queryData?.invoices ?? [];
@@ -223,6 +231,24 @@ export default function Invoices() {
   const modalTax = modalSubtotal * 0.15;
   const modalTotal = modalSubtotal + modalTax;
 
+  // Create and Edit share one error message, so opening Create clears any left over from Edit
+  const openCreateModal = () => {
+    setErrorMessage(null);
+    setIsCreateModalOpen(true);
+  };
+
+  // Closing throws away what was entered, so the form opens fresh with a new suggested number next time
+  const closeCreateModal = () => {
+    setIsCreateModalOpen(false);
+    setInvoiceNumber(suggestInvoiceNumber());
+    setHospitalId("");
+    setOrderId("");
+    setDueDate("");
+    setStatus(DataConnectInvoiceStatus.PENDING);
+    setLineItems([{ productId: "", quantity: 1, unitPrice: 0 }]);
+    setErrorMessage(null);
+  };
+
   const handleAddLine = () => {
     setLineItems([...lineItems, { productId: "", quantity: 1, unitPrice: 0 }]);
   };
@@ -266,8 +292,18 @@ export default function Invoices() {
       return;
     }
 
+    // An invoice can hold each product only once, so a repeated product would fail partway through saving
+    const productIds = lineItems.map((item) => item.productId);
+    if (new Set(productIds).size !== productIds.length) {
+      setErrorMessage("You can't select the same product twice.");
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
+
+    // Set once the invoice exists, so a failure after that knows there is a draft to undo
+    let newInvoiceId: string | null = null;
 
     try {
       // 1. Idempotency / Duplicate Check
@@ -278,44 +314,70 @@ export default function Invoices() {
         return;
       }
 
-      // 2. Insert Invoice
+      // 2. Insert Invoice as a draft, so it can be undone if a line fails
+      // The server records the signed-in user as the invoice's creator
       const result = await createInvoice({
         invoiceNumber: invoiceNumber.trim(),
         hospitalId,
-        createdById: "current-user",
         orderId: orderId || undefined,
-        status: status as any,
+        status: DataConnectInvoiceStatus.DRAFT,
         dueDate: dueDate || undefined,
         subtotal: modalSubtotal,
         tax: modalTax,
         total: modalTotal,
       });
 
-      const newInvoiceId = result?.invoice_insert?.id;
+      newInvoiceId = result.invoice_insert.id;
 
-      // 3. Insert line items
-      if (newInvoiceId && createInvoiceItem) {
-        for (const item of lineItems) {
-          if (!item.productId) continue;
-          await createInvoiceItem({
-            invoiceId: newInvoiceId,
-            productId: item.productId,
-            quantity: item.quantity,
-            unitPrice: item.unitPrice || getItemPrice(item.productId),
-          });
+      // 3. Insert line items, which are undone below if any line fails
+      for (const item of lineItems) {
+        if (!item.productId) continue;
+        await createInvoiceItem({
+          invoiceId: newInvoiceId,
+          productId: item.productId,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice || getItemPrice(item.productId),
+        });
+      }
+
+      // 4. Give the invoice the chosen status only now that every line is saved
+      if (status !== DataConnectInvoiceStatus.DRAFT) {
+        try {
+          await updateInvoice({ id: newInvoiceId, status });
+        } catch (statusErr) {
+          // Every line is saved, so the complete invoice is kept as a draft rather than deleted
+          console.error("Failed to set the new invoice's status:", statusErr);
+          setErrorMessage(
+            `Invoice ${invoiceNumber.trim()} was saved as a Draft, but its status could not be set to ${normalizeInvoiceStatus(status)}. Please change it with Edit.`
+          );
+          // Reload the list so the draft can be found there and edited
+          refetch();
+          return;
         }
       }
 
-      setIsCreateModalOpen(false);
-      setHospitalId("");
-      setOrderId("");
-      setDueDate("");
-      setInvoiceNumber(`INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
-      setLineItems([{ productId: "", quantity: 1, unitPrice: 0 }]);
+      closeCreateModal();
       await refetch();
-    } catch (err: any) {
+    } catch (err) {
+      // Log the real error, but only tell the user what happened, never the database's text
       console.error("Failed to create invoice:", err);
-      setErrorMessage(err?.message || "Failed to create invoice. Please try again.");
+
+      if (newInvoiceId) {
+        // A line failed after the invoice was created, so delete the draft and the lines already saved
+        try {
+          await deleteDraftInvoice({ id: newInvoiceId });
+        } catch (cleanupErr) {
+          console.error("Failed to delete the partly created invoice:", cleanupErr);
+          setErrorMessage(
+            "The invoice may have been partially created. Please check the invoices list before trying again."
+          );
+          // Reload the list so the partly created invoice can be found there
+          refetch();
+          return;
+        }
+      }
+
+      setErrorMessage("Could not create the invoice. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -378,7 +440,7 @@ export default function Invoices() {
         </div>
 
         <button
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={openCreateModal}
           className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer hover:opacity-90"
           style={{ background: "var(--ih-blue)" }}
         >
@@ -648,7 +710,10 @@ export default function Invoices() {
                 <p className="text-xs text-slate-500">Create an invoice with authoritative line item totals</p>
               </div>
               <button
-                onClick={() => setIsCreateModalOpen(false)}
+                onClick={closeCreateModal}
+                aria-label="Close"
+                // Closing mid-save would hide whether the invoice was saved
+                disabled={isSubmitting}
                 className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
               >
                 <X size={20} />
@@ -656,7 +721,8 @@ export default function Invoices() {
             </div>
 
             {errorMessage && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+              // Announced by screen readers as soon as it appears
+              <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
                 {errorMessage}
               </div>
             )}
@@ -688,6 +754,8 @@ export default function Invoices() {
                   <select
                     value={hospitalId}
                     onChange={(e) => setHospitalId(e.target.value)}
+                    // Locked while an order is linked, so the invoice can't end up with another hospital's order
+                    disabled={!!orderId}
                     className={inputClass}
                     required
                   >
@@ -704,10 +772,12 @@ export default function Invoices() {
                   <select
                     value={orderId}
                     onChange={(e) => setOrderId(e.target.value)}
+                    // Nothing to choose from until a hospital is picked
+                    disabled={!hospitalId}
                     className={inputClass}
                   >
                     <option value="">None</option>
-                    {orders.map((o) => (
+                    {hospitalOrders.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.orderNumber} - {o.hospital?.name}
                       </option>
@@ -720,14 +790,12 @@ export default function Invoices() {
                 <label className={labelClass}>Status</label>
                 <select
                   value={status}
-                  onChange={(e) => setStatus(e.target.value)}
+                  onChange={(e) => setStatus(e.target.value as DataConnectInvoiceStatus)}
                   className={inputClass}
                 >
+                  {/* A new invoice starts as a draft or pending, and later statuses are set with Edit */}
                   <option value="DRAFT">DRAFT</option>
                   <option value="PENDING">PENDING</option>
-                  <option value="PAID">PAID</option>
-                  <option value="OVERDUE">OVERDUE</option>
-                  <option value="CANCELLED">CANCELLED</option>
                 </select>
               </div>
 
@@ -769,7 +837,8 @@ export default function Invoices() {
                           type="number"
                           min="1"
                           value={item.quantity}
-                          onChange={(e) => handleLineChange(idx, "quantity", parseInt(e.target.value) || 1)}
+                          // At least 1 of a product is billed, so anything below 1 becomes 1
+                          onChange={(e) => handleLineChange(idx, "quantity", Math.max(1, parseInt(e.target.value) || 1))}
                           className={inputClass}
                           required
                         />
@@ -781,7 +850,12 @@ export default function Invoices() {
                           step="0.01"
                           min="0"
                           value={item.unitPrice}
-                          onChange={(e) => handleLineChange(idx, "unitPrice", parseFloat(e.target.value) || 0)}
+                          // A price can't be negative, so anything below 0 becomes 0
+                          onChange={(e) => handleLineChange(idx, "unitPrice", Math.max(0, parseFloat(e.target.value) || 0))}
+                          // Done on leaving the box so prices like 0.50 can still be typed, and stays R0 without a landed cost
+                          onBlur={() => {
+                            if (!item.unitPrice) handleLineChange(idx, "unitPrice", getItemPrice(item.productId));
+                          }}
                           className={inputClass}
                           required
                         />
@@ -821,7 +895,7 @@ export default function Invoices() {
               <div className="flex gap-3 pt-2 justify-end">
                 <button
                   type="button"
-                  onClick={() => setIsCreateModalOpen(false)}
+                  onClick={closeCreateModal}
                   disabled={isSubmitting}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >

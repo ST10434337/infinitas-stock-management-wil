@@ -62,6 +62,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*CreateInvoice*](#createinvoice)
   - [*CreateInvoiceItem*](#createinvoiceitem)
   - [*UpdateInvoice*](#updateinvoice)
+  - [*DeleteDraftInvoice*](#deletedraftinvoice)
   - [*CreateOrder*](#createorder)
   - [*CreateOrderItem*](#createorderitem)
   - [*UpdateInventoryQuantity*](#updateinventoryquantity)
@@ -6259,6 +6260,120 @@ console.log(data.invoice_update);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.invoice_update);
+});
+```
+
+## DeleteDraftInvoice
+You can execute the `DeleteDraftInvoice` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+deleteDraftInvoice(vars: DeleteDraftInvoiceVariables): MutationPromise<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+
+interface DeleteDraftInvoiceRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteDraftInvoiceVariables): MutationRef<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+}
+export const deleteDraftInvoiceRef: DeleteDraftInvoiceRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+deleteDraftInvoice(dc: DataConnect, vars: DeleteDraftInvoiceVariables): MutationPromise<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+
+interface DeleteDraftInvoiceRef {
+  ...
+  (dc: DataConnect, vars: DeleteDraftInvoiceVariables): MutationRef<DeleteDraftInvoiceData, DeleteDraftInvoiceVariables>;
+}
+export const deleteDraftInvoiceRef: DeleteDraftInvoiceRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the deleteDraftInvoiceRef:
+```typescript
+const name = deleteDraftInvoiceRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `DeleteDraftInvoice` mutation requires an argument of type `DeleteDraftInvoiceVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface DeleteDraftInvoiceVariables {
+  id: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `DeleteDraftInvoice` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `DeleteDraftInvoiceData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface DeleteDraftInvoiceData {
+  invoiceItem_deleteMany: number;
+  invoice_deleteMany: number;
+}
+```
+### Using `DeleteDraftInvoice`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, deleteDraftInvoice, DeleteDraftInvoiceVariables } from '@dataconnect/generated';
+
+// The `DeleteDraftInvoice` mutation requires an argument of type `DeleteDraftInvoiceVariables`:
+const deleteDraftInvoiceVars: DeleteDraftInvoiceVariables = {
+  id: ..., 
+};
+
+// Call the `deleteDraftInvoice()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await deleteDraftInvoice(deleteDraftInvoiceVars);
+// Variables can be defined inline as well.
+const { data } = await deleteDraftInvoice({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await deleteDraftInvoice(dataConnect, deleteDraftInvoiceVars);
+
+console.log(data.invoiceItem_deleteMany);
+console.log(data.invoice_deleteMany);
+
+// Or, you can use the `Promise` API.
+deleteDraftInvoice(deleteDraftInvoiceVars).then((response) => {
+  const data = response.data;
+  console.log(data.invoiceItem_deleteMany);
+  console.log(data.invoice_deleteMany);
+});
+```
+
+### Using `DeleteDraftInvoice`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, deleteDraftInvoiceRef, DeleteDraftInvoiceVariables } from '@dataconnect/generated';
+
+// The `DeleteDraftInvoice` mutation requires an argument of type `DeleteDraftInvoiceVariables`:
+const deleteDraftInvoiceVars: DeleteDraftInvoiceVariables = {
+  id: ..., 
+};
+
+// Call the `deleteDraftInvoiceRef()` function to get a reference to the mutation.
+const ref = deleteDraftInvoiceRef(deleteDraftInvoiceVars);
+// Variables can be defined inline as well.
+const ref = deleteDraftInvoiceRef({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = deleteDraftInvoiceRef(dataConnect, deleteDraftInvoiceVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.invoiceItem_deleteMany);
+console.log(data.invoice_deleteMany);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.invoiceItem_deleteMany);
+  console.log(data.invoice_deleteMany);
 });
 ```
 

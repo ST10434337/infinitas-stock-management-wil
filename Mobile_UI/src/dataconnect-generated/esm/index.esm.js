@@ -652,6 +652,18 @@ export function updateInvoice(dcOrVars, vars) {
   return executeMutation(updateInvoiceRef(dcInstance, inputVars));
 }
 
+export const deleteDraftInvoiceRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteDraftInvoice', inputVars);
+}
+deleteDraftInvoiceRef.operationName = 'DeleteDraftInvoice';
+
+export function deleteDraftInvoice(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteDraftInvoiceRef(dcInstance, inputVars));
+}
+
 export const createOrderRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();

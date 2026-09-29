@@ -698,6 +698,10 @@ export default function Quotations() {
                           min="0"
                           value={item.unitPrice}
                           onChange={(e) => handleLineChange(idx, "unitPrice", parseFloat(e.target.value) || 0)}
+                          // Done on leaving the box so prices like 0.50 can still be typed, and stays R0 without a landed cost
+                          onBlur={() => {
+                            if (!item.unitPrice) handleLineChange(idx, "unitPrice", getItemPrice(item.productId));
+                          }}
                           className={inputClass}
                           required
                         />

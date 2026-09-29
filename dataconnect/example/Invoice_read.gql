@@ -71,7 +71,8 @@ query GetInvoiceFormData @auth(level: USER) {
     }
   }
 
-  products {
+  # Inactive products can't be invoiced
+  products(where: { active: { eq: true } }) {
     id
     name
     sku
