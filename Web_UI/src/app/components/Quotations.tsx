@@ -4,7 +4,6 @@ import {
   Plus,
   FileText,
   Download,
-  Clock,
   CheckCircle2,
   XCircle,
   Send,
@@ -12,23 +11,25 @@ import {
   Trash2,
   X,
   Save,
+  Edit2,
 } from "lucide-react";
+import { QueryFetchPolicy } from "firebase/data-connect";
 import {
   useListQuotes,
   useGetQuoteFormData,
   useCreateQuote,
   useCreateQuoteItem,
   useDeleteDraftQuote,
+  useUpdateQuote,
 } from "@dataconnect/generated/react";
 import type { ListQuotesData } from "@dataconnect/generated";
-import { QuoteStatus as DataConnectQuoteStatus } from "@dataconnect/generated";
+import { listQuotes, QuoteStatus as DataConnectQuoteStatus } from "@dataconnect/generated";
 
 type QuoteStatus =
   | "Draft"
   | "Sent"
   | "Accepted"
-  | "Rejected"
-  | "Expired";
+  | "Rejected";
 
 type Quote = {
   id: string;
@@ -37,6 +38,8 @@ type Quote = {
   createdAt: string;
   updatedAt: string;
   status: QuoteStatus;
+  // The status as the database has it, which the edit popup starts on
+  rawStatus: DataConnectQuoteStatus;
   subtotal: number;
   tax: number;
   total: number;
@@ -98,11 +101,6 @@ function StatusBadge({
         "bg-red-50 text-red-700 border-red-200",
       icon: XCircle,
     },
-    Expired: {
-      class:
-        "bg-amber-50 text-amber-700 border-amber-200",
-      icon: Clock,
-    },
   };
 
   const {
@@ -139,6 +137,12 @@ export default function Quotations() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  // Edit Modal State, kept apart from Create so their errors and saving never mix
+  const [editingQuote, setEditingQuote] = useState<Quote | null>(null);
+  const [editStatus, setEditStatus] = useState<DataConnectQuoteStatus>(DataConnectQuoteStatus.DRAFT);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
   const {
     data: queryData,
     isLoading,
@@ -150,6 +154,7 @@ export default function Quotations() {
   const { mutateAsync: createQuote } = useCreateQuote();
   const { mutateAsync: createQuoteItem } = useCreateQuoteItem();
   const { mutateAsync: deleteDraftQuote } = useDeleteDraftQuote();
+  const { mutateAsync: updateQuote } = useUpdateQuote();
 
   const hospitals = formData?.hospitals ?? [];
   const products = formData?.products ?? [];
@@ -170,6 +175,7 @@ export default function Quotations() {
       status: normalizeQuoteStatus(
         quote.status
       ),
+      rawStatus: quote.status,
       subtotal: quote.subtotal ?? 0,
       tax: quote.tax ?? 0,
       total: quote.total ?? 0,
@@ -242,6 +248,51 @@ export default function Quotations() {
   );
   const modalTax = modalSubtotal * 0.15;
   const modalTotal = modalSubtotal + modalTax;
+
+  // Data Connect hands back its first copy of the list on every refetch, so load a fresh one from the server first
+  const reloadQuotes = async () => {
+    try {
+      await listQuotes({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+      await refetch();
+    } catch (err) {
+      // A failed reload keeps the current list, and must never look like the save itself failed
+      console.error("Failed to reload quotations:", err);
+    }
+  };
+
+  // Opens on the quote's current status, with no error left from an earlier attempt
+  const openEditModal = (quote: Quote) => {
+    setEditingQuote(quote);
+    setEditStatus(quote.rawStatus);
+    setEditError(null);
+  };
+
+  const closeEditModal = () => {
+    setEditingQuote(null);
+    setEditError(null);
+  };
+
+  const handleUpdateQuote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingQuote || isSavingEdit) return;
+
+    setIsSavingEdit(true);
+    setEditError(null);
+
+    try {
+      const result = await updateQuote({ id: editingQuote.id, status: editStatus });
+      // A quote deleted in the meantime updates nothing rather than failing, so treat that as a failed save
+      if (!result.quote_update) throw new Error(`Quote ${editingQuote.id} no longer exists`);
+      setEditingQuote(null);
+      await reloadQuotes();
+    } catch (err) {
+      // Log the real error, but only tell the user what happened, never the database's text
+      console.error("Failed to update quote:", err);
+      setEditError("Could not update the quote. Please try again.");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
 
   // Closing throws away what was entered, so the form opens empty next time
   const closeModal = () => {
@@ -327,7 +378,7 @@ export default function Quotations() {
       }
 
       closeModal();
-      await refetch();
+      await reloadQuotes();
     } catch (err) {
       // Log the real error, but only tell the user what happened, never the database's text
       console.error("Failed to create quote:", err);
@@ -342,7 +393,7 @@ export default function Quotations() {
             "The quote may have been partially created. Please check the quotations list before trying again."
           );
           // Reload the list so the partly created quote can be found there
-          refetch();
+          reloadQuotes();
           return;
         }
       }
@@ -484,7 +535,6 @@ export default function Quotations() {
               <option value="Sent">Sent</option>
               <option value="Accepted">Accepted</option>
               <option value="Rejected">Rejected</option>
-              <option value="Expired">Expired</option>
             </select>
           </div>
         </div>
@@ -568,6 +618,13 @@ export default function Quotations() {
 
                     <td className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => openEditModal(quote)}
+                          className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
+                          title="Edit Quotation"
+                        >
+                          <Edit2 size={15} />
+                        </button>
                         <button
                           className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                           title="View Quotation"
@@ -754,6 +811,71 @@ export default function Quotations() {
                 >
                   <Save size={15} />
                   {isSubmitting ? "Creating Quote..." : "Create Quote"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Quotation Modal */}
+      {editingQuote && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Edit {editingQuote.quoteNumber}</h2>
+                <p className="text-xs text-slate-500">Update the quotation's status</p>
+              </div>
+              <button
+                onClick={closeEditModal}
+                aria-label="Close"
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {editError && (
+              // Announced by screen readers as soon as it appears
+              <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleUpdateQuote} className="space-y-4">
+              <div>
+                <label className={labelClass}>Status</label>
+                <select
+                  value={editStatus}
+                  onChange={(e) => setEditStatus(e.target.value as DataConnectQuoteStatus)}
+                  className={inputClass}
+                >
+                  {/* Every status a quote can have, worded like its badge */}
+                  {Object.values(DataConnectQuoteStatus).map((s) => (
+                    <option key={s} value={s}>
+                      {normalizeQuoteStatus(s)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex gap-3 pt-2 justify-end">
+                <button
+                  type="button"
+                  onClick={closeEditModal}
+                  disabled={isSavingEdit}
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-sm font-semibold transition-colors"
+                >
+                  <Save size={15} />
+                  {isSavingEdit ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </form>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { renderWithProviders } from '../../../test/utils'
 import Quotations from './Quotations'
@@ -9,6 +9,8 @@ const PANADO_ID = '2e4a6b8d-0f1c-4d3e-9a5b-7c9e1a3b5d12'
 const BETADINE_ID = '3f5b7c9e-1a2d-4e4f-8b6c-8d0f2b4c6e13'
 const GAUZE_ID = '4a6c8d0f-2b3e-4f5a-9c7d-9e1a3c5d7f14'
 const QUOTE_ID = '5b7d9e1a-3c4f-4a6b-8d8e-0f2b4d6e8a15'
+const SENT_QUOTE_ID = 'a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c41'
+const DRAFT_QUOTE_ID = 'b2c3d4e5-6f7a-4b8c-9d0e-1f2a3b4c5d42'
 
 // The quote form's data: hospitals, and the products that can be quoted with their landed cost
 const QUOTE_FORM_DATA = {
@@ -24,20 +26,60 @@ const QUOTE_FORM_DATA = {
   ],
 }
 
-// Stand-ins for the quote list's refetch and the mutations' mutateAsync
+// Two quotes already in the list, so their Edit buttons can be used
+const LISTED_QUOTES = [
+  {
+    id: SENT_QUOTE_ID,
+    status: 'SENT',
+    subtotal: 140,
+    tax: 21,
+    total: 161,
+    createdAt: '2026-09-01T08:00:00Z',
+    updatedAt: '2026-09-02T08:00:00Z',
+    hospital: { id: HOSPITAL_ID, name: 'Tygerberg Hospital' },
+    createdBy: { id: 'user-1', firstName: 'Thandi', lastName: 'Nkosi' },
+    items: [],
+  },
+  {
+    id: DRAFT_QUOTE_ID,
+    status: 'DRAFT',
+    subtotal: 25,
+    tax: 3.75,
+    total: 28.75,
+    createdAt: '2026-09-03T08:00:00Z',
+    updatedAt: '2026-09-03T08:00:00Z',
+    hospital: { id: '6c8e0f2b-4d5a-4b7c-9e9f-1a3c5e7f9b16', name: 'Groote Schuur Hospital' },
+    createdBy: { id: 'user-1', firstName: 'Thandi', lastName: 'Nkosi' },
+    items: [],
+  },
+]
+
+// The quotes the mocked list returns, which each test can change
+const list = vi.hoisted(() => ({ quotes: [] as unknown[] }))
+
+// Stand-ins for the quote list's refetch, the fresh list load and the mutations' mutateAsync
 const mocks = vi.hoisted(() => ({
   refetchQuotes: vi.fn(),
+  listQuotes: vi.fn(),
   createQuote: vi.fn(),
   createQuoteItem: vi.fn(),
   deleteDraftQuote: vi.fn(),
+  updateQuote: vi.fn(),
 }))
 
 vi.mock('@dataconnect/generated/react', () => ({
-  useListQuotes: () => ({ data: { quotes: [] }, isLoading: false, error: null, refetch: mocks.refetchQuotes }),
+  useListQuotes: () => ({ data: { quotes: list.quotes }, isLoading: false, error: null, refetch: mocks.refetchQuotes }),
   useGetQuoteFormData: () => ({ data: QUOTE_FORM_DATA }),
   useCreateQuote: () => ({ mutateAsync: mocks.createQuote }),
   useCreateQuoteItem: () => ({ mutateAsync: mocks.createQuoteItem }),
   useDeleteDraftQuote: () => ({ mutateAsync: mocks.deleteDraftQuote }),
+  useUpdateQuote: () => ({ mutateAsync: mocks.updateQuote }),
+}))
+
+// The fresh list load is called directly rather than through a hook, so only it is replaced
+vi.mock('@dataconnect/generated', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@dataconnect/generated')>()),
+  listQuotes: mocks.listQuotes,
 }))
 
 // The form's labels aren't linked to their inputs, so find the visible label and take the field beside it
@@ -65,8 +107,17 @@ async function openFormForHospital(user: UserEvent) {
   await user.selectOptions(field('Database Hospital Selector *'), 'Tygerberg Hospital (TYG-001)')
 }
 
+// The text of every choice in a dropdown, in order
+function optionNames(select: HTMLSelectElement) {
+  return Array.from(select.options).map((option) => option.textContent)
+}
+
 beforeEach(() => {
+  // The create tests don't need any quotes in the list
+  list.quotes = []
   mocks.refetchQuotes.mockReset().mockResolvedValue({ data: { quotes: [] } })
+  mocks.listQuotes.mockReset().mockResolvedValue({ data: { quotes: [] } })
+  mocks.updateQuote.mockReset().mockResolvedValue({ quote_update: { id: SENT_QUOTE_ID } })
   mocks.createQuote.mockReset().mockResolvedValue({ quote_insert: { id: QUOTE_ID } })
   mocks.createQuoteItem.mockReset().mockResolvedValue({ quoteItem_insert: { quoteId: QUOTE_ID } })
   mocks.deleteDraftQuote.mockReset().mockResolvedValue({ quoteItem_deleteMany: 1, quote_deleteMany: 1 })
@@ -118,7 +169,8 @@ describe('Create Quotation', () => {
     ])
     // Every line saved, so there is nothing to undo
     expect(mocks.deleteDraftQuote).not.toHaveBeenCalled()
-    // The list is reloaded so the new quote shows up
+    // The list is reloaded from the server so the new quote shows up, since refetch alone hands back the stored copy
+    expect(mocks.listQuotes).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
     expect(mocks.refetchQuotes).toHaveBeenCalledOnce()
   })
 
@@ -304,6 +356,27 @@ describe('Create Quotation', () => {
     expect(mocks.createQuoteItem).toHaveBeenCalledOnce()
   })
 
+  it('keeps the saved quote and closes the form when loading the fresh list afterwards fails', async () => {
+    const reloadError = new Error('Failed to fetch')
+    // The quote saves in full, but loading the fresh list afterwards fails
+    mocks.listQuotes.mockRejectedValueOnce(reloadError)
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+
+    await openFormForHospital(user)
+    await user.selectOptions(lineField('Product', 0), 'Panado 500mg (PAN-500)')
+    await user.click(screen.getByRole('button', { name: 'Create Quote' }))
+
+    // The quote was fully saved, so the form closes as normal
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Create New Quotation' })).toBeNull())
+
+    // The fresh list is asked for from the server, and when that fails it is only logged and never deletes the new draft
+    expect(mocks.listQuotes).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), reloadError)
+    expect(mocks.deleteDraftQuote).not.toHaveBeenCalled()
+  })
+
   it.each(['Cancel', 'Close'])('closes without saving when %s is clicked, and reopens with an empty form', async (button) => {
     // The first save fails, so the form is left filled in with an error showing
     mocks.createQuote.mockRejectedValueOnce(new Error('Failed to fetch'))
@@ -330,5 +403,120 @@ describe('Create Quotation', () => {
     expect(screen.getAllByText('Product')).toHaveLength(1)
     expect(lineField('Product', 0).value).toBe('')
     expect(screen.queryByText('Could not create the quote. Please try again.')).toBeNull()
+  })
+})
+
+describe('Edit Quotation', () => {
+  // Each row has its own Edit button, so take the one in the row for this quote number
+  function editButtonFor(quoteNumber: string) {
+    const row = screen.getByText(quoteNumber).closest('tr')!
+    return within(row).getByRole('button', { name: 'Edit Quotation' })
+  }
+
+  // The popup's status dropdown, found by its label since the table also has a Status heading
+  const editStatus = () => screen.getByText('Status', { selector: 'label' }).parentElement!.querySelector('select')!
+
+  beforeEach(() => {
+    list.quotes = LISTED_QUOTES
+  })
+
+  it('saves a new status for the quote, then loads a fresh list from the server', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+
+    // The popup opens on the quote's current status, and offers every status a quote can have
+    await user.click(editButtonFor('Quote a1b2c3d4'))
+    screen.getByRole('heading', { name: 'Edit Quote a1b2c3d4' })
+    expect(editStatus().value).toBe('SENT')
+    expect(optionNames(editStatus())).toEqual(['Draft', 'Sent', 'Accepted', 'Rejected'])
+
+    await user.selectOptions(editStatus(), 'Accepted')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    // The popup closes once the status is saved
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Edit Quote a1b2c3d4' })).toBeNull())
+    expect(mocks.updateQuote).toHaveBeenCalledExactlyOnceWith({ id: SENT_QUOTE_ID, status: 'ACCEPTED' })
+
+    // Refetch alone hands back Data Connect's stored copy of the list, so a fresh one is loaded from the server first
+    expect(mocks.listQuotes).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(mocks.refetchQuotes).toHaveBeenCalledOnce()
+    expect(mocks.listQuotes.mock.invocationCallOrder[0]).toBeLessThan(mocks.refetchQuotes.mock.invocationCallOrder[0])
+  })
+
+  it('shows a clean error and keeps the popup open when the status cannot be saved', async () => {
+    const saveError = new Error('permission denied for table quote')
+    mocks.updateQuote.mockRejectedValueOnce(saveError)
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+
+    await user.click(editButtonFor('Quote a1b2c3d4'))
+    await user.selectOptions(editStatus(), 'Accepted')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    // The user gets a plain message and the database's own text only goes to the console
+    expect((await screen.findByRole('alert')).textContent).toBe('Could not update the quote. Please try again.')
+    expect(screen.queryByText(/permission denied/)).toBeNull()
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), saveError)
+
+    // The popup stays open with the chosen status, and nothing changed so the list isn't reloaded
+    screen.getByRole('heading', { name: 'Edit Quote a1b2c3d4' })
+    expect(editStatus().value).toBe('ACCEPTED')
+    expect(mocks.listQuotes).not.toHaveBeenCalled()
+  })
+
+  it('treats a save that finds no quote as a failure', async () => {
+    // The quote was deleted in the meantime, so the update finds nothing to change rather than failing
+    mocks.updateQuote.mockResolvedValueOnce({ quote_update: null })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+
+    await user.click(editButtonFor('Quote a1b2c3d4'))
+    await user.selectOptions(editStatus(), 'Accepted')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    // Nothing was saved, so the user is told so instead of the popup closing as if it worked
+    expect((await screen.findByRole('alert')).textContent).toBe('Could not update the quote. Please try again.')
+    screen.getByRole('heading', { name: 'Edit Quote a1b2c3d4' })
+    expect(mocks.listQuotes).not.toHaveBeenCalled()
+  })
+
+  it.each(['Cancel', 'Close'])('closes without saving when %s is clicked, and reopens clean', async (button) => {
+    // The first save fails, so the popup is left with an error and Rejected chosen
+    mocks.updateQuote.mockRejectedValueOnce(new Error('Failed to fetch'))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+
+    await user.click(editButtonFor('Quote a1b2c3d4'))
+    await user.selectOptions(editStatus(), 'Rejected')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+    await screen.findByRole('alert')
+
+    // Closing never saves, so only the failed attempt reached the update
+    await user.click(screen.getByRole('button', { name: button }))
+    expect(screen.queryByRole('heading', { name: 'Edit Quote a1b2c3d4' })).toBeNull()
+    expect(mocks.updateQuote).toHaveBeenCalledOnce()
+
+    // Reopening shows the quote's real status again and no old error
+    await user.click(editButtonFor('Quote a1b2c3d4'))
+    expect(editStatus().value).toBe('SENT')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('Quotations list', () => {
+  it('only offers the statuses a quote can have in the status filter', () => {
+    renderWithProviders(<Quotations />)
+
+    // Quotes have no Expired status or date to expire by, so filtering by it could never match anything
+    expect(optionNames(screen.getByRole<HTMLSelectElement>('combobox'))).toEqual([
+      'All Status',
+      'Draft',
+      'Sent',
+      'Accepted',
+      'Rejected',
+    ])
   })
 })
