@@ -15,7 +15,8 @@ import {
   Save,
 } from "lucide-react";
 
-import { getInvoiceByNumber, InvoiceStatus as DataConnectInvoiceStatus } from "@dataconnect/generated";
+import { QueryFetchPolicy } from "firebase/data-connect";
+import { getInvoiceByNumber, listInvoices, InvoiceStatus as DataConnectInvoiceStatus } from "@dataconnect/generated";
 import {
   useListInvoices,
   useGetInvoiceFormData,
@@ -231,6 +232,17 @@ export default function Invoices() {
   const modalTax = modalSubtotal * 0.15;
   const modalTotal = modalSubtotal + modalTax;
 
+  // Data Connect hands back its first copy of the list on every refetch, so load a fresh one from the server first
+  const reloadInvoices = async () => {
+    try {
+      await listInvoices({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+      await refetch();
+    } catch (err) {
+      // A failed reload keeps the current list, and must never look like the save itself failed
+      console.error("Failed to reload invoices:", err);
+    }
+  };
+
   // Create and Edit share one error message, so opening Create clears any left over from Edit
   const openCreateModal = () => {
     setErrorMessage(null);
@@ -351,13 +363,13 @@ export default function Invoices() {
             `Invoice ${invoiceNumber.trim()} was saved as a Draft, but its status could not be set to ${normalizeInvoiceStatus(status)}. Please change it with Edit.`
           );
           // Reload the list so the draft can be found there and edited
-          refetch();
+          reloadInvoices();
           return;
         }
       }
 
       closeCreateModal();
-      await refetch();
+      await reloadInvoices();
     } catch (err) {
       // Log the real error, but only tell the user what happened, never the database's text
       console.error("Failed to create invoice:", err);
@@ -372,7 +384,7 @@ export default function Invoices() {
             "The invoice may have been partially created. Please check the invoices list before trying again."
           );
           // Reload the list so the partly created invoice can be found there
-          refetch();
+          reloadInvoices();
           return;
         }
       }
@@ -406,7 +418,7 @@ export default function Invoices() {
 
       setIsEditModalOpen(false);
       setEditingInvoice(null);
-      await refetch();
+      await reloadInvoices();
     } catch (err: any) {
       console.error("Failed to update invoice:", err);
       setErrorMessage(err?.message || "Failed to update invoice.");

@@ -52,9 +52,42 @@ const EXISTING_INVOICE = {
   items: [],
 }
 
+// Four invoices across both hospitals and several statuses, all due far ahead so none can become overdue
+const LISTED_INVOICES = [
+  { ...EXISTING_INVOICE, dueDate: '2099-12-31' },
+  {
+    ...EXISTING_INVOICE,
+    id: '1e3a5c7d-9f0b-4d2e-8a4c-6e8a0c2d4f31',
+    invoiceNumber: 'INV-2026-0002',
+    status: 'PAID',
+    dueDate: '2099-12-31',
+    hospital: { id: HOSPITAL_ID, name: 'Tygerberg Hospital' },
+    order: { id: ORDER_ID, orderNumber: 'ORD-2026-0042' },
+  },
+  {
+    ...EXISTING_INVOICE,
+    id: '2f4b6d8e-0a1c-4e3f-9b5d-7f9b1d3e5a32',
+    invoiceNumber: 'INV-2026-0003',
+    status: 'DRAFT',
+    dueDate: '2099-12-31',
+    hospital: { id: HOSPITAL_ID, name: 'Tygerberg Hospital' },
+  },
+  {
+    ...EXISTING_INVOICE,
+    id: '3a5c7e9f-1b2d-4f4a-8c6e-8a0c2e4f6b33',
+    invoiceNumber: 'INV-2026-0004',
+    status: 'CANCELLED',
+    dueDate: '2099-12-31',
+  },
+]
+
+// The invoices the mocked list returns, which each test can change
+const list = vi.hoisted(() => ({ invoices: [] as unknown[] }))
+
 // Stand-ins for the invoice list's refetch, the invoice number lookup and the mutations' mutateAsync
 const mocks = vi.hoisted(() => ({
   refetchInvoices: vi.fn(),
+  listInvoices: vi.fn(),
   getInvoiceByNumber: vi.fn(),
   createInvoice: vi.fn(),
   createInvoiceItem: vi.fn(),
@@ -63,7 +96,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@dataconnect/generated/react', () => ({
-  useListInvoices: () => ({ data: { invoices: [EXISTING_INVOICE] }, isLoading: false, error: null, refetch: mocks.refetchInvoices }),
+  useListInvoices: () => ({ data: { invoices: list.invoices }, isLoading: false, error: null, refetch: mocks.refetchInvoices }),
   useGetInvoiceFormData: () => ({ data: INVOICE_FORM_DATA }),
   useCreateInvoice: () => ({ mutateAsync: mocks.createInvoice }),
   useCreateInvoiceItem: () => ({ mutateAsync: mocks.createInvoiceItem }),
@@ -71,10 +104,11 @@ vi.mock('@dataconnect/generated/react', () => ({
   useDeleteDraftInvoice: () => ({ mutateAsync: mocks.deleteDraftInvoice }),
 }))
 
-// The number lookup is called directly rather than through a hook, so only it is replaced
+// The number lookup and the fresh list load are called directly rather than through hooks, so only they are replaced
 vi.mock('@dataconnect/generated', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@dataconnect/generated')>()),
   getInvoiceByNumber: mocks.getInvoiceByNumber,
+  listInvoices: mocks.listInvoices,
 }))
 
 // The header button and the form's submit button are both called Create Invoice, so take the one that submits
@@ -121,7 +155,10 @@ async function openFormWithDetails(user: UserEvent, { except }: { except?: 'Invo
 }
 
 beforeEach(() => {
+  // Most tests only need one invoice in the list, for its Edit button
+  list.invoices = [EXISTING_INVOICE]
   mocks.refetchInvoices.mockReset().mockResolvedValue({ data: { invoices: [] } })
+  mocks.listInvoices.mockReset().mockResolvedValue({ data: { invoices: [EXISTING_INVOICE] } })
   // By default no invoice has the number yet
   mocks.getInvoiceByNumber.mockReset().mockResolvedValue({ data: { invoices: [] } })
   mocks.createInvoice.mockReset().mockResolvedValue({ invoice_insert: { id: INVOICE_ID } })
@@ -371,6 +408,28 @@ describe('Create Invoice', () => {
     screen.getByRole('heading', { name: 'Create New Invoice' })
   })
 
+  it('keeps the saved invoice and closes the form when loading the fresh list afterwards fails', async () => {
+    const reloadError = new Error('Failed to fetch')
+    // The invoice saves in full, but loading the fresh list afterwards fails
+    mocks.listInvoices.mockRejectedValueOnce(reloadError)
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Invoices />)
+
+    await openFormWithDetails(user)
+    await user.selectOptions(lineField('Product', 0), 'Panado 500mg (PAN-500)')
+    await user.click(submitButton())
+
+    // The invoice was fully saved, so the form closes as normal
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Create New Invoice' })).toBeNull())
+    expect(mocks.updateInvoice).toHaveBeenCalledOnce()
+
+    // The fresh list is asked for from the server, and when that fails it is only logged and never undoes the invoice
+    expect(mocks.listInvoices).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(consoleError).toHaveBeenCalledWith(expect.any(String), reloadError)
+    expect(mocks.deleteDraftInvoice).not.toHaveBeenCalled()
+  })
+
   it('does not carry an error from the create form into the edit form, or back', async () => {
     // The first create fails and so does the first edit, so each form is left with an error
     mocks.createInvoice.mockRejectedValueOnce(new Error('Failed to fetch'))
@@ -537,5 +596,110 @@ describe('Create Invoice', () => {
     expect(field('Status').value).toBe('PENDING')
     expect(within(submitButton().closest('form')!).getAllByText('Product')).toHaveLength(1)
     expect(lineField('Product', 0).value).toBe('')
+  })
+})
+
+describe('Edit Invoice', () => {
+  it('loads a fresh list from the server after an edit is saved, so the new values show', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Invoices />)
+
+    // The existing invoice is marked as paid
+    await user.click(screen.getByRole('button', { name: 'Edit Invoice' }))
+    const editStatus = screen.getByText('Status', { selector: 'label' }).parentElement!.querySelector('select')!
+    await user.selectOptions(editStatus, 'PAID')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    // The form closes once the change is saved
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Edit Invoice INV-2026-0001' })).toBeNull())
+    expect(mocks.updateInvoice).toHaveBeenCalledExactlyOnceWith({ id: EXISTING_INVOICE.id, status: 'PAID', dueDate: '2026-12-31' })
+
+    // Refetch alone hands back Data Connect's stored copy of the list, so a fresh one is loaded from the server first
+    expect(mocks.listInvoices).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(mocks.refetchInvoices).toHaveBeenCalledOnce()
+    expect(mocks.listInvoices.mock.invocationCallOrder[0]).toBeLessThan(mocks.refetchInvoices.mock.invocationCallOrder[0])
+  })
+})
+
+describe('Invoices list', () => {
+  // The search box above the table
+  const searchBox = () => screen.getByPlaceholderText('Search by invoice number or hospital…')
+
+  // The status filter is the only dropdown on the page while no form is open
+  const statusFilter = () => screen.getByRole('combobox')
+
+  // The invoice numbers shown in the table, top to bottom
+  function listedInvoiceNumbers() {
+    return screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.querySelector('td p')?.textContent)
+      .filter(Boolean)
+  }
+
+  // The footer's "Showing X of Y invoices" line, with its spacing tidied
+  const footerText = () => screen.getByText(/^Showing/).textContent?.replace(/\s+/g, ' ').trim()
+
+  beforeEach(() => {
+    list.invoices = LISTED_INVOICES
+  })
+
+  it('finds an invoice by its number, whatever the letter case', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Invoices />)
+
+    await user.type(searchBox(), 'inv-2026-0002')
+
+    expect(listedInvoiceNumbers()).toEqual(['INV-2026-0002'])
+    expect(footerText()).toBe('Showing 1 of 4 invoices')
+  })
+
+  it('finds every invoice for a hospital from part of its name', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Invoices />)
+
+    await user.type(searchBox(), 'tyger')
+
+    // Both Tygerberg invoices, and neither of Groote Schuur's
+    expect(listedInvoiceNumbers()).toEqual(['INV-2026-0002', 'INV-2026-0003'])
+    expect(footerText()).toBe('Showing 2 of 4 invoices')
+  })
+
+  it('shows only invoices with the chosen status, and every invoice again for All Status', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Invoices />)
+
+    await user.selectOptions(statusFilter(), 'Paid')
+    expect(listedInvoiceNumbers()).toEqual(['INV-2026-0002'])
+
+    await user.selectOptions(statusFilter(), 'Draft')
+    expect(listedInvoiceNumbers()).toEqual(['INV-2026-0003'])
+
+    await user.selectOptions(statusFilter(), 'All')
+    expect(listedInvoiceNumbers()).toEqual(['INV-2026-0001', 'INV-2026-0002', 'INV-2026-0003', 'INV-2026-0004'])
+    expect(footerText()).toBe('Showing 4 of 4 invoices')
+  })
+
+  it('narrows a search further by status', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Invoices />)
+
+    // Tygerberg has a paid and a draft invoice, so the filter leaves only the paid one
+    await user.type(searchBox(), 'tyger')
+    await user.selectOptions(statusFilter(), 'Paid')
+
+    expect(listedInvoiceNumbers()).toEqual(['INV-2026-0002'])
+    expect(footerText()).toBe('Showing 1 of 4 invoices')
+  })
+
+  it('says so when nothing matches the search', async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Invoices />)
+
+    await user.type(searchBox(), 'INV-9999')
+
+    screen.getByText('No invoices found.')
+    expect(listedInvoiceNumbers()).toEqual([])
+    expect(footerText()).toBe('Showing 0 of 4 invoices')
   })
 })
