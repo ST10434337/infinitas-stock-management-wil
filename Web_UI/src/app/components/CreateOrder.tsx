@@ -43,7 +43,7 @@ export default function CreateOrder() {
   const navigate = useNavigate();
 
   const [hospital, setHospital] = useState("");
-  const [salesRep, setSalesRep] = useState("");
+  const [salesRepId, setSalesRepId] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [orderNumber, setOrderNumber] = useState(
     `ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
@@ -188,13 +188,16 @@ export default function CreateOrder() {
       // 3. Batch/Transaction order creation and stock decrements
       // Totals come from the lines being saved, which are fewer than the form's lines after one is cancelled
       const orderTotals = calculateTotals(itemsToProcess);
+      // The rep is saved by user id, with their name kept beside it since some screens still only read the name
+      const rep = salesReps.find((r) => r.id === salesRepId);
       const orderResult = await createOrder({
         hospitalId: hospital,
         orderNumber: orderNumber.trim(),
         subtotal: orderTotals.subtotal,
         tax: orderTotals.vat,
         total: orderTotals.total,
-        salesRep: salesRep || undefined,
+        salesRep: rep ? `${rep.firstName} ${rep.lastName}` : undefined,
+        salesRepUserId: salesRepId || undefined,
         deliveryDate: deliveryDate || undefined,
         notes: notes || undefined,
       });
@@ -390,13 +393,13 @@ export default function CreateOrder() {
               </div>
               <div>
                 <label className={labelClass}>Sales Representative *</label>
-                <select value={salesRep} onChange={(e) => setSalesRep(e.target.value)} className={inputClass} required>
+                <select value={salesRepId} onChange={(e) => setSalesRepId(e.target.value)} className={inputClass} required>
                   <option value="">Select sales rep…</option>
-                  {/* The order stores the rep's name, not their user id */}
+                  {/* Picked by name, but the order stores the rep's user id as well as their name */}
                   {salesReps.map((rep) => {
                     const name = `${rep.firstName} ${rep.lastName}`;
                     return (
-                      <option key={rep.id} value={name}>
+                      <option key={rep.id} value={rep.id}>
                         {name}
                       </option>
                     );

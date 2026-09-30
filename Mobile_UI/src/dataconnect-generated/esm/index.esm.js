@@ -748,6 +748,18 @@ export function takeStockForOrder(dcOrVars, vars) {
   return executeMutation(takeStockForOrderRef(dcInstance, inputVars));
 }
 
+export const updateOrderDetailsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateOrderDetails', inputVars);
+}
+updateOrderDetailsRef.operationName = 'UpdateOrderDetails';
+
+export function updateOrderDetails(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateOrderDetailsRef(dcInstance, inputVars));
+}
+
 export const upsertQuoteRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();

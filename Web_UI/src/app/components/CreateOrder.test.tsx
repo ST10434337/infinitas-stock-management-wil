@@ -198,6 +198,7 @@ describe('CreateOrder', () => {
 
     // Panado is priced at its landed cost (25), Betadine has none so its purchase price (12.50) is used
     // 4 × 25 + 8 × 12.50 = 200, plus 15% VAT
+    // The rep is saved by user id, with their name kept too for older screens that only read the name
     expect(mocks.createOrder).toHaveBeenCalledExactlyOnceWith({
       hospitalId: HOSPITAL_ID,
       orderNumber: ORDER_NUMBER,
@@ -205,6 +206,7 @@ describe('CreateOrder', () => {
       tax: 30,
       total: 230,
       salesRep: 'Thandi Nkosi',
+      salesRepUserId: 'rep-1',
       deliveryDate: '2026-10-15',
       notes: 'Deliver to ward 3',
     })

@@ -237,6 +237,7 @@ export interface CreateOrderVariables {
   tax: number;
   total: number;
   salesRep?: string | null;
+  salesRepUserId?: string | null;
   deliveryDate?: DateString | null;
   notes?: string | null;
 }
@@ -927,6 +928,14 @@ export interface ListOrdersData {
       firstName: string;
       lastName: string;
     } & User_Key;
+    salesRepUser?: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      quantity: number;
+    })[];
   } & Order_Key)[];
 }
 
@@ -1212,6 +1221,19 @@ export interface UpdateInvoiceVariables {
 
 export interface UpdateOrderData {
   order_update?: Order_Key | null;
+}
+
+export interface UpdateOrderDetailsData {
+  order_update?: Order_Key | null;
+}
+
+export interface UpdateOrderDetailsVariables {
+  id: UUIDString;
+  status: OrderStatus;
+  salesRepUserId: string;
+  salesRep?: string | null;
+  deliveryDate?: DateString | null;
+  notes?: string | null;
 }
 
 export interface UpdateOrderStatusData {
@@ -1950,6 +1972,18 @@ export const takeStockForOrderRef: TakeStockForOrderRef;
 
 export function takeStockForOrder(vars: TakeStockForOrderVariables): MutationPromise<TakeStockForOrderData, TakeStockForOrderVariables>;
 export function takeStockForOrder(dc: DataConnect, vars: TakeStockForOrderVariables): MutationPromise<TakeStockForOrderData, TakeStockForOrderVariables>;
+
+interface UpdateOrderDetailsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateOrderDetailsVariables): MutationRef<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateOrderDetailsVariables): MutationRef<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+  operationName: string;
+}
+export const updateOrderDetailsRef: UpdateOrderDetailsRef;
+
+export function updateOrderDetails(vars: UpdateOrderDetailsVariables): MutationPromise<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+export function updateOrderDetails(dc: DataConnect, vars: UpdateOrderDetailsVariables): MutationPromise<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
 
 interface UpsertQuoteRef {
   /* Allow users to create refs without passing in DataConnect */

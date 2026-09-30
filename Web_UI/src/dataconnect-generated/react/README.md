@@ -77,6 +77,7 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*UpdateOrderStatus*](#updateorderstatus)
   - [*UpdateOrder*](#updateorder)
   - [*TakeStockForOrder*](#takestockfororder)
+  - [*UpdateOrderDetails*](#updateorderdetails)
   - [*UpsertQuote*](#upsertquote)
   - [*CreateQuote*](#createquote)
   - [*CreateQuoteItem*](#createquoteitem)
@@ -1036,6 +1037,14 @@ export interface ListOrdersData {
       firstName: string;
       lastName: string;
     } & User_Key;
+    salesRepUser?: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      quantity: number;
+    })[];
   } & Order_Key)[];
 }
 ```
@@ -5339,6 +5348,7 @@ export interface CreateOrderVariables {
   tax: number;
   total: number;
   salesRep?: string | null;
+  salesRepUserId?: string | null;
   deliveryDate?: DateString | null;
   notes?: string | null;
 }
@@ -5396,12 +5406,13 @@ export default function CreateOrderComponent() {
     tax: ..., 
     total: ..., 
     salesRep: ..., // optional
+    salesRepUserId: ..., // optional
     deliveryDate: ..., // optional
     notes: ..., // optional
   };
   mutation.mutate(createOrderVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+  mutation.mutate({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., salesRepUserId: ..., deliveryDate: ..., notes: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -6019,6 +6030,110 @@ export default function TakeStockForOrderComponent() {
   if (mutation.isSuccess) {
     console.log(mutation.data.inventory_updateMany);
     console.log(mutation.data.stockMovement_insert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## UpdateOrderDetails
+You can execute the `UpdateOrderDetails` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useUpdateOrderDetails(options?: useDataConnectMutationOptions<UpdateOrderDetailsData, FirebaseError, UpdateOrderDetailsVariables>): UseDataConnectMutationResult<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useUpdateOrderDetails(dc: DataConnect, options?: useDataConnectMutationOptions<UpdateOrderDetailsData, FirebaseError, UpdateOrderDetailsVariables>): UseDataConnectMutationResult<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+```
+
+### Variables
+The `UpdateOrderDetails` Mutation requires an argument of type `UpdateOrderDetailsVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface UpdateOrderDetailsVariables {
+  id: UUIDString;
+  status: OrderStatus;
+  salesRepUserId: string;
+  salesRep?: string | null;
+  deliveryDate?: DateString | null;
+  notes?: string | null;
+}
+```
+### Return Type
+Recall that calling the `UpdateOrderDetails` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `UpdateOrderDetails` Mutation is of type `UpdateOrderDetailsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface UpdateOrderDetailsData {
+  order_update?: Order_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `UpdateOrderDetails`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, UpdateOrderDetailsVariables } from '@dataconnect/generated';
+import { useUpdateOrderDetails } from '@dataconnect/generated/react'
+
+export default function UpdateOrderDetailsComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useUpdateOrderDetails();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useUpdateOrderDetails(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useUpdateOrderDetails(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useUpdateOrderDetails(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useUpdateOrderDetails` Mutation requires an argument of type `UpdateOrderDetailsVariables`:
+  const updateOrderDetailsVars: UpdateOrderDetailsVariables = {
+    id: ..., 
+    status: ..., 
+    salesRepUserId: ..., 
+    salesRep: ..., // optional
+    deliveryDate: ..., // optional
+    notes: ..., // optional
+  };
+  mutation.mutate(updateOrderDetailsVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ id: ..., status: ..., salesRepUserId: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(updateOrderDetailsVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.order_update);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }

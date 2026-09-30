@@ -70,6 +70,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*UpdateOrderStatus*](#updateorderstatus)
   - [*UpdateOrder*](#updateorder)
   - [*TakeStockForOrder*](#takestockfororder)
+  - [*UpdateOrderDetails*](#updateorderdetails)
   - [*UpsertQuote*](#upsertquote)
   - [*CreateQuote*](#createquote)
   - [*CreateQuoteItem*](#createquoteitem)
@@ -1214,6 +1215,14 @@ export interface ListOrdersData {
       firstName: string;
       lastName: string;
     } & User_Key;
+    salesRepUser?: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      quantity: number;
+    })[];
   } & Order_Key)[];
 }
 ```
@@ -6417,6 +6426,7 @@ export interface CreateOrderVariables {
   tax: number;
   total: number;
   salesRep?: string | null;
+  salesRepUserId?: string | null;
   deliveryDate?: DateString | null;
   notes?: string | null;
 }
@@ -6444,6 +6454,7 @@ const createOrderVars: CreateOrderVariables = {
   tax: ..., 
   total: ..., 
   salesRep: ..., // optional
+  salesRepUserId: ..., // optional
   deliveryDate: ..., // optional
   notes: ..., // optional
 };
@@ -6452,7 +6463,7 @@ const createOrderVars: CreateOrderVariables = {
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await createOrder(createOrderVars);
 // Variables can be defined inline as well.
-const { data } = await createOrder({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+const { data } = await createOrder({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., salesRepUserId: ..., deliveryDate: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -6481,6 +6492,7 @@ const createOrderVars: CreateOrderVariables = {
   tax: ..., 
   total: ..., 
   salesRep: ..., // optional
+  salesRepUserId: ..., // optional
   deliveryDate: ..., // optional
   notes: ..., // optional
 };
@@ -6488,7 +6500,7 @@ const createOrderVars: CreateOrderVariables = {
 // Call the `createOrderRef()` function to get a reference to the mutation.
 const ref = createOrderRef(createOrderVars);
 // Variables can be defined inline as well.
-const ref = createOrderRef({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+const ref = createOrderRef({ hospitalId: ..., orderNumber: ..., subtotal: ..., tax: ..., total: ..., salesRep: ..., salesRepUserId: ..., deliveryDate: ..., notes: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -7211,6 +7223,130 @@ executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.inventory_updateMany);
   console.log(data.stockMovement_insert);
+});
+```
+
+## UpdateOrderDetails
+You can execute the `UpdateOrderDetails` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+updateOrderDetails(vars: UpdateOrderDetailsVariables): MutationPromise<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+
+interface UpdateOrderDetailsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateOrderDetailsVariables): MutationRef<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+}
+export const updateOrderDetailsRef: UpdateOrderDetailsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+updateOrderDetails(dc: DataConnect, vars: UpdateOrderDetailsVariables): MutationPromise<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+
+interface UpdateOrderDetailsRef {
+  ...
+  (dc: DataConnect, vars: UpdateOrderDetailsVariables): MutationRef<UpdateOrderDetailsData, UpdateOrderDetailsVariables>;
+}
+export const updateOrderDetailsRef: UpdateOrderDetailsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the updateOrderDetailsRef:
+```typescript
+const name = updateOrderDetailsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `UpdateOrderDetails` mutation requires an argument of type `UpdateOrderDetailsVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface UpdateOrderDetailsVariables {
+  id: UUIDString;
+  status: OrderStatus;
+  salesRepUserId: string;
+  salesRep?: string | null;
+  deliveryDate?: DateString | null;
+  notes?: string | null;
+}
+```
+### Return Type
+Recall that executing the `UpdateOrderDetails` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `UpdateOrderDetailsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface UpdateOrderDetailsData {
+  order_update?: Order_Key | null;
+}
+```
+### Using `UpdateOrderDetails`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, updateOrderDetails, UpdateOrderDetailsVariables } from '@dataconnect/generated';
+
+// The `UpdateOrderDetails` mutation requires an argument of type `UpdateOrderDetailsVariables`:
+const updateOrderDetailsVars: UpdateOrderDetailsVariables = {
+  id: ..., 
+  status: ..., 
+  salesRepUserId: ..., 
+  salesRep: ..., // optional
+  deliveryDate: ..., // optional
+  notes: ..., // optional
+};
+
+// Call the `updateOrderDetails()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await updateOrderDetails(updateOrderDetailsVars);
+// Variables can be defined inline as well.
+const { data } = await updateOrderDetails({ id: ..., status: ..., salesRepUserId: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await updateOrderDetails(dataConnect, updateOrderDetailsVars);
+
+console.log(data.order_update);
+
+// Or, you can use the `Promise` API.
+updateOrderDetails(updateOrderDetailsVars).then((response) => {
+  const data = response.data;
+  console.log(data.order_update);
+});
+```
+
+### Using `UpdateOrderDetails`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, updateOrderDetailsRef, UpdateOrderDetailsVariables } from '@dataconnect/generated';
+
+// The `UpdateOrderDetails` mutation requires an argument of type `UpdateOrderDetailsVariables`:
+const updateOrderDetailsVars: UpdateOrderDetailsVariables = {
+  id: ..., 
+  status: ..., 
+  salesRepUserId: ..., 
+  salesRep: ..., // optional
+  deliveryDate: ..., // optional
+  notes: ..., // optional
+};
+
+// Call the `updateOrderDetailsRef()` function to get a reference to the mutation.
+const ref = updateOrderDetailsRef(updateOrderDetailsVars);
+// Variables can be defined inline as well.
+const ref = updateOrderDetailsRef({ id: ..., status: ..., salesRepUserId: ..., salesRep: ..., deliveryDate: ..., notes: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = updateOrderDetailsRef(dataConnect, updateOrderDetailsVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.order_update);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.order_update);
 });
 ```
 

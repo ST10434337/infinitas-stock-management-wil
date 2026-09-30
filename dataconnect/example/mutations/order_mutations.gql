@@ -7,6 +7,7 @@ mutation CreateOrder(
   $tax: Float!
   $total: Float!
   $salesRep: String
+  $salesRepUserId: String
   $deliveryDate: Date
   $notes: String
 ) @auth(level: USER) @transaction {
@@ -24,6 +25,7 @@ mutation CreateOrder(
     createdById_expr: "auth.uid"
     orderNumber: $orderNumber
     salesRep: $salesRep
+    salesRepUserId: $salesRepUserId
     deliveryDate: $deliveryDate
     notes: $notes
     status: PENDING
@@ -215,4 +217,46 @@ mutation TakeStockForOrder(
     notes: $notes
     createdAt_expr: "request.time"
   })
+}
+
+
+# 8. Edit an order's status, sales rep, delivery date and notes
+mutation UpdateOrderDetails(
+  $id: UUID!
+  $status: OrderStatus!
+  $salesRepUserId: String!
+  $salesRep: String
+  $deliveryDate: Date
+  $notes: String
+) @auth(level: USER) @transaction {
+  query @redact {
+    currentUser: user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot update orders."
+      )
+    }
+    # The chosen rep must be a real user with the Sales Rep role
+    chosenSalesRep: user(key: { id: $salesRepUserId }) @check(
+      expr: "this != null"
+      message: "The chosen sales rep does not exist."
+    ) {
+      role @check(
+        expr: "this == 'SALES_REP'"
+        message: "The chosen user is not a sales rep."
+      )
+    }
+  }
+
+  order_update(
+    key: { id: $id }
+    data: {
+      status: $status
+      salesRepUserId: $salesRepUserId
+      salesRep: $salesRep
+      deliveryDate: $deliveryDate
+      notes: $notes
+      updatedAt_expr: "request.time"
+    }
+  )
 }
