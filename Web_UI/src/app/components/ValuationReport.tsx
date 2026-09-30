@@ -16,20 +16,35 @@ const fmt = (value: number) =>
     maximumFractionDigits: 2,
   })}`;
 
+const STATUS_LABELS: Record<string, string> = {
+  AVAILABLE: "Available",
+  EXPIRED: "Expired",
+  RECALLED: "Recalled",
+  RESERVED: "Reserved",
+  DISPATCHED: "Dispatched",
+};
+
+// The Status column's wording, where a batch's own status wins and only an AVAILABLE batch past its expiry date shows as Expired
+const statusLabel = (status: string, usable: boolean) => {
+  if (!usable && status === "AVAILABLE") return "Expired";
+  return STATUS_LABELS[status] ?? status;
+};
+
 export default function InventoryReport() {
   const { data, isLoading, error } = useListInventory();
 
   const report = useMemo(() => {
     const inventory = data?.inventories ?? [];
 
-    // Only usable stock has a value, the same as on the Dashboard, so expired, recalled, dispatched and reserved batches are left out
-    // Records with no stock left are left out too, so they don't show as R 0,00 rows or add to the record counts
-    const items = inventory
-      .filter((item) => isBatchUsable(item.batch) && item.quantity > 0)
+    // Records with no stock left are left out, so they don't show as empty rows or add to the record counts
+    const records = inventory
+      .filter((item) => item.quantity > 0)
       .map((item) => {
         const product = item.batch.product;
 
         const quantity = item.quantity ?? 0;
+        // Only usable stock has a value, the same as on the Dashboard, so expired, recalled, dispatched and reserved stock is worth R 0
+        const usable = isBatchUsable(item.batch);
         // Stock added through Add Inventory has no landed cost, so use its purchase price instead
         // This assumes the purchase price was entered in rand, since nothing converts it yet
         const unitCost = Number(
@@ -41,15 +56,27 @@ export default function InventoryReport() {
           id: `${item.batch.id}-${item.location.id}`,
           name: product.name ?? "Unnamed Product",
           sku: product.sku ?? "—",
-          category: product.category ?? "Uncategorised",
+          // Products with no category, or a blank one, are grouped and shown as Uncategorised
+          category: product.category?.trim() || "Uncategorised",
           unit: product.unit ?? "Units",
           quantity,
+          usable,
           unitValue: unitCost,
-          totalValue: quantity * unitCost,
+          totalValue: usable ? quantity * unitCost : 0,
           batchNumber: item.batch.batchNumber ?? "—",
           location: item.location.name ?? "Unknown Location",
+          status: statusLabel(item.batch.status, usable),
         };
       });
+
+    // The cards and the top 5 only count the valued stock
+    const items = records.filter((record) => record.usable);
+
+    // The details table lists the valued stock first, then the unusable stock that is still held
+    const detailItems = [
+      ...items,
+      ...records.filter((record) => !record.usable),
+    ];
 
     const totalValue = items.reduce(
       (sum, item) => sum + item.totalValue,
@@ -98,7 +125,8 @@ export default function InventoryReport() {
       }
     >();
 
-    items.forEach((item) => {
+    // Unusable stock is still held, so it adds to its category's records and units, but at R 0
+    records.forEach((item) => {
       const current = categoryMap.get(item.category) ?? {
         quantity: 0,
         value: 0,
@@ -124,7 +152,7 @@ export default function InventoryReport() {
       .slice(0, 5);
 
     return {
-      items,
+      items: detailItems,
       totalValue,
       totalQuantity,
       lowStockItems,
@@ -211,7 +239,7 @@ export default function InventoryReport() {
           </p>
 
           <p className="text-xs text-slate-500 mt-1">
-            Units currently recorded
+            Usable units in stock
           </p>
         </div>
 
@@ -251,7 +279,7 @@ export default function InventoryReport() {
           </p>
 
           <p className="text-xs text-slate-500 mt-1">
-            Across all locations
+            Valued records across all locations
           </p>
         </div>
       </div>
@@ -416,6 +444,10 @@ export default function InventoryReport() {
                   Location
                 </th>
 
+                <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                  Status
+                </th>
+
                 <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wide">
                   Quantity
                 </th>
@@ -434,7 +466,7 @@ export default function InventoryReport() {
               {report.items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="px-5 py-10 text-center text-sm text-slate-400"
                   >
                     No inventory records available.
@@ -468,6 +500,10 @@ export default function InventoryReport() {
                       {item.location}
                     </td>
 
+                    <td className="px-4 py-3.5 text-sm text-slate-600">
+                      {item.status}
+                    </td>
+
                     <td className="px-4 py-3.5 text-right text-sm text-slate-900">
                       {item.quantity.toLocaleString("en-ZA")}{" "}
                       {item.unit}
@@ -478,7 +514,7 @@ export default function InventoryReport() {
                     </td>
 
                     <td className="px-5 py-3.5 text-right text-sm font-semibold text-slate-900">
-                      {fmt(item.totalValue)}
+                      {item.usable ? fmt(item.totalValue) : "Not valued"}
                     </td>
                   </tr>
                 ))

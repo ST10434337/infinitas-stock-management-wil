@@ -127,15 +127,18 @@ describe('ValuationReport', () => {
     ])
 
     expect(detailTable()).toEqual([
-      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', '100 box', 'R 25,00', 'R 2 500,00'],
-      ['Panado 500mg', 'Analgesics', 'B-002', 'Cold Room', '4 box', 'R 30,00', 'R 120,00'],
-      ['Nitrile Gloves', 'Consumables', 'B-001', 'Main Store', '6 pack', 'R 12,50', 'R 75,00'],
+      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', 'Available', '100 box', 'R 25,00', 'R 2 500,00'],
+      ['Panado 500mg', 'Analgesics', 'B-002', 'Cold Room', 'Available', '4 box', 'R 30,00', 'R 120,00'],
+      ['Nitrile Gloves', 'Consumables', 'B-001', 'Main Store', 'Available', '6 pack', 'R 12,50', 'R 75,00'],
     ])
 
     // 2 500 + 120 + 75
     expect(cardValue('Total Inventory Value')).toBe('R 2 695,00')
     expect(cardValue('Total Quantity')).toBe('110')
     expect(cardValue('Inventory Records')).toBe('3')
+    // These two cards only count usable stock, unlike the category list and the details table
+    screen.getByText('Usable units in stock')
+    screen.getByText('Valued records across all locations')
 
     // The heading matches the Valuation Report link in the sidebar
     screen.getByRole('heading', { level: 1, name: 'Valuation Report' })
@@ -150,39 +153,68 @@ describe('ValuationReport', () => {
     ])
 
     expect(detailTable()).toEqual([
-      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', '10 box', 'R 18,50', 'R 185,00'],
-      ['Panado 500mg', 'Analgesics', 'B-002', 'Main Store', '4 box', 'R 25,00', 'R 100,00'],
+      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', 'Available', '10 box', 'R 18,50', 'R 185,00'],
+      ['Panado 500mg', 'Analgesics', 'B-002', 'Main Store', 'Available', '4 box', 'R 25,00', 'R 100,00'],
     ])
 
     // 185 + 100
     expect(cardValue('Total Inventory Value')).toBe('R 285,00')
   })
 
-  it('leaves expired and other unusable batches out of the value, the quantity and every list', () => {
+  it('lists unusable stock after the valued stock, with its status and cost but not valued, and leaves it out of the cards and the top 5', () => {
     const panado = product('Panado 500mg')
-    const betadine = product('Betadine', { category: 'Antiseptics' })
+    const gloves = product('Nitrile Gloves', { category: 'Consumables', unit: 'pack' })
     renderReport([
-      inventoryRow({ product: panado, quantity: 10 }),
-      // Marked EXPIRED even though its date hasn't passed
+      // Loaded first, but listed after the valued record
       inventoryRow({ product: panado, quantity: 40, batchNumber: 'B-002', status: 'EXPIRED' }),
-      // Still marked AVAILABLE, but its expiry date has passed
-      inventoryRow({ product: betadine, quantity: 8, batchNumber: 'B-003', expiryDate: '2020-01-31' }),
+      inventoryRow({ product: panado, quantity: 10 }),
+      inventoryRow({ product: gloves, quantity: 5, batchNumber: 'B-003', status: 'RECALLED', landedCost: 12.5 }),
     ])
 
     expect(detailTable()).toEqual([
-      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', '10 box', 'R 25,00', 'R 250,00'],
+      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', 'Available', '10 box', 'R 25,00', 'R 250,00'],
+      ['Panado 500mg', 'Analgesics', 'B-002', 'Main Store', 'Expired', '40 box', 'R 25,00', 'Not valued'],
+      ['Nitrile Gloves', 'Consumables', 'B-003', 'Main Store', 'Recalled', '5 pack', 'R 12,50', 'Not valued'],
     ])
 
     expect(cardValue('Total Inventory Value')).toBe('R 250,00')
     expect(cardValue('Total Quantity')).toBe('10')
     expect(cardValue('Inventory Records')).toBe('1')
 
-    expect(sectionEntries('Inventory by Category')).toEqual([
-      ['Analgesics', '1 inventory records · 10 units', 'R 250,00'],
-    ])
     expect(sectionEntries('Highest Value Inventory')).toEqual([
       ['Panado 500mg', 'SKU-Panado 500mg · Batch B-001', 'R 250,00', '10 box'],
     ])
+  })
+
+  it('counts unusable stock in its category\'s records and units, but not in its value', () => {
+    const panado = product('Panado 500mg')
+    const stent = product('Drug Eluting Coronary Stent', { category: null, unit: 'each' })
+    renderReport([
+      inventoryRow({ product: panado, quantity: 10 }),
+      inventoryRow({ product: panado, quantity: 40, batchNumber: 'B-002', status: 'EXPIRED' }),
+      // Stock that is all expired still shows its category, at R 0
+      inventoryRow({ product: stent, quantity: 87, batchNumber: 'BS2407001', expiryDate: '2026-07-27', landedCost: 1275 }),
+    ])
+
+    expect(sectionEntries('Inventory by Category')).toEqual([
+      // 10 usable and 40 expired units, but only the usable 10 are valued
+      ['Analgesics', '2 inventory records · 50 units', 'R 250,00'],
+      ['Uncategorised', '1 inventory records · 87 units', 'R 0,00'],
+    ])
+  })
+
+  // A batch's own status wins, and only an AVAILABLE batch past its expiry date shows as Expired
+  it.each([
+    ['EXPIRED', '2099-12-31', 'Expired'],
+    ['AVAILABLE', '2020-01-31', 'Expired'],
+    ['RECALLED', '2020-01-31', 'Recalled'],
+    ['RESERVED', '2099-12-31', 'Reserved'],
+    ['DISPATCHED', '2099-12-31', 'Dispatched'],
+  ])('shows %s stock that expires on %s as %s', (status, expiryDate, label) => {
+    renderReport([inventoryRow({ product: product('Panado 500mg'), quantity: 5, status, expiryDate })])
+
+    // The Status column comes straight after Location
+    expect(detailTable()[0][4]).toBe(label)
   })
 
   it('hides records with no stock left from the table, the record counts and the top 5', () => {
@@ -191,12 +223,14 @@ describe('ValuationReport', () => {
     renderReport([
       inventoryRow({ product: panado, quantity: 10 }),
       inventoryRow({ product: panado, quantity: 0, batchNumber: 'B-002', location: COLD_ROOM }),
-      // The only record in its category, so the category has nothing left to show
+      // The only records in their category, so the category has nothing left to show
       inventoryRow({ product: gloves, quantity: 0, batchNumber: 'B-003' }),
+      // Unusable stock with nothing left is hidden too
+      inventoryRow({ product: gloves, quantity: 0, batchNumber: 'B-004', status: 'EXPIRED' }),
     ])
 
     expect(detailTable()).toEqual([
-      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', '10 box', 'R 25,00', 'R 250,00'],
+      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', 'Available', '10 box', 'R 25,00', 'R 250,00'],
     ])
 
     expect(cardValue('Total Inventory Value')).toBe('R 250,00')
@@ -232,8 +266,8 @@ describe('ValuationReport', () => {
     renderReport([inventoryRow({ product: panado, quantity: 50, status: 'EXPIRED' })])
 
     expect(cardValue('Low Stock Items')).toBe('1')
-    // Its expired stock still isn't valued or listed
-    screen.getByText('No inventory records available.')
+    // Its expired stock is still worth nothing
+    expect(cardValue('Total Inventory Value')).toBe('R 0,00')
   })
 
   it('counts a product as low stock when its only record has no stock left, even though the record is hidden', () => {
@@ -254,10 +288,10 @@ describe('ValuationReport', () => {
     expect(cardValue('Low Stock Items')).toBe('0')
   })
 
-  it('totals each category, calls a missing category Uncategorised, and lists the most valuable first', () => {
+  it('totals each category and lists the most valuable first', () => {
     const panado = product('Panado 500mg')
     const gloves = product('Nitrile Gloves', { category: 'Consumables', unit: 'pack' })
-    const swabs = product('Swabs', { category: null, unit: 'pack' })
+    const swabs = product('Swabs', { category: 'Wound Care', unit: 'pack' })
     renderReport([
       inventoryRow({ product: swabs, quantity: 20, landedCost: 5 }),
       inventoryRow({ product: panado, quantity: 10 }),
@@ -269,7 +303,34 @@ describe('ValuationReport', () => {
       ['Consumables', '1 inventory records · 100 units', 'R 1 250,00'],
       // 250 + 100 from its two records
       ['Analgesics', '2 inventory records · 14 units', 'R 350,00'],
-      ['Uncategorised', '1 inventory records · 20 units', 'R 100,00'],
+      ['Wound Care', '1 inventory records · 20 units', 'R 100,00'],
+    ])
+  })
+
+  it('shows products with no category, or a blank one, as Uncategorised in the category list and the details table', () => {
+    const panado = product('Panado 500mg')
+    const swabs = product('Swabs', { category: null, unit: 'pack' })
+    // Mobile's "Select Category" choice saves an empty category
+    const bandages = product('Bandages', { category: '', unit: 'roll' })
+    const gauze = product('Gauze', { category: '   ' })
+    renderReport([
+      inventoryRow({ product: panado, quantity: 10 }),
+      inventoryRow({ product: swabs, quantity: 20, landedCost: 5 }),
+      inventoryRow({ product: bandages, quantity: 3, landedCost: 40 }),
+      inventoryRow({ product: gauze, quantity: 2, landedCost: 10 }),
+    ])
+
+    // All three are grouped as one Uncategorised category, worth 100 + 120 + 20
+    expect(sectionEntries('Inventory by Category')).toEqual([
+      ['Analgesics', '1 inventory records · 10 units', 'R 250,00'],
+      ['Uncategorised', '3 inventory records · 25 units', 'R 240,00'],
+    ])
+
+    expect(detailTable()).toEqual([
+      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', 'Available', '10 box', 'R 25,00', 'R 250,00'],
+      ['Swabs', 'Uncategorised', 'B-001', 'Main Store', 'Available', '20 pack', 'R 5,00', 'R 100,00'],
+      ['Bandages', 'Uncategorised', 'B-001', 'Main Store', 'Available', '3 roll', 'R 40,00', 'R 120,00'],
+      ['Gauze', 'Uncategorised', 'B-001', 'Main Store', 'Available', '2 box', 'R 10,00', 'R 20,00'],
     ])
   })
 
@@ -320,9 +381,9 @@ describe('ValuationReport', () => {
     ])
 
     expect(detailTable()).toEqual([
-      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', '10 box', 'R 25,00', 'R 250,00'],
-      ['Betadine', 'Analgesics', 'B-001', 'Main Store', '8 box', 'R 25,00', 'R 200,00'],
-      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', '6 box', 'R 25,00', 'R 150,00'],
+      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', 'Available', '10 box', 'R 25,00', 'R 250,00'],
+      ['Betadine', 'Analgesics', 'B-001', 'Main Store', 'Available', '8 box', 'R 25,00', 'R 200,00'],
+      ['Panado 500mg', 'Analgesics', 'B-001', 'Main Store', 'Available', '6 box', 'R 25,00', 'R 150,00'],
     ])
 
     // React warns when two rows share a key, which can make it show the wrong rows after an update
