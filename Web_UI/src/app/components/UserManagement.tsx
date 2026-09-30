@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Search,
   Edit,
@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Power,
   X,
-  UserPlus,
 } from "lucide-react";
 
 import {
@@ -15,13 +14,13 @@ import {
   useUpdateUserStatus,
   useUpdateUserRole,
   useUpdateUser,
-  useCreateUser,
 } from "@dataconnect/generated/react";
 
 import type {
   ListUsersData
 } from "@dataconnect/generated";
-import { UserRole } from "@dataconnect/generated";
+import { listUsers, UserRole } from "@dataconnect/generated";
+import { QueryFetchPolicy } from "firebase/data-connect";
 
 type User = ListUsersData["users"][number];
 
@@ -118,18 +117,18 @@ export default function UserManagement() {
   const [statusConfirm, setStatusConfirm] =
     useState<User | null>(null);
 
+  const [statusError, setStatusError] =
+    useState("");
+
   const [editUser, setEditUser] =
     useState<User | null>(null);
 
-  const [showCreateModal, setShowCreateModal] =
-    useState(false);
+  // The role picked in the Edit pop-up, which is only saved by Save Changes
+  const [editRole, setEditRole] =
+    useState<UserRole>(UserRole.SALES_REP);
 
-  const [createFirstName, setCreateFirstName] = useState("");
-  const [createLastName, setCreateLastName] = useState("");
-  const [createUsername, setCreateUsername] = useState("");
-  const [createEmail, setCreateEmail] = useState("");
-  const [createRole, setCreateRole] = useState<UserRole>(UserRole.SALES_REP);
-  const [createError, setCreateError] = useState("");
+  const [editError, setEditError] =
+    useState("");
 
   const {
     data: currentUserData,
@@ -139,9 +138,16 @@ export default function UserManagement() {
     data: usersData,
     isLoading,
     error,
+    refetch,
   } = useListUsers();
 
-  console.log("[DEBUG UserManagement] usersData:", usersData, "isLoading:", isLoading, "error:", error);
+  // The page shows a short message, so the real error is logged
+  useEffect(() => {
+    if (error) console.error("Failed to load users:", error);
+  }, [error]);
+
+  // Turned off, since it printed every user's name and email to the browser console
+  // console.log("[DEBUG UserManagement] usersData:", usersData, "isLoading:", isLoading, "error:", error);
 
   const users: User[] =
     usersData?.users ?? [];
@@ -154,9 +160,6 @@ export default function UserManagement() {
 
   const updateUser =
     useUpdateUser();
-
-  const createUser =
-    useCreateUser();
 
   const currentUser =
     currentUserData?.users?.[0];
@@ -256,33 +259,51 @@ export default function UserManagement() {
     },
   };
 
-  const handleStatusChange = () => {
+  // Data Connect hands back its first copy of the list on every refetch, so load a fresh one from the server first
+  const reloadUsers = async () => {
+    try {
+      await listUsers({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+      await refetch();
+    } catch (err) {
+      // A failed reload keeps the current list, and must never look like the save itself failed
+      console.error("Failed to reload users:", err);
+    }
+  };
+
+  const handleStatusChange = async () => {
     if (!statusConfirm) return;
 
-    updateUserStatus.mutate(
-      {
+    setStatusError("");
+
+    try {
+      const result = await updateUserStatus.mutateAsync({
         id: statusConfirm.id,
         active: !statusConfirm.active,
-      },
-      {
-        onSuccess: () => {
-          setStatusConfirm(null);
-        },
+      });
+
+      // An empty result means no user had that id, so nothing was saved
+      if (!result?.user_update) {
+        throw new Error("The user no longer exists.");
       }
-    );
+    } catch (err) {
+      // The pop-up stays open with a clean message, and the real error is logged
+      console.error("Failed to update user status:", err);
+      setStatusError("Could not save the changes. Please try again.");
+      return;
+    }
+
+    setStatusConfirm(null);
+    await reloadUsers();
   };
 
-  const handleRoleChange = (
-    id: string,
-    role: UserRole
-  ) => {
-    updateUserRole.mutate({
-      id,
-      role,
-    });
+  // Opens the Edit pop-up with the user's current role selected
+  const openEdit = (user: User) => {
+    setEditUser(user);
+    setEditRole(user.role);
+    setEditError("");
   };
 
-  const handleUserUpdate = (
+  const handleUserUpdate = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
@@ -292,32 +313,60 @@ export default function UserManagement() {
     const formData =
       new FormData(event.currentTarget);
 
-    updateUser.mutate(
-      {
+    const firstName = String(formData.get("firstName") ?? "").trim();
+    const lastName = String(formData.get("lastName") ?? "").trim();
+
+    // Spaces get past the fields' required check, so the trimmed names are checked here and nothing is sent
+    if (!firstName || !lastName) {
+      setEditError("Please enter a first name and last name.");
+      return;
+    }
+
+    setEditError("");
+
+    try {
+      const result = await updateUser.mutateAsync({
         id: editUser.id,
-        firstName:
-          String(
-            formData.get("firstName")
-          ),
-        lastName:
-          String(
-            formData.get("lastName")
-          ),
-        username:
-          String(
-            formData.get("username")
-          ) || null,
-        email:
-          String(
-            formData.get("email")
-          ),
-      },
-      {
-        onSuccess: () => {
-          setEditUser(null);
-        },
+        firstName,
+        lastName,
+        username: String(formData.get("username") ?? "").trim() || null,
+        // Email is read-only here, since changing it wouldn't change the email the user signs in with
+        email: editUser.email,
+      });
+
+      // An empty result means no user had that id, so nothing was saved
+      if (!result?.user_update) {
+        throw new Error("The user no longer exists.");
       }
-    );
+    } catch (err) {
+      // Nothing saved, so the pop-up stays open with what was entered
+      console.error("Failed to update user details:", err);
+      setEditError("Could not save the changes. Please try again.");
+      return;
+    }
+
+    // The role is only saved when it was changed, and only once the details have saved
+    if (editRole !== editUser.role) {
+      try {
+        const result = await updateUserRole.mutateAsync({
+          id: editUser.id,
+          role: editRole,
+        });
+
+        if (!result?.user_update) {
+          throw new Error("The user no longer exists.");
+        }
+      } catch (err) {
+        // The details did save, so the list is reloaded to show them, and the chosen role stays selected to try again
+        console.error("Failed to update user role:", err);
+        setEditError("The user details were saved, but the role could not be updated. Please try again.");
+        await reloadUsers();
+        return;
+      }
+    }
+
+    setEditUser(null);
+    await reloadUsers();
   };
 
   if (isLoading) {
@@ -341,7 +390,10 @@ export default function UserManagement() {
           background: "var(--ih-bg)",
         }}
       >
-        Failed to load users.
+        {/* The server refuses anyone who isn't an active administrator with this message */}
+        {error.message?.includes("Administrator access required")
+          ? "Only administrators can manage users."
+          : "Failed to load users."}
       </div>
     );
   }
@@ -365,18 +417,8 @@ export default function UserManagement() {
           </p>
         </div>
 
+        {/* Users create their own sign-in account on the Login page, so there is no Create New User here */}
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => {
-              setCreateError("");
-              setShowCreateModal(true);
-            }}
-            className="flex items-center gap-2 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
-          >
-            <UserPlus size={16} />
-            Create New User
-          </button>
-
           {currentUser && (
             <div className="text-right border-l border-slate-200 pl-4">
               <p className="text-xs text-slate-500">
@@ -615,9 +657,7 @@ export default function UserManagement() {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() =>
-                              setEditUser(
-                                user
-                              )
+                              openEdit(user)
                             }
                             className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                             title="Edit User"
@@ -627,27 +667,30 @@ export default function UserManagement() {
                             />
                           </button>
 
-                          <button
-                            onClick={() =>
-                              setStatusConfirm(
-                                user
-                              )
-                            }
-                            className={`p-1.5 rounded-md transition-colors ${
-                              user.active
-                                ? "text-red-500 hover:bg-red-50"
-                                : "text-emerald-600 hover:bg-emerald-50"
-                            }`}
-                            title={
-                              user.active
-                                ? "Deactivate User"
-                                : "Activate User"
-                            }
-                          >
-                            <Power
-                              size={14}
-                            />
-                          </button>
+                          {/* Admins can't deactivate their own account, which the server also refuses */}
+                          {user.id !== currentUser?.id && (
+                            <button
+                              onClick={() => {
+                                // A message left over from another user's pop-up is cleared
+                                setStatusError("");
+                                setStatusConfirm(user);
+                              }}
+                              className={`p-1.5 rounded-md transition-colors ${
+                                user.active
+                                  ? "text-red-500 hover:bg-red-50"
+                                  : "text-emerald-600 hover:bg-emerald-50"
+                              }`}
+                              title={
+                                user.active
+                                  ? "Deactivate User"
+                                  : "Activate User"
+                              }
+                            >
+                              <Power
+                                size={14}
+                              />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -718,6 +761,14 @@ export default function UserManagement() {
                   "User Management",
                   true,
                   false,
+                  false,
+                  false,
+                  false,
+                ],
+                [
+                  "Management Data",
+                  true,
+                  true,
                   false,
                   false,
                   false,
@@ -868,6 +919,7 @@ export default function UserManagement() {
                   )
                 }
                 className="text-slate-400 hover:text-slate-600"
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
@@ -888,6 +940,12 @@ export default function UserManagement() {
               </span>
               ?
             </p>
+
+            {statusError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                {statusError}
+              </div>
+            )}
 
             <div className="flex gap-3">
               <button
@@ -925,160 +983,6 @@ export default function UserManagement() {
         </div>
       )}
 
-      {/* Create User Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-semibold text-slate-900">
-                Create New User
-              </h3>
-
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {createError && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
-                {createError}
-              </div>
-            )}
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setCreateError("");
-
-                createUser.mutate(
-                  {
-                    firstName: createFirstName,
-                    lastName: createLastName,
-                    username: createUsername.trim() || null,
-                    email: createEmail,
-                    role: createRole,
-                  },
-                  {
-                    onSuccess: () => {
-                      setShowCreateModal(false);
-                      setCreateFirstName("");
-                      setCreateLastName("");
-                      setCreateUsername("");
-                      setCreateEmail("");
-                      setCreateRole(UserRole.SALES_REP);
-                    },
-                    onError: (err) => {
-                      setCreateError(err.message || "Failed to create user.");
-                    },
-                  }
-                );
-              }}
-            >
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                      First Name *
-                    </label>
-                    <input
-                      value={createFirstName}
-                      onChange={(e) => setCreateFirstName(e.target.value)}
-                      required
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
-                      placeholder="Jane"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                      Last Name *
-                    </label>
-                    <input
-                      value={createLastName}
-                      onChange={(e) => setCreateLastName(e.target.value)}
-                      required
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
-                      placeholder="Smith"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                    Username
-                  </label>
-                  <input
-                    value={createUsername}
-                    onChange={(e) => setCreateUsername(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
-                    placeholder="janesmith"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                    Email Address *
-                  </label>
-                  <input
-                    type="email"
-                    value={createEmail}
-                    onChange={(e) => setCreateEmail(e.target.value)}
-                    required
-                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
-                    placeholder="jane@infinitashealth.co.za"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-                    Role *
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={createRole}
-                      onChange={(e) => setCreateRole(e.target.value as UserRole)}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-700 bg-slate-50 appearance-none pr-10"
-                    >
-                      {roleValues.map((role) => (
-                        <option key={role} value={role}>
-                          {roleLabels[role]}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      size={14}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-3 mt-6">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="flex-1 py-2.5 px-4 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={createUser.isPending}
-                  className="flex-1 py-2.5 px-4 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
-                  style={{ background: "var(--ih-blue)" }}
-                >
-                  {createUser.isPending ? "Creating..." : "Create User"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Edit User Modal */}
       {editUser && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
@@ -1093,6 +997,7 @@ export default function UserManagement() {
                   setEditUser(null)
                 }
                 className="text-slate-400 hover:text-slate-600"
+                aria-label="Close"
               >
                 <X size={18} />
               </button>
@@ -1156,14 +1061,15 @@ export default function UserManagement() {
                     Email Address
                   </label>
 
+                  {/* Read-only, since changing it here wouldn't change the email the user signs in with */}
                   <input
                     type="email"
                     name="email"
                     defaultValue={
                       editUser.email
                     }
-                    required
-                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 bg-slate-50"
+                    readOnly
+                    className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-500 focus:outline-none bg-slate-100"
                   />
                 </div>
 
@@ -1173,27 +1079,15 @@ export default function UserManagement() {
                   </label>
 
                   <div className="relative">
+                    {/* Admins can't change their own role, which the server also refuses */}
                     <select
-                      value={
-                        editUser.role
+                      disabled={
+                        editUser.id === currentUser?.id
                       }
-                      onChange={(e) => {
-                        const role =
-                          e.target
-                            .value as UserRole;
-
-                        handleRoleChange(
-                          editUser.id,
-                          role
-                        );
-
-                        setEditUser(
-                          {
-                            ...editUser,
-                            role,
-                          }
-                        );
-                      }}
+                      value={editRole}
+                      onChange={(e) =>
+                        setEditRole(e.target.value as UserRole)
+                      }
                       className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-700 bg-slate-50 appearance-none pr-10"
                     >
                       {roleValues.map(
@@ -1219,6 +1113,12 @@ export default function UserManagement() {
                   </div>
                 </div>
               </div>
+
+              {editError && (
+                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                  {editError}
+                </div>
+              )}
 
               <div className="flex gap-3 mt-6">
                 <button

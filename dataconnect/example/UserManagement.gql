@@ -57,8 +57,8 @@ mutation UpdateUserStatus(
       }
     )
       @check(
-        expr: "this.exists(u, u.active == true && u.role == 'ADMIN')"
-        message: "Administrator access required."
+        expr: "this.exists(u, u.active == true && u.role == 'ADMIN' && vars.id != auth.uid)"
+        message: "Administrator access required. You cannot change your own status."
       ) {
       role
       active
@@ -73,6 +73,7 @@ mutation UpdateUserStatus(
   )
 }
 
+# A signed-in user creating their own profile when they sign up, with a non-administrative role
 mutation CreateUser(
   $id: String!
   $firstName: String!
@@ -80,7 +81,17 @@ mutation CreateUser(
   $username: String
   $email: String!
   $role: UserRole!
-) @auth(level: PUBLIC, insecureReason: "User self-registration and creation") {
+) @auth(level: USER) @transaction {
+  query @redact {
+    users(where: { id: { eq_expr: "auth.uid" } })
+      @check(
+        expr: "vars.id == auth.uid && vars.role in ['SALES_REP', 'INVENTORY_CLERK', 'SUPPLIER_COORDINATOR']"
+        message: "You can only register yourself, with a non-administrative role."
+      ) {
+      id
+    }
+  }
+
   user_insert(
     data: {
       id: $id
