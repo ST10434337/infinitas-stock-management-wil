@@ -3,7 +3,7 @@ mutation CreateManufacturerRecord(
   $country: String
   $email: String
   $phone: String
-) @auth(level: PUBLIC) {
+) @auth(level: USER) {
   manufacturer_insert(data: {
     name: $name
     country: $country
@@ -13,7 +13,23 @@ mutation CreateManufacturerRecord(
   })
 }
 
-mutation DeleteManufacturerRecord($id: UUID!) @auth(level: PUBLIC) {
+mutation DeleteManufacturerRecord($id: UUID!) @auth(level: USER) @transaction {
+  # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
+  query @redact {
+    products(where: { manufacturerId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This manufacturer has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    suppliers(where: { manufacturerId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This manufacturer has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+  }
+
   manufacturer_delete(id: $id)
 }
 
@@ -24,7 +40,7 @@ mutation CreateSupplierRecord(
   $email: String
   $phone: String
   $currency: String
-) @auth(level: PUBLIC) {
+) @auth(level: USER) {
   supplier_insert(data: {
     name: $name
     manufacturerId: $manufacturerId
@@ -35,7 +51,17 @@ mutation CreateSupplierRecord(
   })
 }
 
-mutation DeleteSupplierRecord($id: UUID!) @auth(level: PUBLIC) {
+mutation DeleteSupplierRecord($id: UUID!) @auth(level: USER) @transaction {
+  # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
+  query @redact {
+    productBatches(where: { supplierId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This supplier has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+  }
+
   supplier_delete(id: $id)
 }
 
@@ -43,14 +69,30 @@ mutation DeleteSupplierRecord($id: UUID!) @auth(level: PUBLIC) {
 mutation CreateLocationRecord(
   $name: String!
   $description: String
-) @auth(level: PUBLIC) {
+) @auth(level: USER) {
   inventoryLocation_insert(data: {
     name: $name
     description: $description
   })
 }
 
-mutation DeleteLocationRecord($id: UUID!) @auth(level: PUBLIC) {
+mutation DeleteLocationRecord($id: UUID!) @auth(level: USER) @transaction {
+  # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
+  query @redact {
+    inventories(where: { locationId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This location has records associated with it and cannot be deleted."
+    ) {
+      batchId
+    }
+    stockMovements(where: { locationId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This location has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+  }
+
   inventoryLocation_delete(id: $id)
 }
 
@@ -61,7 +103,7 @@ mutation CreateHospitalRecord(
   $address: String
   $phone: String
   $email: String
-) @auth(level: PUBLIC) {
+) @auth(level: USER) {
   hospital_insert(data: {
     customerCode: $customerCode
     name: $name
@@ -71,7 +113,35 @@ mutation CreateHospitalRecord(
   })
 }
 
-mutation DeleteHospitalRecord($id: UUID!) @auth(level: PUBLIC) {
+mutation DeleteHospitalRecord($id: UUID!) @auth(level: USER) @transaction {
+  # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
+  query @redact {
+    quotes(where: { hospitalId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This hospital has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    orders(where: { hospitalId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This hospital has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    invoices(where: { hospitalId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This hospital has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    shipments(where: { hospitalId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This hospital has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+  }
+
   hospital_delete(id: $id)
 }
 
@@ -82,7 +152,7 @@ mutation CreateSalesRepUser(
   $lastName: String!
   $email: String!
   $username: String
-) @auth(level: PUBLIC) {
+) @auth(level: USER) {
   user_insert(data: {
     id: $id
     firstName: $firstName
@@ -95,12 +165,58 @@ mutation CreateSalesRepUser(
   })
 }
 
-mutation DeleteUserRecord($id: String!) @auth(level: PUBLIC) {
+mutation DeleteUserRecord($id: String!) @auth(level: USER) @transaction {
+  # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
+  query @redact {
+    repOrders: orders(where: { salesRepUserId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This sales rep has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    createdQuotes: quotes(where: { createdById: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This sales rep has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    createdOrders: orders(where: { createdById: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This sales rep has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    createdInvoices: invoices(where: { createdById: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This sales rep has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    stockMovements(where: { userId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This sales rep has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    barcodeScans(where: { userId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This sales rep has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+    auditLogs(where: { userId: { eq: $id } }, limit: 1) @check(
+      expr: "this.size() == 0"
+      message: "This sales rep has records associated with it and cannot be deleted."
+    ) {
+      id
+    }
+  }
+
   user_delete(id: $id)
 }
 
 
-query ListSalesReps @auth(level: PUBLIC) {
+query ListSalesReps @auth(level: USER) {
   users(where: { role: { eq: SALES_REP } }) {
     id
     firstName
