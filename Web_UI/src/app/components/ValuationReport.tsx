@@ -8,6 +8,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { useListInventory } from "@dataconnect/generated/react";
+import { isBatchUsable } from "../../services/stockService";
 
 const fmt = (value: number) =>
   `R ${value.toLocaleString("en-ZA", {
@@ -21,27 +22,34 @@ export default function InventoryReport() {
   const report = useMemo(() => {
     const inventory = data?.inventories ?? [];
 
-    const items = inventory.map((item) => {
-      const product = item.batch.product;
+    // Only usable stock has a value, the same as on the Dashboard, so expired, recalled, dispatched and reserved batches are left out
+    // Records with no stock left are left out too, so they don't show as R 0,00 rows or add to the record counts
+    const items = inventory
+      .filter((item) => isBatchUsable(item.batch) && item.quantity > 0)
+      .map((item) => {
+        const product = item.batch.product;
 
-      const quantity = item.quantity ?? 0;
-      const landedCost = Number(item.batch.landedCost ?? 0);
-      const minimumStock = product.minimumStock ?? 0;
+        const quantity = item.quantity ?? 0;
+        // Stock added through Add Inventory has no landed cost, so use its purchase price instead
+        // This assumes the purchase price was entered in rand, since nothing converts it yet
+        const unitCost = Number(
+          item.batch.landedCost ?? item.batch.purchasePrice ?? 0,
+        );
 
-      return {
-        id: `${item.batch.batchNumber}-${item.location.name}`,
-        name: product.name ?? "Unnamed Product",
-        sku: product.sku ?? "—",
-        category: product.category ?? "Uncategorised",
-        unit: product.unit ?? "Units",
-        quantity,
-        minimumStock,
-        unitValue: landedCost,
-        totalValue: quantity * landedCost,
-        batchNumber: item.batch.batchNumber ?? "—",
-        location: item.location.name ?? "Unknown Location",
-      };
-    });
+        return {
+          // An inventory record is keyed by its batch and location, since batch numbers and location names can repeat
+          id: `${item.batch.id}-${item.location.id}`,
+          name: product.name ?? "Unnamed Product",
+          sku: product.sku ?? "—",
+          category: product.category ?? "Uncategorised",
+          unit: product.unit ?? "Units",
+          quantity,
+          unitValue: unitCost,
+          totalValue: quantity * unitCost,
+          batchNumber: item.batch.batchNumber ?? "—",
+          location: item.location.name ?? "Unknown Location",
+        };
+      });
 
     const totalValue = items.reduce(
       (sum, item) => sum + item.totalValue,
@@ -53,10 +61,32 @@ export default function InventoryReport() {
       0,
     );
 
-    const lowStockItems = items.filter(
-      (item) =>
-        item.minimumStock > 0 &&
-        item.quantity <= item.minimumStock,
+    // Low stock is per product, from its usable stock at every location and in every batch
+    // Every record is read here, so a product whose stock has all expired or run out still counts as low
+    const productStock = new Map<
+      string,
+      { usableQuantity: number; minimumStock: number }
+    >();
+
+    inventory.forEach((item) => {
+      const product = item.batch.product;
+      const current = productStock.get(product.id) ?? {
+        usableQuantity: 0,
+        minimumStock: product.minimumStock ?? 0,
+      };
+
+      if (isBatchUsable(item.batch)) {
+        current.usableQuantity += item.quantity;
+      }
+
+      productStock.set(product.id, current);
+    });
+
+    // A product with no minimum stock is never low, even with nothing left
+    const lowStockItems = Array.from(productStock.values()).filter(
+      (stock) =>
+        stock.minimumStock > 0 &&
+        stock.usableQuantity <= stock.minimumStock,
     );
 
     const categoryMap = new Map<
@@ -135,7 +165,7 @@ export default function InventoryReport() {
       {/* Header */}
       <div>
         <h1 className="text-xl font-semibold text-slate-900">
-          Inventory Report
+          Valuation Report
         </h1>
 
         <p className="text-sm text-slate-500 mt-0.5">

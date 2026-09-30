@@ -354,6 +354,7 @@ The `data` property is an object of type `ListInventoryData`, which is defined i
 export interface ListInventoryData {
   inventories: ({
     batch: {
+      id: UUIDString;
       product: {
         id: UUIDString;
         category?: string | null;
@@ -408,11 +409,12 @@ export interface ListInventoryData {
       receivedDate: DateString;
       createdAt: TimestampString;
       updatedAt: TimestampString;
-    };
+    } & ProductBatch_Key;
     location: {
+      id: UUIDString;
       name: string;
       description?: string | null;
-    };
+    } & InventoryLocation_Key;
     quantity: number;
   })[];
 }
