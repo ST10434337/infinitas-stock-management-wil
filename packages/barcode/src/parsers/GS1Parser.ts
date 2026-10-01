@@ -1,4 +1,4 @@
-import { APPLICATION_IDENTIFIERS } from "../identifiers/ApplicationIdentifiers";
+import { APPLICATION_IDENTIFIERS, ExtendedApplicationIdentifier } from "../identifiers/ApplicationIdentifiers";
 import { validateGS1CheckDigit, validatePrintableAscii } from "../identifiers/Checksum";
 import { normalizeGTIN } from "../identifiers/GTINNormalizer";
 import DateParser from "./DateParser";
@@ -85,7 +85,7 @@ export class GS1Parser {
       }
 
       let ai: string | undefined;
-      let definition: any | undefined;
+      let definition: ExtendedApplicationIdentifier | undefined;
 
       // Try longest AI first (4 -> 3 -> 2 digits)
       for (const length of [4, 3, 2]) {
@@ -141,7 +141,7 @@ export class GS1Parser {
   
   private static validateAndFormatAIValue(
     ai: string,
-    definition: any,
+    definition: ExtendedApplicationIdentifier,
     rawValue: string
   ): { formattedValue?: string; error?: string } {
     // Check ASCII printable characters

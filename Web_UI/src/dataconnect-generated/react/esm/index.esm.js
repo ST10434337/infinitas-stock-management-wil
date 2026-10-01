@@ -1,4 +1,4 @@
-import { listHospitalsRef, listInventoryLocationsRef, listInventoryRef, listInvoicesRef, getInvoiceFormDataRef, getInvoiceByNumberRef, getInvoiceByIdRef, createManufacturerRecordRef, deleteManufacturerRecordRef, createSupplierRecordRef, deleteSupplierRecordRef, createLocationRecordRef, deleteLocationRecordRef, createHospitalRecordRef, deleteHospitalRecordRef, createSalesRepUserRef, deleteUserRecordRef, listSalesRepsRef, listManufacturersRef, listOrdersRef, getOrderByOrderNumberRef, getOrderFormDataRef, listQuotesRef, getQuoteFormDataRef, getQuoteByIdRef, listShipmentsRef, listSuppliersRef, searchProductTraceabilityRef, getCurrentUserRef, listUsersRef, updateUserStatusRef, createUserRef, updateUserRoleRef, updateUserRef, createAuditLogRef, createBarcodeScanRef, createManufacturerRef, createProductRef, createProductBatchRef, createFullInventoryRecordRef, createInventoryRef, upsertInvoiceRef, createInvoiceRef, createInvoiceItemRef, updateInvoiceRef, createOrderRef, createOrderItemRef, updateInventoryQuantityRef, recordStockMovementRef, updateOrderStatusRef, updateOrderRef, upsertQuoteRef, createQuoteRef, createQuoteItemRef, updateQuoteRef, getProductByGtinRef, getProductBySkuRef, getProductByNappiRef, listProductsRef, getProductByBarcodeRef, connectorConfig } from '../../esm/index.esm.js';
+import { listHospitalsRef, listInventoryLocationsRef, listInventoryRef, listInvoicesRef, getInvoiceFormDataRef, getInvoiceByNumberRef, getInvoiceByIdRef, createManufacturerRecordRef, deleteManufacturerRecordRef, createSupplierRecordRef, deleteSupplierRecordRef, createLocationRecordRef, deleteLocationRecordRef, createHospitalRecordRef, deleteHospitalRecordRef, createSalesRepUserRef, deleteUserRecordRef, listSalesRepsRef, listManufacturersRef, listOrdersRef, getOrderByOrderNumberRef, getOrderFormDataRef, listQuotesRef, getQuoteFormDataRef, getQuoteByIdRef, listShipmentsRef, listSuppliersRef, searchProductTraceabilityRef, getCurrentUserRef, listUsersRef, updateUserStatusRef, createUserRef, updateUserRoleRef, updateUserRef, createAuditLogRef, createBarcodeScanRef, createManufacturerRef, createProductRef, createProductBatchRef, createFullInventoryRecordRef, createProductWithInventoryRef, createInventoryRef, upsertInvoiceRef, createInvoiceRef, createInvoiceItemRef, updateInvoiceRef, deleteDraftInvoiceRef, createOrderRef, createOrderItemRef, updateInventoryQuantityRef, recordStockMovementRef, updateOrderStatusRef, updateOrderRef, takeStockForOrderRef, updateOrderDetailsRef, upsertQuoteRef, createQuoteRef, createQuoteItemRef, updateQuoteRef, deleteDraftQuoteRef, getProductByGtinRef, getProductBySkuRef, getProductByNappiRef, listProductsRef, getProductByBarcodeRef, connectorConfig } from '../../esm/index.esm.js';
 import { validateArgs, CallerSdkTypeEnum } from 'firebase/data-connect';
 import { useDataConnectQuery, useDataConnectMutation, validateReactArgs } from '@tanstack-query-firebase/react/data-connect';
 
@@ -282,6 +282,14 @@ export function useCreateFullInventoryRecord(dcOrOptions, options) {
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
+export function useCreateProductWithInventory(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return createProductWithInventoryRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
 export function useCreateInventory(dcOrOptions, options) {
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
@@ -318,6 +326,14 @@ export function useUpdateInvoice(dcOrOptions, options) {
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
     return updateInvoiceRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+export function useDeleteDraftInvoice(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return deleteDraftInvoiceRef(dcInstance, vars);
   }
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
@@ -370,6 +386,22 @@ export function useUpdateOrder(dcOrOptions, options) {
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
+export function useTakeStockForOrder(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return takeStockForOrderRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+export function useUpdateOrderDetails(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return updateOrderDetailsRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
 export function useUpsertQuote(dcOrOptions, options) {
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
@@ -398,6 +430,14 @@ export function useUpdateQuote(dcOrOptions, options) {
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
     return updateQuoteRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+export function useDeleteDraftQuote(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return deleteDraftQuoteRef(dcInstance, vars);
   }
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }

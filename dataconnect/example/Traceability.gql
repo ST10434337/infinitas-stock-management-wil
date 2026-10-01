@@ -19,7 +19,7 @@ query SearchProductTraceability @auth( level: PUBLIC, insecureReason: "Temporary
       name
     }
 
-    stockMovents: stockMovements_on_batch {
+    stockMovements: stockMovements_on_batch {
       id
       movementType
       quantity

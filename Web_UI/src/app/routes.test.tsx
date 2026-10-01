@@ -1,0 +1,97 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { RouterProvider } from 'react-router'
+import { router } from './routes'
+
+const PRODUCT_ID = '9b1d3f5a-7c8e-4a0b-9d2f-4b6c8e0a2f09'
+
+// The user Firebase reports as signed in, or null when nobody is
+const auth = vi.hoisted(() => ({ currentUser: null as { uid: string } | null }))
+
+vi.mock('firebase/auth', () => ({
+  onAuthStateChanged: (_auth: unknown, callback: (user: unknown) => void) => {
+    callback(auth.currentUser)
+    return () => {}
+  },
+}))
+
+// Every page is a stand-in that shows its name, so these tests only depend on the routing
+const page = vi.hoisted(() => (name: string) => ({ default: () => `${name} page` }))
+
+vi.mock('./components/Layout', async () => ({ default: (await import('react-router')).Outlet }))
+vi.mock('./components/Login', () => page('Login'))
+vi.mock('./components/Dashboard', () => page('Dashboard'))
+vi.mock('./components/InventoryList', () => page('Inventory List'))
+vi.mock('./components/InventoryDetails', () => page('Inventory Details'))
+vi.mock('./components/AddInventory', () => page('Add Inventory'))
+vi.mock('./components/BarcodeScan', () => page('Barcode Scan'))
+vi.mock('./components/OrdersList', () => page('Orders List'))
+vi.mock('./components/CreateOrder', () => page('Create Order'))
+vi.mock('./components/Quotations', () => page('Quotations'))
+vi.mock('./components/Invoices', () => page('Invoices'))
+vi.mock('./components/Traceability', () => page('Traceability'))
+vi.mock('./components/ShipmentTracking', () => page('Shipment Tracking'))
+vi.mock('./components/ExchangeRate', () => page('Exchange Rate'))
+vi.mock('./components/ValuationReport', () => page('Valuation Report'))
+vi.mock('./components/UserManagement', () => page('User Management'))
+vi.mock('./components/ManagementData', () => page('Management Data'))
+
+// Opens the app's real router at the given URL (plain render, as renderWithProviders adds its own router)
+async function openApp(path: string) {
+  await router.navigate(path)
+  render(<RouterProvider router={router} />)
+}
+
+beforeEach(() => {
+  auth.currentUser = null
+})
+
+describe('routes', () => {
+  it.each([
+    '/',
+    '/dashboard',
+    '/inventory',
+    `/inventory/${PRODUCT_ID}`,
+    '/inventory/add',
+    '/inventory/scan',
+    '/orders',
+    '/orders/create',
+    '/quotations',
+    '/invoices',
+    '/traceability',
+    '/shipment-tracking',
+    '/exchange-rate',
+    '/valuation-report',
+    '/user-management',
+    '/management-data',
+  ])('sends a signed-out user from %s to the login page', async (path) => {
+    await openApp(path)
+
+    await screen.findByText('Login page')
+    expect(router.state.location.pathname).toBe('/login')
+  })
+
+  describe('when signed in', () => {
+    beforeEach(() => {
+      auth.currentUser = { uid: 'user-1' }
+    })
+
+    it('opens the dashboard from /', async () => {
+      await openApp('/')
+
+      await screen.findByText('Dashboard page')
+      expect(router.state.location.pathname).toBe('/dashboard')
+    })
+
+    // inventory/:id sits beside inventory/add and inventory/scan, so those two must not be read as an id
+    it.each([
+      ['/inventory/add', 'Add Inventory page'],
+      ['/inventory/scan', 'Barcode Scan page'],
+      [`/inventory/${PRODUCT_ID}`, 'Inventory Details page'],
+    ])('opens %s as the %s', async (path, pageName) => {
+      await openApp(path)
+
+      await screen.findByText(pageName)
+    })
+  })
+})

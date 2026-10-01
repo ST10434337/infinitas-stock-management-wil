@@ -1,3 +1,7 @@
+// NOTE: Not used anywhere yet and not tested. Known bugs:
+// - import path '..services/stockService' should be '../services/stockService'
+// - returns `totalUsebleStock` (typo); web version returns `totalUsableStock`
+
 import {useMemo} from 'react';
 import {
     isBatchUsable,

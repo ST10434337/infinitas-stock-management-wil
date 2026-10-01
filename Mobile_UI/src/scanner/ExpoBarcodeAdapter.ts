@@ -1,3 +1,8 @@
+// NOTE: Not used anywhere yet and not tested. CaptureScreen calls GS1Parser.parse() directly.
+// Fixed: GS1Parser.parse() returns a ParseResult ({ success, data } | { success: false, error }),
+// not GS1Data. process() now throws on a failed parse and returns the parsed `.data`.
+
+
 import { GS1Parser } from "@ihms/barcode";
 import type { Scanner, ScanResult } from "@ihms/barcode";
 
@@ -5,11 +10,15 @@ export class ExpoBarcodeAdapter implements Scanner {
 
     process(rawBarcode: string): ScanResult {
 
-        const data = GS1Parser.parse(rawBarcode);
+        const result = GS1Parser.parse(rawBarcode);
+
+        if (!result.success) {
+            throw new Error(result.error);
+        }
 
         return {
             raw: rawBarcode,
-            data,
+            data: result.data,
             scannedAt: new Date(),
         };
     }

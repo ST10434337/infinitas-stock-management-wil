@@ -1,3 +1,8 @@
+// NOTE: Not used anywhere yet and not tested. Known bug: the exported functions have the same
+// names as the imported generated hooks (SyntaxError on import), and each one calls itself.
+// Rename the imports (e.g. `useGetProductBySku as useGeneratedGetProductBySku`) before using.
+
+
 import {
     useGetProductByGtin,
     useGetProductBySku,

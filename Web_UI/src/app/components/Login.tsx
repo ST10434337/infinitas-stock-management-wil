@@ -9,7 +9,7 @@ import {
   browserSessionPersistence,
 } from "firebase/auth";
 
-import { auth } from "../../firebase/firebase.ts";
+import { auth } from "../../firebase/firebase";
 import { useCreateUser } from "@dataconnect/generated/react";
 import { UserRole } from "@dataconnect/generated";
 

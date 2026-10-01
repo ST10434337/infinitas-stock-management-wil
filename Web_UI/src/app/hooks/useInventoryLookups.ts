@@ -8,6 +8,10 @@ export interface InventoryLookupOption {
   description?: string | null;
 }
 
+interface ManufacturerLookupOption extends InventoryLookupOption {
+  country?: string | null;
+}
+
 interface SupplierLookupOption extends InventoryLookupOption {
   email?: string | null;
   phone?: string | null;
@@ -25,7 +29,7 @@ export function useInventoryLookups() {
       const result = await executeQuery(
         queryRef(dataConnect, "ListManufacturers")
       );
-      return (result.data as { manufacturers: InventoryLookupOption[] })
+      return (result.data as { manufacturers: ManufacturerLookupOption[] })
         .manufacturers;
     },
   });

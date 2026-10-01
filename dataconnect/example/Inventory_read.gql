@@ -1,6 +1,7 @@
 query ListInventory @auth(level: PUBLIC) {
   inventories {
     batch {
+      id
       product {
         id
         category
@@ -62,6 +63,7 @@ query ListInventory @auth(level: PUBLIC) {
     }
 
     location {
+      id
       name
       description
     }

@@ -602,7 +602,7 @@ exports.createAuditLog = function createAuditLog(dcOrVars, vars) {
 ;
 
 const createBarcodeScanRef = (dcOrVars, vars) => {
-  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars);
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
   return mutationRef(dcInstance, 'CreateBarcodeScan', inputVars);
 }
@@ -610,7 +610,7 @@ createBarcodeScanRef.operationName = 'CreateBarcodeScan';
 exports.createBarcodeScanRef = createBarcodeScanRef;
 
 exports.createBarcodeScan = function createBarcodeScan(dcOrVars, vars) {
-  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars);
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
   return executeMutation(createBarcodeScanRef(dcInstance, inputVars));
 }
 ;
@@ -668,6 +668,20 @@ exports.createFullInventoryRecordRef = createFullInventoryRecordRef;
 exports.createFullInventoryRecord = function createFullInventoryRecord(dcOrVars, vars) {
   const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
   return executeMutation(createFullInventoryRecordRef(dcInstance, inputVars));
+}
+;
+
+const createProductWithInventoryRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateProductWithInventory', inputVars);
+}
+createProductWithInventoryRef.operationName = 'CreateProductWithInventory';
+exports.createProductWithInventoryRef = createProductWithInventoryRef;
+
+exports.createProductWithInventory = function createProductWithInventory(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createProductWithInventoryRef(dcInstance, inputVars));
 }
 ;
 
@@ -738,6 +752,20 @@ exports.updateInvoiceRef = updateInvoiceRef;
 exports.updateInvoice = function updateInvoice(dcOrVars, vars) {
   const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
   return executeMutation(updateInvoiceRef(dcInstance, inputVars));
+}
+;
+
+const deleteDraftInvoiceRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteDraftInvoice', inputVars);
+}
+deleteDraftInvoiceRef.operationName = 'DeleteDraftInvoice';
+exports.deleteDraftInvoiceRef = deleteDraftInvoiceRef;
+
+exports.deleteDraftInvoice = function deleteDraftInvoice(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteDraftInvoiceRef(dcInstance, inputVars));
 }
 ;
 
@@ -825,6 +853,34 @@ exports.updateOrder = function updateOrder(dcOrVars, vars) {
 }
 ;
 
+const takeStockForOrderRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'TakeStockForOrder', inputVars);
+}
+takeStockForOrderRef.operationName = 'TakeStockForOrder';
+exports.takeStockForOrderRef = takeStockForOrderRef;
+
+exports.takeStockForOrder = function takeStockForOrder(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(takeStockForOrderRef(dcInstance, inputVars));
+}
+;
+
+const updateOrderDetailsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateOrderDetails', inputVars);
+}
+updateOrderDetailsRef.operationName = 'UpdateOrderDetails';
+exports.updateOrderDetailsRef = updateOrderDetailsRef;
+
+exports.updateOrderDetails = function updateOrderDetails(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateOrderDetailsRef(dcInstance, inputVars));
+}
+;
+
 const upsertQuoteRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -878,6 +934,20 @@ exports.updateQuoteRef = updateQuoteRef;
 exports.updateQuote = function updateQuote(dcOrVars, vars) {
   const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
   return executeMutation(updateQuoteRef(dcInstance, inputVars));
+}
+;
+
+const deleteDraftQuoteRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteDraftQuote', inputVars);
+}
+deleteDraftQuoteRef.operationName = 'DeleteDraftQuote';
+exports.deleteDraftQuoteRef = deleteDraftQuoteRef;
+
+exports.deleteDraftQuote = function deleteDraftQuote(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteDraftQuoteRef(dcInstance, inputVars));
 }
 ;
 

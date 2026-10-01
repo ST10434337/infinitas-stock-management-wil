@@ -1,14 +1,24 @@
+import { createBarcodeScan } from '@dataconnect/generated';
+import { dataConnect } from '../firebase/firebase';
+
 export function formatBarcodeScanRecord(scanData = {}) {
-  if (!scanData.rawBarcode) {
+  // Check after trimming, so a whitespace-only barcode is rejected too.
+  const rawBarcode = String(scanData.rawBarcode ?? '').trim();
+  if (!rawBarcode) {
     throw new Error('rawBarcode is required for persisting a barcode scan record.');
   }
 
-  const scannedAt = scanData.scannedAt
-    ? new Date(scanData.scannedAt).toISOString()
-    : new Date().toISOString();
+  let scannedAt = new Date().toISOString();
+  if (scanData.scannedAt) {
+    const date = new Date(scanData.scannedAt);
+    if (Number.isNaN(date.getTime())) {
+      throw new Error(`scannedAt is not a valid date: ${scanData.scannedAt}`);
+    }
+    scannedAt = date.toISOString();
+  }
 
   return {
-    rawBarcode: String(scanData.rawBarcode).trim(),
+    rawBarcode,
     gtin: scanData.gtin ? String(scanData.gtin).trim() : null,
     batchNumber: scanData.batchNumber ? String(scanData.batchNumber).trim() : null,
     serialNumber: scanData.serialNumber ? String(scanData.serialNumber).trim() : null,
@@ -22,8 +32,13 @@ export function formatBarcodeScanRecord(scanData = {}) {
   };
 }
 export async function saveBarcodeScan(scanData) {
-  const payload = formatBarcodeScanRecord(scanData);
-  return payload;
+  const record = formatBarcodeScanRecord(scanData);
+
+  // The server fills in userId (from the signed-in user) and scannedAt itself.
+  const { userId, scannedAt, ...vars } = record;
+  await createBarcodeScan(dataConnect, vars);
+
+  return record;
 }
 
 export function buildTraceabilityChain(batch) {
@@ -81,7 +96,7 @@ export function formatAuditLogRecord({
   entityId = null,
   action,
   details = null,
-}) {
+} = {}) {
   if (!action) {
     throw new Error('Audit log record requires an action name.');
   }
@@ -99,25 +114,5 @@ export function formatAuditLogRecord({
     createdAt: new Date().toISOString(),
   };
 }
-export function formatInventoryMutationAuditLog({
-  batchId,
-  userId = null,
-  action = 'SCAN_MUTATE_INVENTORY',
-  quantityChange = 0,
-  movementType = 'ADJUSTMENT',
-  additionalDetails = {},
-}) {
-  return {
-    userId,
-    entity: 'INVENTORY',
-    entityId: batchId || null,
-    action,
-    details: JSON.stringify({
-      quantityChange,
-      movementType,
-      timestamp: new Date().toISOString(),
-      ...additionalDetails,
-    }),
-    createdAt: new Date().toISOString(),
-  };
-}
+
+// formatInventoryMutationAuditLog lives in stockService.js.

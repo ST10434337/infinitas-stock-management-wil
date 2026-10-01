@@ -12,6 +12,14 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+import { QueryFetchPolicy } from "firebase/data-connect";
+import {
+  listManufacturers,
+  listSuppliers,
+  listInventoryLocations,
+  listHospitals,
+  listSalesReps,
+} from "@dataconnect/generated";
 import {
   useListManufacturers,
   useListSuppliers,
@@ -32,6 +40,18 @@ import {
 
 type TabType = "manufacturers" | "suppliers" | "locations" | "hospitals" | "salesReps";
 
+// Loads a list straight from the server instead of Data Connect's stored copy
+const FROM_SERVER = { fetchPolicy: QueryFetchPolicy.SERVER_ONLY };
+
+// What each tab's records are called in messages
+const RECORD_NAME: Record<TabType, string> = {
+  manufacturers: "manufacturer",
+  suppliers: "supplier",
+  locations: "location",
+  hospitals: "hospital",
+  salesReps: "sales rep",
+};
+
 export default function ManagementData() {
   const [activeTab, setActiveTab] = useState<TabType>("manufacturers");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -39,6 +59,9 @@ export default function ManagementData() {
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
+  // Shown inside the pop-up, since anything behind its overlay can't be seen
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Form Fields
   const [mName, setMName] = useState("");
@@ -89,74 +112,129 @@ export default function ManagementData() {
   const { mutateAsync: createSalesRep } = useCreateSalesRepUser();
   const { mutateAsync: deleteUser } = useDeleteUserRecord();
 
+  // Data Connect hands back its first copy of a list on every refetch, so load a fresh one from the server first
+  const reloadList = async (loadFromServer: () => Promise<unknown>, refetch: () => Promise<unknown>) => {
+    try {
+      await loadFromServer();
+      await refetch();
+    } catch (err) {
+      // A failed reload keeps the current list, and must never look like the save itself failed
+      console.error("Failed to reload the list:", err);
+    }
+  };
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleError = (err: any) => {
-    console.error("Management Data Error:", err);
-    setErrorMessage(err?.message || "An unexpected error occurred.");
+  const handleDeleteError = (err: unknown) => {
+    // Log the real error, but only tell the user what happened, never the database's text
+    console.error("Failed to delete the record:", err);
+    const record = RECORD_NAME[activeTab];
+    // The server stops a delete while other records point at it, and its message has extra rollback notes, so the page writes its own
+    const isBlocked = String((err as Error)?.message ?? "").includes("has records associated with it and cannot be deleted");
+    setErrorMessage(
+      isBlocked
+        ? `This ${record} has records associated with it and cannot be deleted.`
+        : `Could not delete the ${record}. Please try again.`
+    );
     setTimeout(() => setErrorMessage(null), 4000);
   };
 
   // Handlers for Adding Entities
   const handleAddEntity = async (e: React.FormEvent) => {
     e.preventDefault();
+    // A second click while saving would add the same record twice
+    if (isSaving) return;
+
+    // A required field of only spaces passes the browser's own check, so it is caught here
+    const requiredFields: Record<TabType, string[]> = {
+      manufacturers: [mName],
+      suppliers: [sName],
+      locations: [lName],
+      hospitals: [hCode, hName],
+      salesReps: [uFirstName, uLastName, uEmail],
+    };
+    if (requiredFields[activeTab].some((value) => !value.trim())) {
+      setFormError("Please fill in every field marked with *.");
+      return;
+    }
+
+    // Two hospitals can't share a customer code, whatever its letter case or spacing
+    if (activeTab === "hospitals") {
+      const taken = (hData?.hospitals ?? []).find(
+        (h) => h.customerCode.trim().toLowerCase() === hCode.trim().toLowerCase()
+      );
+      if (taken) {
+        setFormError(`Customer code ${taken.customerCode} is already used by ${taken.name}.`);
+        return;
+      }
+    }
+    setFormError(null);
+
+    // Every field is saved without the spaces around it, and a field left empty is not saved at all
+    const clean = (value: string) => value.trim() || undefined;
+
+    setIsSaving(true);
     try {
       if (activeTab === "manufacturers") {
         await createManufacturer({
-          name: mName,
-          country: mCountry || undefined,
-          email: mEmail || undefined,
-          phone: mPhone || undefined,
+          name: mName.trim(),
+          country: clean(mCountry),
+          email: clean(mEmail),
+          phone: clean(mPhone),
         });
         showToast("Manufacturer added successfully!");
-        refetchM();
+        reloadList(() => listManufacturers(FROM_SERVER), refetchM);
       } else if (activeTab === "suppliers") {
         await createSupplier({
-          name: sName,
+          name: sName.trim(),
           manufacturerId: sManufacturerId || undefined,
-          email: sEmail || undefined,
-          phone: sPhone || undefined,
-          currency: sCurrency || undefined,
+          email: clean(sEmail),
+          phone: clean(sPhone),
+          currency: clean(sCurrency),
         });
         showToast("Supplier added successfully!");
-        refetchS();
+        reloadList(() => listSuppliers(FROM_SERVER), refetchS);
       } else if (activeTab === "locations") {
         await createLocation({
-          name: lName,
-          description: lDescription || undefined,
+          name: lName.trim(),
+          description: clean(lDescription),
         });
         showToast("Location added successfully!");
-        refetchL();
+        reloadList(() => listInventoryLocations(FROM_SERVER), refetchL);
       } else if (activeTab === "hospitals") {
         await createHospital({
-          customerCode: hCode,
-          name: hName,
-          address: hAddress || undefined,
-          phone: hPhone || undefined,
-          email: hEmail || undefined,
+          customerCode: hCode.trim(),
+          name: hName.trim(),
+          address: clean(hAddress),
+          phone: clean(hPhone),
+          email: clean(hEmail),
         });
         showToast("Hospital added successfully!");
-        refetchH();
+        reloadList(() => listHospitals(FROM_SERVER), refetchH);
       } else if (activeTab === "salesReps") {
         const id = `user-${Date.now()}`;
         await createSalesRep({
           id,
-          firstName: uFirstName,
-          lastName: uLastName,
-          email: uEmail,
-          username: uUsername || undefined,
+          firstName: uFirstName.trim(),
+          lastName: uLastName.trim(),
+          email: uEmail.trim(),
+          username: clean(uUsername),
         });
         showToast("Sales Rep added successfully!");
-        refetchR();
+        reloadList(() => listSalesReps(FROM_SERVER), refetchR);
       }
 
       setShowModal(false);
       resetForms();
     } catch (err) {
-      handleError(err);
+      // Log the real error, but only tell the user what happened, never the database's text
+      console.error("Failed to save the record:", err);
+      setFormError(`Could not save the ${RECORD_NAME[activeTab]}. Please try again.`);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -168,6 +246,13 @@ export default function ManagementData() {
     setUFirstName(""); setULastName(""); setUEmail(""); setUUsername("");
   };
 
+  // Closing throws away what was entered, so the pop-up opens empty next time
+  const closeModal = () => {
+    setShowModal(false);
+    resetForms();
+    setFormError(null);
+  };
+
   // Handlers for Deleting Entities
   const handleDelete = async (id: string, name: string) => {
     if (!window.confirm(`Are you sure you want to permanently delete "${name}"?`)) {
@@ -177,26 +262,26 @@ export default function ManagementData() {
       if (activeTab === "manufacturers") {
         await deleteManufacturer({ id });
         showToast(`Manufacturer "${name}" deleted.`);
-        refetchM();
+        reloadList(() => listManufacturers(FROM_SERVER), refetchM);
       } else if (activeTab === "suppliers") {
         await deleteSupplier({ id });
         showToast(`Supplier "${name}" deleted.`);
-        refetchS();
+        reloadList(() => listSuppliers(FROM_SERVER), refetchS);
       } else if (activeTab === "locations") {
         await deleteLocation({ id });
         showToast(`Location "${name}" deleted.`);
-        refetchL();
+        reloadList(() => listInventoryLocations(FROM_SERVER), refetchL);
       } else if (activeTab === "hospitals") {
         await deleteHospital({ id });
         showToast(`Hospital "${name}" deleted.`);
-        refetchH();
+        reloadList(() => listHospitals(FROM_SERVER), refetchH);
       } else if (activeTab === "salesReps") {
         await deleteUser({ id });
         showToast(`Sales Rep "${name}" deleted.`);
-        refetchR();
+        reloadList(() => listSalesReps(FROM_SERVER), refetchR);
       }
     } catch (err) {
-      handleError(err);
+      handleDeleteError(err);
     }
   };
 
@@ -225,7 +310,8 @@ export default function ManagementData() {
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-red-600 text-white rounded-xl shadow-lg text-sm font-medium">
+        // Announced by screen readers as soon as it appears
+        <div role="alert" className="fixed top-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-red-600 text-white rounded-xl shadow-lg text-sm font-medium">
           <AlertCircle size={18} />
           {errorMessage}
         </div>
@@ -286,7 +372,6 @@ export default function ManagementData() {
               {(mData?.manufacturers || []).map((m) => (
                 <tr key={m.id} className="hover:bg-slate-50/50">
                   <td className="px-5 py-3.5 font-semibold text-slate-900">{m.name}</td>
-                  <td className="px-5 py-3.5">{m.name || "-"}</td>
                   <td className="px-5 py-3.5">{m.country || "-"}</td>
                   <td className="px-5 py-3.5 text-right">
                     <button
@@ -482,12 +567,20 @@ export default function ManagementData() {
                 Add New {tabs.find((t) => t.id === activeTab)?.label.slice(0, -1)}
               </h3>
               <button
-                onClick={() => setShowModal(false)}
+                onClick={closeModal}
+                aria-label="Close"
                 className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
               >
                 <X size={18} />
               </button>
             </div>
+
+            {formError && (
+              // Announced by screen readers as soon as it appears
+              <div role="alert" className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
+                {formError}
+              </div>
+            )}
 
             <form onSubmit={handleAddEntity} className="p-6 space-y-4">
               {activeTab === "manufacturers" && (
@@ -713,14 +806,15 @@ export default function ManagementData() {
               <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  onClick={closeModal}
                   className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors"
+                  disabled={isSaving}
+                  className="px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors disabled:opacity-50"
                   style={{ background: "var(--ih-blue)" }}
                 >
                   Save Entity

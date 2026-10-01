@@ -3,6 +3,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { GS1Parser, GS1Data } from "@ihms/barcode";
 import { toast } from "sonner";
 import { saveBarcodeScan } from "../../services/barcodeService";
+import { toScanRecord } from "../../scanner/scanRecord";
 import { Camera, CheckCircle2, AlertTriangle, RefreshCw, Play, Square } from "lucide-react";
 
 export interface CameraScannerProps {
@@ -23,7 +24,7 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
   const [lastErrorMsg, setLastErrorMsg] = useState<string | null>(null);
 
   const scannerRef = useRef<Html5Qrcode | null>(null);
- const autoResumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoResumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastErrorToastTimeRef = useRef<number>(0);
   const regionId = "camera-scanner-viewport";
 
@@ -174,17 +175,9 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
     // 2. Display summary card
     setLastParsedData(parsedData);
 
-    // 3. Persist valid scan via API / barcodeService
+    // 3. Persist valid scan via barcodeService (success is only shown once it is saved)
     try {
-      await saveBarcodeScan({
-        rawBarcode,
-        gtin: parsedData.gtin,
-        batchNumber: parsedData.lot,
-        serialNumber: parsedData.serial,
-        lotNumber: parsedData.lot,
-        scanner: "BROWSER_CAMERA",
-        successful: true,
-      });
+      await saveBarcodeScan(toScanRecord(rawBarcode, parsedData));
       toast.success("Barcode scan successfully recorded!");
     } catch (err: any) {
       console.error("Failed to save barcode scan:", err);

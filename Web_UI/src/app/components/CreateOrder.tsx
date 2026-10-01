@@ -6,17 +6,18 @@ import {
   useGetOrderFormData,
   useCreateOrder,
   useCreateOrderItem,
-  useUpdateInventoryQuantity,
-  useRecordStockMovement,
+  useTakeStockForOrder,
   useListOrders,
+  useListSalesReps,
 } from "@dataconnect/generated/react";
 
-import type {
-  GetOrderFormDataData,
-  MovementType,
-} from "@dataconnect/generated";
+import type { GetOrderFormDataData } from "@dataconnect/generated";
 
-import { isBatchUsable, validateOrderStock } from "../../services/stockService";
+import {
+  combineOrderLines,
+  isBatchUsable,
+  validateOrderStock,
+} from "../../services/stockService";
 
 interface OrderItem {
   itemId: string;
@@ -42,7 +43,7 @@ export default function CreateOrder() {
   const navigate = useNavigate();
 
   const [hospital, setHospital] = useState("");
-  const [salesRep, setSalesRep] = useState("");
+  const [salesRepId, setSalesRepId] = useState("");
   const [deliveryDate, setDeliveryDate] = useState("");
   const [orderNumber, setOrderNumber] = useState(
     `ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
@@ -65,10 +66,13 @@ export default function CreateOrder() {
 
   const { refetch: refetchOrders } = useListOrders();
 
+  // Users with the SALES_REP role, of whom only active ones can be picked
+  const { data: salesRepsData } = useListSalesReps();
+  const salesReps = (salesRepsData?.users ?? []).filter((rep) => rep.active);
+
   const { mutateAsync: createOrder } = useCreateOrder();
   const { mutateAsync: createOrderItem } = useCreateOrderItem();
-  const { mutateAsync: updateInventoryQuantity } = useUpdateInventoryQuantity();
-  const { mutateAsync: recordStockMovement } = useRecordStockMovement();
+  const { mutateAsync: takeStockForOrder } = useTakeStockForOrder();
 
   const queryData: GetOrderFormDataData | undefined = data;
 
@@ -133,22 +137,29 @@ export default function CreateOrder() {
       (product) => product.id === itemId
     )?.unitPriceZAR || 0;
 
-  const subtotal = orderItems.reduce(
-    (sum, item) =>
-      sum +
-      getItemPrice(item.itemId) *
-        item.quantity,
-    0
-  );
+  const calculateTotals = (items: OrderItem[]) => {
+    const subtotal = items.reduce(
+      (sum, item) =>
+        sum +
+        getItemPrice(item.itemId) *
+          item.quantity,
+      0
+    );
+    const vat = subtotal * 0.15;
+    return { subtotal, vat, total: subtotal + vat };
+  };
 
-  const vat = subtotal * 0.15;
-  const total = subtotal + vat;
+  const { subtotal, vat, total } = calculateTotals(orderItems);
 
   const processOrderCreation = async (itemsToProcess: OrderItem[]) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     setErrorMessage(null);
     setStockIssues(null);
+
+    // Tracked so an error can say whether the order was saved and which product it stopped at
+    let orderCreated = false;
+    let currentProductName = "";
 
     try {
       // 1. Idempotency Check - Check if order with orderNumber already exists
@@ -175,25 +186,32 @@ export default function CreateOrder() {
       }
 
       // 3. Batch/Transaction order creation and stock decrements
+      // Totals come from the lines being saved, which are fewer than the form's lines after one is cancelled
+      const orderTotals = calculateTotals(itemsToProcess);
+      // The rep is saved by user id, with their name kept beside it since some screens still only read the name
+      const rep = salesReps.find((r) => r.id === salesRepId);
       const orderResult = await createOrder({
         hospitalId: hospital,
-        createdById: "current-user",
         orderNumber: orderNumber.trim(),
-        subtotal,
-        tax: vat,
-        total,
-        salesRep: salesRep || undefined,
+        subtotal: orderTotals.subtotal,
+        tax: orderTotals.vat,
+        total: orderTotals.total,
+        salesRep: rep ? `${rep.firstName} ${rep.lastName}` : undefined,
+        salesRepUserId: salesRepId || undefined,
         deliveryDate: deliveryDate || undefined,
         notes: notes || undefined,
       });
 
       const newOrderId = orderResult.order_insert.id;
+      orderCreated = true;
 
-      for (const item of itemsToProcess) {
+      // An order can hold each batch only once, so lines for the same batch are saved as one
+      for (const item of combineOrderLines(itemsToProcess)) {
         if (!item.itemId) continue;
 
         const productBatchInfo = inventoryData.find((p) => p.id === item.itemId);
         if (!productBatchInfo) continue;
+        currentProductName = productBatchInfo.name;
 
         const unitPrice = productBatchInfo.unitPriceZAR;
 
@@ -204,28 +222,26 @@ export default function CreateOrder() {
           unitPrice,
         });
 
+        // Split the line across locations using the stock just reloaded, not what was loaded when the page opened
+        const latestInventory =
+          latestProducts
+            .flatMap((product) => product.productBatches)
+            .find((batch) => batch.id === item.itemId)?.inventory ?? [];
+
         let remainingToDeduct = item.quantity;
-        for (const invLocation of productBatchInfo.inventoryLocations || []) {
+        for (const invLocation of latestInventory) {
           if (remainingToDeduct <= 0) break;
           const currentQty = invLocation.quantity || 0;
           if (currentQty <= 0) continue;
 
           const deduct = Math.min(currentQty, remainingToDeduct);
-          const newQty = currentQty - deduct;
 
           if (invLocation.location?.id) {
-            await updateInventoryQuantity({
+            // Reduces the stock and records the movement together, and fails if the location no longer has enough
+            await takeStockForOrder({
               batchId: item.itemId,
               locationId: invLocation.location.id,
-              quantity: newQty,
-            });
-
-            await recordStockMovement({
-              batchId: item.itemId,
-              locationId: invLocation.location.id,
-              userId: "current-user",
-              movementType: "SHIPMENT" as MovementType,
-              quantity: -deduct,
+              quantity: deduct,
               notes: `Order ${orderNumber.trim()} decrement`,
             });
           }
@@ -235,9 +251,15 @@ export default function CreateOrder() {
       }
 
       navigate("/orders");
-    } catch (err: any) {
+    } catch (err) {
+      // Log the real error, but only tell the user what happened, never the database's text
       console.error("Failed to create order:", err);
-      setErrorMessage(err?.message || "Failed to create order. Please try again.");
+      const number = orderNumber.trim();
+      setErrorMessage(
+        orderCreated
+          ? `Order ${number} was created, but it could not be fully completed for ${currentProductName}. Check the order in the orders list.`
+          : `Could not create order ${number}. Please try again.`
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -371,12 +393,17 @@ export default function CreateOrder() {
               </div>
               <div>
                 <label className={labelClass}>Sales Representative *</label>
-                <select value={salesRep} onChange={(e) => setSalesRep(e.target.value)} className={inputClass} required>
+                <select value={salesRepId} onChange={(e) => setSalesRepId(e.target.value)} className={inputClass} required>
                   <option value="">Select sales rep…</option>
-                  <option>Sarah Johnson</option>
-                  <option>Michael Chen</option>
-                  <option>David Martinez</option>
-                  <option>Emily Rodriguez</option>
+                  {/* Picked by name, but the order stores the rep's user id as well as their name */}
+                  {salesReps.map((rep) => {
+                    const name = `${rep.firstName} ${rep.lastName}`;
+                    return (
+                      <option key={rep.id} value={rep.id}>
+                        {name}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
               <div>

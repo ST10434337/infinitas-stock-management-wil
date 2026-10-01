@@ -41,7 +41,8 @@ query GetQuoteFormData @auth(level: USER) {
     customerCode
   }
 
-  products {
+  # Inactive products can't be quoted
+  products(where: { active: { eq: true } }) {
     id
     name
     sku

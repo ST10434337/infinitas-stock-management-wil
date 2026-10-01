@@ -7,6 +7,7 @@ mutation CreateOrder(
   $tax: Float!
   $total: Float!
   $salesRep: String
+  $salesRepUserId: String
   $deliveryDate: Date
   $notes: String
 ) @auth(level: USER) @transaction {
@@ -24,6 +25,7 @@ mutation CreateOrder(
     createdById_expr: "auth.uid"
     orderNumber: $orderNumber
     salesRep: $salesRep
+    salesRepUserId: $salesRepUserId
     deliveryDate: $deliveryDate
     notes: $notes
     status: PENDING
@@ -163,6 +165,97 @@ mutation UpdateOrder(
       subtotal: $subtotal
       tax: $tax
       total: $total
+      updatedAt_expr: "request.time"
+    }
+  )
+}
+
+
+# 7. Take stock for an order from one location and record the movement, all or nothing
+# Reduces the quantity instead of overwriting it, so two orders at once can't undo each other
+mutation TakeStockForOrder(
+  $batchId: UUID!
+  $locationId: UUID!
+  $quantity: Int!
+  $notes: String
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot take stock for orders."
+      )
+      # A quantity of 0 or less would add stock instead of taking it
+      id @check(
+        expr: "vars.quantity > 0"
+        message: "The quantity to take must be more than 0."
+      )
+    }
+  }
+
+  # Only reduces when the location still has enough, otherwise the whole call fails
+  inventory_updateMany(
+    where: {
+      batchId: { eq: $batchId }
+      locationId: { eq: $locationId }
+      quantity: { ge: $quantity }
+    }
+    data: {
+      quantity_update: { dec: $quantity }
+    }
+  ) @check(
+    expr: "this == 1"
+    message: "Not enough stock left at this location."
+  )
+
+  stockMovement_insert(data: {
+    batchId: $batchId
+    locationId: $locationId
+    userId_expr: "auth.uid"
+    movementType: SHIPMENT
+    quantity_expr: "-vars.quantity"
+    notes: $notes
+    createdAt_expr: "request.time"
+  })
+}
+
+
+# 8. Edit an order's status, sales rep, delivery date and notes
+mutation UpdateOrderDetails(
+  $id: UUID!
+  $status: OrderStatus!
+  $salesRepUserId: String!
+  $salesRep: String
+  $deliveryDate: Date
+  $notes: String
+) @auth(level: USER) @transaction {
+  query @redact {
+    currentUser: user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot update orders."
+      )
+    }
+    # The chosen rep must be a real user with the Sales Rep role
+    chosenSalesRep: user(key: { id: $salesRepUserId }) @check(
+      expr: "this != null"
+      message: "The chosen sales rep does not exist."
+    ) {
+      role @check(
+        expr: "this == 'SALES_REP'"
+        message: "The chosen user is not a sales rep."
+      )
+    }
+  }
+
+  order_update(
+    key: { id: $id }
+    data: {
+      status: $status
+      salesRepUserId: $salesRepUserId
+      salesRep: $salesRep
+      deliveryDate: $deliveryDate
+      notes: $notes
       updatedAt_expr: "request.time"
     }
   )
