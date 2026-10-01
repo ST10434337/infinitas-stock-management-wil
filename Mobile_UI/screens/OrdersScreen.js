@@ -7,15 +7,23 @@ import {
     TouchableOpacity,
     RefreshControl,
     StyleSheet,
+    Modal,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListOrders } from "@dataconnect/generated/react";
 
+// Status filter options, All Status then the five order statuses Data Connect has
+const ALL_STATUS = "All Status";
+const STATUS_FILTERS = [ALL_STATUS, "Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
+
 export default function OrdersScreen({ navigation }) {
     const [refreshing, setRefreshing] = useState(false);
+    // Search text and status are kept separately, so changing one keeps the other
     const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
+    const [statusPickerOpen, setStatusPickerOpen] = useState(false);
 
     const { data, isPending, error, refetch } = useListOrders();
 
@@ -23,7 +31,8 @@ export default function OrdersScreen({ navigation }) {
 
     const orders = rawOrders.map((o) => ({
         id: o.id,
-        orderNumber: `ORD-${o.id.substring(0, 8).toUpperCase()}`,
+        // The real order number, the same one Web, Home and Invoices show
+        orderNumber: o.orderNumber,
         hospital: o.hospital?.name ?? "Unknown Hospital",
         date: new Date(o.createdAt).toLocaleDateString("en-GB", {
             day: "2-digit",
@@ -63,11 +72,14 @@ export default function OrdersScreen({ navigation }) {
         }
     };
 
+    // Search and status must both match, keeping the order Data Connect returned
+    const searchText = search.trim().toLowerCase();
     const filteredOrders = orders.filter((order) => {
-        return (
-            order.orderNumber.toLowerCase().includes(search.toLowerCase()) ||
-            order.hospital.toLowerCase().includes(search.toLowerCase())
-        );
+        const matchesSearch =
+            order.orderNumber.toLowerCase().includes(searchText) ||
+            order.hospital.toLowerCase().includes(searchText);
+        const matchesStatus = statusFilter === ALL_STATUS || order.status === statusFilter;
+        return matchesSearch && matchesStatus;
     });
 
     const renderOrder = ({ item }) => (
@@ -167,7 +179,7 @@ export default function OrdersScreen({ navigation }) {
                         <View style={styles.searchRow}>
                             <Ionicons name="search" size={22} color="#888888" />
                             <TextInput
-                                placeholder="Search Orders..."
+                                placeholder="Search by order number or hospital..."
                                 placeholderTextColor="#777777"
                                 style={styles.searchInput}
                                 value={search}
@@ -177,14 +189,60 @@ export default function OrdersScreen({ navigation }) {
                         </View>
 
                         {/* Filter */}
-                        <TouchableOpacity style={styles.filterRow}>
-                            <Text style={styles.filterText}>All Status</Text>
+                        <TouchableOpacity
+                            style={styles.filterRow}
+                            accessibilityRole="button"
+                            accessibilityLabel="Filter by status"
+                            onPress={() => setStatusPickerOpen(true)}
+                        >
+                            <Text style={styles.filterText}>{statusFilter}</Text>
                             <Ionicons name="chevron-down" size={20} color="#FFFFFF" />
                         </TouchableOpacity>
                     </>
                 }
+                // Only when there are orders but none match, as the empty, loading and error states are a later review
+                ListEmptyComponent={
+                    rawOrders.length > 0 ? (
+                        <Text style={styles.subtitle}>No orders match your search criteria.</Text>
+                    ) : null
+                }
                 contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
             />
+
+            {/* Status pop-up, the same pattern as the Inventory filters */}
+            <Modal
+                visible={statusPickerOpen}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setStatusPickerOpen(false)}
+            >
+                {/* Tapping outside the list closes it without changing the filter */}
+                <TouchableOpacity
+                    activeOpacity={1}
+                    style={styles.modalOverlay}
+                    onPress={() => setStatusPickerOpen(false)}
+                >
+                    {/* Catches taps on the list itself so they don't close it */}
+                    <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                        <Text style={styles.filterText}>Filter by status</Text>
+                        {STATUS_FILTERS.map((status) => (
+                            <TouchableOpacity
+                                key={status}
+                                style={styles.dropdownOption}
+                                accessibilityRole="button"
+                                // Picking a status applies it and closes the list
+                                onPress={() => {
+                                    setStatusFilter(status);
+                                    setStatusPickerOpen(false);
+                                }}
+                            >
+                                <Text style={styles.filterText}>{status}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
+
             <BottomNavigation navigation={navigation} currentScreen="Orders" />
         </View>
     );
@@ -243,6 +301,10 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     filterText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+    // Status pop-up, styled like the Inventory filter pop-ups
+    modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+    modalContent: { backgroundColor: "#1E1E1E", borderRadius: 16, padding: 20, maxHeight: "70%" },
+    dropdownOption: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#333333" },
     orderCard: {
         backgroundColor: "#1E1E1E",
         borderRadius: 18,
