@@ -85,7 +85,8 @@ const ALL_ORDER_NUMBERS = ORDERS.map((o) => o.orderNumber)
 // Renders the screen with these orders as the loaded list
 function renderScreen(orders = ORDERS) {
   mockQuery.current = { data: { orders }, isPending: false, error: null, refetch: mockRefetch }
-  return renderWithProviders(<OrdersScreen navigation={createScreenNavigation()} />)
+  const navigation = createScreenNavigation()
+  return { navigation, ...renderWithProviders(<OrdersScreen navigation={navigation} />) }
 }
 
 // The order numbers on the cards, top to bottom
@@ -361,6 +362,17 @@ describe('OrdersScreen', () => {
       expect(cardLines('ORD-2026-0201')).toContain('R 230.00')
       expect(cardLines('ORD-2026-0202')).toContain('R 1234.50')
       expect(cardLines('ORD-2026-0203')).toContain('R 0.00')
+    })
+
+    it("opens Order Details with the id of the order whose View Details was pressed", async () => {
+      const user = userEvent.setup()
+      const { navigation } = renderScreen()
+
+      // The second card, so a list that always opened the first order would be caught
+      await user.press(screen.getAllByText('View Details')[1])
+
+      // Only the id, so Order Details reads the order itself rather than the card's reshaped copy
+      expect(navigation.navigate).toHaveBeenCalledWith('Order Details', { orderId: ORDERS[1].id })
     })
 
     // Confirmed and Cancelled orders used to be grey, so they looked like Pending ones

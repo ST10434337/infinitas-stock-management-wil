@@ -148,7 +148,8 @@ export default function OrdersScreen({ navigation }) {
 
             <TouchableOpacity
                 style={styles.viewButton}
-                onPress={() => navigation.navigate("Order Details", { order: item })}
+                // Only the id, so Order Details reads the order itself rather than this card's reshaped copy
+                onPress={() => navigation.navigate("Order Details", { orderId: item.id })}
             >
                 <Text style={styles.viewButtonText}>View Details</Text>
                 <Ionicons name="arrow-forward" size={18} color="#4DA3FF" />
