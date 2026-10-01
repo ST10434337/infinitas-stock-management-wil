@@ -1,3 +1,6 @@
+// NOTE: Not used anywhere yet and not tested. Components import from services/stockService directly.
+
+
 import { useMemo } from 'react';
 import {
   isBatchUsable,

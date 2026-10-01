@@ -1,10 +1,10 @@
 export function cleanCode(code){
     if(!code) return '';
-    return String(code).trim;
+    return String(code).trim();
 }
 
 export function validateDuplicateProduct(newProduct, existingProducts =[]){
-    const error = {};
+    const errors = {};
     if(!newProduct){
         return {isValid: true, errors};
     }
@@ -39,7 +39,7 @@ export function validateDuplicateProduct(newProduct, existingProducts =[]){
 }
 
 export function findProductByCode(products = [], searchCode){
-    const cleaned = cleanedCode(searchCode);
+    const cleaned = cleanCode(searchCode);
     if(!cleaned) return null;
 
     return products.find(p =>

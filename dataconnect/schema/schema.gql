@@ -298,6 +298,9 @@ type Order @table(key: ["id"]) {
 
   salesRep: String
 
+  # The sales rep user the order is for, while salesRep keeps the name for older orders and the mobile app
+  salesRepUser: User
+
   warehouse: String
 
   deliveryDate: Date

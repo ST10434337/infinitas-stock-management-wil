@@ -112,6 +112,68 @@ mutation CreateFullInventoryRecord(
   })
 }
 
+# Saves a new product with its first batch and that batch's stock at one location.
+# Runs as one transaction: everything is saved, or nothing is. That means a failed
+# save never leaves a product behind whose SKU would block the next attempt.
+mutation CreateProductWithInventory(
+  $name: String!
+  $sku: String!
+  $manufacturerId: UUID!
+  $gtin: String
+  $nappiCode: String
+  $description: String
+  $category: String
+  $unit: String
+  $minimumStock: Int
+  $supplierId: UUID!
+  $batchNumber: String!
+  $quantityReceived: Int!
+  $purchasePrice: Float!
+  $expiryDate: Date
+  $locationId: UUID!
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot create inventory."
+      )
+    }
+  }
+
+  product_insert(data: {
+    name: $name
+    sku: $sku
+    manufacturerId: $manufacturerId
+    gtin: $gtin
+    nappiCode: $nappiCode
+    description: $description
+    category: $category
+    unit: $unit
+    minimumStock: $minimumStock
+    updatedAt_expr: "request.time"
+  })
+
+  productBatch_insert(data: {
+    productId_expr: "response.product_insert.id"
+    supplierId: $supplierId
+    batchNumber: $batchNumber
+    quantityReceived: $quantityReceived
+    purchasePrice: $purchasePrice
+    status: AVAILABLE
+    expiryDate: $expiryDate
+    receivedDate_expr: "request.time"
+    updatedAt_expr: "request.time"
+  })
+
+  # All received stock starts at the one chosen location.
+  inventory_insert(data: {
+    batchId_expr: "response.productBatch_insert.id"
+    locationId: $locationId
+    quantity: $quantityReceived
+  })
+}
+
 mutation CreateInventory(
   $batchId: UUID!
   $locationId: UUID!

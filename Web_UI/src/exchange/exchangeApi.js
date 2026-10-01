@@ -13,25 +13,25 @@ const apiVersion = "v1";
 // Function to get exchange rates
 
 
+const toApiDate = (date) => date.toISOString().split('T')[0];
+
+// Today's rates may not be published yet, so try today, then yesterday, then "latest".
+// Falls back on any error; if every attempt fails, the last error is thrown.
 export const getLatestExchangeRate = async (from) =>
 {
-    const date = new Date().toISOString().split('T')[0];
-    try{
-    const url = `currency-api@${date}/${apiVersion}/currencies/${from}.json`;
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setUTCDate(today.getUTCDate() - 1);
 
-    return await api.get(url);
-    }catch(error){
-        try{
-            date.setDate(date.getDate() -1);
-            const url = `currency-api@${date}/${apiVersion}/currencies/${from}.json`;
-
-            return await api.get(url);
-        }catch(error){
-            const url = `currency-api@latest/${apiVersion}/currencies/${from}.json`;
-
-            return await api.get(url);
-        }   
+    let lastError;
+    for (const version of [toApiDate(today), toApiDate(yesterday), 'latest']) {
+        try {
+            return await api.get(`currency-api@${version}/${apiVersion}/currencies/${from}.json`);
+        } catch (error) {
+            lastError = error;
+        }
     }
+    throw lastError;
 }
 
 export const getDatedExchangeRate = async (date,from) =>

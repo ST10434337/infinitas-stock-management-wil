@@ -107,3 +107,41 @@ mutation UpdateQuote(
     }
   )
 }
+
+
+# 5. Delete Draft Quote and its lines, all or nothing
+# Used to undo a quote whose lines could not all be saved, so it only removes the signed-in user's own draft
+mutation DeleteDraftQuote($id: UUID!) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { id_expr: "auth.uid" }) {
+      active @check(
+        expr: "this == true"
+        message: "Inactive users cannot delete quotes."
+      )
+    }
+    # Stops before anything is deleted unless this quote is the signed-in user's own draft
+    quotes(where: {
+      id: { eq: $id }
+      createdById: { eq_expr: "auth.uid" }
+      status: { eq: DRAFT }
+    }) @check(
+      expr: "this.size() == 1"
+      message: "Only your own draft quotes can be deleted."
+    ) {
+      id
+    }
+  }
+
+  # The lines go first because each one points at the quote
+  quoteItem_deleteMany(where: { quoteId: { eq: $id } })
+
+  # Deletes the quote only while it is still the user's own draft, otherwise the whole call fails
+  quote_deleteMany(where: {
+    id: { eq: $id }
+    createdById: { eq_expr: "auth.uid" }
+    status: { eq: DRAFT }
+  }) @check(
+    expr: "this == 1"
+    message: "Only your own draft quotes can be deleted."
+  )
+}

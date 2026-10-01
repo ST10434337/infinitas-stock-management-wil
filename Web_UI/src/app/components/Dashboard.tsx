@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router";
 import {
   Package,
@@ -57,8 +58,8 @@ const formatOrderStatus = (status: string) => {
   switch (status) {
     case "PENDING":
       return "Pending";
-    case "PROCESSING":
-      return "Processing";
+    case "CONFIRMED":
+      return "Confirmed";
     case "SHIPPED":
       return "Shipped";
     case "DELIVERED":
@@ -71,8 +72,25 @@ const formatOrderStatus = (status: string) => {
 };
 
 export default function Dashboard() {
-  const { data: inventoryQueryData } = useListInventory();
-  const { data: ordersQueryData } = useListOrders();
+  const {
+    data: inventoryQueryData,
+    isLoading: isInventoryLoading,
+    error: inventoryError,
+  } = useListInventory();
+  const {
+    data: ordersQueryData,
+    isLoading: isOrdersLoading,
+    error: ordersError,
+  } = useListOrders();
+
+  // The page shows a short message, so the real errors are logged
+  useEffect(() => {
+    if (inventoryError) console.error("Failed to load inventory:", inventoryError);
+  }, [inventoryError]);
+
+  useEffect(() => {
+    if (ordersError) console.error("Failed to load orders:", ordersError);
+  }, [ordersError]);
 
   const inventoryRows: ListInventoryData["inventories"] =
     inventoryQueryData?.inventories ?? [];
@@ -97,11 +115,12 @@ export default function Dashboard() {
         }
       >
     >((products, inventory) => {
-      if(!isBatchUsable(inventory.batch))
-        return products;
       const product = inventory.batch.product;
       const productId = product.id;
-      const quantity = inventory.quantity ?? 0;
+      // Unusable stock only adds its product with nothing usable, so a product whose stock has all expired still shows as out of stock
+      const quantity = isBatchUsable(inventory.batch)
+        ? inventory.quantity ?? 0
+        : 0;
 
       const unitPriceZAR =
         inventory.batch.landedCost ??
@@ -118,7 +137,8 @@ export default function Dashboard() {
           id: productId,
           name: product.name,
           nappiCode: product.nappiCode ?? "",
-          category: product.category ?? "Uncategorised",
+          // Products with no category, or a blank one, are grouped as Uncategorised, the same as the Valuation Report
+          category: product.category?.trim() || "Uncategorised",
           unit: product.unit ?? "",
           minimumStock: product.minimumStock ?? 0,
           quantity,
@@ -133,12 +153,15 @@ export default function Dashboard() {
     .map(([, item]) => item)
     .map((item) => ({
       ...item,
+      // The same rule as the Valuation Report: only a product with a minimum stock can be low or out of stock
       status:
-        item.quantity === 0
-          ? "Out of Stock"
-          : item.quantity <= item.minimumStock
-            ? "Low Stock"
-            : "In Stock",
+        item.minimumStock <= 0
+          ? "In Stock"
+          : item.quantity === 0
+            ? "Out of Stock"
+            : item.quantity <= item.minimumStock
+              ? "Low Stock"
+              : "In Stock",
     }));
 
   const totalInventoryValueZAR = inventoryData.reduce(
@@ -152,10 +175,12 @@ export default function Dashboard() {
       item.status === "Out of Stock"
   ).length;
 
-  const pendingOrders = orders.filter(
+  // Orders not yet delivered or cancelled, the same as the Orders page
+  const activeOrders = orders.filter(
     (order) =>
       String(order.status) === "PENDING" ||
-      String(order.status) === "PROCESSING"
+      String(order.status) === "CONFIRMED" ||
+      String(order.status) === "SHIPPED"
   ).length;
 
   const now = new Date();
@@ -185,6 +210,7 @@ export default function Dashboard() {
       );
 
       return {
+        date,
         month: date.toLocaleDateString("en-ZA", {
           month: "short",
         }),
@@ -206,58 +232,115 @@ export default function Dashboard() {
     }
   );
 
-  const expiringItems = Array.from(
-    inventoryRows.reduce(
-      (items, inventory) => {
-        const expiryDate = inventory.batch.expiryDate;
+  // The chart's first and last months, e.g. "Apr – Sept 2026", or "Oct 2025 – Mar 2026" across two years
+  const firstMonth = monthlyRevenue[0];
+  const lastMonth = monthlyRevenue[monthlyRevenue.length - 1];
+  const revenueMonths =
+    firstMonth.date.getFullYear() === lastMonth.date.getFullYear()
+      ? `${firstMonth.month} – ${lastMonth.month} ${lastMonth.date.getFullYear()}`
+      : `${firstMonth.month} ${firstMonth.date.getFullYear()} – ${lastMonth.month} ${lastMonth.date.getFullYear()}`;
 
-        if (!expiryDate) {
-          return items;
+  // Each batch's stock added up across its locations
+  // TODO: Key batches by batch.id once the ListInventory change is deployed from main, since batch numbers can repeat
+  const batchStock = Array.from(
+    inventoryRows
+      .reduce((batches, inventory) => {
+        const id = `${inventory.batch.product.id}-${inventory.batch.batchNumber}`;
+        const existing = batches.get(id);
+
+        if (existing) {
+          existing.quantity += inventory.quantity ?? 0;
+        } else {
+          batches.set(id, {
+            id,
+            name: inventory.batch.product.name,
+            unit: inventory.batch.product.unit ?? "",
+            batch: inventory.batch,
+            quantity: inventory.quantity ?? 0,
+          });
         }
 
-        const expiry = new Date(expiryDate);
-
-        const diffDays = Math.ceil(
-          (expiry.getTime() - Date.now()) /
-            (1000 * 60 * 60 * 24)
-        );
-
-        if (diffDays <= 180 && diffDays > 0) {
-          const id = `${inventory.batch.product.id}-${inventory.batch.batchNumber}`;
-
-          if (!items.has(id)) {
-            items.set(id, {
-              id,
-              name: inventory.batch.product.name,
-              expiryDate,
-            });
-          }
-        }
-
-        return items;
-      },
-      new Map<
+        return batches;
+      }, new Map<
         string,
         {
           id: string;
           name: string;
-          expiryDate: string;
+          unit: string;
+          batch: ListInventoryData["inventories"][number]["batch"];
+          quantity: number;
         }
-      >()
+      >())
+      .values()
+  );
+
+  // Days are counted between calendar dates, from the start of today
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  // Expiry dates have no time, so they're read as a local date rather than UTC midnight
+  const localDate = (value: string) => {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  };
+
+  // Usable batches with stock left that expire within 180 days, from today onwards, soonest first
+  const expiringItems = batchStock
+    .filter(
+      (item) =>
+        item.quantity > 0 &&
+        Boolean(item.batch.expiryDate) &&
+        isBatchUsable(item.batch)
     )
-  )
-    .map(([, item]) => item)
+    .map((item) => {
+      const expiry = localDate(item.batch.expiryDate!);
+
+      return {
+        ...item,
+        expiry,
+        daysLeft: Math.round(
+          (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        ),
+      };
+    })
+    .filter((item) => item.daysLeft <= 180)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+
+  // Expired stock that is still held, longest expired first, which stays out of the value and usable stock
+  // A batch is expired when it's marked EXPIRED, or still marked AVAILABLE after its expiry date
+  const expiredItems = batchStock
+    .filter((item) => {
+      const status = String(item.batch.status);
+
+      return (
+        item.quantity > 0 &&
+        !isBatchUsable(item.batch) &&
+        (status === "EXPIRED" || status === "AVAILABLE")
+      );
+    })
+    .map((item) => {
+      const expiry = item.batch.expiryDate
+        ? localDate(item.batch.expiryDate)
+        : null;
+
+      return {
+        ...item,
+        // A batch marked EXPIRED before its date has passed has no expiry date to show
+        expiredOn: expiry && expiry < today ? expiry : null,
+      };
+    })
     .sort(
       (a, b) =>
-        new Date(a.expiryDate).getTime() -
-        new Date(b.expiryDate).getTime()
+        (a.expiredOn?.getTime() ?? Number.MAX_SAFE_INTEGER) -
+        (b.expiredOn?.getTime() ?? Number.MAX_SAFE_INTEGER)
     );
 
   const stats = [
     {
       label: "Total Inventory Value",
-      value: formatZARFull(totalInventoryValueZAR),
-      subtext: `${inventoryData.length} SKUs in stock`,
+      // A failed load shows — rather than figures that look real
+      value: inventoryError ? "—" : formatZARFull(totalInventoryValueZAR),
+      // Only products with usable stock left count as in stock
+      subtext: `${inventoryError ? "—" : inventoryData.filter((item) => item.quantity > 0).length} SKUs in stock`,
       icon: DollarSign,
       color: "bg-blue-600",
       link: "/valuation-report",
@@ -266,7 +349,7 @@ export default function Dashboard() {
     },
     {
       label: "Low Stock Alerts",
-      value: lowStockItems.toString(),
+      value: inventoryError ? "—" : lowStockItems.toString(),
       subtext: "Items requiring reorder",
       icon: AlertTriangle,
       color: "bg-amber-500",
@@ -276,8 +359,8 @@ export default function Dashboard() {
     },
     {
       label: "Active Orders",
-      value: pendingOrders.toString(),
-      subtext: "Pending & in processing",
+      value: ordersError ? "—" : activeOrders.toString(),
+      subtext: "Pending, confirmed & shipped",
       icon: ShoppingCart,
       color: "bg-indigo-600",
       link: "/orders",
@@ -286,11 +369,12 @@ export default function Dashboard() {
     },
     {
       label: "Revenue This Month",
-      value: formatZARFull(monthlyRevenueTotal),
+      value: ordersError ? "—" : formatZARFull(monthlyRevenueTotal),
       subtext: "Delivered orders (ZAR)",
       icon: TrendingUp,
       color: "bg-emerald-600",
-      link: "/invoices",
+      // The figure comes from delivered orders, so it links to them rather than to invoices
+      link: "/orders",
       trend: null,
       trendUp: true,
     },
@@ -320,6 +404,8 @@ export default function Dashboard() {
         value: number;
       }[]
     )
+    // A value chart has nothing to show for a category worth R 0
+    .filter((category) => category.value > 0)
     .sort((a, b) => b.value - a.value);
 
   const recentOrders = [...orders]
@@ -333,7 +419,6 @@ export default function Dashboard() {
       id: order.id,
       hospital: order.hospital?.name ?? "Unknown Hospital",
       orderNumber: order.orderNumber,
-      items: "—",
       status: formatOrderStatus(
         String(order.status)
       ),
@@ -366,7 +451,7 @@ export default function Dashboard() {
           />
         );
 
-      case "Processing":
+      case "Confirmed":
         return (
           <Clock
             size={14}
@@ -398,7 +483,7 @@ export default function Dashboard() {
         "bg-emerald-50 text-emerald-700 border-emerald-200",
       Shipped:
         "bg-blue-50 text-blue-700 border-blue-200",
-      Processing:
+      Confirmed:
         "bg-amber-50 text-amber-700 border-amber-200",
       Pending:
         "bg-slate-50 text-slate-600 border-slate-200",
@@ -418,32 +503,48 @@ export default function Dashboard() {
       </span>
     );
   };
+  const header = (
+    <div className="flex items-center justify-between">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Operations Dashboard</h1>
+        <p className="text-sm text-slate-500 mt-0.5">
+          Infinitas Health Supply Management — {new Date().toLocaleDateString("en-ZA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+        </p>
+      </div>
+      <div className="flex gap-2">
+        <Link
+          to="/inventory/add"
+          className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
+          style={{ background: "var(--ih-blue)" }}
+        >
+          Add Inventory
+        </Link>
+        <Link
+          to="/orders/create"
+          className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-blue-50/40 transition-colors"
+        >
+          New Order
+        </Link>
+      </div>
+    </div>
+  );
+
+  // Until both lists have loaded, the figures would show as zero, so only the header is shown
+  if (isInventoryLoading || isOrdersLoading) {
+    return (
+      <div className="p-6 space-y-6" style={{ background: "var(--ih-bg)" }}>
+        {header}
+        <div className="flex items-center justify-center min-h-[400px] text-sm text-slate-500">
+          Loading dashboard...
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 space-y-6" style={{ background: "var(--ih-bg)" }}>
       {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Operations Dashboard</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Infinitas Health Supply Management — {new Date().toLocaleDateString("en-ZA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link
-            to="/inventory/add"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
-            style={{ background: "var(--ih-blue)" }}
-          >
-            Add Inventory
-          </Link>
-          <Link
-            to="/orders/create"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-blue-50/40 transition-colors"
-          >
-            New Order
-          </Link>
-        </div>
-      </div>
+      {header}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -480,35 +581,42 @@ export default function Dashboard() {
         <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-50 p-5">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-base font-semibold text-slate-900">Inventory Value</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Order revenue in ZAR (Jan – Jun 2026)</p>
+              <h3 className="text-base font-semibold text-slate-900">Monthly Revenue</h3>
+              <p className="text-xs text-slate-500 mt-0.5">Delivered order revenue in ZAR ({revenueMonths})</p>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart 
-              data={monthlyRevenue} 
-              barSize={32} 
-              margin={{ top: 10, right: 10, left: 10, bottom: 0 }} // Added left/right padding
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
-              
-              {/* Increased width from 55 to 75 to keep values on one line */}
-              <YAxis 
-                tickFormatter={formatZAR} 
-                tick={{ fontSize: 11, fill: "#94a3b8" }} 
-                axisLine={false} 
-                tickLine={false} 
-                width={75} 
-              />
-              
-              <Tooltip
-                formatter={(v: number) => [`R ${v.toLocaleString("en-ZA")}`, "Revenue"]}
-                contentStyle={{ borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "12px" }}
-              />
-              <Bar dataKey="revenue" fill="#1a56a4" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          {/* A failed load would draw empty bars, so the message is shown instead */}
+          {ordersError ? (
+            <div className="flex items-center justify-center h-[200px] text-sm text-red-600">
+              Could not load orders.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart
+                data={monthlyRevenue}
+                barSize={32}
+                margin={{ top: 10, right: 10, left: 10, bottom: 0 }} // Added left/right padding
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+
+                {/* Increased width from 55 to 75 to keep values on one line */}
+                <YAxis
+                  tickFormatter={formatZAR}
+                  tick={{ fontSize: 11, fill: "#94a3b8" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={75}
+                />
+
+                <Tooltip
+                  formatter={(v: number) => [`R ${v.toLocaleString("en-ZA")}`, "Revenue"]}
+                  contentStyle={{ borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "12px" }}
+                />
+                <Bar dataKey="revenue" fill="#1a56a4" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
 
         {/* Inventory by Category Pie */}
@@ -517,27 +625,34 @@ export default function Dashboard() {
             <h3 className="text-base font-semibold text-slate-900">Inventory by Category</h3>
             <p className="text-xs text-slate-500 mt-0.5">Value distribution (ZAR)</p>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-              <Pie
-                data={categoryData}
-                cx="50%"
-                cy="50%"
-                innerRadius={50}
-                outerRadius={75}
-                paddingAngle={2}
-                dataKey="value"
-              >
-                {categoryData.map((_, index) => (
-                  <Cell key={index} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                formatter={(v: number) => [`R ${v.toLocaleString("en-ZA", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`, "Value"]}
-                contentStyle={{ borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "12px" }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          {/* A failed load would draw an empty chart, so the message is shown instead */}
+          {inventoryError ? (
+            <div className="flex items-center justify-center h-[200px] text-sm text-red-600">
+              Could not load inventory.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={200}>
+              <PieChart>
+                <Pie
+                  data={categoryData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={75}
+                  paddingAngle={2}
+                  dataKey="value"
+                >
+                  {categoryData.map((_, index) => (
+                    <Cell key={index} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(v: number) => [`R ${v.toLocaleString("en-ZA", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`, "Value"]}
+                  contentStyle={{ borderRadius: "8px", border: "1px solid #e2e8f0", fontSize: "12px" }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
           <div className="space-y-1 mt-2">
             {categoryData.slice(0, 4).map((cat, i) => (
               <div key={cat.name} className="flex items-center gap-2">
@@ -560,12 +675,19 @@ export default function Dashboard() {
             </Link>
           </div>
           <div className="divide-y divide-slate-100">
+            {/* The list is empty after a failed load too, so it says so rather than claiming there are none */}
+            {ordersError && (
+              <div className="px-5 py-10 text-center text-sm text-red-600">Could not load orders.</div>
+            )}
+            {!ordersError && recentOrders.length === 0 && (
+              <div className="px-5 py-10 text-center text-sm text-slate-400">No recent orders.</div>
+            )}
             {recentOrders.map((order) => (
               <div key={order.id} className="px-5 py-3 hover:bg-blue-50/40 transition-colors">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-900 truncate">{order.hospital}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">{order.orderNumber} · {order.items} items</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{order.orderNumber}</p>
                   </div>
                   <div className="flex flex-col items-end gap-1 flex-shrink-0">
                     {statusBadge(order.status)}
@@ -588,6 +710,13 @@ export default function Dashboard() {
             </Link>
           </div>
           <div className="divide-y divide-slate-100">
+            {/* The lists are empty after a failed load too, so it says so rather than claiming there are none */}
+            {inventoryError && (
+              <div className="px-5 py-10 text-center text-sm text-red-600">Could not load inventory.</div>
+            )}
+            {!inventoryError && lowStockProducts.length === 0 && expiredItems.length === 0 && expiringItems.length === 0 && (
+              <div className="px-5 py-10 text-center text-sm text-slate-400">No stock or expiry alerts.</div>
+            )}
             {lowStockProducts.map((item) => (
               <div key={item.id} className="px-5 py-3 hover:bg-blue-50/40 transition-colors">
                 <div className="flex items-start justify-between gap-3">
@@ -613,8 +742,27 @@ export default function Dashboard() {
                 </div>
               </div>
             ))}
+            {expiredItems.slice(0, 2).map((item) => (
+              <div key={`expired-${item.id}`} className="px-5 py-3 hover:bg-blue-50/40 transition-colors">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <CalendarX size={12} className="text-red-500 flex-shrink-0" />
+                      <p className="text-sm font-medium text-slate-900 leading-tight truncate">{item.name}</p>
+                    </div>
+                    <p className="text-xs text-red-600 mt-0.5 font-medium">
+                      Expired
+                      {item.expiredOn ? ` on ${item.expiredOn.toLocaleDateString("en-ZA")}` : ""}
+                      {` · ${item.quantity} ${item.unit} held`}
+                    </p>
+                  </div>
+                  <span className="flex-shrink-0 px-2 py-0.5 text-xs font-medium rounded-full border bg-red-50 text-red-700 border-red-200">
+                    Expired
+                  </span>
+                </div>
+              </div>
+            ))}
             {expiringItems.slice(0, 2).map((item) => {
-              const diffDays = Math.ceil((new Date(item.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
               return (
                 <div key={`exp-${item.id}`} className="px-5 py-3 hover:bg-blue-50/40 transition-colors">
                   <div className="flex items-start justify-between gap-3">
@@ -623,7 +771,12 @@ export default function Dashboard() {
                         <CalendarX size={12} className="text-amber-500 flex-shrink-0" />
                         <p className="text-sm font-medium text-slate-900 leading-tight truncate">{item.name}</p>
                       </div>
-                      <p className="text-xs text-amber-600 mt-0.5 font-medium">Expires in {diffDays} days ({new Date(item.expiryDate).toLocaleDateString("en-ZA")})</p>
+                      <p className="text-xs text-amber-600 mt-0.5 font-medium">
+                        {item.daysLeft === 0
+                          ? "Expires today"
+                          : `Expires in ${item.daysLeft} ${item.daysLeft === 1 ? "day" : "days"}`}{" "}
+                        ({item.expiry.toLocaleDateString("en-ZA")})
+                      </p>
                     </div>
                     <span className="flex-shrink-0 px-2 py-0.5 text-xs font-medium rounded-full border bg-amber-50 text-amber-700 border-amber-200">
                       Expiring

@@ -30,6 +30,17 @@ query ListOrders @auth(level: USER) {
       firstName
       lastName
     }
+
+    salesRepUser {
+      id
+      firstName
+      lastName
+    }
+
+    # Only the quantities are needed, to show each order's total units
+    items: orderItems_on_order {
+      quantity
+    }
   }
 }
 

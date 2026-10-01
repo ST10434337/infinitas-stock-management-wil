@@ -3520,6 +3520,14 @@ input Order_Data {
   """
   quoteId_expr: UUID_Expr @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Order`.`salesRepUserId` of type `String`
+  """
+  salesRepUserId: String
+  """
+  ✨ `_expr` server value variant of `salesRepUserId` (✨ Generated from Field `Order`.`salesRepUserId` of type `String`)
+  """
+  salesRepUserId_expr: String_Expr @fdc_forbiddenInVariables
+  """
   ✨ Generated from Field `Order`.`createdBy` of type `User!`
   """
   createdBy: User_Key @fdc_forbiddenInVariables
@@ -3531,6 +3539,10 @@ input Order_Data {
   ✨ Generated from Field `Order`.`quote` of type `Quote`
   """
   quote: Quote_Key @fdc_forbiddenInVariables
+  """
+  ✨ Generated from Field `Order`.`salesRepUser` of type `User`
+  """
+  salesRepUser: User_Key @fdc_forbiddenInVariables
   """
   ✨ Generated from Field `Order`.`contactPerson` of type `String`
   """
@@ -3713,6 +3725,10 @@ input Order_Filter {
   """
   quoteId: UUID_Filter
   """
+  ✨ Generated from Field `Order`.`salesRepUserId` of type `String`
+  """
+  salesRepUserId: String_Filter
+  """
   ✨ Generated from Field `Order`.`createdBy` of type `User!`
   """
   createdBy: User_Filter
@@ -3724,6 +3740,10 @@ input Order_Filter {
   ✨ Generated from Field `Order`.`quote` of type `Quote`
   """
   quote: Quote_Filter
+  """
+  ✨ Generated from Field `Order`.`salesRepUser` of type `User`
+  """
+  salesRepUser: User_Filter
   """
   ✨ Generated from Field `Order`.`contactPerson` of type `String`
   """
@@ -3866,6 +3886,10 @@ input Order_Having {
   ✨ Generated from Field `Order`.`quoteId_count` of type `Int!`
   """
   quoteId_count: Int_Filter
+  """
+  ✨ Generated from Field `Order`.`salesRepUserId_count` of type `Int!`
+  """
+  salesRepUserId_count: Int_Filter
   """
   ✨ Generated from Field `Order`.`salesRep_count` of type `Int!`
   """
@@ -4014,6 +4038,10 @@ input Order_Order {
   """
   quoteId: OrderDirection
   """
+  ✨ Generated from Field `Order`.`salesRepUserId` of type `String`
+  """
+  salesRepUserId: OrderDirection
+  """
   ✨ Generated from Field `Order`.`createdBy` of type `User!`
   """
   createdBy: User_Order
@@ -4025,6 +4053,10 @@ input Order_Order {
   ✨ Generated from Field `Order`.`quote` of type `Quote`
   """
   quote: Quote_Order
+  """
+  ✨ Generated from Field `Order`.`salesRepUser` of type `User`
+  """
+  salesRepUser: User_Order
   """
   ✨ Generated from Field `Order`.`contactPerson` of type `String`
   """
@@ -4113,6 +4145,10 @@ input Order_Order {
   ✨ Generated from Field `Order`.`quoteId_count` of type `Int!`
   """
   quoteId_count: OrderDirection
+  """
+  ✨ Generated from Field `Order`.`salesRepUserId_count` of type `Int!`
+  """
+  salesRepUserId_count: OrderDirection
   """
   ✨ Generated from Field `Order`.`salesRep_count` of type `Int!`
   """
@@ -8529,6 +8565,10 @@ input User_Data {
   """
   orders_on_createdBy: [Order_Data!]
   """
+  ✨ Generated from Field `User`.`orders_on_salesRepUser` of type `[Order!]!`
+  """
+  orders_on_salesRepUser: [Order_Data!]
+  """
   ✨ Generated from Field `User`.`quotes_on_createdBy` of type `[Quote!]!`
   """
   quotes_on_createdBy: [Quote_Data!]
@@ -8605,6 +8645,10 @@ input User_Filter {
   ✨ Generated from Field `User`.`orders_on_createdBy` of type `[Order!]!`
   """
   orders_on_createdBy: Order_ListFilter
+  """
+  ✨ Generated from Field `User`.`orders_on_salesRepUser` of type `[Order!]!`
+  """
+  orders_on_salesRepUser: Order_ListFilter
   """
   ✨ Generated from Field `User`.`quotes_on_createdBy` of type `[Quote!]!`
   """
