@@ -2130,6 +2130,32 @@ export interface SearchProductTraceabilityData {
       name: string;
     } & Supplier_Key;
     stockMovements: ({
+      movementType: MovementType;
+      quantity: number;
+      createdAt: TimestampString;
+      order?: {
+        id: UUIDString;
+        orderNumber: string;
+        status: OrderStatus;
+        createdAt: TimestampString;
+        hospital: {
+          id: UUIDString;
+          name: string;
+          customerCode: string;
+        } & Hospital_Key;
+        shipments: ({
+          shipmentNumber: string;
+          carrier: string;
+          trackingNumber?: string | null;
+          status: ShipmentStatus;
+          hospital: {
+            id: UUIDString;
+            name: string;
+          } & Hospital_Key;
+        })[];
+      } & Order_Key;
+    })[];
+    stockMovents: ({
       id: UUIDString;
       movementType: MovementType;
       quantity: number;
@@ -2145,7 +2171,6 @@ export interface SearchProductTraceabilityData {
           customerCode: string;
         } & Hospital_Key;
         shipments: ({
-          id: UUIDString;
           shipmentNumber: string;
           carrier: string;
           trackingNumber?: string | null;
@@ -2154,7 +2179,7 @@ export interface SearchProductTraceabilityData {
             id: UUIDString;
             name: string;
           } & Hospital_Key;
-        } & Shipment_Key)[];
+        })[];
       } & Order_Key;
     } & StockMovement_Key)[];
   } & ProductBatch_Key)[];
@@ -4843,22 +4868,22 @@ executeMutation(ref).then((response) => {
 ## CreateBarcodeScan
 You can execute the `CreateBarcodeScan` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
-createBarcodeScan(vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+createBarcodeScan(vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
 interface CreateBarcodeScanRef {
   ...
   /* Allow users to create refs without passing in DataConnect */
-  (vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  (vars?: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 }
 export const createBarcodeScanRef: CreateBarcodeScanRef;
 ```
 You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
 ```typescript
-createBarcodeScan(dc: DataConnect, vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+createBarcodeScan(dc: DataConnect, vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
 interface CreateBarcodeScanRef {
   ...
-  (dc: DataConnect, vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  (dc: DataConnect, vars?: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 }
 export const createBarcodeScanRef: CreateBarcodeScanRef;
 ```
@@ -4870,12 +4895,12 @@ console.log(name);
 ```
 
 ### Variables
-The `CreateBarcodeScan` mutation requires an argument of type `CreateBarcodeScanVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+The `CreateBarcodeScan` mutation has an optional argument of type `CreateBarcodeScanVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
 
 ```typescript
 export interface CreateBarcodeScanVariables {
   batchId?: UUIDString | null;
-  rawBarcode: string;
+  rawBarcode?: string;
   gtin?: string | null;
   batchNumber?: string | null;
   serialNumber?: string | null;
@@ -4900,10 +4925,10 @@ export interface CreateBarcodeScanData {
 import { getDataConnect } from 'firebase/data-connect';
 import { connectorConfig, createBarcodeScan, CreateBarcodeScanVariables } from '@dataconnect/generated';
 
-// The `CreateBarcodeScan` mutation requires an argument of type `CreateBarcodeScanVariables`:
+// The `CreateBarcodeScan` mutation has an optional argument of type `CreateBarcodeScanVariables`:
 const createBarcodeScanVars: CreateBarcodeScanVariables = {
   batchId: ..., // optional
-  rawBarcode: ..., 
+  rawBarcode: ..., // optional
   gtin: ..., // optional
   batchNumber: ..., // optional
   serialNumber: ..., // optional
@@ -4918,6 +4943,8 @@ const createBarcodeScanVars: CreateBarcodeScanVariables = {
 const { data } = await createBarcodeScan(createBarcodeScanVars);
 // Variables can be defined inline as well.
 const { data } = await createBarcodeScan({ batchId: ..., rawBarcode: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
+// Since all variables are optional for this mutation, you can omit the `CreateBarcodeScanVariables` argument.
+const { data } = await createBarcodeScan();
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -4938,10 +4965,10 @@ createBarcodeScan(createBarcodeScanVars).then((response) => {
 import { getDataConnect, executeMutation } from 'firebase/data-connect';
 import { connectorConfig, createBarcodeScanRef, CreateBarcodeScanVariables } from '@dataconnect/generated';
 
-// The `CreateBarcodeScan` mutation requires an argument of type `CreateBarcodeScanVariables`:
+// The `CreateBarcodeScan` mutation has an optional argument of type `CreateBarcodeScanVariables`:
 const createBarcodeScanVars: CreateBarcodeScanVariables = {
   batchId: ..., // optional
-  rawBarcode: ..., 
+  rawBarcode: ..., // optional
   gtin: ..., // optional
   batchNumber: ..., // optional
   serialNumber: ..., // optional
@@ -4955,6 +4982,8 @@ const createBarcodeScanVars: CreateBarcodeScanVariables = {
 const ref = createBarcodeScanRef(createBarcodeScanVars);
 // Variables can be defined inline as well.
 const ref = createBarcodeScanRef({ batchId: ..., rawBarcode: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
+// Since all variables are optional for this mutation, you can omit the `CreateBarcodeScanVariables` argument.
+const ref = createBarcodeScanRef();
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);

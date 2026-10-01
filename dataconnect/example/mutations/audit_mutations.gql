@@ -3,6 +3,7 @@ mutation CreateAuditLog(
   $entityId: UUID
   $action: String!
   $details: String
+  $userId: String @retired(reason: "Replaced by authenticated user identity via auth.uid.")
 ) @auth(level: USER) @transaction {
   query @redact {
     user(key: { id_expr: "auth.uid" }) {

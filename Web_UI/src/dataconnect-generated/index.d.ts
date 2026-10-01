@@ -108,7 +108,7 @@ export interface CreateBarcodeScanData {
 
 export interface CreateBarcodeScanVariables {
   batchId?: UUIDString | null;
-  rawBarcode: string;
+  rawBarcode?: string;
   gtin?: string | null;
   batchNumber?: string | null;
   serialNumber?: string | null;
@@ -1143,6 +1143,32 @@ export interface SearchProductTraceabilityData {
       name: string;
     } & Supplier_Key;
     stockMovements: ({
+      movementType: MovementType;
+      quantity: number;
+      createdAt: TimestampString;
+      order?: {
+        id: UUIDString;
+        orderNumber: string;
+        status: OrderStatus;
+        createdAt: TimestampString;
+        hospital: {
+          id: UUIDString;
+          name: string;
+          customerCode: string;
+        } & Hospital_Key;
+        shipments: ({
+          shipmentNumber: string;
+          carrier: string;
+          trackingNumber?: string | null;
+          status: ShipmentStatus;
+          hospital: {
+            id: UUIDString;
+            name: string;
+          } & Hospital_Key;
+        })[];
+      } & Order_Key;
+    })[];
+    stockMovents: ({
       id: UUIDString;
       movementType: MovementType;
       quantity: number;
@@ -1158,7 +1184,6 @@ export interface SearchProductTraceabilityData {
           customerCode: string;
         } & Hospital_Key;
         shipments: ({
-          id: UUIDString;
           shipmentNumber: string;
           carrier: string;
           trackingNumber?: string | null;
@@ -1167,7 +1192,7 @@ export interface SearchProductTraceabilityData {
             id: UUIDString;
             name: string;
           } & Hospital_Key;
-        } & Shipment_Key)[];
+        })[];
       } & Order_Key;
     } & StockMovement_Key)[];
   } & ProductBatch_Key)[];
@@ -1749,15 +1774,15 @@ export function createAuditLog(dc: DataConnect, vars: CreateAuditLogVariables): 
 
 interface CreateBarcodeScanRef {
   /* Allow users to create refs without passing in DataConnect */
-  (vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  (vars?: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
   /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect, vars: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+  (dc: DataConnect, vars?: CreateBarcodeScanVariables): MutationRef<CreateBarcodeScanData, CreateBarcodeScanVariables>;
   operationName: string;
 }
 export const createBarcodeScanRef: CreateBarcodeScanRef;
 
-export function createBarcodeScan(vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
-export function createBarcodeScan(dc: DataConnect, vars: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function createBarcodeScan(vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function createBarcodeScan(dc: DataConnect, vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
 interface CreateManufacturerRef {
   /* Allow users to create refs without passing in DataConnect */

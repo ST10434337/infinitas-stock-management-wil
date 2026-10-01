@@ -61,6 +61,10 @@ extend type Order {
   ✨ Implicit foreign key field based on `Order`.`quote`. It must match the value of `Quote`.`id`. See `@ref` for how to customize it.
   """
   quoteId: UUID @fdc_generated(from: "Order.quote", purpose: IMPLICIT_REF_FIELD)
+  """
+  ✨ Implicit foreign key field based on `Order`.`salesRepUser`. It must match the value of `User`.`id`. See `@ref` for how to customize it.
+  """
+  salesRepUserId: String @fdc_generated(from: "Order.salesRepUser", purpose: IMPLICIT_REF_FIELD)
 }
 extend type OrderItem {
   """

@@ -1,6 +1,6 @@
 mutation CreateBarcodeScan(
   $batchId: UUID
-  $rawBarcode: String!
+  $rawBarcode: String! = ""
   $gtin: String
   $batchNumber: String
   $serialNumber: String
@@ -8,6 +8,7 @@ mutation CreateBarcodeScan(
   $scanner: String
   $deviceName: String
   $successful: Boolean
+  $userId: String @retired(reason: "Replaced by authenticated user identity via auth.uid.")
 ) @auth(level: USER) @transaction {
   query @redact {
     user(key: { id_expr: "auth.uid" }) {

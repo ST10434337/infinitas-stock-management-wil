@@ -110,8 +110,8 @@ export function useUpdateUser(dc: DataConnect, options?: useDataConnectMutationO
 export function useCreateAuditLog(options?: useDataConnectMutationOptions<CreateAuditLogData, FirebaseError, CreateAuditLogVariables>): UseDataConnectMutationResult<CreateAuditLogData, CreateAuditLogVariables>;
 export function useCreateAuditLog(dc: DataConnect, options?: useDataConnectMutationOptions<CreateAuditLogData, FirebaseError, CreateAuditLogVariables>): UseDataConnectMutationResult<CreateAuditLogData, CreateAuditLogVariables>;
 
-export function useCreateBarcodeScan(options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
-export function useCreateBarcodeScan(dc: DataConnect, options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function useCreateBarcodeScan(options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables | void>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+export function useCreateBarcodeScan(dc: DataConnect, options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables | void>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
 export function useCreateManufacturer(options?: useDataConnectMutationOptions<CreateManufacturerData, FirebaseError, CreateManufacturerVariables>): UseDataConnectMutationResult<CreateManufacturerData, CreateManufacturerVariables>;
 export function useCreateManufacturer(dc: DataConnect, options?: useDataConnectMutationOptions<CreateManufacturerData, FirebaseError, CreateManufacturerVariables>): UseDataConnectMutationResult<CreateManufacturerData, CreateManufacturerVariables>;

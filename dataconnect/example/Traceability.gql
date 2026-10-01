@@ -1,4 +1,7 @@
-query SearchProductTraceability @auth( level: PUBLIC, insecureReason: "Temporary UI development") {
+query SearchProductTraceability @auth(
+  level: PUBLIC,
+  insecureReason: "Temporary UI development"
+) {
   productBatches {
     id
     batchNumber
@@ -20,6 +23,38 @@ query SearchProductTraceability @auth( level: PUBLIC, insecureReason: "Temporary
     }
 
     stockMovements: stockMovements_on_batch {
+      id @retired(reason: "Legacy field retained for compatibility.")
+      movementType
+      quantity
+      createdAt
+
+      order {
+        id
+        orderNumber
+        status
+        createdAt
+
+        hospital {
+          id
+          name
+          customerCode
+        }
+
+        shipments: shipments_on_order {
+          shipmentNumber
+          carrier
+          trackingNumber
+          status
+
+          hospital {
+            id
+            name
+          }
+        }
+      }
+    }
+
+    stockMovents: stockMovements_on_batch {
       id
       movementType
       quantity
@@ -38,7 +73,7 @@ query SearchProductTraceability @auth( level: PUBLIC, insecureReason: "Temporary
         }
 
         shipments: shipments_on_order {
-          id
+          id @retired(reason: "Legacy shipment ID retained for compatibility.")
           shipmentNumber
           carrier
           trackingNumber

@@ -1760,6 +1760,32 @@ export interface SearchProductTraceabilityData {
       name: string;
     } & Supplier_Key;
     stockMovements: ({
+      movementType: MovementType;
+      quantity: number;
+      createdAt: TimestampString;
+      order?: {
+        id: UUIDString;
+        orderNumber: string;
+        status: OrderStatus;
+        createdAt: TimestampString;
+        hospital: {
+          id: UUIDString;
+          name: string;
+          customerCode: string;
+        } & Hospital_Key;
+        shipments: ({
+          shipmentNumber: string;
+          carrier: string;
+          trackingNumber?: string | null;
+          status: ShipmentStatus;
+          hospital: {
+            id: UUIDString;
+            name: string;
+          } & Hospital_Key;
+        })[];
+      } & Order_Key;
+    })[];
+    stockMovents: ({
       id: UUIDString;
       movementType: MovementType;
       quantity: number;
@@ -1775,7 +1801,6 @@ export interface SearchProductTraceabilityData {
           customerCode: string;
         } & Hospital_Key;
         shipments: ({
-          id: UUIDString;
           shipmentNumber: string;
           carrier: string;
           trackingNumber?: string | null;
@@ -1784,7 +1809,7 @@ export interface SearchProductTraceabilityData {
             id: UUIDString;
             name: string;
           } & Hospital_Key;
-        } & Shipment_Key)[];
+        })[];
       } & Order_Key;
     } & StockMovement_Key)[];
   } & ProductBatch_Key)[];
@@ -4048,20 +4073,20 @@ export default function CreateAuditLogComponent() {
 ## CreateBarcodeScan
 You can execute the `CreateBarcodeScan` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
 ```javascript
-useCreateBarcodeScan(options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+useCreateBarcodeScan(options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables | void>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 ```
 You can also pass in a `DataConnect` instance to the Mutation hook function.
 ```javascript
-useCreateBarcodeScan(dc: DataConnect, options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
+useCreateBarcodeScan(dc: DataConnect, options?: useDataConnectMutationOptions<CreateBarcodeScanData, FirebaseError, CreateBarcodeScanVariables | void>): UseDataConnectMutationResult<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 ```
 
 ### Variables
-The `CreateBarcodeScan` Mutation requires an argument of type `CreateBarcodeScanVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+The `CreateBarcodeScan` Mutation has an optional argument of type `CreateBarcodeScanVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
 
 ```javascript
 export interface CreateBarcodeScanVariables {
   batchId?: UUIDString | null;
-  rawBarcode: string;
+  rawBarcode?: string;
   gtin?: string | null;
   batchNumber?: string | null;
   serialNumber?: string | null;
@@ -4116,10 +4141,10 @@ export default function CreateBarcodeScanComponent() {
   const mutation = useCreateBarcodeScan(dataConnect, options);
 
   // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
-  // The `useCreateBarcodeScan` Mutation requires an argument of type `CreateBarcodeScanVariables`:
+  // The `useCreateBarcodeScan` Mutation has an optional argument of type `CreateBarcodeScanVariables`:
   const createBarcodeScanVars: CreateBarcodeScanVariables = {
     batchId: ..., // optional
-    rawBarcode: ..., 
+    rawBarcode: ..., // optional
     gtin: ..., // optional
     batchNumber: ..., // optional
     serialNumber: ..., // optional
@@ -4131,12 +4156,16 @@ export default function CreateBarcodeScanComponent() {
   mutation.mutate(createBarcodeScanVars);
   // Variables can be defined inline as well.
   mutation.mutate({ batchId: ..., rawBarcode: ..., gtin: ..., batchNumber: ..., serialNumber: ..., lotNumber: ..., scanner: ..., deviceName: ..., successful: ..., });
+  // Since all variables are optional for this Mutation, you can omit the `CreateBarcodeScanVariables` argument.
+  mutation.mutate();
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  // Since all variables are optional for this Mutation, you can provide options without providing any variables.
+  // To do so, you must pass `undefined` where you would normally pass the variables.
   const options = {
     onSuccess: () => { console.log('Mutation succeeded!'); }
   };
-  mutation.mutate(createBarcodeScanVars, options);
+  mutation.mutate(createBarcodeScanVars /** or undefined */, options);
 
   // Then, you can render your component dynamically based on the status of the Mutation.
   if (mutation.isPending) {

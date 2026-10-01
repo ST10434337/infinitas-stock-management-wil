@@ -521,14 +521,14 @@ export function createAuditLog(dcOrVars, vars) {
 }
 
 export const createBarcodeScanRef = (dcOrVars, vars) => {
-  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars);
   dcInstance._useGeneratedSdk();
   return mutationRef(dcInstance, 'CreateBarcodeScan', inputVars);
 }
 createBarcodeScanRef.operationName = 'CreateBarcodeScan';
 
 export function createBarcodeScan(dcOrVars, vars) {
-  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars);
   return executeMutation(createBarcodeScanRef(dcInstance, inputVars));
 }
 
