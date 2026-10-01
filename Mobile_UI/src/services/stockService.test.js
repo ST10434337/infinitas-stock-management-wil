@@ -1,4 +1,4 @@
-import { isBatchUsable, calculateUsableStock } from './stockService'
+import { isBatchUsable, calculateUsableStock, combineOrderLines, validateOrderStock } from './stockService'
 
 // Today for every test is 23 Sep 2026, noon local time
 const TODAY = () => new Date(2026, 8, 23, 12, 0)
@@ -105,5 +105,95 @@ describe('calculateUsableStock', () => {
 
   it.each([undefined, null, 'not an array'])('returns 0 for %s', (value) => {
     expect(calculateUsableStock(value)).toBe(0)
+  })
+})
+
+describe('combineOrderLines', () => {
+  it('adds up lines for the same batch, keeping the order they were first added', () => {
+    const lines = [
+      { itemId: 'b1', quantity: 3 },
+      { itemId: 'b2', quantity: 1 },
+      { itemId: 'b1', quantity: 5 },
+    ]
+
+    expect(combineOrderLines(lines)).toEqual([
+      { itemId: 'b1', quantity: 8 },
+      { itemId: 'b2', quantity: 1 },
+    ])
+    // The lines are the screen's form state, so they must not be changed
+    expect(lines[0]).toEqual({ itemId: 'b1', quantity: 3 })
+  })
+})
+
+describe('validateOrderStock', () => {
+  function makeProducts(batchOverrides = {}, inventory = [{ quantity: 6 }, { quantity: 4 }]) {
+    return [{ id: 'p1', name: 'Panado 500mg', productBatches: [makeBatch({ id: 'b1', ...batchOverrides, inventory })] }]
+  }
+
+  it('is valid when every item has enough stock', () => {
+    expect(validateOrderStock([{ itemId: 'b1', quantity: 10 }], makeProducts())).toEqual({ valid: true, errors: [] })
+  })
+
+  it('rejects an item whose batch is not in inventory', () => {
+    const result = validateOrderStock([{ itemId: 'missing', quantity: 1 }], makeProducts())
+    expect(result.valid).toBe(false)
+    expect(result.errors[0]).toMatchObject({ itemId: 'missing', requested: 1, available: 0 })
+  })
+
+  it('rejects an item whose batch is not usable', () => {
+    const result = validateOrderStock([{ itemId: 'b1', quantity: 1 }], makeProducts({ status: 'RECALLED' }))
+    expect(result.valid).toBe(false)
+    expect(result.errors[0]).toMatchObject({ batchId: 'b1', productName: 'Panado 500mg', available: 10 })
+    expect(result.errors[0].reason).toContain('RECALLED')
+  })
+
+  it('rejects an item whose batch has expired', () => {
+    const result = validateOrderStock([{ itemId: 'b1', quantity: 1 }], makeProducts({ expiryDate: '2026-01-01' }))
+    expect(result.valid).toBe(false)
+  })
+
+  it('rejects an item that asks for more than is available', () => {
+    const result = validateOrderStock([{ itemId: 'b1', quantity: 11 }], makeProducts())
+    expect(result.valid).toBe(false)
+    expect(result.errors[0]).toMatchObject({ batchId: 'b1', requested: 11, available: 10 })
+    expect(result.errors[0].reason).toBe(
+      'Insufficient stock: Panado 500mg (batch B-001) has 10 available, but this order requires 11.',
+    )
+  })
+
+  it('checks lines for the same batch against its stock as one combined quantity', () => {
+    // 6 + 5 = 11, but only 10 are in stock
+    const result = validateOrderStock(
+      [
+        { itemId: 'b1', quantity: 6 },
+        { itemId: 'b1', quantity: 5 },
+      ],
+      makeProducts(),
+    )
+
+    expect(result.valid).toBe(false)
+    // One issue for the batch, not one per line
+    expect(result.errors).toHaveLength(1)
+    expect(result.errors[0]).toMatchObject({ batchId: 'b1', requested: 11, available: 10 })
+  })
+
+  it('reports an error for every failing item', () => {
+    const items = [
+      { itemId: 'b1', quantity: 50 },
+      { itemId: 'missing', quantity: 1 },
+    ]
+    expect(validateOrderStock(items, makeProducts()).errors).toHaveLength(2)
+  })
+
+  it('ignores items without an itemId', () => {
+    expect(validateOrderStock([{ quantity: 5 }], makeProducts()).valid).toBe(true)
+  })
+
+  it.each([undefined, 0, -1])('rejects an item with an invalid quantity (%s)', (quantity) => {
+    expect(validateOrderStock([{ itemId: 'b1', quantity }], makeProducts()).valid).toBe(false)
+  })
+
+  it('handles missing products', () => {
+    expect(validateOrderStock([{ itemId: 'b1', quantity: 1 }], null).valid).toBe(false)
   })
 })

@@ -110,8 +110,23 @@ export function allocateStock(batches = [], requestedQuantity = 0) {
   };
 }
 
+// Lines for the same batch are one order item, so their quantities are added together
+// Returns new line objects in the order each batch was first added, without changing the originals
+export function combineOrderLines(orderItems = []) {
+  const combined = new Map();
+  for (const item of orderItems) {
+    const existing = combined.get(item.itemId);
+    combined.set(
+      item.itemId,
+      existing ? { ...existing, quantity: existing.quantity + item.quantity } : { ...item }
+    );
+  }
+  return [...combined.values()];
+}
+
 /**
  * Validates whether all requested order items can be satisfied by current batch inventory.
+ * Lines for the same batch are checked as one combined quantity (see combineOrderLines).
  * Returns { valid: boolean, errors: Array<{ itemId, batchId, requested, available, reason }> }
  */
 export function validateOrderStock(orderItems = [], products = []) {
@@ -132,8 +147,19 @@ export function validateOrderStock(orderItems = [], products = []) {
     }
   }
 
-  for (const item of orderItems) {
+  for (const item of combineOrderLines(orderItems)) {
     if (!item.itemId) continue;
+
+    // Written as !(> 0) so undefined and NaN are rejected too, as undefined <= 0 is false
+    if (!(item.quantity > 0)) {
+      errors.push({
+        itemId: item.itemId,
+        requested: item.quantity,
+        available: 0,
+        reason: 'Requested quantity must be greater than 0.',
+      });
+      continue;
+    }
     const batchInfo = inventoryBatchMap.get(item.itemId);
 
     if (!batchInfo) {
@@ -165,7 +191,7 @@ export function validateOrderStock(orderItems = [], products = []) {
         productName: batchInfo.product.name,
         requested: item.quantity,
         available: batchInfo.totalAvailable,
-        reason: `Insufficient stock for ${batchInfo.product.name} (Batch: ${batchInfo.batch.batchNumber}). Requested: ${item.quantity}, Available: ${batchInfo.totalAvailable}.`,
+        reason: `Insufficient stock: ${batchInfo.product.name} (batch ${batchInfo.batch.batchNumber}) has ${batchInfo.totalAvailable} available, but this order requires ${item.quantity}.`,
       });
     }
   }

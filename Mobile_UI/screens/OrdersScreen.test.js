@@ -1,36 +1,73 @@
-import { screen, userEvent, within } from '@testing-library/react-native'
+import { RefreshControl, StyleSheet } from 'react-native'
+import { act, screen, userEvent, within } from '@testing-library/react-native'
 import OrdersScreen from './OrdersScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
 // What useListOrders returns, set by renderScreen for each test
 const mockQuery = { current: { data: undefined, isPending: false, error: null } }
+const mockRefetch = jest.fn()
+// The read made straight from the server before the list is refetched
+const mockListOrders = jest.fn()
 
 jest.mock('@dataconnect/generated/react', () => ({
   useListOrders: () => mockQuery.current,
 }))
 
+jest.mock('@dataconnect/generated', () => ({
+  listOrders: (...args) => mockListOrders(...args),
+}))
+
+// Jest can't load Firebase's ESM build, so only the one value the screen uses is supplied
+jest.mock('firebase/data-connect', () => ({ QueryFetchPolicy: { SERVER_ONLY: 'SERVER_ONLY' } }))
+
+// React Navigation tells a screen it has come into view through addListener('focus'), which createNavigation doesn't have
+// The screen's focus listener is kept so a test can bring the screen into view
+let focusListener
+
+function createScreenNavigation() {
+  return {
+    ...createNavigation(),
+    addListener: jest.fn((event, listener) => {
+      if (event === 'focus') focusListener = listener
+      return jest.fn()
+    }),
+  }
+}
+
+beforeEach(() => {
+  focusListener = undefined
+  mockRefetch.mockReset().mockResolvedValue({})
+  mockListOrders.mockReset().mockResolvedValue({ data: { orders: [] } })
+})
+
+afterEach(() => {
+  jest.restoreAllMocks()
+})
+
 const SEARCH_PLACEHOLDER = 'Search by order number or hospital...'
 const NO_MATCH = 'No orders match your search criteria.'
 
-// One order as ListOrders returns it, where only the id, number, status and hospital matter here
-function order({ id, orderNumber, status, hospital }) {
+// One order as ListOrders returns it, where the search and filter tests only need the id, number, status and hospital
+// items is the quantity on each of the order's lines
+function order({ id, orderNumber, status, hospital, items = [], salesRep = null, salesRepUser = null, total = 230 }) {
   return {
     id,
     orderNumber,
     status,
     contactPerson: null,
-    salesRep: null,
+    salesRep,
     warehouse: null,
     deliveryDate: null,
     subtotal: 200,
     tax: 30,
-    total: 230,
+    total,
     notes: null,
     createdAt: '2026-09-20T08:00:00Z',
     hospital: { id: `hospital-${hospital}`, name: hospital },
+    // Whoever created the order, who is not its sales rep
     createdBy: { id: 'user-1', firstName: 'Anna', lastName: 'Smit' },
-    salesRepUser: null,
-    items: [],
+    salesRepUser,
+    items: items.map((quantity) => ({ quantity })),
   }
 }
 
@@ -47,8 +84,8 @@ const ALL_ORDER_NUMBERS = ORDERS.map((o) => o.orderNumber)
 
 // Renders the screen with these orders as the loaded list
 function renderScreen(orders = ORDERS) {
-  mockQuery.current = { data: { orders }, isPending: false, error: null }
-  return renderWithProviders(<OrdersScreen navigation={createNavigation()} />)
+  mockQuery.current = { data: { orders }, isPending: false, error: null, refetch: mockRefetch }
+  return renderWithProviders(<OrdersScreen navigation={createScreenNavigation()} />)
 }
 
 // The order numbers on the cards, top to bottom
@@ -59,6 +96,39 @@ function shownOrderNumbers() {
 // Active Orders then Total Orders, the only texts on the screen that are just a number
 function summaryCounts() {
   return screen.getAllByText(/^\d+$/).map((count) => [count.props.children].flat().join(''))
+}
+
+function textOf(element) {
+  return [element.props.children].flat().join('')
+}
+
+// Every text line on the screen in order, leaving out icon glyphs
+function textLines() {
+  return screen
+    .queryAllByText(/./)
+    .map(textOf)
+    .filter((line) => /[A-Za-z0-9—]/.test(line))
+}
+
+// The lines on an order's card, from its order number down to View Details
+function cardLines(orderNumber) {
+  const lines = textLines()
+  const start = lines.indexOf(orderNumber)
+  return lines.slice(start, lines.indexOf('View Details', start))
+}
+
+// A summary card's figure and description, the two lines under its title
+function summaryCard(title) {
+  const lines = textLines()
+  const start = lines.indexOf(title) + 1
+  return lines.slice(start, start + 2)
+}
+
+// The colour behind a status badge's text
+function badgeColour(status) {
+  let element = screen.getByText(status).parent
+  while (element && !StyleSheet.flatten(element.props.style)?.backgroundColor) element = element.parent
+  return StyleSheet.flatten(element.props.style).backgroundColor
 }
 
 describe('OrdersScreen', () => {
@@ -218,7 +288,7 @@ describe('OrdersScreen', () => {
     })
   })
 
-  // Revenue and the Active Orders subtitle are a separate review, so only the two counts are checked
+  // Revenue and the card descriptions are checked in the summary cards test, so only the two counts are checked here
   it('keeps Active Orders and Total Orders for every order while the search and status narrow the cards', async () => {
     const user = userEvent.setup()
     renderScreen()
@@ -231,5 +301,130 @@ describe('OrdersScreen', () => {
 
     expect(shownOrderNumbers()).toEqual(['ORD-2026-0102'])
     expect(summaryCounts()).toEqual(['3', '6'])
+  })
+
+  it('values Revenue from delivered orders only, and describes what each summary card counts', () => {
+    // Each of the six orders totals R 230, two of them delivered
+    renderScreen()
+
+    expect(summaryCard('Active Orders')).toEqual(['3', 'Pending • Confirmed • Shipped'])
+    expect(summaryCard('Revenue')).toEqual(['R 460.00', 'Delivered Orders'])
+    expect(summaryCard('Total Orders')).toEqual(['6', 'All orders'])
+  })
+
+  describe('order cards', () => {
+    const hospital = 'Tygerberg Hospital'
+
+    it("counts an order's lines and the units on them", () => {
+      renderScreen([
+        order({ id: 'order-1', orderNumber: 'ORD-2026-0201', status: 'PENDING', hospital, items: [4, 8] }),
+        order({ id: 'order-2', orderNumber: 'ORD-2026-0202', status: 'PENDING', hospital, items: [1] }),
+        order({ id: 'order-3', orderNumber: 'ORD-2026-0203', status: 'PENDING', hospital, items: [] }),
+      ])
+
+      // 4 + 8 units on two lines
+      expect(cardLines('ORD-2026-0201')).toContain('2 line items · 12 units')
+      expect(cardLines('ORD-2026-0202')).toContain('1 line item · 1 unit')
+      expect(cardLines('ORD-2026-0203')).toContain('0 line items · 0 units')
+    })
+
+    it("shows the linked rep's current name, then the name saved on the order, but never whoever created it", () => {
+      renderScreen([
+        // The saved name is out of date, so the linked rep's current name is shown instead
+        order({
+          id: 'order-1',
+          orderNumber: 'ORD-2026-0201',
+          status: 'PENDING',
+          hospital,
+          salesRep: 'Thandi N.',
+          salesRepUser: { id: 'rep-1', firstName: 'Thandi', lastName: 'Nkosi' },
+        }),
+        // An older order with only a saved name
+        order({ id: 'order-2', orderNumber: 'ORD-2026-0202', status: 'PENDING', hospital, salesRep: 'Old Rep Name' }),
+        // No rep at all, and Anna Smit only created it
+        order({ id: 'order-3', orderNumber: 'ORD-2026-0203', status: 'PENDING', hospital }),
+      ])
+
+      expect(cardLines('ORD-2026-0201')).toContain('Thandi Nkosi')
+      expect(cardLines('ORD-2026-0202')).toContain('Old Rep Name')
+      expect(cardLines('ORD-2026-0203')).toContain('—')
+      expect(screen.queryByText('Anna Smit')).toBeNull()
+    })
+
+    it('shows each total in rand with two decimals', () => {
+      renderScreen([
+        order({ id: 'order-1', orderNumber: 'ORD-2026-0201', status: 'PENDING', hospital, total: 230 }),
+        order({ id: 'order-2', orderNumber: 'ORD-2026-0202', status: 'PENDING', hospital, total: 1234.5 }),
+        order({ id: 'order-3', orderNumber: 'ORD-2026-0203', status: 'PENDING', hospital, total: 0 }),
+      ])
+
+      expect(cardLines('ORD-2026-0201')).toContain('R 230.00')
+      expect(cardLines('ORD-2026-0202')).toContain('R 1234.50')
+      expect(cardLines('ORD-2026-0203')).toContain('R 0.00')
+    })
+
+    // Confirmed and Cancelled orders used to be grey, so they looked like Pending ones
+    it('gives each status its own badge colour', () => {
+      renderScreen([
+        order({ id: 'order-1', orderNumber: 'ORD-2026-0201', status: 'PENDING', hospital }),
+        order({ id: 'order-2', orderNumber: 'ORD-2026-0202', status: 'CONFIRMED', hospital }),
+        order({ id: 'order-3', orderNumber: 'ORD-2026-0203', status: 'SHIPPED', hospital }),
+        order({ id: 'order-4', orderNumber: 'ORD-2026-0204', status: 'DELIVERED', hospital }),
+        order({ id: 'order-5', orderNumber: 'ORD-2026-0205', status: 'CANCELLED', hospital }),
+      ])
+
+      expect(['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map(badgeColour)).toEqual([
+        // Grey
+        '#6B7280',
+        // Amber
+        '#F59E0B',
+        // Blue
+        '#2563EB',
+        // Green
+        '#16A34A',
+        // Red
+        '#D32F2F',
+      ])
+    })
+  })
+
+  // Data Connect hands back its first copy of the list on every refetch, so the list is read from the server first
+  describe('reloading', () => {
+    function expectFreshReload() {
+      expect(mockListOrders).toHaveBeenCalledTimes(1)
+      expect(mockListOrders).toHaveBeenCalledWith({ fetchPolicy: 'SERVER_ONLY' })
+      expect(mockRefetch).toHaveBeenCalledTimes(1)
+      // The refetch only picks up the new list once the server read has replaced the earlier copy
+      expect(mockListOrders.mock.invocationCallOrder[0]).toBeLessThan(mockRefetch.mock.invocationCallOrder[0])
+    }
+
+    it('reads a fresh list from the server, then refetches, whenever the screen comes into view', async () => {
+      renderScreen()
+
+      // e.g. coming back from New Order, as the screen stays open underneath it
+      await act(async () => focusListener())
+
+      expectFreshReload()
+    })
+
+    it('reloads the same way when the list is pulled down', async () => {
+      renderScreen()
+
+      await act(async () => screen.UNSAFE_getByType(RefreshControl).props.onRefresh())
+
+      expectFreshReload()
+    })
+
+    it('keeps the orders on screen and logs the error when a reload fails', async () => {
+      const reloadError = new Error('Failed to fetch')
+      mockListOrders.mockRejectedValueOnce(reloadError)
+      const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+      renderScreen()
+
+      await act(async () => focusListener())
+
+      expect(consoleError).toHaveBeenCalledWith(expect.any(String), reloadError)
+      expect(shownOrderNumbers()).toEqual(ALL_ORDER_NUMBERS)
+    })
   })
 })

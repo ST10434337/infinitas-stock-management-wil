@@ -11,28 +11,45 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
-import { getAuth } from "firebase/auth";
+import { QueryFetchPolicy } from "firebase/data-connect";
 
 import {
     useCreateOrder,
     useCreateOrderItem,
-    useUpdateInventoryQuantity,
-    useRecordStockMovement,
+    useTakeStockForOrder,
     useListHospitals,
+    useListSalesReps,
     useGetOrderFormData,
 } from "@dataconnect/generated/react";
+import { getOrderFormData, listOrders } from "@dataconnect/generated";
 
-import { isBatchUsable, validateOrderStock } from "../src/services/stockService";
+import { combineOrderLines, isBatchUsable, validateOrderStock } from "../src/services/stockService";
+
+const WHOLE_NUMBER = /^\d+$/;
+
+const repName = (rep) => `${rep.firstName} ${rep.lastName}`;
+
+// A quantity that is not a whole number counts as 0, rather than being guessed at
+const toQuantity = (value) => {
+    const text = String(value).trim();
+    return WHOLE_NUMBER.test(text) ? Number(text) : 0;
+};
+
+// A real calendar date written as YYYY-MM-DD, so 2027-02-30 is turned away
+function isRealDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
 
 export default function CreateOrdersScreen({ navigation }) {
-    const auth = getAuth();
-    const user = auth.currentUser;
     const [hospitalId, setHospitalId] = useState("");
     const [hospitalName, setHospitalName] = useState("");
     const [orderNumber, setOrderNumber] = useState(
         `ORD-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
     );
-    const [salesRep, setSalesRep] = useState("");
+    const [salesRepId, setSalesRepId] = useState("");
     const [deliveryDate, setDeliveryDate] = useState("");
 
     const [orderItems, setOrderItems] = useState([
@@ -40,6 +57,7 @@ export default function CreateOrdersScreen({ navigation }) {
     ]);
 
     const [hospitalDropdownVisible, setHospitalDropdownVisible] = useState(false);
+    const [salesRepDropdownVisible, setSalesRepDropdownVisible] = useState(false);
     const [batchDropdownIndex, setBatchDropdownIndex] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,15 +67,16 @@ export default function CreateOrdersScreen({ navigation }) {
         error: hospitalError,
     } = useListHospitals();
 
-    const {
-        data: formData,
-        refetch: refetchFormData,
-    } = useGetOrderFormData();
+    // Users with the Sales Rep role, of whom only active ones can be picked
+    const { data: salesRepsData } = useListSalesReps();
+    const salesReps = (salesRepsData?.users ?? []).filter((rep) => rep.active);
+    const selectedRep = salesReps.find((rep) => rep.id === salesRepId);
+
+    const { data: formData } = useGetOrderFormData();
 
     const { mutateAsync: createOrder } = useCreateOrder();
     const { mutateAsync: createOrderItem } = useCreateOrderItem();
-    const { mutateAsync: updateInventoryQuantity } = useUpdateInventoryQuantity();
-    const { mutateAsync: recordStockMovement } = useRecordStockMovement();
+    const { mutateAsync: takeStockForOrder } = useTakeStockForOrder();
 
     const hospitals = hospitalData?.hospitals || [];
     const products = formData?.products || [];
@@ -74,13 +93,15 @@ export default function CreateOrdersScreen({ navigation }) {
                     id: batch.id,
                     name: product.name,
                     nappiCode: product.nappiCode || "",
-                    unitPriceZAR: batch.landedCost || batch.purchasePrice || 0,
+                    // ?? rather than ||, so a landed cost of 0 stays 0
+                    unitPriceZAR: batch.landedCost ?? batch.purchasePrice ?? 0,
                     quantity,
                     unit: product.unit || "",
                     lotNumber: batch.lotNumber || batch.batchNumber,
-                    inventoryLocations: batch.inventory || [],
                 };
             })
+            // A batch with nothing left can never be ordered
+            .filter((batch) => batch.quantity > 0)
     );
 
     const handleAddItem = () => {
@@ -102,35 +123,59 @@ export default function CreateOrdersScreen({ navigation }) {
         return item ? item.unitPriceZAR : 0;
     };
 
-    const subtotal = orderItems.reduce(
-        (sum, item) => sum + getItemPrice(item.itemId) * (Number(item.quantity) || 0),
-        0
-    );
-    const tax = subtotal * 0.15;
-    const total = subtotal + tax;
+    const calculateTotals = (items) => {
+        const subtotal = items.reduce(
+            (sum, item) => sum + getItemPrice(item.itemId) * toQuantity(item.quantity),
+            0
+        );
+        const tax = subtotal * 0.15;
+        return { subtotal, tax, total: subtotal + tax };
+    };
+
+    const { subtotal, tax, total } = calculateTotals(orderItems);
 
     const executeOrderCreation = async (itemsToProcess) => {
         setIsSubmitting(true);
-        try {
-            const refetchResult = await refetchFormData();
-            const latestProducts = refetchResult.data?.products || products;
+        const number = orderNumber.trim();
+        // Tracked so an error can say whether the order was saved and which product it stopped at
+        let orderCreated = false;
+        let currentProductName = "";
 
-            const formattedItems = itemsToProcess.map((i) => ({
+        try {
+            // Read straight from the server, as a refetch can hand back the copy loaded earlier
+            const [ordersResult, formResult] = await Promise.all([
+                listOrders({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY }),
+                getOrderFormData({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY }),
+            ]);
+
+            const alreadyExists = (ordersResult.data?.orders ?? []).some(
+                (order) => order.orderNumber?.trim().toLowerCase() === number.toLowerCase()
+            );
+            if (alreadyExists) {
+                Alert.alert(
+                    "Duplicate Order Number",
+                    `Order ${number} already exists. Check the orders list or use a different order number.`
+                );
+                return;
+            }
+
+            const latestProducts = formResult.data?.products ?? [];
+            const lines = itemsToProcess.map((i) => ({
                 itemId: i.itemId,
-                quantity: Number(i.quantity) || 1,
+                quantity: toQuantity(i.quantity),
             }));
 
-            const validation = validateOrderStock(formattedItems, latestProducts);
+            const validation = validateOrderStock(lines, latestProducts);
             if (!validation.valid) {
-                setIsSubmitting(false);
                 const firstIssue = validation.errors[0];
                 Alert.alert(
-                    "Stock Change Detected",
+                    "Stock Problem",
                     `${firstIssue.reason}\n\nWould you like to cancel this batch only and proceed with the remaining items, or cancel the entire order?`,
                     [
                         {
                             text: "Cancel Batch & Proceed",
                             onPress: () => {
+                                // Every line for this batch goes, as together they are one order item
                                 const remaining = itemsToProcess.filter(
                                     (i) => i.itemId !== firstIssue.itemId
                                 );
@@ -151,25 +196,28 @@ export default function CreateOrdersScreen({ navigation }) {
                 return;
             }
 
-            const createdById = user ? user.uid : "mobile-user";
-
+            // Totals come from the lines being saved, which are fewer than the form's lines after a batch is cancelled
+            const orderTotals = calculateTotals(itemsToProcess);
             const result = await createOrder({
                 hospitalId,
-                createdById,
-                orderNumber: orderNumber.trim(),
-                subtotal,
-                tax,
-                total,
-                salesRep: salesRep || undefined,
-                deliveryDate: deliveryDate || undefined,
+                orderNumber: number,
+                subtotal: orderTotals.subtotal,
+                tax: orderTotals.tax,
+                total: orderTotals.total,
+                // The rep is saved by user id, with their name kept beside it since some screens still only read the name
+                salesRep: repName(selectedRep),
+                salesRepUserId: selectedRep.id,
+                deliveryDate: deliveryDate.trim() || undefined,
             });
 
-            const newOrderId = result.data.order_insert.id;
+            const newOrderId = result.order_insert.id;
+            orderCreated = true;
 
-            for (const item of formattedItems) {
-                if (!item.itemId) continue;
+            // An order can hold each batch only once, so lines for the same batch are saved as one
+            for (const item of combineOrderLines(lines)) {
                 const batchInfo = inventoryData.find((p) => p.id === item.itemId);
                 if (!batchInfo) continue;
+                currentProductName = batchInfo.name;
 
                 await createOrderItem({
                     orderId: newOrderId,
@@ -178,29 +226,27 @@ export default function CreateOrdersScreen({ navigation }) {
                     unitPrice: batchInfo.unitPriceZAR,
                 });
 
+                // Split the line across locations using the stock just read, not what was loaded when the screen opened
+                const latestInventory =
+                    latestProducts
+                        .flatMap((product) => product.productBatches || [])
+                        .find((batch) => batch.id === item.itemId)?.inventory ?? [];
+
                 let remainingToDeduct = item.quantity;
-                for (const invLoc of batchInfo.inventoryLocations) {
+                for (const invLoc of latestInventory) {
                     if (remainingToDeduct <= 0) break;
                     const currentQty = invLoc.quantity || 0;
                     if (currentQty <= 0) continue;
 
                     const deduct = Math.min(currentQty, remainingToDeduct);
-                    const newQty = currentQty - deduct;
 
                     if (invLoc.location?.id) {
-                        await updateInventoryQuantity({
+                        // Reduces the stock and records the movement together, and fails if the location no longer has enough
+                        await takeStockForOrder({
                             batchId: item.itemId,
                             locationId: invLoc.location.id,
-                            quantity: newQty,
-                        });
-
-                        await recordStockMovement({
-                            batchId: item.itemId,
-                            locationId: invLoc.location.id,
-                            userId: createdById,
-                            movementType: "SHIPMENT",
-                            quantity: -deduct,
-                            notes: `Mobile Order ${orderNumber.trim()} decrement`,
+                            quantity: deduct,
+                            notes: `Mobile Order ${number} decrement`,
                         });
                     }
 
@@ -211,8 +257,14 @@ export default function CreateOrdersScreen({ navigation }) {
             Alert.alert("Success", "Order has been created successfully.");
             navigation.goBack();
         } catch (error) {
-            console.error("CREATE ORDER ERROR:", error);
-            Alert.alert("Error", error?.message || "Failed to save order.");
+            // Log the real error, but only tell the user what happened, never the database's text
+            console.error("Failed to create order:", error);
+            Alert.alert(
+                "Error",
+                orderCreated
+                    ? `Order ${number} was created, but it could not be fully completed for ${currentProductName}. Check the order in the orders list.`
+                    : `Could not create order ${number}. Please try again.`
+            );
         } finally {
             setIsSubmitting(false);
         }
@@ -224,13 +276,29 @@ export default function CreateOrdersScreen({ navigation }) {
             return;
         }
 
+        if (!selectedRep) {
+            Alert.alert("Missing Information", "Please select a sales representative.");
+            return;
+        }
+
         if (!orderNumber.trim()) {
             Alert.alert("Missing Information", "Please enter an order number.");
             return;
         }
 
+        if (deliveryDate.trim() && !isRealDate(deliveryDate.trim())) {
+            Alert.alert("Invalid Information", "Delivery Date must be a real date written as YYYY-MM-DD.");
+            return;
+        }
+
         if (orderItems.length === 0 || orderItems.some((i) => !i.itemId)) {
             Alert.alert("Missing Information", "Please select a product batch for each line item.");
+            return;
+        }
+
+        const invalidLine = orderItems.findIndex((i) => toQuantity(i.quantity) <= 0);
+        if (invalidLine !== -1) {
+            Alert.alert("Invalid Information", `Quantity on line ${invalidLine + 1} must be a whole number greater than 0.`);
             return;
         }
 
@@ -262,6 +330,8 @@ export default function CreateOrdersScreen({ navigation }) {
                 <TouchableOpacity
                     style={styles.input}
                     onPress={() => setHospitalDropdownVisible(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Hospital"
                 >
                     <Text style={{ color: hospitalName ? "#FFFFFF" : "#777", fontSize: 16 }}>
                         {hospitalName || "Select hospital"}
@@ -290,6 +360,7 @@ export default function CreateOrdersScreen({ navigation }) {
                                     key={h.id}
                                     style={styles.dropdownOption}
                                     onPress={() => selectHospital(h)}
+                                    accessibilityRole="button"
                                 >
                                     <Text style={styles.dropdownOptionText}>{h.name}</Text>
                                 </TouchableOpacity>
@@ -305,16 +376,53 @@ export default function CreateOrdersScreen({ navigation }) {
                     placeholderTextColor="#777"
                     value={orderNumber}
                     onChangeText={setOrderNumber}
+                    accessibilityLabel="Order Number"
                 />
 
-                <Text style={styles.label}>Sales Representative</Text>
-                <TextInput
+                <Text style={styles.label}>Sales Representative *</Text>
+                <TouchableOpacity
                     style={styles.input}
-                    placeholder="Sarah Johnson"
-                    placeholderTextColor="#777"
-                    value={salesRep}
-                    onChangeText={setSalesRep}
-                />
+                    onPress={() => setSalesRepDropdownVisible(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Sales Representative"
+                >
+                    <Text style={{ color: selectedRep ? "#FFFFFF" : "#777", fontSize: 16 }}>
+                        {selectedRep ? repName(selectedRep) : "Select sales rep"}
+                    </Text>
+                    <Ionicons name="chevron-down" size={20} color="#FFFFFF" />
+                </TouchableOpacity>
+
+                {/* Sales Rep Dropdown Modal */}
+                <Modal
+                    visible={salesRepDropdownVisible}
+                    transparent
+                    animationType="fade"
+                    onRequestClose={() => setSalesRepDropdownVisible(false)}
+                >
+                    <TouchableOpacity
+                        activeOpacity={1}
+                        style={styles.modalOverlay}
+                        onPress={() => setSalesRepDropdownVisible(false)}
+                    >
+                        <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                            <Text style={styles.sectionTitle}>Select Sales Representative</Text>
+                            {/* Picked by name, but the order stores the rep's user id as well as their name */}
+                            {salesReps.map((rep) => (
+                                <TouchableOpacity
+                                    key={rep.id}
+                                    style={styles.dropdownOption}
+                                    onPress={() => {
+                                        setSalesRepId(rep.id);
+                                        setSalesRepDropdownVisible(false);
+                                    }}
+                                    accessibilityRole="button"
+                                >
+                                    <Text style={styles.dropdownOptionText}>{repName(rep)}</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </TouchableOpacity>
+                    </TouchableOpacity>
+                </Modal>
 
                 <Text style={styles.label}>Delivery Date</Text>
                 <TextInput
@@ -323,6 +431,7 @@ export default function CreateOrdersScreen({ navigation }) {
                     placeholderTextColor="#777"
                     value={deliveryDate}
                     onChangeText={setDeliveryDate}
+                    accessibilityLabel="Delivery Date"
                 />
             </View>
 
@@ -344,6 +453,8 @@ export default function CreateOrdersScreen({ navigation }) {
                             <TouchableOpacity
                                 style={styles.input}
                                 onPress={() => setBatchDropdownIndex(index)}
+                                accessibilityRole="button"
+                                accessibilityLabel="Product Batch"
                             >
                                 <Text style={{ color: selectedBatch ? "#FFFFFF" : "#777", fontSize: 14 }}>
                                     {selectedBatch
@@ -375,6 +486,7 @@ export default function CreateOrdersScreen({ navigation }) {
                                                         handleItemChange(index, "itemId", b.id);
                                                         setBatchDropdownIndex(null);
                                                     }}
+                                                    accessibilityRole="button"
                                                 >
                                                     <Text style={styles.dropdownOptionText}>{b.name}</Text>
                                                     <Text style={styles.dropdownSubtext}>
@@ -395,6 +507,7 @@ export default function CreateOrdersScreen({ navigation }) {
                                         keyboardType="number-pad"
                                         value={String(item.quantity)}
                                         onChangeText={(v) => handleItemChange(index, "quantity", v)}
+                                        accessibilityLabel="Quantity"
                                     />
                                 </View>
                                 {orderItems.length > 1 && (
@@ -406,6 +519,19 @@ export default function CreateOrdersScreen({ navigation }) {
                                     </TouchableOpacity>
                                 )}
                             </View>
+
+                            {/* Read only, from the chosen batch's price and its stock across all locations */}
+                            {selectedBatch && (
+                                <View style={styles.summaryRow}>
+                                    {/* Wraps onto a second line on narrow screens rather than pushing the subtotal off */}
+                                    <Text style={[styles.summaryLabel, { flexShrink: 1 }]}>
+                                        {`Unit Price: R ${selectedBatch.unitPriceZAR.toFixed(2)} | Stock: ${selectedBatch.quantity}`}
+                                    </Text>
+                                    <Text style={styles.summaryValue}>
+                                        {`Line Subtotal: R ${(selectedBatch.unitPriceZAR * toQuantity(item.quantity)).toFixed(2)}`}
+                                    </Text>
+                                </View>
+                            )}
                         </View>
                     );
                 })}
