@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TextInput,
   ScrollView,
   TouchableOpacity,
+  Modal,
 } from "react-native";
 
 import {MaterialCommunityIcons,Ionicons,} from "@expo/vector-icons";
@@ -13,8 +14,82 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListInventory } from "@dataconnect/generated/react";
 import {isBatchUsable} from "../src/services/stockService";
+import { getInventoryRowStatus, getCategoryLabel } from "../src/services/inventoryService";
+
+// Badge colours for the stock levels, anything else (Expired, Recalled, Reserved, Dispatched) is red
+const STATUS_COLORS = {
+    "In Stock": "#4CAF50",
+    "Low Stock": "#FFC107",
+    "Out of Stock": "#F44336",
+};
+const UNAVAILABLE_COLOR = "#D32F2F";
+
+// Status filter options, the Web stock statuses only (Recalled, Reserved and Dispatched cards show under All Status)
+const ALL_STATUS = "All Status";
+const STATUS_FILTERS = [ALL_STATUS, "In Stock", "Low Stock", "Out of Stock", "Expired"];
+// Category filter option that shows every category
+const ALL_CATEGORIES = "All Categories";
+// The label getCategoryLabel gives rows without a category
+const UNCATEGORISED = "Uncategorised";
+
+// A filter button that opens a pop-up list of options, the same pattern Create Orders uses for picking a hospital
+function FilterPicker({ label, icon, options, value, onChange }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <TouchableOpacity
+        style={styles.filterButton}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={() => setOpen(true)}
+      >
+        <MaterialCommunityIcons name={icon} size={18} color="#CCCCCC" />
+        <Text style={styles.filterText}>{value}</Text>
+        <MaterialCommunityIcons name="chevron-down" size={20} color="#CCCCCC" />
+      </TouchableOpacity>
+
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setOpen(false)}
+      >
+        {/* Tapping outside the list closes it without changing the filter */}
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.modalOverlay}
+          onPress={() => setOpen(false)}
+        >
+          {/* Catches taps on the list itself so they don't close it */}
+          <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+            <Text style={styles.filterText}>{label}</Text>
+            {options.map((option) => (
+              <TouchableOpacity
+                key={option}
+                style={styles.dropdownOption}
+                accessibilityRole="button"
+                // Picking an option applies it and closes the list
+                onPress={() => {
+                  onChange(option);
+                  setOpen(false);
+                }}
+              >
+                <Text style={styles.filterText}>{option}</Text>
+              </TouchableOpacity>
+            ))}
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
+    </>
+  );
+}
 
 export default function InventoryScreen({ navigation }) {
+ // Search text and the two filters are kept separately, so changing one keeps the others
+ const [searchTerm, setSearchTerm] = useState("");
+ const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
+ const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
  const {
         data,
         isPending,
@@ -24,24 +99,15 @@ export default function InventoryScreen({ navigation }) {
     const inventory =
           data?.inventories?.map((item) => {
             const isUsable = isBatchUsable(item?.batch);
-            const status = !isUsable
-                ? "Blocked / Expired"
-                : (item?.quantity ?? 0) === 0
-                    ? "Out of Stock"
-                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
-                        ? "Low Stock"
-                        : "In Stock";
-
-            const color = !isUsable
-                ? "#D32F2F"
-                : (item?.quantity ?? 0) === 0
-                    ? "#F44336"
-                    : (item?.quantity ?? 0) <= (item?.batch?.product?.minimumStock ?? 0)
-                        ? "#FFC107"
-                        : "#4CAF50";
+            // Card status from the shared inventory rules: Expired, Recalled, Reserved, Dispatched or the stock level
+            const status = getInventoryRowStatus(item);
+            const color = STATUS_COLORS[status] ?? UNAVAILABLE_COLOR;
 
             return {
-            id: item?.batch?.batchNumber ?? Math.random().toString(),
+            // Batch id + location id when both are loaded, otherwise batch number + warehouse, never random so a card keeps its identity
+            id: item?.batch?.id && item?.location?.id
+                ? `${item.batch.id}-${item.location.id}`
+                : `${item?.batch?.batchNumber}-${item?.location?.name}`,
 
             productName: item?.batch?.product?.name ?? "Unknown Product",
 
@@ -65,8 +131,39 @@ export default function InventoryScreen({ navigation }) {
             status,
             color,
             isUsable,
+            // Trimmed category, or Uncategorised when it's missing or blank
+            category: getCategoryLabel(item?.batch?.product?.category),
+
+            // What the search box matches, from the row's own values rather than the display fallbacks
+            searchValues: [
+                item?.batch?.product?.name,
+                item?.batch?.product?.sku,
+                item?.batch?.product?.nappiCode,
+                item?.batch?.product?.gtin,
+                item?.batch?.batchNumber,
+            ]
+                .filter(Boolean)
+                .map((value) => String(value).toLowerCase()),
             };
           }) ?? [];
+
+    // Each category once from A to Z, with Uncategorised last and only when some row has no category
+    const categoryOptions = [
+        ALL_CATEGORIES,
+        ...[...new Set(inventory.map((item) => item.category))]
+            .filter((category) => category !== UNCATEGORISED)
+            .sort((a, b) => a.localeCompare(b)),
+        ...(inventory.some((item) => item.category === UNCATEGORISED) ? [UNCATEGORISED] : []),
+    ];
+
+    // Cards matching the search, status and category together, while the summary counts below still use every row
+    const search = searchTerm.trim().toLowerCase();
+    const visibleInventory = inventory.filter(
+        (item) =>
+            (!search || item.searchValues.some((value) => value.includes(search))) &&
+            (statusFilter === ALL_STATUS || item.status === statusFilter) &&
+            (categoryFilter === ALL_CATEGORIES || item.category === categoryFilter)
+    );
     const totalItems = inventory.reduce(
         (total, item) => total + item.quantity,
         0
@@ -127,7 +224,7 @@ export default function InventoryScreen({ navigation }) {
 
         </TouchableOpacity>
 
-        {/* Search */}
+        {/* Search by product name, SKU, NAPPI code, barcode (GTIN) or batch number */}
 
         <View style={styles.searchContainer}>
 
@@ -141,6 +238,8 @@ export default function InventoryScreen({ navigation }) {
             placeholder="Search by name, SKU or barcode..."
             placeholderTextColor="#777777"
             style={styles.searchInput}
+            value={searchTerm}
+            onChangeText={setSearchTerm}
           />
 
         </View>
@@ -237,51 +336,34 @@ export default function InventoryScreen({ navigation }) {
 
 <View style={styles.filterRow}>
 
-  <TouchableOpacity style={styles.filterButton}>
+  <FilterPicker
+    label="Filter by status"
+    icon="filter-variant"
+    options={STATUS_FILTERS}
+    value={statusFilter}
+    onChange={setStatusFilter}
+  />
 
-    <MaterialCommunityIcons
-      name="filter-variant"
-      size={18}
-      color="#CCCCCC"
-    />
-
-    <Text style={styles.filterText}>
-      Status
-    </Text>
-
-    <MaterialCommunityIcons
-      name="chevron-down"
-      size={20}
-      color="#CCCCCC"
-    />
-
-  </TouchableOpacity>
-
-  <TouchableOpacity style={styles.filterButton}>
-
-    <MaterialCommunityIcons
-      name="shape-outline"
-      size={18}
-      color="#CCCCCC"
-    />
-
-    <Text style={styles.filterText}>
-      Category
-    </Text>
-
-    <MaterialCommunityIcons
-      name="chevron-down"
-      size={20}
-      color="#CCCCCC"
-    />
-
-  </TouchableOpacity>
+  <FilterPicker
+    label="Filter by category"
+    icon="shape-outline"
+    options={categoryOptions}
+    value={categoryFilter}
+    onChange={setCategoryFilter}
+  />
 
 </View>
 
 {/* Inventory List */}
 
-{inventory.map((item) => (
+{/* No rows at all, or rows but none matching the search and filters */}
+{inventory.length === 0 ? (
+  <Text style={styles.subtitle}>No inventory items yet.</Text>
+) : visibleInventory.length === 0 ? (
+  <Text style={styles.subtitle}>No inventory items match your search criteria.</Text>
+) : null}
+
+{visibleInventory.map((item) => (
 
   <TouchableOpacity
     key={item.id}
@@ -522,6 +604,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
   },
+
+  /* Filter pop-ups, styled like the Create Orders pickers */
+
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+  modalContent: { backgroundColor: "#1E1E1E", borderRadius: 16, padding: 20, maxHeight: "70%" },
+  dropdownOption: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#333333" },
 
   /* Inventory Card */
 

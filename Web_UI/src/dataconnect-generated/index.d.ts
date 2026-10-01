@@ -805,6 +805,7 @@ export interface ListInventoryData {
         };
         sku: string;
         nappiCode?: string | null;
+        gtin?: string | null;
         name: string;
         description?: string | null;
         unit?: string | null;

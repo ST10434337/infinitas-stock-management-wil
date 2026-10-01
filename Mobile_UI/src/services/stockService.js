@@ -8,6 +8,22 @@ export const BLOCKED_BATCH_STATUSES = [
   'RESERVED',
 ];
 
+// Date-only strings are read as a local date, as new Date("2026-09-23") is UTC midnight, the day before in timezones behind UTC
+function parseDate(value) {
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  }
+  return new Date(value);
+}
+
+// What is left of a batch: its inventory rows if loaded, otherwise what was received
+function getBatchQuantity(batch) {
+  return Array.isArray(batch.inventory)
+    ? batch.inventory.reduce((sum, inv) => sum + (inv.quantity || 0), 0)
+    : (batch.quantityReceived || 0);
+}
+
 export function isBatchUsable(batch, referenceDate = new Date()) {
   if (!batch) return false;
 
@@ -17,7 +33,7 @@ export function isBatchUsable(batch, referenceDate = new Date()) {
   }
 
   if (batch.expiryDate) {
-    const expiry = new Date(batch.expiryDate);
+    const expiry = parseDate(batch.expiryDate);
     const ref = new Date(referenceDate);
     ref.setHours(0, 0, 0, 0);
     expiry.setHours(23, 59, 59, 999);
@@ -44,7 +60,8 @@ export function calculateUsableStock(items = []) {
       return total;
     }
 
-    const quantity = item.quantity ?? batch.quantityReceived ?? 0;
+    // A row's own quantity wins, otherwise what is left of the batch rather than what was received
+    const quantity = item.quantity ?? getBatchQuantity(batch);
     return total + (quantity > 0 ? quantity : 0);
   }, 0);
 }
@@ -68,9 +85,7 @@ export function allocateStock(batches = [], requestedQuantity = 0) {
   for (const batch of sorted) {
     if (remaining <= 0) break;
 
-    const batchQty = Array.isArray(batch.inventory)
-      ? batch.inventory.reduce((sum, inv) => sum + (inv.quantity || 0), 0)
-      : (batch.quantityReceived || 0);
+    const batchQty = getBatchQuantity(batch);
 
     if (batchQty <= 0) continue;
 
