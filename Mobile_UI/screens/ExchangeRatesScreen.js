@@ -60,6 +60,7 @@ export default function ExchangeRatesScreen({ navigation }) {
   
 
 const [exchangeRates, setExchangeRates] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     async function loadRates(){
@@ -84,6 +85,14 @@ const [exchangeRates, setExchangeRates] = useState([]);
 
     loadRates();
   },[]);
+
+  // Search by currency code or name, keeping the currencies in their usual order
+  const searchText = searchTerm.trim().toLowerCase();
+  const visibleRates = exchangeRates.filter(
+    (item) =>
+      item.code.toLowerCase().includes(searchText) ||
+      item.currency.toLowerCase().includes(searchText)
+  );
 
 
 
@@ -124,6 +133,8 @@ const [exchangeRates, setExchangeRates] = useState([]);
             style={styles.searchInput}
             placeholder="Search currency..."
             placeholderTextColor="#777777"
+            value={searchTerm}
+            onChangeText={setSearchTerm}
           />
 
         </View>
@@ -150,7 +161,12 @@ const [exchangeRates, setExchangeRates] = useState([]);
 
         {/* Currency Cards */}
 
-        {exchangeRates.map((item) => (
+        {/* Only once rates have loaded, as loading and errors are a separate review */}
+        {exchangeRates.length > 0 && visibleRates.length === 0 && (
+          <Text style={styles.subtitle}>No currencies match your search.</Text>
+        )}
+
+        {visibleRates.map((item) => (
 
           <View
             key={item.id}
