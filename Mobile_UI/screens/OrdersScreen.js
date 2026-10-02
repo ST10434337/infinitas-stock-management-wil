@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     View,
     Text,
@@ -7,15 +7,34 @@ import {
     TouchableOpacity,
     RefreshControl,
     StyleSheet,
+    Modal,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { QueryFetchPolicy } from "firebase/data-connect";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListOrders } from "@dataconnect/generated/react";
+import { listOrders } from "@dataconnect/generated";
+
+// Status filter options, All Status then the five order statuses Data Connect has
+const ALL_STATUS = "All Status";
+const STATUS_FILTERS = [ALL_STATUS, "Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
+
+// Rand with two decimals, the same on every device
+const formatRand = (value) => `R ${(Number(value) || 0).toFixed(2)}`;
+
+// e.g. "2 line items · 12 units", only for showing, so the order's lines are left as they are
+function describeLines(lines = []) {
+    const units = lines.reduce((sum, line) => sum + (line.quantity || 0), 0);
+    return `${lines.length} ${lines.length === 1 ? "line item" : "line items"} · ${units} ${units === 1 ? "unit" : "units"}`;
+}
 
 export default function OrdersScreen({ navigation }) {
     const [refreshing, setRefreshing] = useState(false);
+    // Search text and status are kept separately, so changing one keeps the other
     const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
+    const [statusPickerOpen, setStatusPickerOpen] = useState(false);
 
     const { data, isPending, error, refetch } = useListOrders();
 
@@ -23,7 +42,8 @@ export default function OrdersScreen({ navigation }) {
 
     const orders = rawOrders.map((o) => ({
         id: o.id,
-        orderNumber: `ORD-${o.id.substring(0, 8).toUpperCase()}`,
+        // The real order number, the same one Web, Home and Invoices show
+        orderNumber: o.orderNumber,
         hospital: o.hospital?.name ?? "Unknown Hospital",
         date: new Date(o.createdAt).toLocaleDateString("en-GB", {
             day: "2-digit",
@@ -31,20 +51,38 @@ export default function OrdersScreen({ navigation }) {
             year: "numeric",
         }),
         status: o.status.charAt(0) + o.status.slice(1).toLowerCase(),
-        items: 0,
-        total: `R${o.total?.toLocaleString() ?? 0}`,
-        salesRep: o.createdBy
-            ? `${o.createdBy.firstName} ${o.createdBy.lastName}`
-            : "N/A",
+        items: describeLines(o.items),
+        total: formatRand(o.total),
+        // The linked rep's current name, then the name saved on older orders, but never whoever created the order
+        salesRep: o.salesRepUser
+            ? `${o.salesRepUser.firstName} ${o.salesRepUser.lastName}`
+            : o.salesRep || "—",
     })) ?? [];
 
     const activeOrdersCount = rawOrders.filter(o => o.status !== "DELIVERED" && o.status !== "CANCELLED").length;
-    const totalRevenue = rawOrders.reduce((sum, o) => sum + (o.total ?? 0), 0);
+    // Only delivered orders count as revenue
+    const totalRevenue = rawOrders
+        .filter((o) => o.status === "DELIVERED")
+        .reduce((sum, o) => sum + (o.total ?? 0), 0);
     const totalOrdersCount = rawOrders.length;
+
+    // Data Connect hands back its first copy of the list on every refetch, so load a fresh one from the server first
+    const reloadOrders = async () => {
+        try {
+            await listOrders({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+            await refetch();
+        } catch (err) {
+            // A failed reload keeps the current list
+            console.error("Failed to reload orders:", err);
+        }
+    };
+
+    // Reloads each time the screen comes into view, e.g. back from New Order, which leaves this screen open underneath
+    useEffect(() => navigation.addListener("focus", reloadOrders), [navigation, refetch]);
 
     const onRefresh = async () => {
         setRefreshing(true);
-        if (refetch) await refetch();
+        await reloadOrders();
         setRefreshing(false);
     };
 
@@ -54,8 +92,10 @@ export default function OrdersScreen({ navigation }) {
                 return "#16A34A";
             case "Shipped":
                 return "#2563EB";
-            case "Processing":
+            case "Confirmed":
                 return "#F59E0B";
+            case "Cancelled":
+                return "#D32F2F";
             case "Pending":
                 return "#6B7280";
             default:
@@ -63,11 +103,14 @@ export default function OrdersScreen({ navigation }) {
         }
     };
 
+    // Search and status must both match, keeping the order Data Connect returned
+    const searchText = search.trim().toLowerCase();
     const filteredOrders = orders.filter((order) => {
-        return (
-            order.orderNumber.toLowerCase().includes(search.toLowerCase()) ||
-            order.hospital.toLowerCase().includes(search.toLowerCase())
-        );
+        const matchesSearch =
+            order.orderNumber.toLowerCase().includes(searchText) ||
+            order.hospital.toLowerCase().includes(searchText);
+        const matchesStatus = statusFilter === ALL_STATUS || order.status === statusFilter;
+        return matchesSearch && matchesStatus;
     });
 
     const renderOrder = ({ item }) => (
@@ -88,7 +131,7 @@ export default function OrdersScreen({ navigation }) {
 
             <View style={styles.infoRow}>
                 <Ionicons name="cube-outline" size={18} color="#AAAAAA" />
-                <Text style={styles.infoText}>{item.items} Items</Text>
+                <Text style={styles.infoText}>{item.items}</Text>
             </View>
 
             <View style={styles.infoRow}>
@@ -105,7 +148,8 @@ export default function OrdersScreen({ navigation }) {
 
             <TouchableOpacity
                 style={styles.viewButton}
-                onPress={() => navigation.navigate("Order Details", { order: item })}
+                // Only the id, so Order Details reads the order itself rather than this card's reshaped copy
+                onPress={() => navigation.navigate("Order Details", { orderId: item.id })}
             >
                 <Text style={styles.viewButtonText}>View Details</Text>
                 <Ionicons name="arrow-forward" size={18} color="#4DA3FF" />
@@ -146,13 +190,13 @@ export default function OrdersScreen({ navigation }) {
                             <Ionicons name="clipboard-outline" size={28} color="#3B82F6" />
                             <Text style={styles.statTitle}>Active Orders</Text>
                             <Text style={styles.statValue}>{activeOrdersCount}</Text>
-                            <Text style={styles.statSubtitle}>Pending • Processing • Shipped</Text>
+                            <Text style={styles.statSubtitle}>Pending • Confirmed • Shipped</Text>
                         </View>
 
                         <View style={styles.statCard}>
                             <Ionicons name="cash-outline" size={28} color="#22C55E" />
                             <Text style={styles.statTitle}>Revenue</Text>
-                            <Text style={styles.statValueGreen}>R{totalRevenue.toLocaleString()}</Text>
+                            <Text style={styles.statValueGreen}>{formatRand(totalRevenue)}</Text>
                             <Text style={styles.statSubtitle}>Delivered Orders</Text>
                         </View>
 
@@ -160,14 +204,14 @@ export default function OrdersScreen({ navigation }) {
                             <Ionicons name="cube-outline" size={28} color="#A855F7" />
                             <Text style={styles.statTitle}>Total Orders</Text>
                             <Text style={styles.statValue}>{totalOrdersCount}</Text>
-                            <Text style={styles.statSubtitle}>Current Period</Text>
+                            <Text style={styles.statSubtitle}>All orders</Text>
                         </View>
 
                         {/* Search */}
                         <View style={styles.searchRow}>
                             <Ionicons name="search" size={22} color="#888888" />
                             <TextInput
-                                placeholder="Search Orders..."
+                                placeholder="Search by order number or hospital..."
                                 placeholderTextColor="#777777"
                                 style={styles.searchInput}
                                 value={search}
@@ -177,14 +221,60 @@ export default function OrdersScreen({ navigation }) {
                         </View>
 
                         {/* Filter */}
-                        <TouchableOpacity style={styles.filterRow}>
-                            <Text style={styles.filterText}>All Status</Text>
+                        <TouchableOpacity
+                            style={styles.filterRow}
+                            accessibilityRole="button"
+                            accessibilityLabel="Filter by status"
+                            onPress={() => setStatusPickerOpen(true)}
+                        >
+                            <Text style={styles.filterText}>{statusFilter}</Text>
                             <Ionicons name="chevron-down" size={20} color="#FFFFFF" />
                         </TouchableOpacity>
                     </>
                 }
+                // Only when there are orders but none match, as the empty, loading and error states are a later review
+                ListEmptyComponent={
+                    rawOrders.length > 0 ? (
+                        <Text style={styles.subtitle}>No orders match your search criteria.</Text>
+                    ) : null
+                }
                 contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
             />
+
+            {/* Status pop-up, the same pattern as the Inventory filters */}
+            <Modal
+                visible={statusPickerOpen}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setStatusPickerOpen(false)}
+            >
+                {/* Tapping outside the list closes it without changing the filter */}
+                <TouchableOpacity
+                    activeOpacity={1}
+                    style={styles.modalOverlay}
+                    onPress={() => setStatusPickerOpen(false)}
+                >
+                    {/* Catches taps on the list itself so they don't close it */}
+                    <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                        <Text style={styles.filterText}>Filter by status</Text>
+                        {STATUS_FILTERS.map((status) => (
+                            <TouchableOpacity
+                                key={status}
+                                style={styles.dropdownOption}
+                                accessibilityRole="button"
+                                // Picking a status applies it and closes the list
+                                onPress={() => {
+                                    setStatusFilter(status);
+                                    setStatusPickerOpen(false);
+                                }}
+                            >
+                                <Text style={styles.filterText}>{status}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
+
             <BottomNavigation navigation={navigation} currentScreen="Orders" />
         </View>
     );
@@ -243,6 +333,10 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     filterText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+    // Status pop-up, styled like the Inventory filter pop-ups
+    modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+    modalContent: { backgroundColor: "#1E1E1E", borderRadius: 16, padding: 20, maxHeight: "70%" },
+    dropdownOption: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#333333" },
     orderCard: {
         backgroundColor: "#1E1E1E",
         borderRadius: 18,

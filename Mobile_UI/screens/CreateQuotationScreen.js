@@ -5,155 +5,160 @@ import {
     ScrollView,
     TouchableOpacity,
     Alert,
+    Modal,
     StyleSheet,
     TextInput,
     ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
-import { getAuth } from "firebase/auth";
 import {
-    useListHospitals,
-    useListProducts,
+    useGetQuoteFormData,
     useCreateQuote,
     useCreateQuoteItem,
+    useDeleteDraftQuote,
 } from "@dataconnect/generated/react";
+
+const WHOLE_NUMBER = /^\d+$/;
+const AMOUNT = /^\d+(\.\d{1,2})?$/;
+
+const EMPTY_LINE = { productId: "", quantity: "1", unitPrice: "" };
+
+// A quantity that is not a whole number counts as 0, rather than being guessed at
+const toQuantity = (value) => {
+    const text = String(value).trim();
+    return WHOLE_NUMBER.test(text) ? Number(text) : 0;
+};
+
+// A price that is not a number of 0 or more with at most 2 decimals counts as 0 until it is fixed
+const toPrice = (value) => {
+    const text = String(value).trim();
+    return AMOUNT.test(text) ? Number(text) : 0;
+};
+
+// Rand with two decimals, the same on every device
+const formatRand = (value) => `R ${value.toFixed(2)}`;
+
+const productLabel = (product) => `${product.name} (${product.sku})`;
 
 export default function CreateQuotationScreen({ navigation }) {
     const [hospitalId, setHospitalId] = useState("");
-    const [salesRep, setSalesRep] = useState("");
-    const [quotationDate, setQuotationDate] = useState("");
-    const [validUntil, setValidUntil] = useState("");
-    const [currency, setCurrency] = useState("ZAR");
-
-    // Product line items state
-    const [quoteItems, setQuoteItems] = useState([]);
-    const [selectedProductId, setSelectedProductId] = useState("");
-    const [itemQuantity, setItemQuantity] = useState("1");
-    const [itemUnitPrice, setItemUnitPrice] = useState("");
-
+    const [lines, setLines] = useState([EMPTY_LINE]);
+    const [productPickerIndex, setProductPickerIndex] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const auth = getAuth();
-    const user = auth.currentUser;
+    // Hospitals, and only the active products, as Web's quote form uses
+    const { data: formData, isPending: isFormDataPending } = useGetQuoteFormData();
+    const hospitals = formData?.hospitals ?? [];
+    const products = formData?.products ?? [];
 
-    const { data: hospitalData, isPending: isHospitalsPending } = useListHospitals();
-    const hospitals = hospitalData?.hospitals ?? [];
+    const { mutateAsync: createQuote } = useCreateQuote();
+    const { mutateAsync: createQuoteItem } = useCreateQuoteItem();
+    const { mutateAsync: deleteDraftQuote } = useDeleteDraftQuote();
 
-    const { data: productData, isPending: isProductsPending } = useListProducts();
-    const availableProducts = productData?.products ?? [];
-
-    const createQuoteMutation = useCreateQuote();
-    const createQuoteItemMutation = useCreateQuoteItem();
-
-    const handleSelectProduct = (product) => {
-        setSelectedProductId(product.id);
-        if (product.landedCost) {
-            setItemUnitPrice(product.landedCost.toString());
-        } else {
-            setItemUnitPrice("0");
-        }
+    const handleLineChange = (index, changes) => {
+        setLines(lines.map((line, i) => (i === index ? { ...line, ...changes } : line)));
     };
 
-    const handleAddProduct = () => {
-        if (!selectedProductId) {
-            Alert.alert("Select Product", "Please select a product to add.");
-            return;
-        }
-
-        const product = availableProducts.find((p) => p.id === selectedProductId);
-        if (!product) return;
-
-        const qty = parseInt(itemQuantity, 10) || 1;
-        const price = parseFloat(itemUnitPrice) || 0;
-
-        const existingIndex = quoteItems.findIndex((item) => item.productId === product.id);
-        if (existingIndex >= 0) {
-            const updated = [...quoteItems];
-            updated[existingIndex].quantity += qty;
-            updated[existingIndex].unitPrice = price;
-            setQuoteItems(updated);
-        } else {
-            setQuoteItems([
-                ...quoteItems,
-                {
-                    productId: product.id,
-                    name: product.name,
-                    sku: product.sku,
-                    quantity: qty,
-                    unitPrice: price,
-                },
-            ]);
-        }
-
-        setSelectedProductId("");
-        setItemQuantity("1");
-        setItemUnitPrice("");
+    // Picking a product starts its price at the product's landed cost, which can then be changed
+    const handleSelectProduct = (index, product) => {
+        handleLineChange(index, { productId: product.id, unitPrice: String(product.landedCost ?? 0) });
+        setProductPickerIndex(null);
     };
 
-    const handleRemoveProduct = (index) => {
-        setQuoteItems(quoteItems.filter((_, i) => i !== index));
+    const handleAddLine = () => {
+        setLines([...lines, EMPTY_LINE]);
     };
 
-    // Authoritative calculations
-    const subtotal = quoteItems.reduce(
-        (sum, item) => sum + item.unitPrice * item.quantity,
+    const handleRemoveLine = (index) => {
+        setLines(lines.filter((_, i) => i !== index));
+    };
+
+    const subtotal = lines.reduce(
+        (sum, line) => sum + toPrice(line.unitPrice) * toQuantity(line.quantity),
         0
     );
     const tax = subtotal * 0.15;
     const total = subtotal + tax;
 
+    const findProblem = () => {
+        if (!hospitalId) {
+            return ["Missing Information", "Please select a hospital from the list."];
+        }
+        if (lines.length === 0 || lines.some((line) => !line.productId)) {
+            return ["Missing Information", "Please select a product for each line item."];
+        }
+        // A quote can hold each product only once, and two lines could have different prices
+        const productIds = lines.map((line) => line.productId);
+        if (new Set(productIds).size !== productIds.length) {
+            return ["Duplicate Product", "You can't select the same product twice."];
+        }
+        const badQuantity = lines.findIndex((line) => toQuantity(line.quantity) <= 0);
+        if (badQuantity !== -1) {
+            return ["Invalid Information", `Quantity on line ${badQuantity + 1} must be a whole number greater than 0.`];
+        }
+        const badPrice = lines.findIndex((line) => !AMOUNT.test(line.unitPrice.trim()));
+        if (badPrice !== -1) {
+            return ["Invalid Information", `Unit Price on line ${badPrice + 1} must be a number of 0 or more, with at most 2 decimals.`];
+        }
+        return null;
+    };
+
     const handleSaveQuotation = async () => {
         if (isSubmitting) return;
 
-        if (!hospitalId) {
-            Alert.alert("Missing Information", "Please select a hospital from the list.");
-            return;
-        }
-
-        if (quoteItems.length === 0) {
-            Alert.alert("Missing Information", "Please add at least one product line item.");
-            return;
-        }
-
-        if (!user) {
-            Alert.alert("Error", "You must be logged in to create a quotation.");
+        const problem = findProblem();
+        if (problem) {
+            Alert.alert(...problem);
             return;
         }
 
         setIsSubmitting(true);
+        // Set once the quote exists, so a failure after that knows there is a draft to undo
+        let newQuoteId = null;
 
         try {
-            const createdById = user.uid;
-
-            // 1. Create main Quote record
-            const result = await createQuoteMutation.mutateAsync({
+            // The server records the signed-in user as the quote's creator
+            const result = await createQuote({
                 hospitalId,
-                createdById,
                 status: "DRAFT",
                 subtotal,
                 tax,
                 total,
             });
+            newQuoteId = result.quote_insert.id;
 
-            const newQuoteId = result?.data?.quote_insert?.id;
-
-            // 2. Transactionally add line items if quote insert succeeded
-            if (newQuoteId && createQuoteItemMutation?.mutateAsync) {
-                for (const item of quoteItems) {
-                    await createQuoteItemMutation.mutateAsync({
-                        quoteId: newQuoteId,
-                        productId: item.productId,
-                        quantity: item.quantity,
-                        unitPrice: item.unitPrice,
-                    });
-                }
+            // Each line is saved against the new quote, which is undone below if any line fails
+            for (const line of lines) {
+                await createQuoteItem({
+                    quoteId: newQuoteId,
+                    productId: line.productId,
+                    quantity: toQuantity(line.quantity),
+                    unitPrice: toPrice(line.unitPrice),
+                });
             }
+
             Alert.alert("Success", "Quotation saved successfully!");
             navigation.goBack();
         } catch (error) {
-            console.error("CREATE QUOTE ERROR:", error);
-            Alert.alert("Error", error?.message || "Failed to save quotation.");
+            // Log the real error, but only tell the user what happened, never the database's text
+            console.error("Failed to create quote:", error);
+
+            if (newQuoteId) {
+                // A line failed after the quote was created, so delete the draft and the lines already saved
+                try {
+                    await deleteDraftQuote({ id: newQuoteId });
+                } catch (cleanupError) {
+                    console.error("Failed to delete the partly created quote:", cleanupError);
+                    Alert.alert(
+                        "Error",
+                        "The quote may have been partially created. Please check the quotations list before trying again."
+                    );
+                    return;
+                }
+            }
+
+            Alert.alert("Error", "Could not create the quote. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
@@ -175,7 +180,7 @@ export default function CreateQuotationScreen({ navigation }) {
                 {/* Hospital Selection (Database Backed Selector) */}
                 <View style={styles.card}>
                     <Text style={styles.sectionTitle}>Hospital Selection *</Text>
-                    {isHospitalsPending ? (
+                    {isFormDataPending ? (
                         <ActivityIndicator color="#1565C0" />
                     ) : (
                         <View style={styles.hospitalList}>
@@ -206,127 +211,78 @@ export default function CreateQuotationScreen({ navigation }) {
                             })}
                         </View>
                     )}
-
-                    <Text style={styles.label}>Sales Representative</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Enter representative name"
-                        placeholderTextColor="#777"
-                        value={salesRep}
-                        onChangeText={setSalesRep}
-                    />
-
-                    <Text style={styles.label}>Quotation Date</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="YYYY-MM-DD"
-                        placeholderTextColor="#777"
-                        value={quotationDate}
-                        onChangeText={setQuotationDate}
-                    />
-
-                    <Text style={styles.label}>Valid Until</Text>
-                    <TextInput
-                        style={styles.input}
-                        placeholder="YYYY-MM-DD"
-                        placeholderTextColor="#777"
-                        value={validUntil}
-                        onChangeText={setValidUntil}
-                    />
-
-                    <Text style={styles.label}>Currency</Text>
-                    <TextInput
-                        style={styles.input}
-                        value={currency}
-                        onChangeText={setCurrency}
-                    />
                 </View>
 
                 {/* Line Items */}
                 <View style={styles.card}>
                     <Text style={styles.sectionTitle}>Line Items</Text>
 
-                    {quoteItems.length > 0 ? (
-                        quoteItems.map((item, index) => (
+                    {lines.map((line, index) => {
+                        const product = products.find((p) => p.id === line.productId);
+                        return (
                             <View key={index} style={styles.lineItemRow}>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={styles.productName}>{item.name}</Text>
-                                    <Text style={styles.productMeta}>
-                                        SKU: {item.sku} | Qty: {item.quantity} x R{item.unitPrice.toFixed(2)}
-                                    </Text>
-                                    <Text style={styles.productSubtotal}>
-                                        R{(item.quantity * item.unitPrice).toFixed(2)}
-                                    </Text>
-                                </View>
+                                <Text style={styles.label}>Product *</Text>
                                 <TouchableOpacity
-                                    onPress={() => handleRemoveProduct(index)}
-                                    style={styles.removeButton}
+                                    style={[styles.input, styles.selectButton]}
+                                    onPress={() => setProductPickerIndex(index)}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Product"
                                 >
-                                    <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                                    <Text style={product ? styles.productName : styles.placeholderText}>
+                                        {product ? productLabel(product) : "Select product"}
+                                    </Text>
+                                    <Ionicons name="chevron-down" size={18} color="#FFFFFF" />
                                 </TouchableOpacity>
-                            </View>
-                        ))
-                    ) : (
-                        <Text style={styles.emptyText}>No products added to quote yet.</Text>
-                    )}
 
-                    {/* Product Selection */}
-                    <Text style={[styles.label, { marginTop: 20 }]}>Select Product to Add</Text>
-                    {isProductsPending ? (
-                        <ActivityIndicator color="#1565C0" />
-                    ) : (
-                        <ScrollView style={{ maxHeight: 180 }} nestedScrollEnabled>
-                            {availableProducts.map((p) => {
-                                const isSel = selectedProductId === p.id;
-                                return (
-                                    <TouchableOpacity
-                                        key={p.id}
-                                        style={[
-                                            styles.productSelectItem,
-                                            isSel && styles.productSelectItemSelected,
-                                        ]}
-                                        onPress={() => handleSelectProduct(p)}
-                                    >
-                                        <Text style={styles.productName}>{p.name}</Text>
-                                        <Text style={styles.productMeta}>SKU: {p.sku}</Text>
-                                    </TouchableOpacity>
-                                );
-                            })}
-                        </ScrollView>
-                    )}
-
-                    {selectedProductId ? (
-                        <View style={{ marginTop: 12 }}>
-                            <View style={{ flexDirection: "row", gap: 10 }}>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={styles.label}>Quantity</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        value={itemQuantity}
-                                        onChangeText={setItemQuantity}
-                                        keyboardType="numeric"
-                                    />
+                                <View style={{ flexDirection: "row", gap: 10 }}>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={styles.label}>Quantity *</Text>
+                                        <TextInput
+                                            style={styles.input}
+                                            value={line.quantity}
+                                            onChangeText={(value) => handleLineChange(index, { quantity: value })}
+                                            keyboardType="number-pad"
+                                            accessibilityLabel="Quantity"
+                                        />
+                                    </View>
+                                    <View style={{ flex: 1 }}>
+                                        <Text style={styles.label}>Unit Price (R) *</Text>
+                                        <TextInput
+                                            style={styles.input}
+                                            value={line.unitPrice}
+                                            onChangeText={(value) => handleLineChange(index, { unitPrice: value })}
+                                            keyboardType="decimal-pad"
+                                            accessibilityLabel="Unit Price"
+                                        />
+                                    </View>
                                 </View>
-                                <View style={{ flex: 1 }}>
-                                    <Text style={styles.label}>Unit Price (ZAR)</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        value={itemUnitPrice}
-                                        onChangeText={setItemUnitPrice}
-                                        keyboardType="decimal-pad"
-                                    />
+
+                                <View style={styles.lineFooter}>
+                                    {/* Read only, from the line's quantity and price */}
+                                    {product ? (
+                                        <Text style={styles.productSubtotal}>
+                                            {`Line Subtotal: ${formatRand(toPrice(line.unitPrice) * toQuantity(line.quantity))}`}
+                                        </Text>
+                                    ) : (
+                                        <View />
+                                    )}
+                                    {lines.length > 1 && (
+                                        <TouchableOpacity
+                                            onPress={() => handleRemoveLine(index)}
+                                            style={styles.removeButton}
+                                        >
+                                            <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                                        </TouchableOpacity>
+                                    )}
                                 </View>
                             </View>
+                        );
+                    })}
 
-                            <TouchableOpacity
-                                style={[styles.addProductButton, { marginTop: 12 }]}
-                                onPress={handleAddProduct}
-                            >
-                                <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
-                                <Text style={styles.addProductText}>Add to Quote Line Items</Text>
-                            </TouchableOpacity>
-                        </View>
-                    ) : null}
+                    <TouchableOpacity style={styles.addProductButton} onPress={handleAddLine}>
+                        <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
+                        <Text style={styles.addProductText}>Add Line</Text>
+                    </TouchableOpacity>
                 </View>
 
                 {/* Authoritative Totals */}
@@ -335,17 +291,17 @@ export default function CreateQuotationScreen({ navigation }) {
 
                     <View style={styles.totalRow}>
                         <Text style={styles.totalLabel}>Subtotal</Text>
-                        <Text style={styles.totalValue}>R{subtotal.toFixed(2)}</Text>
+                        <Text style={styles.totalValue}>{formatRand(subtotal)}</Text>
                     </View>
 
                     <View style={styles.totalRow}>
                         <Text style={styles.totalLabel}>VAT (15%)</Text>
-                        <Text style={styles.totalValue}>R{tax.toFixed(2)}</Text>
+                        <Text style={styles.totalValue}>{formatRand(tax)}</Text>
                     </View>
 
                     <View style={styles.totalRow}>
                         <Text style={styles.grandLabel}>Grand Total</Text>
-                        <Text style={styles.grandValue}>R{total.toFixed(2)}</Text>
+                        <Text style={styles.grandValue}>{formatRand(total)}</Text>
                     </View>
                 </View>
 
@@ -370,6 +326,37 @@ export default function CreateQuotationScreen({ navigation }) {
                     </TouchableOpacity>
                 </View>
             </ScrollView>
+
+            {/* Product pop-up for the line being changed, the same pattern Create Order uses for batches */}
+            <Modal
+                visible={productPickerIndex !== null}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setProductPickerIndex(null)}
+            >
+                <TouchableOpacity
+                    activeOpacity={1}
+                    style={styles.modalOverlay}
+                    onPress={() => setProductPickerIndex(null)}
+                >
+                    <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                        <Text style={styles.sectionTitle}>Select Product</Text>
+                        <ScrollView style={{ maxHeight: 300 }}>
+                            {products.map((p) => (
+                                <TouchableOpacity
+                                    key={p.id}
+                                    style={styles.dropdownOption}
+                                    onPress={() => handleSelectProduct(productPickerIndex, p)}
+                                    accessibilityRole="button"
+                                >
+                                    <Text style={styles.productName}>{productLabel(p)}</Text>
+                                </TouchableOpacity>
+                            ))}
+                        </ScrollView>
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
+
             <BottomNavigation navigation={navigation} currentScreen="Quotations" />
         </View>
     );
@@ -385,21 +372,23 @@ const styles = StyleSheet.create({
     sectionTitle: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginBottom: 16 },
     label: { color: "#CCCCCC", marginBottom: 8, marginTop: 12, fontSize: 14, fontWeight: "600" },
     input: { backgroundColor: "#2B2B2B", borderRadius: 12, color: "#FFFFFF", paddingHorizontal: 16, height: 50, fontSize: 15 },
+    selectButton: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: "#333333" },
+    placeholderText: { color: "#777777", fontSize: 15 },
     hospitalList: { gap: 8, marginBottom: 10 },
     hospitalItem: { flexDirection: "row", alignItems: "center", backgroundColor: "#2B2B2B", padding: 12, borderRadius: 12, borderBottomWidth: 1, borderBottomColor: "#333" },
     hospitalItemSelected: { borderColor: "#22C55E", borderWidth: 1.5, backgroundColor: "#1A2E1E" },
     hospitalName: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
     hospitalCode: { color: "#888888", fontSize: 12 },
-    lineItemRow: { flexDirection: "row", alignItems: "center", backgroundColor: "#2B2B2B", padding: 12, borderRadius: 12, marginBottom: 8 },
+    lineItemRow: { backgroundColor: "#252525", padding: 12, borderRadius: 12, marginBottom: 12 },
+    lineFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 12 },
     removeButton: { padding: 8 },
-    productSelectItem: { backgroundColor: "#2B2B2B", padding: 10, borderRadius: 8, marginBottom: 6 },
-    productSelectItemSelected: { borderColor: "#2563EB", borderWidth: 1.5, backgroundColor: "#1E293B" },
     productName: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
-    productMeta: { color: "#888888", fontSize: 12, marginTop: 2 },
-    productSubtotal: { color: "#22C55E", fontSize: 14, fontWeight: "700", marginTop: 4 },
+    productSubtotal: { color: "#22C55E", fontSize: 14, fontWeight: "700" },
     addProductButton: { backgroundColor: "#2563EB", borderRadius: 12, height: 48, justifyContent: "center", alignItems: "center", flexDirection: "row" },
     addProductText: { color: "#FFFFFF", fontWeight: "700", marginLeft: 8, fontSize: 15 },
-    emptyText: { color: "#888888", textAlign: "center", marginVertical: 10 },
+    modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+    modalContent: { backgroundColor: "#1E1E1E", borderRadius: 16, padding: 20, maxHeight: "70%" },
+    dropdownOption: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#333333" },
     totalRow: { flexDirection: "row", justifyContent: "space-between", marginVertical: 6 },
     totalLabel: { color: "#BBBBBB", fontSize: 15 },
     totalValue: { color: "#FFFFFF", fontSize: 15 },

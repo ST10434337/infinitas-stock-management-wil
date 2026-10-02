@@ -11,6 +11,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListInventory } from "@dataconnect/generated/react";
+import { isBatchUsable } from "../src/services/stockService";
+import { getBatchStatusLabel } from "../src/services/inventoryService";
 
 export default function ValuationReportScreen({ navigation }) {
     const {
@@ -20,14 +22,23 @@ export default function ValuationReportScreen({ navigation }) {
     } = useListInventory();
 
     const inventory = data?.inventories ?? [];
-    const totalValue = inventory.reduce(
-        (sum, item) => {
-            const qty = Number(item?.quantity ?? 0);
-            const cost = Number(item?.batch?.landedCost ?? item?.batch?.purchasePrice ?? 0);
-            return sum + (isNaN(qty) || isNaN(cost) ? 0 : qty * cost);
-        },
-        0
-    );
+
+    // Rows with no stock left are left out, like the Web report
+    const records = inventory
+        .filter((item) => (Number(item?.quantity ?? 0) || 0) > 0)
+        .map((item) => {
+            const qty = Number(item?.quantity ?? 0) || 0;
+            // Stock added through Add Inventory has no landed cost, so its purchase price is used instead
+            const price = Number(item?.batch?.landedCost ?? item?.batch?.purchasePrice ?? 0) || 0;
+            // Only usable stock has a value, so expired, recalled, reserved and dispatched stock is worth R 0
+            const usable = isBatchUsable(item?.batch);
+            return { item, qty, price, usable, itemTotal: usable ? qty * price : 0 };
+        });
+
+    // Valued stock first, then the unusable stock that is still held, each in the order Data Connect returned
+    const rows = [...records.filter((row) => row.usable), ...records.filter((row) => !row.usable)];
+
+    const totalValue = records.reduce((sum, row) => sum + row.itemTotal, 0);
 
     if (error) {
         return (
@@ -55,19 +66,19 @@ export default function ValuationReportScreen({ navigation }) {
                 ) : inventory.length === 0 ? (
                     <Text style={styles.emptyText}>No inventory records available.</Text>
                 ) : (
-                    inventory.map((item, index) => {
-                        const price = Number(item?.batch?.landedCost ?? item?.batch?.purchasePrice ?? 0) || 0;
-                        const qty = Number(item?.quantity ?? 0) || 0;
-                        const itemTotal = qty * price;
+                    rows.map(({ item, qty, price, usable, itemTotal }, index) => {
                         const cardKey = item?.id || (item?.batch?.batchNumber ? `${item.batch.batchNumber}-${item?.location?.name || index}` : `inv-${index}`);
 
                         return (
                             <View key={cardKey} style={styles.card}>
                                 <Text style={styles.productName}>{item?.batch?.product?.name || "Product"}</Text>
+                                {/* Says why unusable stock is not valued, e.g. Expired or Recalled */}
+                                <Text style={styles.detail}>Status: {getBatchStatusLabel(item?.batch)}</Text>
                                 <Text style={styles.detail}>Quantity: {qty}</Text>
                                 <Text style={styles.detail}>Unit Cost: R {price.toLocaleString()}</Text>
-                                <Text style={styles.value}>
-                                    Total Value: R {itemTotal.toLocaleString()}
+                                {/* Not valued stock is shown in red rather than the green used for values */}
+                                <Text style={[styles.value, !usable && styles.notValued]}>
+                                    Total Value: {usable ? `R ${itemTotal.toLocaleString()}` : "Not valued"}
                                 </Text>
                             </View>
                         );
@@ -99,6 +110,7 @@ const styles = StyleSheet.create({
     productName: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginBottom: 12 },
     detail: { color: "#BBBBBB", fontSize: 15, marginBottom: 6 },
     value: { color: "#4CAF50", fontSize: 17, fontWeight: "700", marginTop: 10 },
+    notValued: { color: "#D32F2F" },
     homeButton: { backgroundColor: "#1565C0", height: 58, borderRadius: 14, justifyContent: "center", alignItems: "center", flexDirection: "row", marginTop: 15, marginBottom: 110 },
     homeButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginLeft: 10 },
     emptyText: { color: "#888888", textAlign: "center", marginTop: 20, fontSize: 16 },
