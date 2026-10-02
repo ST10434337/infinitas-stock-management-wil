@@ -20,7 +20,7 @@ interface ProviderOptions {
   initialEntries?: string[]
 }
 
-/** Wraps children in the same providers the app uses (React Query + router). */
+/** Wraps children in the same providers the app uses (React Query + router) (Testing Library. 2024). */
 export function createWrapper({
   queryClient = createTestQueryClient(),
   initialEntries = ['/'],
@@ -34,7 +34,7 @@ export function createWrapper({
   }
 }
 
-/** Like Testing Library's render, but inside the app's providers. */
+/** Like Testing Library's render, but inside the app's providers (Testing Library. 2025). */
 export function renderWithProviders(
   ui: ReactElement,
   { queryClient = createTestQueryClient(), initialEntries, ...options }: ProviderOptions &
@@ -46,7 +46,7 @@ export function renderWithProviders(
   }
 }
 
-/** Like Testing Library's renderHook, but inside the app's providers. */
+/** Like Testing Library's renderHook, but inside the app's providers (Testing Library. 2025). */
 export function renderHookWithProviders<Result, Props>(
   hook: (props: Props) => Result,
   { queryClient = createTestQueryClient(), initialEntries }: ProviderOptions = {},
@@ -56,3 +56,7 @@ export function renderHookWithProviders<Result, Props>(
     ...renderHook(hook, { wrapper: createWrapper({ queryClient, initialEntries }) }),
   }
 }
+/*
+Testing Library. 2025. API. [Online]. Available at: https://testing-library.com/docs/react-testing-library/api/ [Accessed 2 October 2026].
+Testing Library. 2023. Setup. [Online]. Available at: https://testing-library.com/docs/user-event/setup/ [Accessed 2 October 2026].
+*/

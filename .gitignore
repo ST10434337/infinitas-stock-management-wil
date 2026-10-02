@@ -100,7 +100,3 @@ Thumbs.db
 ############################
 *.orig.*
 *firebase*.json
-
-# Generated Data Connect SDKs
-Mobile_UI/src/dataconnect-generated/
-Web_UI/src/dataconnect-generated/

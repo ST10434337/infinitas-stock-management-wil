@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import userEvent, { type UserEvent } from '@testing-library/user-event'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react' // (Testing Library. 2025)
+import userEvent, { type UserEvent } from '@testing-library/user-event' // (Testing Library. 2023)
 import { renderWithProviders } from '../../../test/utils'
 import Invoices from './Invoices'
 
@@ -118,7 +118,7 @@ function submitButton() {
   return button
 }
 
-// The form's labels aren't linked to their inputs, so find the visible label inside the form and take the field beside it
+// The form's labels aren't linked to their inputs, so find the visible label inside the form and take the field beside it (Testing Library. 2023)
 function field(label: string) {
   const form = submitButton().closest('form')!
   const input = within(form).getByText(label).parentElement?.querySelector('input, select')
@@ -139,12 +139,12 @@ function optionNames(select: HTMLInputElement | HTMLSelectElement) {
   return Array.from((select as HTMLSelectElement).options).map((option) => option.textContent)
 }
 
-// Number boxes snap back to a default when cleared, so type over the current value instead of clearing it
+// Number boxes snap back to a default when cleared, so type over the current value instead of clearing it (Testing Library. 2023)
 async function typeOver(user: UserEvent, input: HTMLInputElement | HTMLSelectElement, value: string) {
   await user.type(input, value, { initialSelectionStart: 0, initialSelectionEnd: input.value.length })
 }
 
-// Opens the create form and fills in the invoice number, due date and hospital, optionally leaving one of them empty
+// Opens the create form and fills in the invoice number, due date and hospital, optionally leaving one of them empty (Testing Library. 2025)
 async function openFormWithDetails(user: UserEvent, { except }: { except?: 'Invoice Number' | 'Due Date' | 'Hospital' } = {}) {
   await user.click(screen.getByRole('button', { name: 'Create Invoice' }))
   // The number starts filled in with a random one
@@ -173,7 +173,8 @@ afterEach(() => {
 
 describe('Create Invoice', () => {
   it('saves the invoice as a draft with each of its lines, then gives it the chosen status, closes the form and refreshes the list', async () => {
-    // delay: null skips the pause between keystrokes, which makes typing slow
+    // delay: null skips the pause between keystrokes, which makes typing slow 
+    // (Testing Library. 2023; Testing Library. 2024)
     const user = userEvent.setup({ delay: null })
     renderWithProviders(<Invoices />)
 
@@ -197,7 +198,7 @@ describe('Create Invoice', () => {
 
     await user.click(submitButton())
 
-    // The form closes once the invoice is fully saved
+    // The form closes once the invoice is fully saved (Testing Library. 2023). 
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'Create New Invoice' })).toBeNull())
 
     // The number is checked first, so a taken number is never saved
@@ -703,3 +704,14 @@ describe('Invoices list', () => {
     expect(footerText()).toBe('Showing 0 of 4 invoices')
   })
 })
+/*
+Testing Library. 2023. Async Methods. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-async/ [Accessed 2 October 2026].
+Testing Library. 2023. Firing Events. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-events/ [Accessed 2 October 2026].
+Testing Library. 2023. Introduction. [Online]. Available at: https://testing-library.com/docs/user-event/intro/ [Accessed 2 October 2026].
+Testing Library. 2023. Querying Within Elements. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-within/ [Accessed 2 October 2026].
+Testing Library. 2023. Setup. [Online]. Available at: https://testing-library.com/docs/user-event/setup/ [Accessed 2 October 2026].
+Testing Library. 2023. Utility APIs. [Online]. Available at: https://testing-library.com/docs/user-event/utility/ [Accessed 2 October 2026].
+Testing Library. 2024. Options. [Online]. Available at: https://testing-library.com/docs/user-event/options/ [Accessed 2 October 2026].
+Testing Library. 2025. API. [Online]. Available at: https://testing-library.com/docs/react-testing-library/api/ [Accessed 2 October 2026].
+Testing Library. 2025. Convenience APIs. [Online]. Available at: https://testing-library.com/docs/user-event/convenience/ [Accessed 2 October 2026].
+*/

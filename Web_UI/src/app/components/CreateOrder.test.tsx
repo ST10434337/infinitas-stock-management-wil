@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { screen, within } from '@testing-library/react'
-import userEvent, { type UserEvent } from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event' // (Testing Library. 2023)
 import { Route, Routes } from 'react-router'
 import { renderWithProviders } from '../../../test/utils'
 import CreateOrder from './CreateOrder'
@@ -115,7 +115,7 @@ function lineField(label: 'Product Batch' | 'Qty', lineIndex: number) {
   return input as HTMLInputElement | HTMLSelectElement
 }
 
-// Fills the required order details, optionally leaving one of them empty
+// Fills the required order details, optionally leaving one of them empty (Testing Library. 2023)
 async function fillOrderDetails(user: UserEvent, { except }: { except?: string } = {}) {
   if (except !== 'Hospital') {
     await user.selectOptions(field('Hospital / Medical Facility *'), 'Tygerberg Hospital')
@@ -128,7 +128,7 @@ async function fillOrderDetails(user: UserEvent, { except }: { except?: string }
   }
 }
 
-async function chooseBatch(user: UserEvent, lineIndex: number, lot: string) {
+async function chooseBatch(user: UserEvent, lineIndex: number, lot: string) { // (Testing Library. 2023)
   const select = lineField('Product Batch', lineIndex)
   await user.selectOptions(select, within(select).getByRole('option', { name: new RegExp(`Lot: ${lot}\\)`) }))
 }
@@ -175,6 +175,7 @@ afterEach(() => {
 describe('CreateOrder', () => {
   it('creates the order with its lines and totals, then returns to the orders list', async () => {
     // delay: null skips the pause between keystrokes, which makes typing slow
+    // (Testing Library. 2023) (Testing Library. 2024)
     const user = userEvent.setup({ delay: null })
     renderCreateOrder()
 
@@ -193,7 +194,7 @@ describe('CreateOrder', () => {
     await setQuantity(user, 1, 8)
     await user.click(screen.getByRole('button', { name: 'Create Order' }))
 
-    // findByRole fails the test if the list page never appears
+    // findByRole fails the test if the list page never appears (Testing Library. 2023)
     await screen.findByRole('heading', { name: 'Orders list' })
 
     // Panado is priced at its landed cost (25), Betadine has none so its purchase price (12.50) is used
@@ -439,7 +440,7 @@ describe('CreateOrder', () => {
 
     await fillOrderDetails(user)
     await chooseBatch(user, 0, 'LOT-PAN-01')
-    await user.dblClick(screen.getByRole('button', { name: 'Create Order' }))
+    await user.dblClick(screen.getByRole('button', { name: 'Create Order' }))// (Testing Library. 2025)
 
     // Wait for the save to finish, so a second save would have had time to happen too
     await screen.findByRole('heading', { name: 'Orders list' })
@@ -460,3 +461,12 @@ describe('CreateOrder', () => {
     expect(mocks.createOrder).not.toHaveBeenCalled()
   })
 })
+/*
+Testing Library. 2023. Async Methods. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-async/ [Accessed 2 October 2026].
+Testing Library. 2023. Introduction. [Online]. Available at: https://testing-library.com/docs/user-event/intro/ [Accessed 2 October 2026].
+Testing Library. 2023. Querying Within Elements. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-within/ [Accessed 2 October 2026].
+Testing Library. 2023. Setup. [Online]. Available at: https://testing-library.com/docs/user-event/setup/ [Accessed 2 October 2026].
+Testing Library. 2023. Utility APIs. [Online]. Available at: https://testing-library.com/docs/user-event/utility/ [Accessed 2 October 2026].
+Testing Library. 2024. Options. [Online]. Available at: https://testing-library.com/docs/user-event/options/ [Accessed 2 October 2026].
+Testing Library. 2025. Convenience APIs. [Online]. Available at: https://testing-library.com/docs/user-event/convenience/ [Accessed 2 October 2026].
+*/
