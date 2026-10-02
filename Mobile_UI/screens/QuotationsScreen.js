@@ -120,7 +120,8 @@ export default function QuotationsScreen({ navigation }) {
 
             <TouchableOpacity
                 style={styles.viewButton}
-                onPress={() => navigation.navigate("View Quotation", { quotation: item })}
+                // Only the id, so Quotation Details reads the quote itself rather than this card's reshaped copy
+                onPress={() => navigation.navigate("View Quotation", { quoteId: item.id })}
             >
                 <Ionicons name="document-text-outline" size={20} color="#FFFFFF" />
                 <Text style={styles.viewButtonText}>View Quote</Text>

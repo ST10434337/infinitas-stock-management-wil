@@ -43,7 +43,8 @@ const ALL_QUOTE_NUMBERS = ['QT-7F3A91C2', 'QT-2B8E64D0', 'QT-9C1D05E7', 'QT-4E6F
 // Renders the screen with these quotes as the loaded list
 function renderScreen(quotes = QUOTES) {
   mockQuery.current = { data: { quotes }, isPending: false, error: null }
-  return renderWithProviders(<QuotationsScreen navigation={createNavigation()} />)
+  const navigation = createNavigation()
+  return { navigation, ...renderWithProviders(<QuotationsScreen navigation={navigation} />) }
 }
 
 // The quote numbers on the cards, top to bottom
@@ -57,6 +58,17 @@ function summaryCounts() {
 }
 
 describe('QuotationsScreen', () => {
+  it('opens Quotation Details with the id of the quote whose View Quote was pressed', async () => {
+    const user = userEvent.setup()
+    const { navigation } = renderScreen()
+
+    // The second card, so a list that always opened the first quote would be caught
+    await user.press(screen.getAllByText('View Quote')[1])
+
+    // Only the id, so Quotation Details reads the quote itself rather than the card's reshaped copy
+    expect(navigation.navigate).toHaveBeenCalledWith('View Quotation', { quoteId: QUOTES[1].id })
+  })
+
   describe('search', () => {
     it('finds a quote by its QT- number, in full or in part, in any case and ignoring spaces around the search', async () => {
       const user = userEvent.setup()

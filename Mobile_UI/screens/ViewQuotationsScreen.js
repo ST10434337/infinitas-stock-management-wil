@@ -1,16 +1,86 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   ScrollView,
   TouchableOpacity,
+  Modal,
+  Alert,
   StyleSheet,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { QueryFetchPolicy } from "firebase/data-connect";
+import { useListQuotes, useUpdateQuote } from "@dataconnect/generated/react";
+import { listQuotes } from "@dataconnect/generated";
+
+// Every status a quote can have, with no rule about which can follow which, as on Web
+const STATUS_OPTIONS = ["DRAFT", "SENT", "ACCEPTED", "REJECTED"];
+
+const statusLabel = (status) =>
+  status.charAt(0) + status.slice(1).toLowerCase();
+
+// Rand with two decimals, the same on every device
+const formatRand = (value) => `R ${(Number(value) || 0).toFixed(2)}`;
+
+// e.g. 01 Oct 2026, the same format as the Quotations list
+const formatDay = (value) =>
+  new Date(value).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 
 export default function ViewQuotationScreen({ navigation, route }) {
-  const quotation = route.params?.quotation;
+  // Only the id is passed, so the quote is read from the quotations list, which is reloaded after a save
+  const { data, refetch } = useListQuotes();
+  const quotation = (data?.quotes ?? []).find(
+    (q) => q.id === route.params?.quoteId
+  );
+
+  const { mutateAsync: updateQuote } = useUpdateQuote();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [editStatus, setEditStatus] = useState("");
+  const [statusPickerOpen, setStatusPickerOpen] = useState(false);
+
+  // Each edit starts from the saved status, so anything left unsaved by Cancel is gone
+  const startEditing = () => {
+    setEditStatus(quotation.status);
+    setIsEditing(true);
+  };
+
+  // Data Connect hands back its first copy of the list on every refetch, so load a fresh one from the server first
+  const reloadQuotes = async () => {
+    try {
+      await listQuotes({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+      await refetch();
+    } catch (err) {
+      // A failed reload keeps the current details, and must never look like the save itself failed
+      console.error("Failed to reload quotations:", err);
+    }
+  };
+
+  const saveStatus = async () => {
+    setIsSaving(true);
+    try {
+      const result = await updateQuote({ id: quotation.id, status: editStatus });
+      // A quote deleted in the meantime updates nothing rather than failing, so treat that as a failed save
+      if (!result.quote_update) throw new Error(`Quote ${quotation.id} no longer exists`);
+    } catch (err) {
+      // Log the real error, but only tell the user what happened, never the database's text
+      console.error("Failed to update quote:", err);
+      Alert.alert("Error", "Could not update the quote. Please try again.");
+      setIsSaving(false);
+      return;
+    }
+
+    await reloadQuotes();
+    setIsSaving(false);
+    setIsEditing(false);
+    Alert.alert("Success", "Quotation has been updated.");
+  };
 
   if (!quotation) {
     return (
@@ -52,6 +122,8 @@ export default function ViewQuotationScreen({ navigation, route }) {
     }
   };
 
+  const lines = quotation.items ?? [];
+
   return (
     <ScrollView
       style={styles.container}
@@ -75,7 +147,7 @@ export default function ViewQuotationScreen({ navigation, route }) {
           ]}
         >
           <Text style={styles.statusText}>
-            {quotation.status}
+            {statusLabel(quotation.status)}
           </Text>
         </View>
       </View>
@@ -87,14 +159,15 @@ export default function ViewQuotationScreen({ navigation, route }) {
 
         <DetailRow
           label="Hospital"
-          value={quotation.hospital?.name || "N/A"}
+          value={quotation.hospital?.name || "—"}
         />
 
         <DetailRow
           label="Created By"
           value={
-            `${quotation.createdBy?.firstName || ""} ${quotation.createdBy?.lastName || ""}`.trim() ||
-            "N/A"
+            quotation.createdBy
+              ? `${quotation.createdBy.firstName} ${quotation.createdBy.lastName}`
+              : "—"
           }
         />
       </View>
@@ -104,67 +177,190 @@ export default function ViewQuotationScreen({ navigation, route }) {
           Quotation Information
         </Text>
 
+        {/* Quotes have no number of their own, so the list's QT- and the first 8 characters of the id are shown */}
         <DetailRow
-          label="Status"
-          value={quotation.status || "N/A"}
+          label="Quote Number"
+          value={`QT-${quotation.id.substring(0, 8).toUpperCase()}`}
         />
 
         <DetailRow
           label="Created"
-          value={
-            quotation.createdAt
-              ? new Date(quotation.createdAt).toLocaleDateString()
-              : "N/A"
-          }
+          value={formatDay(quotation.createdAt)}
         />
 
         <DetailRow
           label="Subtotal"
-          value={`R ${quotation.subtotal?.toLocaleString() || "0.00"}`}
+          value={formatRand(quotation.subtotal)}
         />
 
         <DetailRow
           label="Tax"
-          value={`R ${quotation.tax?.toLocaleString() || "0.00"}`}
+          value={formatRand(quotation.tax)}
         />
 
         <DetailRow
           label="Total"
-          value={`R ${quotation.total?.toLocaleString() || "0.00"}`}
+          value={formatRand(quotation.total)}
         />
       </View>
 
-      <TouchableOpacity
-        style={styles.editButton}
-        onPress={() => alert("Edit Quotation")}
-      >
-        <Ionicons
-          name="create-outline"
-          size={22}
-          color="#FFFFFF"
-        />
-
-        <Text style={styles.buttonText}>
-          Edit Quotation
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          Line Items
         </Text>
-      </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.backButton}
-        onPress={() => navigation.goBack()}
-      >
-        <Ionicons
-          name="arrow-back-outline"
-          size={22}
-          color="#FFFFFF"
-        />
+        {lines.length === 0 ? (
+          <Text style={styles.label}>
+            No line items on this quotation.
+          </Text>
+        ) : (
+          lines.map((line) => (
+            <View key={line.product.id} style={styles.lineItem}>
+              <Text style={styles.lineProduct}>
+                {line.product.sku
+                  ? `${line.product.name} (${line.product.sku})`
+                  : line.product.name}
+              </Text>
 
-        <Text style={styles.buttonText}>
-          Back to Quotations
-        </Text>
-      </TouchableOpacity>
+              <Text style={styles.label}>
+                {`${line.quantity} × ${formatRand(line.unitPrice)}`}
+              </Text>
+
+              <Text style={styles.label}>
+                {`Line Subtotal: ${formatRand(line.quantity * line.unitPrice)}`}
+              </Text>
+            </View>
+          ))
+        )}
+      </View>
+
+      {isEditing ? (
+        <>
+          {/* Right above Save Changes, where the user is after pressing Edit, as the badge is off screen at the top */}
+          <Text style={styles.label}>
+            Status
+          </Text>
+
+          <TouchableOpacity
+            style={styles.statusSelect}
+            onPress={() => setStatusPickerOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Status"
+          >
+            <Text style={styles.lineProduct}>
+              {statusLabel(editStatus)}
+            </Text>
+
+            <Ionicons
+              name="chevron-down"
+              size={20}
+              color="#FFFFFF"
+            />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.editButton, isSaving && { opacity: 0.6 }]}
+            onPress={saveStatus}
+            disabled={isSaving}
+          >
+            <Ionicons
+              name="save-outline"
+              size={22}
+              color="#FFFFFF"
+            />
+
+            <Text style={styles.buttonText}>
+              {isSaving ? "Saving..." : "Save Changes"}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => setIsEditing(false)}
+            disabled={isSaving}
+          >
+            <Ionicons
+              name="close-outline"
+              size={22}
+              color="#FFFFFF"
+            />
+
+            <Text style={styles.buttonText}>
+              Cancel
+            </Text>
+          </TouchableOpacity>
+        </>
+      ) : (
+        <>
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={startEditing}
+          >
+            <Ionicons
+              name="create-outline"
+              size={22}
+              color="#FFFFFF"
+            />
+
+            <Text style={styles.buttonText}>
+              Edit Quotation
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Ionicons
+              name="arrow-back-outline"
+              size={22}
+              color="#FFFFFF"
+            />
+
+            <Text style={styles.buttonText}>
+              Back to Quotations
+            </Text>
+          </TouchableOpacity>
+        </>
+      )}
 
       <View style={{ height: 40 }} />
+
+      {/* Status pop-up, the same pattern Order Details uses */}
+      <Modal
+        visible={statusPickerOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setStatusPickerOpen(false)}
+      >
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.modalOverlay}
+          onPress={() => setStatusPickerOpen(false)}
+        >
+          <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+            <Text style={styles.sectionTitle}>
+              Select Status
+            </Text>
+
+            {STATUS_OPTIONS.map((status) => (
+              <TouchableOpacity
+                key={status}
+                style={styles.dropdownOption}
+                onPress={() => {
+                  setEditStatus(status);
+                  setStatusPickerOpen(false);
+                }}
+                accessibilityRole="button"
+              >
+                <Text style={styles.lineProduct}>
+                  {statusLabel(status)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </ScrollView>
   );
 }
@@ -251,6 +447,53 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     maxWidth: "55%",
     textAlign: "right",
+  },
+
+  lineItem: {
+    borderBottomWidth: 1,
+    borderBottomColor: "#2F2F2F",
+    paddingBottom: 10,
+    marginBottom: 10,
+  },
+
+  lineProduct: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+    marginBottom: 4,
+  },
+
+  // The Status field in edit mode, a dark box with the chosen status and a chevron like Create Order's selectors
+  statusSelect: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "#2A2A2A",
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    height: 52,
+    marginTop: 8,
+  },
+
+  // Status pop-up, styled like Order Details'
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.7)",
+    justifyContent: "center",
+    padding: 20,
+  },
+
+  modalContent: {
+    backgroundColor: "#1E1E1E",
+    borderRadius: 16,
+    padding: 20,
+    maxHeight: "70%",
+  },
+
+  dropdownOption: {
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#333333",
   },
 
   editButton: {
