@@ -1,4 +1,4 @@
-query ListQuotes @auth(level: PUBLIC, insecureReason: "Temporary UI development") {
+query ListQuotes @auth(level: USER) {
   quotes {
     id
     status

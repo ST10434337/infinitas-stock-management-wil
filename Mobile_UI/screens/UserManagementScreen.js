@@ -9,6 +9,8 @@ import {
     ActivityIndicator,
     Alert,
     Modal,
+    ToastAndroid,
+    Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -42,8 +44,12 @@ export default function UserManagementScreen({ navigation }) {
     const createUserMutation = useCreateUser();
 
     const users = data?.users ?? [];
-    const handleFeatureUnavailable = (actionName) => {
-        Alert.alert("Feature Unavailable", `${actionName} is coming soon.`);
+    const handleFeatureUnavailable = () => {
+        if (Platform.OS === "android") {
+            ToastAndroid.show("To Be implemented for Task 3", ToastAndroid.SHORT);
+        } else {
+            Alert.alert("Feature Unavailable", "To Be implemented for Task 3");
+        }
     };
 
     const handleCreateUser = () => {
@@ -110,7 +116,7 @@ export default function UserManagementScreen({ navigation }) {
                 {/* Add User */}
                 <TouchableOpacity
                     style={styles.addButton}
-                    onPress={() => setModalVisible(true)}
+                    onPress={handleFeatureUnavailable}
                 >
                     <Ionicons name="person-add" size={22} color="#FFFFFF" />
                     <Text style={styles.addButtonText}>Add New User</Text>
@@ -147,7 +153,7 @@ export default function UserManagementScreen({ navigation }) {
                             <View style={styles.buttonRow}>
                                 <TouchableOpacity
                                     style={styles.editButton}
-                                    onPress={() => handleFeatureUnavailable("Edit User")}
+                                    onPress={handleFeatureUnavailable}
                                 >
                                     <MaterialCommunityIcons name="pencil" size={18} color="#FFFFFF" />
                                     <Text style={styles.buttonText}>Edit</Text>
@@ -155,7 +161,7 @@ export default function UserManagementScreen({ navigation }) {
 
                                 <TouchableOpacity
                                     style={styles.passwordButton}
-                                    onPress={() => handleFeatureUnavailable("Change Password")}
+                                    onPress={handleFeatureUnavailable}
                                 >
                                     <MaterialCommunityIcons name="lock-reset" size={18} color="#FFFFFF" />
                                     <Text style={styles.buttonText}>Password</Text>
@@ -163,7 +169,7 @@ export default function UserManagementScreen({ navigation }) {
 
                                  <TouchableOpacity
                                     style={styles.deleteButton}
-                                    onPress={() => handleFeatureUnavailable("Delete User")}
+                                    onPress={handleFeatureUnavailable}
                                 >
                                     <MaterialCommunityIcons name="delete" size={18} color="#FFFFFF" />
                                     <Text style={styles.buttonText}>Delete</Text>

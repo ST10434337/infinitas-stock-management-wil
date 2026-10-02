@@ -1,4 +1,4 @@
-query ListInventory @auth(level: PUBLIC) {
+query ListInventory @auth(level: USER) {
   inventories {
     batch {
       id
@@ -16,6 +16,7 @@ query ListInventory @auth(level: PUBLIC) {
         }
         sku
         nappiCode
+        gtin
         name
         description
         unit

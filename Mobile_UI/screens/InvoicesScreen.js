@@ -7,14 +7,22 @@ import {
     TouchableOpacity,
     StyleSheet,
     ActivityIndicator,
+    Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListInvoices } from "@dataconnect/generated/react";
 
+// Status filter options, All Status then the five invoice statuses Data Connect has
+const ALL_STATUS = "All Status";
+const STATUS_FILTERS = [ALL_STATUS, "Draft", "Pending", "Paid", "Overdue", "Cancelled"];
+
 export default function InvoicesScreen({ navigation }) {
+    // Search text and status are kept separately, so changing one keeps the other
     const [searchQuery, setSearchQuery] = useState("");
+    const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
+    const [statusPickerOpen, setStatusPickerOpen] = useState(false);
     const {
         data,
         isPending: loading,
@@ -36,11 +44,16 @@ const invoices = data?.invoices ?? [];
         }
     };
 
-    const filteredInvoices = invoices.filter(
-        (inv) =>
-            inv.invoiceNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            inv.hospital?.name?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    // Search and status must both match, keeping the order Data Connect returned
+    const searchText = searchQuery.trim().toLowerCase();
+    const filteredInvoices = invoices.filter((inv) => {
+        const matchesSearch =
+            inv.invoiceNumber?.toLowerCase().includes(searchText) ||
+            inv.hospital?.name?.toLowerCase().includes(searchText);
+        // Invoice statuses come as PAID, PENDING and so on, while the options read Paid, Pending
+        const matchesStatus = statusFilter === ALL_STATUS || inv.status === statusFilter.toUpperCase();
+        return matchesSearch && matchesStatus;
+    });
 
     const totalPaid = invoices
         .filter((inv) => inv.status === "PAID")
@@ -78,19 +91,7 @@ const invoices = data?.invoices ?? [];
                     </TouchableOpacity>
                 </View>
 
-                {/* Search */}
-                <View style={styles.searchContainer}>
-                    <MaterialCommunityIcons name="magnify" size={24} color="#888888" />
-                    <TextInput
-                        placeholder="Search invoice or client..."
-                        placeholderTextColor="#777777"
-                        style={styles.searchInput}
-                        value={searchQuery}
-                        onChangeText={setSearchQuery}
-                    />
-                </View>
-
-                {/* Dashboard Summary Cards */}
+                {/* Dashboard Summary Cards, under Add New Invoice like the Orders and Quotations screens */}
                 <View style={styles.summaryCard}>
                     <MaterialCommunityIcons name="receipt" size={40} color="#42A5F5" />
                     <Text style={styles.summaryNumber}>{invoices.length}</Text>
@@ -108,6 +109,29 @@ const invoices = data?.invoices ?? [];
                     <Text style={styles.summaryNumber}>{pendingCount}</Text>
                     <Text style={styles.summaryText}>Outstanding</Text>
                 </View>
+
+                {/* Search */}
+                <View style={styles.searchContainer}>
+                    <MaterialCommunityIcons name="magnify" size={24} color="#888888" />
+                    <TextInput
+                        placeholder="Search invoice or client..."
+                        placeholderTextColor="#777777"
+                        style={styles.searchInput}
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                    />
+                </View>
+
+                {/* Status filter, under the search as both narrow the invoice cards */}
+                <TouchableOpacity
+                    style={styles.filterRow}
+                    accessibilityRole="button"
+                    accessibilityLabel="Filter by status"
+                    onPress={() => setStatusPickerOpen(true)}
+                >
+                    <Text style={styles.filterText}>{statusFilter}</Text>
+                    <MaterialCommunityIcons name="chevron-down" size={20} color="#FFFFFF" />
+                </TouchableOpacity>
 
                 {/* Invoice Cards */}
                 {loading ? (
@@ -158,6 +182,40 @@ const invoices = data?.invoices ?? [];
                 )}
             </ScrollView>
 
+            {/* Status pop-up, the same pattern as the Orders and Quotations filters */}
+            <Modal
+                visible={statusPickerOpen}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setStatusPickerOpen(false)}
+            >
+                {/* Tapping outside the list closes it without changing the filter */}
+                <TouchableOpacity
+                    activeOpacity={1}
+                    style={styles.modalOverlay}
+                    onPress={() => setStatusPickerOpen(false)}
+                >
+                    {/* Catches taps on the list itself so they don't close it */}
+                    <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                        <Text style={styles.filterText}>Filter by status</Text>
+                        {STATUS_FILTERS.map((status) => (
+                            <TouchableOpacity
+                                key={status}
+                                style={styles.dropdownOption}
+                                accessibilityRole="button"
+                                // Picking a status applies it and closes the list
+                                onPress={() => {
+                                    setStatusFilter(status);
+                                    setStatusPickerOpen(false);
+                                }}
+                            >
+                                <Text style={styles.filterText}>{status}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
+
             <BottomNavigation navigation={navigation} currentScreen="Invoices" />
         </SafeAreaView>
     );
@@ -172,6 +230,12 @@ const styles = StyleSheet.create({
     addInvoiceText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", marginLeft: 10 },
     searchContainer: { flexDirection: "row", alignItems: "center", backgroundColor: "#1E1E1E", borderRadius: 16, height: 58, paddingHorizontal: 16, borderWidth: 1, borderColor: "#2F2F2F", marginBottom: 18 },
     searchInput: { flex: 1, color: "#FFFFFF", fontSize: 16, marginLeft: 12 },
+    // Status filter and pop-up, styled like the Orders and Quotations ones with this screen's 18 spacing
+    filterRow: { backgroundColor: "#1E1E1E", borderRadius: 16, paddingHorizontal: 18, paddingVertical: 18, borderWidth: 1, borderColor: "#2F2F2F", flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 18 },
+    filterText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+    modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+    modalContent: { backgroundColor: "#1E1E1E", borderRadius: 16, padding: 20, maxHeight: "70%" },
+    dropdownOption: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#333333" },
     summaryCard: { backgroundColor: "#1E1E1E", borderRadius: 18, padding: 20, marginBottom: 18, borderWidth: 1, borderColor: "#2F2F2F", alignItems: "center" },
     summaryNumber: { color: "#FFFFFF", fontSize: 34, fontWeight: "700", marginTop: 10 },
     summaryText: { color: "#AAAAAA", fontSize: 15, marginTop: 6 },

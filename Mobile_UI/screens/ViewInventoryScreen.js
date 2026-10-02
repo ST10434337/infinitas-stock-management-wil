@@ -5,14 +5,72 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
+  Alert,
+  ToastAndroid,
+  Platform,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import {Ionicons, MaterialCommunityIcons,} from "@expo/vector-icons";
+import { useListInventory } from "@dataconnect/generated/react";
+import { getBatchStatusLabel, getCategoryLabel } from "../src/services/inventoryService";
+
+// Rand with two decimals, the same on every device
+const formatRand = (value) => `R ${(Number(value) || 0).toFixed(2)}`;
+
+// An expiry date is read as a local date, as new Date("2026-11-30") is UTC midnight, the day before in timezones behind UTC
+function formatExpiryDate(value) {
+  if (!value) return "N/A";
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 export default function ViewInventoryScreen({ route, navigation }) {
 
-  const { item } = route.params;
+  // Only the row's key is passed, as one batch can be at several warehouses, so the row is read from the inventory list
+  const { data } = useListInventory();
+  const item = (data?.inventories ?? []).find(
+    (row) =>
+      row.batch?.id === route.params?.batchId &&
+      row.location?.id === route.params?.locationId
+  );
+
+  const handleFeatureUnavailable = () => {
+    if (Platform.OS === "android") {
+      ToastAndroid.show("To Be implemented for Task 3", ToastAndroid.SHORT);
+    } else {
+      Alert.alert("Feature Unavailable", "To Be implemented for Task 3");
+    }
+  };
+
+  if (!item) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.sectionTitle}>
+          No inventory information available.
+        </Text>
+
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Ionicons
+            name="arrow-back-outline"
+            size={22}
+            color="#FFFFFF"
+          />
+
+          <Text style={styles.backButtonText}>
+            Back to Inventory
+          </Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    );
+  }
 
   return (
 
@@ -59,7 +117,7 @@ export default function ViewInventoryScreen({ route, navigation }) {
         ]}
     >
         <Text style={styles.statusText}>
-            {item.batch?.status || "N/A"}
+            {getBatchStatusLabel(item.batch) || "N/A"}
         </Text>
     </View>
 
@@ -74,7 +132,7 @@ export default function ViewInventoryScreen({ route, navigation }) {
     </Text>
 
     <Text style={styles.label}>Category</Text>
-    <Text style={styles.value}>{item.batch?.product?.category || "N/A"}</Text>
+    <Text style={styles.value}>{getCategoryLabel(item.batch?.product?.category)}</Text>
 
     <Text style={styles.label}>Manufacturer</Text>
     <Text style={styles.value}>{item.batch?.product?.manufacturer?.name || "N/A"}</Text>
@@ -84,6 +142,12 @@ export default function ViewInventoryScreen({ route, navigation }) {
 
     <Text style={styles.label}>SKU</Text>
     <Text style={styles.value}>{item.batch?.product?.sku || "N/A"}</Text>
+
+    <Text style={styles.label}>Barcode (GTIN)</Text>
+    <Text style={styles.value}>{item.batch?.product?.gtin || "N/A"}</Text>
+
+    <Text style={styles.label}>Batch Number</Text>
+    <Text style={styles.value}>{item.batch?.batchNumber || "N/A"}</Text>
 
     <Text style={styles.label}>Warehouse</Text>
     <Text style={styles.value}>{item.location?.name || "N/A"}</Text>
@@ -95,10 +159,10 @@ export default function ViewInventoryScreen({ route, navigation }) {
     <Text style={styles.value}>{item.batch?.product?.minimumStock ?? 0}</Text>
 
     <Text style={styles.label}>Unit Price</Text>
-    <Text style={styles.value}>R {item.batch?.landedCost ?? item.batch?.purchasePrice ?? 0}</Text>
+    <Text style={styles.value}>{formatRand(item.batch?.landedCost ?? item.batch?.purchasePrice ?? 0)}</Text>
 
     <Text style={styles.label}>Expiry Date</Text>
-    <Text style={styles.value}>{item.batch?.expiryDate || "N/A"}</Text>
+    <Text style={styles.value}>{formatExpiryDate(item.batch?.expiryDate)}</Text>
 
     <Text style={styles.label}>Description</Text>
     <Text style={styles.value}>{item.batch?.product?.description || "N/A"}</Text>
@@ -107,7 +171,10 @@ export default function ViewInventoryScreen({ route, navigation }) {
 
 <View style={styles.buttonRow}>
 
-  <TouchableOpacity style={styles.editButton}>
+  <TouchableOpacity
+    style={styles.editButton}
+    onPress={handleFeatureUnavailable}
+  >
 
     <MaterialCommunityIcons
       name="pencil"
@@ -121,7 +188,10 @@ export default function ViewInventoryScreen({ route, navigation }) {
 
   </TouchableOpacity>
 
-  <TouchableOpacity style={styles.deleteButton}>
+  <TouchableOpacity
+    style={styles.deleteButton}
+    onPress={handleFeatureUnavailable}
+  >
 
     <MaterialCommunityIcons
       name="delete"

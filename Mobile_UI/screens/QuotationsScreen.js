@@ -7,15 +7,23 @@ import {
     TouchableOpacity,
     RefreshControl,
     StyleSheet,
+    Modal,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListQuotes } from "@dataconnect/generated/react";
 
+// Status filter options, All Status then the four quote statuses Data Connect has
+const ALL_STATUS = "All Status";
+const STATUS_FILTERS = [ALL_STATUS, "Draft", "Sent", "Accepted", "Rejected"];
+
 export default function QuotationsScreen({ navigation }) {
     const [refreshing, setRefreshing] = useState(false);
+    // Search text and status are kept separately, so changing one keeps the other
     const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
+    const [statusPickerOpen, setStatusPickerOpen] = useState(false);
 
     const { data, isPending, error, refetch } = useListQuotes();
 
@@ -67,11 +75,14 @@ export default function QuotationsScreen({ navigation }) {
         }
     };
 
+    // Search and status must both match, keeping the order Data Connect returned
+    const searchText = search.trim().toLowerCase();
     const filteredQuotations = quotations.filter((q) => {
-        return (
-            q.quoteNumber.toLowerCase().includes(search.toLowerCase()) ||
-            q.hospital.toLowerCase().includes(search.toLowerCase())
-        );
+        const matchesSearch =
+            q.quoteNumber.toLowerCase().includes(searchText) ||
+            q.hospital.toLowerCase().includes(searchText);
+        const matchesStatus = statusFilter === ALL_STATUS || q.status === statusFilter;
+        return matchesSearch && matchesStatus;
     });
 
     const renderQuotation = ({ item }) => (
@@ -109,7 +120,8 @@ export default function QuotationsScreen({ navigation }) {
 
             <TouchableOpacity
                 style={styles.viewButton}
-                onPress={() => navigation.navigate("View Quotation", { quotation: item })}
+                // Only the id, so Quotation Details reads the quote itself rather than this card's reshaped copy
+                onPress={() => navigation.navigate("View Quotation", { quoteId: item.id })}
             >
                 <Ionicons name="document-text-outline" size={20} color="#FFFFFF" />
                 <Text style={styles.viewButtonText}>View Quote</Text>
@@ -171,7 +183,7 @@ export default function QuotationsScreen({ navigation }) {
                             <Ionicons name="search" size={22} color="#888888" />
                             <TextInput
                                 style={styles.searchInput}
-                                placeholder="Search quotations..."
+                                placeholder="Search by quote number or hospital..."
                                 placeholderTextColor="#777777"
                                 value={search}
                                 onChangeText={setSearch}
@@ -180,14 +192,59 @@ export default function QuotationsScreen({ navigation }) {
                         </View>
 
                         {/* Filter */}
-                        <TouchableOpacity style={styles.filterRow}>
-                            <Text style={styles.filterText}>All Status</Text>
+                        <TouchableOpacity
+                            style={styles.filterRow}
+                            accessibilityRole="button"
+                            accessibilityLabel="Filter by status"
+                            onPress={() => setStatusPickerOpen(true)}
+                        >
+                            <Text style={styles.filterText}>{statusFilter}</Text>
                             <Ionicons name="chevron-down" size={20} color="#FFFFFF" />
                         </TouchableOpacity>
                     </>
                 }
+                // Only when there are quotes but none match, as the empty, loading and error states are a later review
+                ListEmptyComponent={
+                    rawQuotes.length > 0 ? (
+                        <Text style={styles.subtitle}>No quotations match your search criteria.</Text>
+                    ) : null
+                }
                 contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
             />
+
+            {/* Status pop-up, the same pattern as the Orders filter */}
+            <Modal
+                visible={statusPickerOpen}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setStatusPickerOpen(false)}
+            >
+                {/* Tapping outside the list closes it without changing the filter */}
+                <TouchableOpacity
+                    activeOpacity={1}
+                    style={styles.modalOverlay}
+                    onPress={() => setStatusPickerOpen(false)}
+                >
+                    {/* Catches taps on the list itself so they don't close it */}
+                    <TouchableOpacity activeOpacity={1} style={styles.modalContent}>
+                        <Text style={styles.filterText}>Filter by status</Text>
+                        {STATUS_FILTERS.map((status) => (
+                            <TouchableOpacity
+                                key={status}
+                                style={styles.dropdownOption}
+                                accessibilityRole="button"
+                                // Picking a status applies it and closes the list
+                                onPress={() => {
+                                    setStatusFilter(status);
+                                    setStatusPickerOpen(false);
+                                }}
+                            >
+                                <Text style={styles.filterText}>{status}</Text>
+                            </TouchableOpacity>
+                        ))}
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            </Modal>
 
             <BottomNavigation navigation={navigation} currentScreen="Quotations" />
         </View>
@@ -246,6 +303,10 @@ const styles = StyleSheet.create({
         marginBottom: 24,
     },
     filterText: { color: "#FFFFFF", fontSize: 16, fontWeight: "600" },
+    // Status pop-up, styled like the Orders and Inventory filter pop-ups
+    modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 20 },
+    modalContent: { backgroundColor: "#1E1E1E", borderRadius: 16, padding: 20, maxHeight: "70%" },
+    dropdownOption: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#333333" },
     quoteCard: {
         backgroundColor: "#1E1E1E",
         borderRadius: 18,
