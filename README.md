@@ -27,11 +27,13 @@ The project uses:
 - Deployment Guide *(Coming Soon)*
 
 # Refrences: 
+(bertha remember to sort alphabetically when you compile it :)
 
-Github Action
+Github Action: 
+
 GitHub. n.d. Workflow syntax for GitHub Actions. [Online]. Available at: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax [Accessed 2 October 2026].
 
-Web tests
+Web tests:
 Testing Library. n.d. jest-dom. [Online]. Available at: https://github.com/testing-library/jest-dom/blob/main/README.md [Accessed 2 October 2026].
 Testing Library. 2023. Async Methods. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-async/ [Accessed 2 October 2026].
 Testing Library. 2023. Firing Events. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-events/ [Accessed 2 October 2026].
