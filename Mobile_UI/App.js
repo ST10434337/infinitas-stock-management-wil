@@ -1,3 +1,13 @@
+/** App.js is the main entry point for the IHMS mobile application.
+ * 
+ * Monitors 
+ * 
+ */
+
+
+
+
+
 import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { NavigationContainer } from "@react-navigation/native";
