@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { enableScreens } from "react-native-screens";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { auth } from "./src/firebase/firebase";
-import { getCurrentUser } from "@dataconnect/generated";
+import { getCurrentUser } from "./src/dataconnect-generated";
 
 // Screen Imports
 import LoginScreen from "./screens/LoginScreen";
