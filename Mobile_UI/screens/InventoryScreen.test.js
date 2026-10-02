@@ -357,4 +357,24 @@ describe('InventoryScreen', () => {
       expect(consoleError.mock.calls.flat().join('\n')).not.toMatch(/same key/)
     })
   })
+
+  it("opens View Details with only the card's batch id and location id", async () => {
+    const user = userEvent.setup()
+    const navigation = createNavigation()
+    mockQuery.current = {
+      data: {
+        inventories: [
+          inventoryRow({ batchId: 'batch-1', location: 'Main Store' }),
+          inventoryRow({ batchId: 'batch-1', location: 'Clinic Store' }),
+        ],
+      },
+      isPending: false,
+      error: null,
+    }
+    renderWithProviders(<InventoryScreen navigation={navigation} />)
+
+    await user.press(screen.getAllByText('View Details')[1])
+
+    expect(navigation.navigate).toHaveBeenCalledWith('View Inventory', { batchId: 'batch-1', locationId: 'location-Clinic Store' })
+  })
 })

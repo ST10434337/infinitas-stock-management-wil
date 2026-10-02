@@ -109,6 +109,10 @@ export default function InventoryScreen({ navigation }) {
                 ? `${item.batch.id}-${item.location.id}`
                 : `${item?.batch?.batchNumber}-${item?.location?.name}`,
 
+            // Passed to View Inventory, which finds the row by these two ids
+            batchId: item?.batch?.id,
+            locationId: item?.location?.id,
+
             productName: item?.batch?.product?.name ?? "Unknown Product",
 
             manufacturer: item?.batch?.product?.manufacturer?.name ?? "N/A",
@@ -421,7 +425,8 @@ export default function InventoryScreen({ navigation }) {
         style={styles.viewButton}
         onPress={() =>
           navigation.navigate("View Inventory", {
-          item,
+          batchId: item.batchId,
+          locationId: item.locationId,
           })
         }
       >
