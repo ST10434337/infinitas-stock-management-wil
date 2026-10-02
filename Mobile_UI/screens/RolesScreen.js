@@ -5,6 +5,9 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
+  Alert,
+  ToastAndroid,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {MaterialCommunityIcons, Ionicons,} from "@expo/vector-icons";
@@ -46,6 +49,14 @@ const roles = [
 ];
 
 export default function RolesScreen({ navigation }) {
+  const handleFeatureUnavailable = () => {
+    if (Platform.OS === "android") {
+      ToastAndroid.show("To Be implemented for Task 3", ToastAndroid.SHORT);
+    } else {
+      Alert.alert("Feature Unavailable", "To Be implemented for Task 3");
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -104,7 +115,10 @@ export default function RolesScreen({ navigation }) {
               {role.description}
             </Text>
 
-            <TouchableOpacity style={styles.permissionButton}>
+            <TouchableOpacity
+              style={styles.permissionButton}
+              onPress={handleFeatureUnavailable}
+            >
               <Text style={styles.permissionText}>
                 View Permissions
               </Text>
