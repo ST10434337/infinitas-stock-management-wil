@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react' // (Testing Library. 2025).
 import { RouterProvider } from 'react-router'
 import { router } from './routes'
 
@@ -46,6 +46,7 @@ beforeEach(() => {
   auth.currentUser = null
 })
 
+// FindByText waits asynchronously for routed page content to appear (Testing Library. 2023; Vitest, 2026).
 describe('routes', () => {
   it.each([
     '/',
@@ -95,3 +96,8 @@ describe('routes', () => {
     })
   })
 })
+/*
+Testing Library. 2025. API. [Online]. Available at: https://testing-library.com/docs/react-testing-library/api/ [Accessed 2 October 2026].
+Testing Library. 2023. Async Methods. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-async/ [Accessed 2 October 2026].
+Vitest. 2026. Vi. [Online]. Available at: https://vitest.dev/api/vi [Accessed 2 October 2026].
+*/

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react' // (Testing Library. 2025)
 import { renderWithProviders } from '../../../test/utils'
 import Dashboard from './Dashboard'
 
@@ -464,3 +464,6 @@ describe('Dashboard', () => {
     expect(revenue.link).toBe('/orders')
   })
 })
+/*
+Testing Library. 2025. API. [Online]. Available at: https://testing-library.com/docs/react-testing-library/api/ [Accessed 2 October 2026].
+*/
