@@ -57,7 +57,7 @@ async function setLineField(user, label, lineIndex, value) {
   if (value) await user.paste(input, value)
 }
 
-// Opens a line's product pop-up and reads its options (the only buttons without their own label), then closes it with the first
+// Opens a line's product pop-up and reads its options (the only buttons without their own label), then closes it with the first (Jest, 2026)
 async function productOptions(user) {
   await user.press(screen.getAllByRole('button', { name: 'Product' })[0])
   const options = screen.getAllByRole('button').filter((button) => !button.props.accessibilityLabel)
@@ -319,3 +319,4 @@ describe('CreateQuotationScreen', () => {
     expect(navigation.goBack).not.toHaveBeenCalled()
   })
 })
+// Jest. 2026. Expect. [Online]. Available at: https://jestjs.io/docs/expect [Accessed 2 October 2026].

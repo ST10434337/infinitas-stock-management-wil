@@ -1,9 +1,9 @@
 import { RefreshControl, StyleSheet } from 'react-native'
-import { act, screen, userEvent, within } from '@testing-library/react-native'
+import { act, screen, userEvent, within } from '@testing-library/react-native' // (Callstack, n.d.)
 import OrdersScreen from './OrdersScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
-// What useListOrders returns, set by renderScreen for each test
+// What useListOrders returns, set by renderScreen for each test (Jest, 2026)
 const mockQuery = { current: { data: undefined, isPending: false, error: null } }
 const mockRefetch = jest.fn()
 // The read made straight from the server before the list is refetched
@@ -17,7 +17,7 @@ jest.mock('@dataconnect/generated', () => ({
   listOrders: (...args) => mockListOrders(...args),
 }))
 
-// Jest can't load Firebase's ESM build, so only the one value the screen uses is supplied
+// Jest can't load Firebase's ESM build, so only the one value the screen uses is supplied (Firebase, n.d.)
 jest.mock('firebase/data-connect', () => ({ QueryFetchPolicy: { SERVER_ONLY: 'SERVER_ONLY' } }))
 
 // React Navigation tells a screen it has come into view through addListener('focus'), which createNavigation doesn't have
@@ -440,3 +440,8 @@ describe('OrdersScreen', () => {
     })
   })
 })
+/*
+Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
+Jest. 2026. Mock Functions. [Online]. Available at: https://jestjs.io/docs/mock-function-api [Accessed 2 October 2026].
+Firebase. n.d. Use generated web SDKs. [Online]. Available at: https://firebase.google.com/docs/sql-connect/web-sdk [Accessed 2 October 2026].
+*/

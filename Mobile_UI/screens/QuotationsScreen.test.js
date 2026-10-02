@@ -1,10 +1,11 @@
-import { screen, userEvent, within } from '@testing-library/react-native'
+import { screen, userEvent, within } from '@testing-library/react-native' // (Callstack, n.d.)
 import QuotationsScreen from './QuotationsScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
 // What useListQuotes returns, set by renderScreen for each test
 const mockQuery = { current: { data: undefined, isPending: false, error: null } }
 
+// (Jest, 2026)
 jest.mock('@dataconnect/generated/react', () => ({
   useListQuotes: () => mockQuery.current,
 }))
@@ -238,3 +239,8 @@ describe('QuotationsScreen', () => {
     expect(summaryCounts()).toEqual(before)
   })
 })
+/*
+Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
+Callstack. n.d. render function. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/render [Accessed 2 October 2026].
+Jest. 2026. Mock Functions. [Online]. Available at: https://jestjs.io/docs/mock-function-api [Accessed 2 October 2026].
+*/

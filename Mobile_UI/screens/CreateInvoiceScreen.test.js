@@ -1,5 +1,5 @@
 import { Alert } from 'react-native'
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native'
+import { screen, userEvent, waitFor, within } from '@testing-library/react-native' // (Callstack, n.d.)
 import CreateInvoiceScreen from './CreateInvoiceScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
@@ -424,3 +424,4 @@ describe('CreateInvoiceScreen', () => {
     expect(Alert.alert).not.toHaveBeenCalledWith('Success', expect.anything())
   })
 })
+// Callstack. n.d. API Overview. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api [Accessed 2 October 2026].

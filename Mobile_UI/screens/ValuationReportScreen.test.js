@@ -1,8 +1,8 @@
-import { screen } from '@testing-library/react-native'
+import { screen } from '@testing-library/react-native' // (Callstack, n.d.)
 import ValuationReportScreen from './ValuationReportScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
-// What useListInventory returns, set by renderScreen for each test
+// What useListInventory returns, set by renderScreen for each test (Jest, 2026)
 const mockQuery = { current: { data: undefined, isPending: false, error: null } }
 
 jest.mock('@dataconnect/generated/react', () => ({
@@ -127,3 +127,7 @@ describe('ValuationReportScreen', () => {
     expect(totalValue()).toBe('R 250')
   })
 })
+/*
+Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
+Jest. 2026. Mock Functions. [Online]. Available at: https://jestjs.io/docs/mock-function-api [Accessed 2 October 2026].
+*/

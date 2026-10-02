@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react-native'
+import { screen } from '@testing-library/react-native' // (Callstack, n.d.)
 import ViewInventoryScreen from './ViewInventoryScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
@@ -50,7 +50,7 @@ jest.mock('@dataconnect/generated/react', () => ({
   useListInventory: () => mockQuery.current,
 }))
 
-// Opens the details for one row, given only its batch id and location id as the Inventory list does
+// Opens the details for one row, given only its batch id and location id as the Inventory list does (Callstack, n.d.)
 function renderScreen({ rows = ROWS, batchId = PANADO_BATCH.id, locationId = CAPE_TOWN_ID } = {}) {
   mockQuery.current = { data: { inventories: rows }, isPending: false, error: null }
   return renderWithProviders(
@@ -74,7 +74,7 @@ function valueOf(label) {
 }
 
 beforeEach(() => {
-  // 15 Oct 2026, so expiry dates give the same status on every run
+  // 15 Oct 2026, so expiry dates give the same status on every run (Jest, 2026)
   jest.useFakeTimers()
   jest.setSystemTime(new Date(2026, 9, 15, 12, 0))
 })
@@ -191,3 +191,8 @@ describe('ViewInventoryScreen', () => {
     ])
   })
 })
+/*
+Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
+Callstack. n.d. render function. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/render [Accessed 2 October 2026].
+Jest. 2026. Timer Mocks. [Online]. Available at: https://jestjs.io/docs/timer-mocks [Accessed 2 October 2026].
+*/
