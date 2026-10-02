@@ -5,6 +5,11 @@
 
 IHMS (Infinitas Health Management System) is a stock and distribution management application developed specifically for Infinitas Health and is suitable to use within the South African medical industry. The application is developed as part of a group project for final-year BCAD students. The system provides both web and mobile device users with an Interface that is supporteed by Firebase services.
 
+## Project Demonstration Video
+
+A demonstration video of the IHMS project is available on YouTube:
+**IHMS demonstration video:** <https://youtu.be/PVkMg6SPCVM> 
+
 ## Project Structure
 
 The repository includes a workspace-based project that contains:
@@ -43,7 +48,6 @@ The web application is developed using:
 * Axois
 * Vitest
 
-
 ## Prerequisites
 
 Before getting started, install the following:
@@ -75,6 +79,24 @@ npm install
 
 The repository uses npm workspaces for the mobile application, web application and shared packages.
 
+## Deployed Web UI
+
+The Web UI is deployed here : **https://infinitas-health.web.app**
+
+## Running the Web Application
+
+From the repository root, the web app can be started using:
+
+npm run dev
+
+Alternatively, navigate to the Web_UI directory and run:
+
+npm run dev
+
+The production build can be generated using:
+
+npm run build
+
 ## Running the Mobile Application
 
 Navigate to the mobile application:
@@ -93,19 +115,11 @@ npm run android
 npm run ios
 npm run web
 
-## Running the Web Application
+## Expo Build
 
-From the repository root, the web app can be started using:
+The IHMS mobile application has an expo build available, through the Expo project page: **https://expo.dev/accounts/st10434247/projects/IHMS-JS/builds/57b6360e-a0c0-47c1-ac5a-830c40d65c39**
 
-npm run dev
-
-Alternatively, navigate to the Web_UI directory and run:
-
-npm run dev
-
-The production build can be generated using:
-
-npm run build
+The Expo project can be used to view the available builds and build information for the IHMS mobile application.
 
 ## Testing
 
@@ -145,5 +159,35 @@ npm run test:watch
     Available at: <https://firebase.google.com/docs/reference/js/auth>
     Accessed 13 June 2026.
 
-*
+* 5.) React. (2026a). useEffect. 
+    Available at: <https://react.dev/reference/react/useEffect/> 
+    Accessed 15 June 2026.
+    
+* 6.) React Navigation. (2026b). Navigation Container. 
+    Available at: <https://reactnavigation.org/docs/navigation-container/> 
+    Accessed 16 June 2026.
+
+* 7.) FireBase. (2026c). Manage Users in Firebase. 
+    Available at: <https://firebase.google.com/docs/auth/web/manage-users> 
+    Accessed 5 July 2026.
+
+* 8.) React. (2026b). useState. 
+    Available at: <https://react.dev/reference/react/useState> 
+    Accessed 16 June 2026.
+
+* 9.) . (2026a). . 
+    Available at: <>
+    Accessed 13 June 2026.
+
+* 10.) . (2026b). .
+    Available at: <>
+    Accessed 13 June 2026.
+
+* 11.) . (2026). . 
+    Available at: <> 
+    Accessed 15 June 2026.
+    
+* 12.) . (2026b). . 
+    Available at: <> 
+    Accessed 16 June 2026.
 

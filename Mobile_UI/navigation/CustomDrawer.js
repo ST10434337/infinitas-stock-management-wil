@@ -17,8 +17,7 @@ import { signOut } from "firebase/auth";
 import { auth } from "../src/firebase/firebase";
 import { useGetCurrentUser } from "@dataconnect/generated/react";
 
-// React Navigation provides DrawerContentScrollView and DrawerItem components
-// for the side navigation drawer menu.
+// React Navigation provides DrawerContentScrollView and DrawerItem components for the side navigation drawer menu.
 // Section icons are used throughout the drawer to indicate different sections.
 
 // Signs the currently authenticated Firebase user out of the application.
@@ -34,7 +33,9 @@ const handleLogout = async () => {
 // (React Navigation, 2026a)
 
 // Define's the drawer's navigation groups.
-
+// Navigation options are grouped into logical sections and filtered according to the authenticated user's role.
+// This keeps the navigation menu organised while filtering the navigation options according to the 
+// authenticated user's role.
 // (Expo, 2026)
 
 const SECTIONS = [
@@ -150,6 +151,8 @@ export default function CustomDrawer(props) {
   const userRole = userData?.users?.[0]?.role ?? "SALES_REP";
 
 // Stores which navigation sections are currently expanded.
+// User can then open or collapse groups of related navigation options.
+// (React, 2026b)
 
   const [expandedSections, setExpandedSections] = useState({
     OPERATIONS: true,
