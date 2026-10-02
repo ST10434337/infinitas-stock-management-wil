@@ -46,7 +46,7 @@ export default function UserManagementScreen({ navigation }) {
     const users = data?.users ?? [];
     const handleFeatureUnavailable = () => {
         if (Platform.OS === "android") {
-            ToastAndroid.show("To Be implemented for Task 3", ToastAndroid.SHORT);
+            ToastAndroid.show("To Be implemented for Task 3", ToastAndroid.SHORT); // (React Native, 2026)
         } else {
             Alert.alert("Feature Unavailable", "To Be implemented for Task 3");
         }
@@ -322,3 +322,7 @@ const styles = StyleSheet.create({
     submitCreateButton: { backgroundColor: "#1565C0", borderRadius: 12, height: 50, justifyContent: "center", alignItems: "center", marginTop: 10, marginBottom: 10 },
     submitCreateText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
 });
+
+/*
+React Native. 2026. ToastAndroid. [Online]. Available at: https://reactnative.dev/docs/toastandroid [Accessed 2 October 2026].
+*/

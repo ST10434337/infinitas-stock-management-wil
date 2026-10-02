@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { screen, within } from '@testing-library/react'  // (Testing Library. 2025)
+import userEvent from '@testing-library/user-event' // (Testing Library. 2023)
 import { renderWithProviders } from '../../../test/utils'
 import InventoryList from './InventoryList'
 
@@ -94,7 +94,7 @@ function productNames() {
     .map((row) => row.querySelector('td p')?.textContent)
 }
 
-// The table row for one product, so its status isn't confused with the filter options or footer
+// The table row for one product, so its status isn't confused with the filter options or footer (Testing Library. 2023)
 function row(productName: string) {
   const tableRow = screen.getByText(productName).closest('tr')
   if (!tableRow) throw new Error(`No table row found for "${productName}"`)
@@ -162,7 +162,7 @@ describe('InventoryList', () => {
 
     expect(productNames()).toEqual([productName])
     expect(footerText()).toBe('Showing 1 of 3 items')
-  })
+  })// (Testing Library. 2023)
 
   it('says so when nothing matches the search', async () => {
     const user = userEvent.setup()
@@ -198,8 +198,16 @@ describe('InventoryList', () => {
     await user.click(screen.getByRole('button', { name: 'Qty' }))
     expect(productNames()).toEqual(['Surgical Gloves (Medium)', 'Betadine Antiseptic Solution', 'Panado 500mg'])
 
-    // Clicking the same column again reverses the order
+    // Clicking the same column again reverses the order (Testing Library. 2025)
     await user.click(screen.getByRole('button', { name: 'Qty' }))
     expect(productNames()).toEqual(['Panado 500mg', 'Betadine Antiseptic Solution', 'Surgical Gloves (Medium)'])
   })
 })
+/*
+Testing Library. 2023. Introduction. [Online]. Available at: https://testing-library.com/docs/user-event/intro/ [Accessed 2 October 2026].
+Testing Library. 2023. Querying Within Elements. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-within/ [Accessed 2 October 2026].
+Testing Library. 2023. Setup. [Online]. Available at: https://testing-library.com/docs/user-event/setup/ [Accessed 2 October 2026].
+Testing Library. 2023. Utility APIs. [Online]. Available at: https://testing-library.com/docs/user-event/utility/ [Accessed 2 October 2026].
+Testing Library. 2025. API. [Online]. Available at: https://testing-library.com/docs/react-testing-library/api/ [Accessed 2 October 2026].
+Testing Library. 2025. Convenience APIs. [Online]. Available at: https://testing-library.com/docs/user-event/convenience/ [Accessed 2 October 2026].
+*/

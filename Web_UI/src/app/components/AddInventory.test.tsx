@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { screen } from '@testing-library/react'
-import userEvent, { type UserEvent } from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event' // (Testing Library. 2025)
 import { Route, Routes } from 'react-router'
 import { renderWithProviders } from '../../../test/utils'
 import AddInventory from './AddInventory'
@@ -66,7 +66,7 @@ const REQUIRED_FIELDS: Record<string, string> = {
 }
 
 // NOTE: The form's <label>s aren't linked to their inputs (no htmlFor/id), so getByLabelText
-// can't find them. Find the visible label and take the field beside it instead
+// can't find them. Find the visible label and take the field beside it instead (Testing Library. 2023).
 function field(label: string) {
   const input = screen.getByText(label).parentElement?.querySelector('input, select, textarea')
   if (!input) throw new Error(`No field found next to the label "${label}"`)
@@ -114,7 +114,7 @@ afterEach(() => {
 
 describe('AddInventory', () => {
   it('saves the product, its batch and its stock in one call, then returns to the inventory list', async () => {
-    // delay: null skips the pause between keystrokes, which makes typing slow
+    // delay: null skips the pause between keystrokes, which makes typing slow (Testing Library. 2023; Testing Library. 2024).
     const user = userEvent.setup({ delay: null })
     renderAddInventory()
 
@@ -137,7 +137,7 @@ describe('AddInventory', () => {
     await fill(user, 'Inventory Location *', 'Cold Room')
     await user.click(screen.getByRole('button', { name: 'Save to Inventory' }))
 
-    // findByRole fails the test if the list page never appears
+    // findByRole fails the test if the list page never appears (Testing Library. 2023)
     await screen.findByRole('heading', { name: 'Inventory list' })
 
     // One call, so the product, batch and stock are saved together or not at all
@@ -246,6 +246,7 @@ describe('AddInventory', () => {
     renderAddInventory()
 
     await fillRequiredFields(user)
+    // dblClick simulates the user's double-click interaction. (Testing Library. 2025)
     await user.dblClick(screen.getByRole('button', { name: 'Save to Inventory' }))
 
     expect(mocks.createProductWithInventory).toHaveBeenCalledOnce()
@@ -267,3 +268,14 @@ describe('AddInventory', () => {
     expect(mocks.createProductWithInventory).not.toHaveBeenCalled()
   })
 })
+
+/*
+
+Testing Library. 2023. Async Methods. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-async/ [Accessed 2 October 2026].
+Testing Library. 2023. Setup. [Online]. Available at: https://testing-library.com/docs/user-event/setup/ [Accessed 2 October 2026].
+Testing Library. 2023. Utility APIs. [Online]. Available at: https://testing-library.com/docs/user-event/utility/ [Accessed 2 October 2026].
+Testing Library. 2024. Options. [Online]. Available at: https://testing-library.com/docs/user-event/options/ [Accessed 2 October 2026].
+Testing Library. 2025. API. [Online]. Available at: https://testing-library.com/docs/react-testing-library/api/ [Accessed 2 October 2026].
+Testing Library. 2025. Convenience APIs. [Online]. Available at: https://testing-library.com/docs/user-event/convenience/ [Accessed 2 October 2026].
+
+*/

@@ -1,5 +1,5 @@
 import { Alert } from 'react-native'
-import { screen, userEvent, within } from '@testing-library/react-native'
+import { screen, userEvent, within } from '@testing-library/react-native' // (Callstack, n.d.)
 import CreateInventoryScreen from './CreateInventoryScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
@@ -29,7 +29,7 @@ const mockLookups = {
   })),
 }
 
-// Stand-in for the combined mutation's mutateAsync, which resolves to the mutation's data
+// Stand-in for the combined mutation's mutateAsync, which resolves to the mutation's data (Jest, 2026)
 const mockCreateProductWithInventory = jest.fn()
 
 jest.mock('@dataconnect/generated/react', () => ({
@@ -113,7 +113,7 @@ beforeEach(() => {
   mockCreateProductWithInventory.mockReset().mockResolvedValue({
     product_insert: { id: 'c4e1a9d6-2f7b-4e3a-8c5d-1b9f6e0a2d04' },
   })
-  // Each press waits a short real time by default, so the clock is faked and moved on by userEvent instead (advanceTimers below)
+  // Each press waits a short real time by default, so the clock is faked and moved on by userEvent instead (advanceTimers below) -> (Jest, 2026)
   jest.useFakeTimers()
   jest.spyOn(Alert, 'alert').mockImplementation(() => {})
   navigation = createNavigation()
@@ -123,11 +123,11 @@ beforeEach(() => {
 afterEach(() => {
   jest.useRealTimers()
   jest.restoreAllMocks()
-})
+}) //  (Jest, 2026)
 
 describe('CreateInventoryScreen', () => {
   it('lists the manufacturers, suppliers and warehouses from the database by name', async () => {
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime }) // (Callstack, n.d.)
 
     // A manufacturer's country is shown when it has one
     expect(await optionsOf(user, 'Manufacturer')).toEqual(['Acme Medical', 'Beta Pharma (South Africa)'])
@@ -305,3 +305,10 @@ describe('CreateInventoryScreen', () => {
     expect(mockCreateProductWithInventory).toHaveBeenLastCalledWith({ ...REQUIRED_ONLY_INPUT, category: 'Antiseptics' })
   })
 })
+/*
+Jest. 2026. Globals. [Online]. Available at: https://jestjs.io/docs/api [Accessed 2 October 2026].
+Jest. 2026. Mock Functions. [Online]. Available at: https://jestjs.io/docs/mock-function-api [Accessed 2 October 2026].
+Jest. 2026. Timer Mocks. [Online]. Available at: https://jestjs.io/docs/timer-mocks [Accessed 2 October 2026].
+Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
+Callstack. n.d. User Event interactions. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/events/user-event [Accessed 2 October 2026].
+*/

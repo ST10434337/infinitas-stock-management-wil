@@ -1,11 +1,11 @@
-import { screen, userEvent, within } from '@testing-library/react-native'
+import { screen, userEvent, within } from '@testing-library/react-native' // (Callstack, n.d.)
 import InventoryScreen from './InventoryScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
 // What useListInventory returns, set by renderScreen for each test
 const mockQuery = { current: { data: undefined, isPending: false, error: null } }
 
-jest.mock('@dataconnect/generated/react', () => ({
+jest.mock('@dataconnect/generated/react', () => ({ // (Jest, 2026)
   useListInventory: () => mockQuery.current,
 }))
 
@@ -117,6 +117,7 @@ function filterChoice(filter) {
   return textLines(screen.getByRole('button', { name: filter })).join(' ')
 }
 
+//  (Jest, 2026)
 describe('InventoryScreen', () => {
   it('shows the status the inventory helper gives each row', () => {
     renderScreen([
@@ -279,7 +280,7 @@ describe('InventoryScreen', () => {
     expect(filterChoice('Filter by status')).toBe('Low Stock')
   })
 
-  // Only checks the counts stay the same, not what they should be (that's a separate review)
+  // Only checks the counts stay the same, not what they should be (that's a separate review) -> (Callstack, n.d.)
   it('keeps the summary counts for all stock while the search and filters narrow the cards', async () => {
     const user = userEvent.setup()
     renderScreen([
@@ -378,3 +379,10 @@ describe('InventoryScreen', () => {
     expect(navigation.navigate).toHaveBeenCalledWith('View Inventory', { batchId: 'batch-1', locationId: 'location-Clinic Store' })
   })
 })
+/*
+Jest. 2026. Expect. [Online]. Available at: https://jestjs.io/docs/expect [Accessed 2 October 2026].
+Jest. 2026. Globals. [Online]. Available at: https://jestjs.io/docs/api [Accessed 2 October 2026].
+Jest. 2026. Mock Functions. [Online]. Available at: https://jestjs.io/docs/mock-function-api [Accessed 2 October 2026].
+Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
+Callstack. n.d. User Event interactions. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/events/user-event [Accessed 2 October 2026].
+*/

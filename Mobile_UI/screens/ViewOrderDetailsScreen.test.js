@@ -1,5 +1,5 @@
 import { Alert } from 'react-native'
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native'
+import { screen, userEvent, waitFor, within } from '@testing-library/react-native' // (Callstack, n.d.)
 import ViewOrderDetailsScreen from './ViewOrderDetailsScreen'
 import { createNavigation, renderWithProviders } from '../test/utils'
 
@@ -73,7 +73,7 @@ const mockRefetch = jest.fn()
 const mockListOrders = jest.fn()
 const mockUpdateOrderDetails = jest.fn()
 
-jest.mock('@dataconnect/generated/react', () => ({
+jest.mock('@dataconnect/generated/react', () => ({ // (Firebase, n.d.)
   useListOrders: () => mockQuery.current,
   useListSalesReps: () => ({ data: { users: mockSalesReps } }),
   useUpdateOrderDetails: () => ({ mutateAsync: (...args) => mockUpdateOrderDetails(...args) }),
@@ -387,3 +387,7 @@ describe('ViewOrderDetailsScreen', () => {
     })
   })
 })
+/*
+Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
+Firebase. n.d. Use generated web SDKs. [Online]. Available at: https://firebase.google.com/docs/sql-connect/web-sdk [Accessed 2 October 2026].
+*/

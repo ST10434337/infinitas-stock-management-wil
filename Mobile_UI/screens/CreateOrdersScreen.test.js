@@ -132,7 +132,7 @@ jest.mock('@dataconnect/generated', () => ({
   listOrders: (...args) => mockListOrders(...args),
 }))
 
-// Jest can't load Firebase's ESM build, so only the one value the screen uses is supplied
+// Jest can't load Firebase's ESM build, so only the one value the screen uses is supplied (Firebase, n.d.)
 jest.mock('firebase/data-connect', () => ({ QueryFetchPolicy: { SERVER_ONLY: 'SERVER_ONLY' } }))
 
 function textOf(element) {
@@ -557,3 +557,4 @@ describe('CreateOrdersScreen', () => {
     expect(navigation.goBack).not.toHaveBeenCalled()
   })
 })
+// Firebase. n.d. Use generated web SDKs. [Online]. Available at: https://firebase.google.com/docs/sql-connect/web-sdk [Accessed 2 October 2026].
