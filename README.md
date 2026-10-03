@@ -175,19 +175,4 @@ npm run test:watch
     Available at: <https://react.dev/reference/react/useState> 
     Accessed 16 June 2026.
 
-* 9.) . (2026a). . 
-    Available at: <>
-    Accessed 13 June 2026.
-
-* 10.) . (2026b). .
-    Available at: <>
-    Accessed 13 June 2026.
-
-* 11.) . (2026). . 
-    Available at: <> 
-    Accessed 15 June 2026.
-    
-* 12.) . (2026b). . 
-    Available at: <> 
-    Accessed 16 June 2026.
 
