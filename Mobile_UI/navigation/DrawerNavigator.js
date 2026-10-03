@@ -17,6 +17,11 @@ import ManagementDataScreen from "../screens/ManagementDataScreen";
 import HomeScreen from "../screens/HomeScreen";
 import CaptureScreen from "../screens/CaptureScreen";
 
+// Drawer navigation - provide convenient side navigation drawer.
+// Vector icons - provides intuitive icons to improve user navigation of app.
+
+// MaterialCommunityIcons provide visual icons for individual screens (React Navigation, 2026a; Expo, 2026).
+// Functional areas are grouped together on the drawer-based navigation.
 
 const Drawer = createDrawerNavigator();
 

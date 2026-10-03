@@ -1,3 +1,9 @@
+/** App.js is the main entry point for the IHMS mobile application.
+ * It manages authentication state and user roles before displaying the appropriate application screens.
+ * It configures the app's navigation structure and manages component hooks using React Hooks (React, 2026).
+ * (Firebase, 2026)
+*/
+
 import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { NavigationContainer } from "@react-navigation/native";
@@ -38,6 +44,12 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [role, setRole] = useState(null);
+
+/** The authentication state is monitored using Firebase Authentication's onAuthStateChange method, wich responds
+ *  when the user's authentication state changes.
+ *  This allows for easy monitoring of users that are already signed-in.
+ *  Firebase (2026).
+ */
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {

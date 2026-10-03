@@ -4,6 +4,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getDataConnect } from "firebase/data-connect";
 import { connectorConfig } from "@dataconnect/generated";
 
+
+// Creates a Firebase application instance  that uses the project configuration.
+// The exported instance can be used by login, logout and authentication.
+// (Firebase, 2026a)
+
 const firebaseConfig = {
 
   apiKey: "AIzaSyAOv40Td_x5zDvM9XmTNIYrIrCenNISQtM",
@@ -22,6 +27,9 @@ const firebaseConfig = {
 
 
 export const app = initializeApp(firebaseConfig);
+
+// (Firebase, 2026b)
+// Firebase Authentication is implemented using Firebase Authentication JavaScript SDK.
 
 export const auth = getAuth(app);
 

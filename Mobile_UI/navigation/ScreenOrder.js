@@ -1,3 +1,5 @@
+// Defines a screen order for consistent navigation.
+
 export const ScreenOrder = [
 
   "Home",
