@@ -111,6 +111,15 @@ extend type BarcodeScan {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "BarcodeScan.batchNumber", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `captureSessionId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  captureSessionId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.captureSessionId", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `BarcodeScan` table where the `deviceName` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   deviceName_count(
@@ -147,6 +156,15 @@ extend type BarcodeScan {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "BarcodeScan.lotNumber", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `parseError` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  parseError_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.parseError", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `BarcodeScan` table where the `rawBarcode` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   rawBarcode_count(
@@ -155,6 +173,15 @@ extend type BarcodeScan {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "BarcodeScan.rawBarcode", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `rawValue` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  rawValue_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.rawValue", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `BarcodeScan` table where the `scannedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
@@ -191,6 +218,15 @@ extend type BarcodeScan {
     """
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "BarcodeScan.successful", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `BarcodeScan` table where the `symbology` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  symbology_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "BarcodeScan.symbology", purpose: QUERY_COUNT)
   """
   ✨ Count the number of rows in the `BarcodeScan` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """

@@ -174,6 +174,135 @@ mutation CreateProductWithInventory(
   })
 }
 
+# Mobile Capture: a new product, its batch, stock, intake movement, audit entry and scan links in one all-or-nothing transaction
+mutation CreateCapturedInventoryReceipt(
+  $name: String!
+  $sku: String!
+  $manufacturerId: UUID!
+  $gtin: String!
+  $manufacturerReference: String
+  $category: String
+  $supplierId: UUID!
+  $locationId: UUID!
+  $batchNumber: String!
+  $serialNumber: String
+  $manufactureDate: Date
+  $expiryDate: Date
+  $quantityReceived: Int!
+  $purchasePrice: Float!
+  $scanIds: [UUID!]!
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and inventory clerks can receive stock
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can capture inventory."
+    ) {
+      role
+      active
+    }
+    # The app checks these too, but they are repeated here so no client can skip them
+    requiredText: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "vars.name.matches('[[:graph:]]') && vars.sku.matches('[[:graph:]]') && vars.batchNumber.matches('[[:graph:]]')"
+      message: "Product name, SKU and batch number can't be blank."
+    ) {
+      id
+    }
+    gtinFormat: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "vars.gtin.matches('^[0-9]{14}$')"
+      message: "The GTIN must be saved as 14 digits."
+    ) {
+      id
+    }
+    quantityRule: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "vars.quantityReceived >= 1 && (!has(vars.serialNumber) || vars.serialNumber == null || vars.quantityReceived == 1)"
+      message: "Quantity received must be at least 1, and exactly 1 for a serialised item."
+    ) {
+      id
+    }
+    priceRule: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "vars.purchasePrice >= 0.0"
+      message: "Purchase price can't be negative."
+    ) {
+      id
+    }
+    dateOrder: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "!has(vars.manufactureDate) || vars.manufactureDate == null || !has(vars.expiryDate) || vars.expiryDate == null || vars.manufactureDate <= vars.expiryDate"
+      message: "The manufacture date can't be after the expiry date."
+    ) {
+      id
+    }
+  }
+
+  product_insert(data: {
+    name: $name
+    sku: $sku
+    manufacturerId: $manufacturerId
+    gtin: $gtin
+    manufacturerReference: $manufacturerReference
+    category: $category
+    updatedAt_expr: "request.time"
+  })
+
+  # GS1 has one batch/lot field (AI 10), so it is saved as both, like the scan records
+  productBatch_insert(data: {
+    productId_expr: "response.product_insert.id"
+    supplierId: $supplierId
+    batchNumber: $batchNumber
+    lotNumber: $batchNumber
+    serialNumber: $serialNumber
+    status: AVAILABLE
+    manufactureDate: $manufactureDate
+    expiryDate: $expiryDate
+    quantityReceived: $quantityReceived
+    purchasePrice: $purchasePrice
+    receivedDate_expr: "request.time"
+    updatedAt_expr: "request.time"
+  })
+
+  # All received stock starts at the one chosen warehouse
+  inventory_insert(data: {
+    batchId_expr: "response.productBatch_insert.id"
+    locationId: $locationId
+    quantity: $quantityReceived
+  })
+
+  stockMovement_insert(data: {
+    batchId_expr: "response.productBatch_insert.id"
+    locationId: $locationId
+    userId_expr: "auth.uid"
+    movementType: INTAKE
+    quantity: $quantityReceived
+    notes: "Mobile capture intake"
+    createdAt_expr: "request.time"
+  })
+
+  auditLog_insert(data: {
+    userId_expr: "auth.uid"
+    entity: PRODUCT_BATCH
+    entityId_expr: "response.productBatch_insert.id"
+    action: "CAPTURE_RECEIPT"
+    details: "New product received from Mobile Capture"
+    createdAt_expr: "request.time"
+  })
+
+  # Links only the user's own unlinked successful scans, and any listed scan it can't link fails the whole save
+  barcodeScan_updateMany(
+    where: {
+      id: { in: $scanIds }
+      userId: { eq_expr: "auth.uid" }
+      batchId: { isNull: true }
+      successful: { eq: true }
+    }
+    data: {
+      batchId_expr: "response.productBatch_insert.id"
+    }
+  ) @check(
+    expr: "this == size(vars.scanIds)"
+    message: "Some scan records couldn't be linked to this item."
+  )
+}
+
 mutation CreateInventory(
   $batchId: UUID!
   $locationId: UUID!

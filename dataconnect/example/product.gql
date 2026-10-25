@@ -270,3 +270,42 @@ query GetProductByBarcode(
     }
   }
 }
+
+# 6. Mobile Capture: products and serial numbers that would make a captured item a duplicate (an empty list finds nothing)
+query FindCaptureDuplicates(
+  $gtins: [String!]!
+  $skus: [String!]!
+  $serialNumbers: [String!]!
+) @auth(level: USER) {
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true)"
+    message: "Inactive users cannot search for products."
+  ) {
+    active
+  }
+
+  gtinMatches: products(where: { gtin: { in: $gtins } }) {
+    id
+    name
+    sku
+    gtin
+  }
+
+  skuMatches: products(where: { sku: { in: $skus } }) {
+    id
+    name
+    sku
+  }
+
+  serialMatches: productBatches(where: { serialNumber: { in: $serialNumbers } }) {
+    id
+    batchNumber
+    serialNumber
+
+    product {
+      id
+      name
+      sku
+    }
+  }
+}

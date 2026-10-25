@@ -1,4 +1,4 @@
-// Runs only stockService.timezone.test.js in New York time (behind UTC), as setting process.env.TZ inside a Jest test has no effect
+// Runs only the *.timezone.test.js files that ask for it in New York time (behind UTC), as setting process.env.TZ inside a Jest test has no effect
 const ReactNativeEnv = require('@react-native/jest-preset/jest/react-native-env')
 
 module.exports = class NewYorkTimezoneEnvironment extends ReactNativeEnv {

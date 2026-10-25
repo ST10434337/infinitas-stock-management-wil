@@ -229,6 +229,18 @@ type BarcodeScan @table(key: ["id"]) {
   successful: Boolean! @default(value: true)
 
   scannedAt: Timestamp! @default(expr: "request.time") @index
+
+  # The barcode type the camera reported, as the same text means different things in an EAN and a Code 128
+  symbology: String
+
+  # Why the app couldn't read the barcode, and null when successful
+  parseError: String
+
+  # Groups one item's readings in Mobile Capture, including those never linked to a batch
+  captureSessionId: UUID @index
+
+  # Android's native raw value when it differs from rawBarcode, which keeps the decoded data as received
+  rawValue: String
 }
 
 type InventoryLocation @table(key: ["id"]) {

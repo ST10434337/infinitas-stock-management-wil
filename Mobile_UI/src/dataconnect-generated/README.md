@@ -35,6 +35,7 @@ This README will guide you through the process of using the generated JavaScript
   - [*GetProductByNappi*](#getproductbynappi)
   - [*ListProducts*](#listproducts)
   - [*GetProductByBarcode*](#getproductbybarcode)
+  - [*FindCaptureDuplicates*](#findcaptureduplicates)
 - [**Mutations**](#mutations)
   - [*CreateManufacturerRecord*](#createmanufacturerrecord)
   - [*DeleteManufacturerRecord*](#deletemanufacturerrecord)
@@ -52,11 +53,13 @@ This README will guide you through the process of using the generated JavaScript
   - [*UpdateUser*](#updateuser)
   - [*CreateAuditLog*](#createauditlog)
   - [*CreateBarcodeScan*](#createbarcodescan)
+  - [*RecordCaptureScan*](#recordcapturescan)
   - [*CreateManufacturer*](#createmanufacturer)
   - [*CreateProduct*](#createproduct)
   - [*CreateProductBatch*](#createproductbatch)
   - [*CreateFullInventoryRecord*](#createfullinventoryrecord)
   - [*CreateProductWithInventory*](#createproductwithinventory)
+  - [*CreateCapturedInventoryReceipt*](#createcapturedinventoryreceipt)
   - [*CreateInventory*](#createinventory)
   - [*UpsertInvoice*](#upsertinvoice)
   - [*CreateInvoice*](#createinvoice)
@@ -3126,6 +3129,149 @@ executeQuery(ref).then((response) => {
 });
 ```
 
+## FindCaptureDuplicates
+You can execute the `FindCaptureDuplicates` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+findCaptureDuplicates(vars: FindCaptureDuplicatesVariables, options?: ExecuteQueryOptions): QueryPromise<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
+
+interface FindCaptureDuplicatesRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: FindCaptureDuplicatesVariables): QueryRef<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
+}
+export const findCaptureDuplicatesRef: FindCaptureDuplicatesRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+findCaptureDuplicates(dc: DataConnect, vars: FindCaptureDuplicatesVariables, options?: ExecuteQueryOptions): QueryPromise<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
+
+interface FindCaptureDuplicatesRef {
+  ...
+  (dc: DataConnect, vars: FindCaptureDuplicatesVariables): QueryRef<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
+}
+export const findCaptureDuplicatesRef: FindCaptureDuplicatesRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the findCaptureDuplicatesRef:
+```typescript
+const name = findCaptureDuplicatesRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `FindCaptureDuplicates` query requires an argument of type `FindCaptureDuplicatesVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface FindCaptureDuplicatesVariables {
+  gtins: string[];
+  skus: string[];
+  serialNumbers: string[];
+}
+```
+### Return Type
+Recall that executing the `FindCaptureDuplicates` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `FindCaptureDuplicatesData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface FindCaptureDuplicatesData {
+  gtinMatches: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+  } & Product_Key)[];
+  skuMatches: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+  } & Product_Key)[];
+  serialMatches: ({
+    id: UUIDString;
+    batchNumber: string;
+    serialNumber?: string | null;
+    product: {
+      id: UUIDString;
+      name: string;
+      sku: string;
+    } & Product_Key;
+  } & ProductBatch_Key)[];
+}
+```
+### Using `FindCaptureDuplicates`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, findCaptureDuplicates, FindCaptureDuplicatesVariables } from '@dataconnect/generated';
+
+// The `FindCaptureDuplicates` query requires an argument of type `FindCaptureDuplicatesVariables`:
+const findCaptureDuplicatesVars: FindCaptureDuplicatesVariables = {
+  gtins: ..., 
+  skus: ..., 
+  serialNumbers: ..., 
+};
+
+// Call the `findCaptureDuplicates()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await findCaptureDuplicates(findCaptureDuplicatesVars);
+// Variables can be defined inline as well.
+const { data } = await findCaptureDuplicates({ gtins: ..., skus: ..., serialNumbers: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await findCaptureDuplicates(dataConnect, findCaptureDuplicatesVars);
+
+console.log(data.gtinMatches);
+console.log(data.skuMatches);
+console.log(data.serialMatches);
+
+// Or, you can use the `Promise` API.
+findCaptureDuplicates(findCaptureDuplicatesVars).then((response) => {
+  const data = response.data;
+  console.log(data.gtinMatches);
+  console.log(data.skuMatches);
+  console.log(data.serialMatches);
+});
+```
+
+### Using `FindCaptureDuplicates`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, findCaptureDuplicatesRef, FindCaptureDuplicatesVariables } from '@dataconnect/generated';
+
+// The `FindCaptureDuplicates` query requires an argument of type `FindCaptureDuplicatesVariables`:
+const findCaptureDuplicatesVars: FindCaptureDuplicatesVariables = {
+  gtins: ..., 
+  skus: ..., 
+  serialNumbers: ..., 
+};
+
+// Call the `findCaptureDuplicatesRef()` function to get a reference to the query.
+const ref = findCaptureDuplicatesRef(findCaptureDuplicatesVars);
+// Variables can be defined inline as well.
+const ref = findCaptureDuplicatesRef({ gtins: ..., skus: ..., serialNumbers: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = findCaptureDuplicatesRef(dataConnect, findCaptureDuplicatesVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.gtinMatches);
+console.log(data.skuMatches);
+console.log(data.serialMatches);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.gtinMatches);
+  console.log(data.skuMatches);
+  console.log(data.serialMatches);
+});
+```
+
 # Mutations
 
 There are two ways to execute a Data Connect Mutation using the generated Web SDK:
@@ -5003,6 +5149,148 @@ executeMutation(ref).then((response) => {
 });
 ```
 
+## RecordCaptureScan
+You can execute the `RecordCaptureScan` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+recordCaptureScan(vars: RecordCaptureScanVariables): MutationPromise<RecordCaptureScanData, RecordCaptureScanVariables>;
+
+interface RecordCaptureScanRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RecordCaptureScanVariables): MutationRef<RecordCaptureScanData, RecordCaptureScanVariables>;
+}
+export const recordCaptureScanRef: RecordCaptureScanRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+recordCaptureScan(dc: DataConnect, vars: RecordCaptureScanVariables): MutationPromise<RecordCaptureScanData, RecordCaptureScanVariables>;
+
+interface RecordCaptureScanRef {
+  ...
+  (dc: DataConnect, vars: RecordCaptureScanVariables): MutationRef<RecordCaptureScanData, RecordCaptureScanVariables>;
+}
+export const recordCaptureScanRef: RecordCaptureScanRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the recordCaptureScanRef:
+```typescript
+const name = recordCaptureScanRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `RecordCaptureScan` mutation requires an argument of type `RecordCaptureScanVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface RecordCaptureScanVariables {
+  id: UUIDString;
+  captureSessionId: UUIDString;
+  rawBarcode: string;
+  rawValue?: string | null;
+  symbology?: string | null;
+  successful: boolean;
+  parseError?: string | null;
+  gtin?: string | null;
+  batchNumber?: string | null;
+  lotNumber?: string | null;
+  serialNumber?: string | null;
+  deviceName?: string | null;
+}
+```
+### Return Type
+Recall that executing the `RecordCaptureScan` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `RecordCaptureScanData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface RecordCaptureScanData {
+  barcodeScan_upsert: BarcodeScan_Key;
+}
+```
+### Using `RecordCaptureScan`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, recordCaptureScan, RecordCaptureScanVariables } from '@dataconnect/generated';
+
+// The `RecordCaptureScan` mutation requires an argument of type `RecordCaptureScanVariables`:
+const recordCaptureScanVars: RecordCaptureScanVariables = {
+  id: ..., 
+  captureSessionId: ..., 
+  rawBarcode: ..., 
+  rawValue: ..., // optional
+  symbology: ..., // optional
+  successful: ..., 
+  parseError: ..., // optional
+  gtin: ..., // optional
+  batchNumber: ..., // optional
+  lotNumber: ..., // optional
+  serialNumber: ..., // optional
+  deviceName: ..., // optional
+};
+
+// Call the `recordCaptureScan()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await recordCaptureScan(recordCaptureScanVars);
+// Variables can be defined inline as well.
+const { data } = await recordCaptureScan({ id: ..., captureSessionId: ..., rawBarcode: ..., rawValue: ..., symbology: ..., successful: ..., parseError: ..., gtin: ..., batchNumber: ..., lotNumber: ..., serialNumber: ..., deviceName: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await recordCaptureScan(dataConnect, recordCaptureScanVars);
+
+console.log(data.barcodeScan_upsert);
+
+// Or, you can use the `Promise` API.
+recordCaptureScan(recordCaptureScanVars).then((response) => {
+  const data = response.data;
+  console.log(data.barcodeScan_upsert);
+});
+```
+
+### Using `RecordCaptureScan`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, recordCaptureScanRef, RecordCaptureScanVariables } from '@dataconnect/generated';
+
+// The `RecordCaptureScan` mutation requires an argument of type `RecordCaptureScanVariables`:
+const recordCaptureScanVars: RecordCaptureScanVariables = {
+  id: ..., 
+  captureSessionId: ..., 
+  rawBarcode: ..., 
+  rawValue: ..., // optional
+  symbology: ..., // optional
+  successful: ..., 
+  parseError: ..., // optional
+  gtin: ..., // optional
+  batchNumber: ..., // optional
+  lotNumber: ..., // optional
+  serialNumber: ..., // optional
+  deviceName: ..., // optional
+};
+
+// Call the `recordCaptureScanRef()` function to get a reference to the mutation.
+const ref = recordCaptureScanRef(recordCaptureScanVars);
+// Variables can be defined inline as well.
+const ref = recordCaptureScanRef({ id: ..., captureSessionId: ..., rawBarcode: ..., rawValue: ..., symbology: ..., successful: ..., parseError: ..., gtin: ..., batchNumber: ..., lotNumber: ..., serialNumber: ..., deviceName: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = recordCaptureScanRef(dataConnect, recordCaptureScanVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.barcodeScan_upsert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.barcodeScan_upsert);
+});
+```
+
 ## CreateManufacturer
 You can execute the `CreateManufacturer` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
 ```typescript
@@ -5687,6 +5975,182 @@ executeMutation(ref).then((response) => {
   console.log(data.product_insert);
   console.log(data.productBatch_insert);
   console.log(data.inventory_insert);
+});
+```
+
+## CreateCapturedInventoryReceipt
+You can execute the `CreateCapturedInventoryReceipt` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+createCapturedInventoryReceipt(vars: CreateCapturedInventoryReceiptVariables): MutationPromise<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+
+interface CreateCapturedInventoryReceiptRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateCapturedInventoryReceiptVariables): MutationRef<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+}
+export const createCapturedInventoryReceiptRef: CreateCapturedInventoryReceiptRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createCapturedInventoryReceipt(dc: DataConnect, vars: CreateCapturedInventoryReceiptVariables): MutationPromise<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+
+interface CreateCapturedInventoryReceiptRef {
+  ...
+  (dc: DataConnect, vars: CreateCapturedInventoryReceiptVariables): MutationRef<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+}
+export const createCapturedInventoryReceiptRef: CreateCapturedInventoryReceiptRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createCapturedInventoryReceiptRef:
+```typescript
+const name = createCapturedInventoryReceiptRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateCapturedInventoryReceipt` mutation requires an argument of type `CreateCapturedInventoryReceiptVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateCapturedInventoryReceiptVariables {
+  name: string;
+  sku: string;
+  manufacturerId: UUIDString;
+  gtin: string;
+  manufacturerReference?: string | null;
+  category?: string | null;
+  supplierId: UUIDString;
+  locationId: UUIDString;
+  batchNumber: string;
+  serialNumber?: string | null;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
+  quantityReceived: number;
+  purchasePrice: number;
+  scanIds: UUIDString[];
+}
+```
+### Return Type
+Recall that executing the `CreateCapturedInventoryReceipt` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateCapturedInventoryReceiptData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateCapturedInventoryReceiptData {
+  product_insert: Product_Key;
+  productBatch_insert: ProductBatch_Key;
+  inventory_insert: Inventory_Key;
+  stockMovement_insert: StockMovement_Key;
+  auditLog_insert: AuditLog_Key;
+  barcodeScan_updateMany: number;
+}
+```
+### Using `CreateCapturedInventoryReceipt`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createCapturedInventoryReceipt, CreateCapturedInventoryReceiptVariables } from '@dataconnect/generated';
+
+// The `CreateCapturedInventoryReceipt` mutation requires an argument of type `CreateCapturedInventoryReceiptVariables`:
+const createCapturedInventoryReceiptVars: CreateCapturedInventoryReceiptVariables = {
+  name: ..., 
+  sku: ..., 
+  manufacturerId: ..., 
+  gtin: ..., 
+  manufacturerReference: ..., // optional
+  category: ..., // optional
+  supplierId: ..., 
+  locationId: ..., 
+  batchNumber: ..., 
+  serialNumber: ..., // optional
+  manufactureDate: ..., // optional
+  expiryDate: ..., // optional
+  quantityReceived: ..., 
+  purchasePrice: ..., 
+  scanIds: ..., 
+};
+
+// Call the `createCapturedInventoryReceipt()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createCapturedInventoryReceipt(createCapturedInventoryReceiptVars);
+// Variables can be defined inline as well.
+const { data } = await createCapturedInventoryReceipt({ name: ..., sku: ..., manufacturerId: ..., gtin: ..., manufacturerReference: ..., category: ..., supplierId: ..., locationId: ..., batchNumber: ..., serialNumber: ..., manufactureDate: ..., expiryDate: ..., quantityReceived: ..., purchasePrice: ..., scanIds: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createCapturedInventoryReceipt(dataConnect, createCapturedInventoryReceiptVars);
+
+console.log(data.product_insert);
+console.log(data.productBatch_insert);
+console.log(data.inventory_insert);
+console.log(data.stockMovement_insert);
+console.log(data.auditLog_insert);
+console.log(data.barcodeScan_updateMany);
+
+// Or, you can use the `Promise` API.
+createCapturedInventoryReceipt(createCapturedInventoryReceiptVars).then((response) => {
+  const data = response.data;
+  console.log(data.product_insert);
+  console.log(data.productBatch_insert);
+  console.log(data.inventory_insert);
+  console.log(data.stockMovement_insert);
+  console.log(data.auditLog_insert);
+  console.log(data.barcodeScan_updateMany);
+});
+```
+
+### Using `CreateCapturedInventoryReceipt`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createCapturedInventoryReceiptRef, CreateCapturedInventoryReceiptVariables } from '@dataconnect/generated';
+
+// The `CreateCapturedInventoryReceipt` mutation requires an argument of type `CreateCapturedInventoryReceiptVariables`:
+const createCapturedInventoryReceiptVars: CreateCapturedInventoryReceiptVariables = {
+  name: ..., 
+  sku: ..., 
+  manufacturerId: ..., 
+  gtin: ..., 
+  manufacturerReference: ..., // optional
+  category: ..., // optional
+  supplierId: ..., 
+  locationId: ..., 
+  batchNumber: ..., 
+  serialNumber: ..., // optional
+  manufactureDate: ..., // optional
+  expiryDate: ..., // optional
+  quantityReceived: ..., 
+  purchasePrice: ..., 
+  scanIds: ..., 
+};
+
+// Call the `createCapturedInventoryReceiptRef()` function to get a reference to the mutation.
+const ref = createCapturedInventoryReceiptRef(createCapturedInventoryReceiptVars);
+// Variables can be defined inline as well.
+const ref = createCapturedInventoryReceiptRef({ name: ..., sku: ..., manufacturerId: ..., gtin: ..., manufacturerReference: ..., category: ..., supplierId: ..., locationId: ..., batchNumber: ..., serialNumber: ..., manufactureDate: ..., expiryDate: ..., quantityReceived: ..., purchasePrice: ..., scanIds: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createCapturedInventoryReceiptRef(dataConnect, createCapturedInventoryReceiptVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.product_insert);
+console.log(data.productBatch_insert);
+console.log(data.inventory_insert);
+console.log(data.stockMovement_insert);
+console.log(data.auditLog_insert);
+console.log(data.barcodeScan_updateMany);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.product_insert);
+  console.log(data.productBatch_insert);
+  console.log(data.inventory_insert);
+  console.log(data.stockMovement_insert);
+  console.log(data.auditLog_insert);
+  console.log(data.barcodeScan_updateMany);
 });
 ```
 
