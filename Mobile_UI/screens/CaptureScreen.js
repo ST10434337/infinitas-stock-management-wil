@@ -715,7 +715,7 @@ export default function CaptureScreen({ navigation }) {
           {serialized
             ? textInput("quantity", "Quantity Received", { value: "1", editable: false })
             : textInput("quantity", "Quantity Received", { placeholder: "e.g. 10", keyboardType: "number-pad" })}
-          {serialized ? <Text style={styles.helpText}>serialized box: the quantity is always 1.</Text> : null}
+          {serialized ? <Text style={styles.helpText}>Serialised box: the quantity is always 1.</Text> : null}
 
           <Text style={styles.inputLabel}>Purchase Price (R) *</Text>
           {textInput("purchasePrice", "Purchase Price", { placeholder: "e.g. 15000.00", keyboardType: "decimal-pad" })}
