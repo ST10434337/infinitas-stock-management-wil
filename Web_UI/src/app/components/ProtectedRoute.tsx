@@ -1,21 +1,36 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { auth } from "../../firebase/firebase";
+import { QueryFetchPolicy } from "firebase/data-connect";
+import { useQueryClient } from "@tanstack/react-query";
+import { getCurrentUser } from "@dataconnect/generated";
+import { auth, dataConnect } from "../../firebase/firebase";
 
 export default function ProtectedRoute() {
 
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+    const queryClient = useQueryClient();
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+        if (currentUser) {
+          // Data Connect caches one GetCurrentUser result for everyone, so fetch this user's profile before any page reads it
+          try {
+            await getCurrentUser(dataConnect, { fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+          } catch (error) {
+            console.error(error);
+          }
+        } else {
+          // Don't show the previous user's cached data to whoever signs in next
+          queryClient.clear();
+        }
         setUser(currentUser);
         setLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [queryClient]);
 
   if (loading) {
     return (

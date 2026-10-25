@@ -6,6 +6,7 @@
 
 import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
+import { QueryFetchPolicy } from "firebase/data-connect";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -15,7 +16,7 @@ import { auth } from "./src/firebase/firebase";
 import { getCurrentUser } from "./src/dataconnect-generated";
 
 // Screen Imports
-import LoginScreen from "./screens/LoginScreen";
+import LoginScreen, { registrationSettled } from "./screens/LoginScreen";
 import DrawerNavigator from "./navigation/DrawerNavigator";
 import CreateQuotationScreen from "./screens/CreateQuotationScreen";
 import ViewQuotationsScreen from "./screens/ViewQuotationsScreen";
@@ -54,6 +55,8 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!firebaseUser) {
+        // Don't show the previous user's cached data to whoever signs in next
+        queryClient.clear();
         setUser(null);
         setRole(null);
         setLoading(false);
@@ -61,7 +64,10 @@ export default function App() {
       }
 
       try {
-        const result = await getCurrentUser();
+        // A profile still being created on the Login screen is saved before it is checked
+        await registrationSettled();
+        // Data Connect caches one GetCurrentUser result for everyone, so fetch this user's own profile
+        const result = await getCurrentUser({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
         if (result?.data?.users?.length === 0) {
           await signOut(auth);
          alert("No profile found for this user in IHMS database.");

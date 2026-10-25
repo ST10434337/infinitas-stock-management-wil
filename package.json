@@ -12,7 +12,11 @@
     "test": "vitest run && npm run test:mobile",
     "test:web": "vitest run --project web",
     "test:barcode": "vitest run --project packages",
-    "test:mobile": "npm run test -w @ihms/mobile-ui --"
+    "test:mobile": "npm run test -w @ihms/mobile-ui --",
+    "seed:emu-simple": "node scripts/emulator/seed-emulator.cjs",
+    "seed:emu-demo": "npm run seed:emu-simple && node scripts/emulator/seed-demo.cjs",
+    "emu:start": "node scripts/emulator/start-apps.cjs",
+    "test:emulator": "node --test scripts/emulator/config.test.cjs"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "^4.63.1"

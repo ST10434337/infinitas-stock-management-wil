@@ -5,7 +5,7 @@ const {
   getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword,
 } = require('firebase/auth');
 const { getDataConnect, connectDataConnectEmulator, terminate, QueryFetchPolicy } = require('firebase/data-connect');
-const sdk = require('../Mobile_UI/src/dataconnect-generated');
+const sdk = require('../../Mobile_UI/src/dataconnect-generated');
 
 const PROJECT = 'infinitas-health';
 const AUTH_ORIGIN = 'http://127.0.0.1:9099';
@@ -98,6 +98,7 @@ async function main() {
 
     console.log('Local emulator seed and authenticated duplicate lookup verified.');
     console.log(`Sign in: ${EMAIL} / ${PASSWORD}`);
+    console.log('Verified ADMIN                emu@test.com');
     console.log('Role: ADMIN (active)');
     console.log('Select: Emulator Test Manufacturer / Emulator Test Supplier / Emulator Test Warehouse');
     console.log('No products were created. Rerun this script whenever the in-memory emulators restart.');

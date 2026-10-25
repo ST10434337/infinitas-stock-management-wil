@@ -51,6 +51,7 @@ storage-debug.log*
 .env
 .env.*
 !.env.example
+!scripts/emulator/.env.demo.example
 
 ############################
 # Logs

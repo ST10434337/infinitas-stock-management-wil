@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getDataConnect } from "firebase/data-connect";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectDataConnectEmulator, getDataConnect } from "firebase/data-connect";
 import { connectorConfig } from "@dataconnect/generated";
 
 const firebaseConfig = {
@@ -20,4 +20,18 @@ export const auth = getAuth(app);
 
 export const dataConnect = getDataConnect(
   connectorConfig
-);;
+);
+
+// Vite exposes VITE_ environment variables to client code (Vite, n.d.)
+// Off by default: the host setting connects Auth and Data Connect locally (Firebase, n.d.)a (Firebase, n.d.)b
+// Setup and switching back to live Firebase: Docs/FIREBASE-EMULATOR-GUIDE.md
+const emulatorHost = import.meta.env.VITE_FIREBASE_EMULATOR_HOST;
+if (emulatorHost) {
+  connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
+  connectDataConnectEmulator(dataConnect, emulatorHost, 9399);
+  console.warn(`Using the Firebase emulators at ${emulatorHost}, not the live infinitas-health project`);
+}
+
+// Firebase, n.d.a. Connect your app to the Authentication Emulator. [online] Available at: <https://firebase.google.com/docs/emulator-suite/connect_auth> [Accessed 25 October 2026].
+// Firebase, n.d.b. Use the SQL Connect emulator for CI/CD. [online] Available at: <https://firebase.google.com/docs/sql-connect/data-connect-emulator-suite> [Accessed 25 October 2026].
+// Vite, n.d. Env variables and modes. [online] Available at: <https://vite.dev/guide/env-and-mode> [Accessed 25 October 2026].

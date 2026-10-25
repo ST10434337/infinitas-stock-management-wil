@@ -20,6 +20,10 @@ const ALLOWED_ROLES = [
   { label: "Supplier Coordinator", value: "SUPPLIER_COORDINATOR" },
 ];
 
+// Firebase signs a new account in before its profile is saved, so App.js waits for this before checking the profile
+let pendingRegistration = Promise.resolve();
+export const registrationSettled = () => pendingRegistration;
+
 export default function LoginScreen({ navigation }) {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
@@ -42,6 +46,8 @@ export default function LoginScreen({ navigation }) {
         return;
       }
 
+      let settleRegistration;
+      pendingRegistration = new Promise((resolve) => { settleRegistration = resolve; });
       try {
         setLoading(true);
         const userCred = await createUserWithEmailAndPassword(
@@ -62,6 +68,7 @@ export default function LoginScreen({ navigation }) {
         console.error(error);
         alert(error.message || "Failed to create profile. Please try again.");
       } finally {
+        settleRegistration();
         setLoading(false);
       }
     } else {
