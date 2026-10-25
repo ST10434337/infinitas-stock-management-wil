@@ -25,6 +25,7 @@ export function newScanSession(id) {
   return { id, notices: [], readings: [] }
 }
 
+// GS1 Application Identifier meanings determine these barcode-to-form mappings (GS1, 2024).
 // The form fields a barcode can fill, the parser field each comes from, and its name in messages
 const LABEL_FIELDS = [
   { field: 'gtin', from: 'gtin', name: 'GTIN' },
@@ -70,6 +71,7 @@ export function progressMessage(form) {
   return `Still needed: ${joinList(missing.map(({ name }) => name))}.`
 }
 
+// GS1 symbology identifiers and group separators are encoding metadata (GS1, 2024).
 // A camera string as compared by barcodeText, without a leading GS1 symbology identifier or any GS1 separators
 function withoutGs1Markers(value) {
   const prefix = GS1_SYMBOLOGY_PREFIXES.find((identifier) => value.startsWith(identifier))
@@ -235,6 +237,7 @@ export function scanRecordVariables(reading, captureSessionId, deviceName) {
   }
 }
 
+// Local Date components avoid the UTC conversion performed by toISOString (MDN Web Docs, n.d.).
 // A picked date as YYYY-MM-DD from its local day, as toISOString would give the UTC day instead
 export function toDateOnly(date) {
   const pad = (n) => String(n).padStart(2, '0')
@@ -362,3 +365,6 @@ export function describeSaveError(error) {
   if (/unauthenticated/i.test(text)) return "You're signed out. Sign in again, then try again. Nothing was saved."
   return 'Could not save the product. Nothing was saved, so please try again.'
 }
+
+// GS1, 2024. GS1 General Specifications, Release 24.0. [pdf] [s.l.]: GS1. Available at: <https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf> [Accessed 25 October 2026].
+// MDN Web Docs, n.d. Date. [online] Available at: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date> [Accessed 25 October 2026].

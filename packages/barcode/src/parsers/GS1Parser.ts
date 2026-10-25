@@ -4,6 +4,7 @@ import { normalizeGTIN } from "../identifiers/GTINNormalizer";
 import DateParser from "./DateParser";
 import { GS1Data, ParseResult } from "../types";
 
+// Symbology identifiers and Application Identifier formats follow the GS1 standard (GS1, 2024).
 // Symbology identifiers some scanners send before GS1 data: GS1-128, GS1 DataMatrix, GS1 QR and GS1 DataBar
 export const GS1_SYMBOLOGY_PREFIXES = ["]C1", "]d2", "]Q3", "]e0"];
 
@@ -85,6 +86,7 @@ export class GS1Parser {
     return { success: true, data: result };
   }
 
+  // Variable-length GS1 fields use a separator before a following element string (GS1, 2024).
   // Helper to parse raw stream GS1 strings with FNC1 / ASCII 29 separators.
   private static parseRawStream(cleanRaw: string, originalRaw: string): ParseResult {
     const result: GS1Data = {
@@ -234,3 +236,5 @@ export class GS1Parser {
 }
 
 export default GS1Parser;
+
+// GS1, 2024. GS1 General Specifications, Release 24.0. [pdf] [s.l.]: GS1. Available at: <https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf> [Accessed 25 October 2026].

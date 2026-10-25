@@ -1,3 +1,4 @@
+// Emulator connection APIs follow Firebase guidance (Firebase, n.d.)a (Firebase, n.d.)d.
 // Seeds local Auth + Data Connect only. No production endpoint or fallback is permitted.
 const { initializeApp, deleteApp } = require('firebase/app');
 const {
@@ -46,6 +47,7 @@ async function main() {
       credential = await signInWithEmailAndPassword(auth, EMAIL, PASSWORD);
     }
 
+    // Seed records use Data Connect upsert mutations (Firebase, n.d.)b.
     const seeded = await localRequest(
       `${DATA_ORIGIN}/v1/projects/${PROJECT}/locations/europe-west1/services/infinitas-health-service:executeGraphql`,
       {
@@ -75,6 +77,7 @@ async function main() {
     );
     if (!seeded.data?.user_upsert?.id) throw new Error('The emulator did not return the seeded user.');
 
+    // Generated SDK query calls follow Firebase client integration (Firebase, n.d.)c.
     // Verify with the app's generated client SDK and the test user's actual Auth token.
     dc = getDataConnect(app, sdk.connectorConfig);
     connectDataConnectEmulator(dc, '127.0.0.1', 9399);
@@ -112,3 +115,8 @@ main().then(() => {
   console.error('Start Auth on 9099 and Data Connect on 9399 using emulators.json, then retry.');
   process.stderr.write('', () => process.exit(1));
 });
+
+// Firebase, n.d.a. Connect your app to the Authentication Emulator. [online] Available at: <https://firebase.google.com/docs/emulator-suite/connect_auth> [Accessed 25 October 2026].
+// Firebase, n.d.b. Implement SQL Connect mutations. [online] Available at: <https://firebase.google.com/docs/sql-connect/mutations-guide> [Accessed 25 October 2026].
+// Firebase, n.d.c. Use generated web SDKs. [online] Available at: <https://firebase.google.com/docs/sql-connect/web-sdk> [Accessed 25 October 2026].
+// Firebase, n.d.d. Use the SQL Connect emulator for CI/CD. [online] Available at: <https://firebase.google.com/docs/sql-connect/data-connect-emulator-suite> [Accessed 25 October 2026].

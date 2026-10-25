@@ -2,6 +2,8 @@
 
 Use the Firebase Authentication and Data Connect emulators to test locally before changing the live `infinitas-health` backend. This guide uses Windows PowerShell. Run Firebase and seed commands from the repository root, where `emulators.json`, `firebase.json` and `scripts/` are located.
 
+The backend connection setup follows Firebase emulator guidance (Firebase, n.d.)a (Firebase, n.d.)e.
+
 The Firebase emulators run backend services on your PC. They are separate from an Android device emulator: you can use this local backend with a physical phone running Expo Go or with an Android virtual device.
 
 ## Quick start
@@ -82,7 +84,7 @@ firebase login:list
 firebase projects:list
 ```
 
-Use your real authorized Google account, not `emu@test.com`. A recognized CLI login does not automatically grant project permissions; if the project is inaccessible, ask the project administrator (**Regardt**) to check your emails access rights. [Firebase CLI account and project reference](https://firebase.google.com/docs/cli).
+Use your real authorized Google account, not `emu@test.com`. A recognized CLI login does not automatically grant project permissions; if the project is inaccessible, ask the project administrator (**Regardt**) to check your emails access rights. [Firebase CLI account and project reference](https://firebase.google.com/docs/cli) (Firebase, n.d.)d.
 
 `firebase use` selects the CLI project. It does not switch a running mobile app between local and live backends; that is controlled by the mobile environment setting below.
 
@@ -149,7 +151,7 @@ An equivalent command from the repository root is `npx expo start .\Mobile_UI --
 
 You may add `--offline` to skip Expo's online CLI checks when needed. The phone still needs network access to Metro and the Firebase emulators. This option does not select the Firebase backend.
 
-Alternatively set the host in the ignored `Mobile_UI/.env.local`:
+Expo reads `EXPO_PUBLIC_` settings from environment files (Expo, n.d.). Alternatively set the host in the ignored `Mobile_UI/.env.local`:
 
 ```dotenv
 EXPO_PUBLIC_FIREBASE_EMULATOR_HOST=192.168.1.20
@@ -195,7 +197,7 @@ firebase dataconnect:sdk:generate --watch --project infinitas-health
 
 Starting the emulator also generates SDKs, but explicitly regenerate after edits rather than relying on an earlier startup. Confirm the emulator has loaded changed operations; if it still serves an old definition, restart it and rerun the seed script. A frontend-only styling change does not require SDK generation.
 
-**SDK generation updates local client code. It does not deploy operations or migrate the live database.** Deploying backend operations also does not update an already built client SDK. [Data Connect CLI reference](https://firebase.google.com/docs/data-connect/cli-reference).
+**SDK generation updates local client code. It does not deploy operations or migrate the live database.** Deploying backend operations also does not update an already built client SDK. [Data Connect CLI reference](https://firebase.google.com/docs/data-connect/cli-reference) (Firebase, n.d.)c.
 
 Run checks relevant to your change before handing it over. Existing root commands include `npm run test:mobile -- --runInBand`, `npm run test:barcode` and `npm run test:web`.
 
@@ -318,7 +320,7 @@ When reviewed changes are ready, the deployment owner runs:
 firebase deploy --only dataconnect --project infinitas-health
 ```
 
-This deploys the Data Connect schema and connector operations. The CLI checks database compatibility and prompts for required migration steps. Review prompts before accepting; do not add `--force` to bypass unexplained warnings. An approved schema change can affect live data. [Firebase schema and connector deployment guidance](https://firebase.google.com/docs/data-connect/manage-schemas-and-connectors).
+This deploys the Data Connect schema and connector operations. The CLI checks database compatibility and prompts for required migration steps. Review prompts before accepting; do not add `--force` to bypass unexplained warnings. An approved schema change can affect live data. [Firebase schema and connector deployment guidance](https://firebase.google.com/docs/data-connect/manage-schemas-and-connectors) (Firebase, n.d.)b.
 
 Wait for deployment success, then smoke-test updated operations using a live application account after following the switch-back steps. Deploying Data Connect does not publish the web/mobile frontend, upload emulator data, create the seeded test user in production, or replace client builds containing an older SDK. Release any required frontend changes through the team's normal process.
 
@@ -326,3 +328,17 @@ Wait for deployment success, then smoke-test updated operations using a live app
 
 - [Repository overview](../README.md)
 - [Firebase CLI reference](https://firebase.google.com/docs/cli)
+
+## References
+
+- Expo, n.d. *Environment variables in Expo*. [online] Available at: <https://docs.expo.dev/guides/environment-variables/> [Accessed 25 October 2026].
+
+- Firebase, n.d.a. *Connect your app to the Authentication Emulator*. [online] Available at: <https://firebase.google.com/docs/emulator-suite/connect_auth> [Accessed 25 October 2026].
+
+- Firebase, n.d.b. *Deploy and manage SQL Connect schemas and connectors*. [online] Available at: <https://firebase.google.com/docs/sql-connect/manage-schemas-and-connectors> [Accessed 25 October 2026].
+
+- Firebase, n.d.c. *Firebase CLI command reference for SQL Connect*. [online] Available at: <https://firebase.google.com/docs/sql-connect/cli-reference> [Accessed 25 October 2026].
+
+- Firebase, n.d.d. *Firebase CLI reference*. [online] Available at: <https://firebase.google.com/docs/cli> [Accessed 25 October 2026].
+
+- Firebase, n.d.e. *Use the SQL Connect emulator for CI/CD*. [online] Available at: <https://firebase.google.com/docs/sql-connect/data-connect-emulator-suite> [Accessed 25 October 2026].

@@ -1,3 +1,4 @@
+// Test definitions and assertions use Vitest (Vitest, n.d.).
 import { describe, it, expect } from "vitest";
 import { interpretBarcode } from "../parsers/BarcodeInterpreter";
 
@@ -122,3 +123,5 @@ describe("interpretBarcode", () => {
     });
   });
 });
+
+// Vitest, n.d. Getting Started. [online] Available at: <https://vitest.dev/guide/> [Accessed 25 October 2026].

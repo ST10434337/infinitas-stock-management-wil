@@ -35,10 +35,18 @@ export const auth = getAuth(app);
 
 export const dataConnect = getDataConnect(app, connectorConfig);
 
-// Off by default: setting EXPO_PUBLIC_FIREBASE_EMULATOR_HOST to the PC's address points sign-in and Data Connect at local emulators (see Docs/MOBILE-CAPTURE-EMULATOR.md)
+// Expo exposes EXPO_PUBLIC_ environment variables to client code (Expo, n.d.).
+// Off by default: the host setting connects Auth and Data Connect locally (Firebase, n.d.)a (Firebase, n.d.)b.
+// Setup and switching back to live Firebase: Docs/FIREBASE-EMULATOR-GUIDE.md
 const emulatorHost = process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST;
 if (emulatorHost) {
   connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
   connectDataConnectEmulator(dataConnect, emulatorHost, 9399);
   console.warn(`Using the Firebase emulators at ${emulatorHost}, not the live infinitas-health project`);
 }
+
+// Expo, n.d. Environment variables in Expo. [online] Available at: <https://docs.expo.dev/guides/environment-variables/> [Accessed 25 October 2026].
+// Firebase, 2026a. Add Firebase to your Java Script project. [online] Available at: <https://firebase.google.com/docs/web/setup> [Accessed 13 June 2026].
+// Firebase, 2026b. JavaScript API reference - @firebase/auth. [online] Available at: <https://firebase.google.com/docs/reference/js/auth> [Accessed 13 June 2026].
+// Firebase, n.d.a. Connect your app to the Authentication Emulator. [online] Available at: <https://firebase.google.com/docs/emulator-suite/connect_auth> [Accessed 25 October 2026].
+// Firebase, n.d.b. Use the SQL Connect emulator for CI/CD. [online] Available at: <https://firebase.google.com/docs/sql-connect/data-connect-emulator-suite> [Accessed 25 October 2026].

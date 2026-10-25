@@ -23,7 +23,7 @@ const mockLookups = {
   ],
 }
 
-// Stand-ins for the Data Connect calls; mutateAsync resolves to the mutation's data (Jest, 2026)
+// Mock functions isolate the SDK calls (Jest, n.d.)a; mutateAsync resolves to mutation data.
 const mockRecordCaptureScan = jest.fn()
 const mockCreateReceipt = jest.fn()
 const mockFindCaptureDuplicates = jest.fn()
@@ -44,7 +44,7 @@ jest.mock('@dataconnect/generated', () => ({
 let mockIdCount = 0
 jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${++mockIdCount}` }))
 
-// Jest can't load Firebase's ESM build, so only the one value the screen uses is supplied (Firebase, n.d.)
+// Mock the Firebase SDK boundary so this screen test supplies only QueryFetchPolicy (Firebase, n.d.).
 jest.mock('firebase/data-connect', () => ({ QueryFetchPolicy: { SERVER_ONLY: 'SERVER_ONLY' } }))
 
 // The camera stand-in keeps its latest props, so tests can send barcode readings through onBarcodeScanned
@@ -95,7 +95,7 @@ beforeEach(() => {
   mockCamera.props = null
   mockDatePicker.props = null
   mockRequestPermission.mockReset().mockResolvedValue({ granted: true })
-  // Each press waits a short real time by default, so the clock is faked and moved on by userEvent instead (Jest, 2026)
+  // Fake timers let userEvent advance the clock during interactions (Jest, n.d.)b.
   jest.useFakeTimers()
   jest.setSystemTime(new Date(2026, 9, 23, 10, 0))
   user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime }) // (Callstack, n.d.)
@@ -815,3 +815,8 @@ describe('CaptureScreen', () => {
     })
   })
 })
+
+// Callstack, n.d. React Native Testing Library. [online] Available at: <https://oss.callstack.com/react-native-testing-library/> [Accessed 25 October 2026].
+// Firebase, n.d. Use generated web SDKs. [online] Available at: <https://firebase.google.com/docs/sql-connect/web-sdk> [Accessed 25 October 2026].
+// Jest, n.d.a. Mock Functions. [online] Available at: <https://jestjs.io/docs/29.7/mock-functions> [Accessed 25 October 2026].
+// Jest, n.d.b. Timer Mocks. [online] Available at: <https://jestjs.io/docs/29.7/timer-mocks> [Accessed 25 October 2026].

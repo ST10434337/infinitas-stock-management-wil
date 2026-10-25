@@ -1,6 +1,8 @@
+// Test definitions and assertions use Vitest (Vitest, n.d.).
 import { describe, it, expect } from "vitest";
 import GS1Parser from "../parsers/GS1Parser";
 
+// Expected field boundaries and identifier meanings follow the GS1 standard (GS1, 2024).
 // The two barcodes on a Lifetech Ankura TAA Stent Graft box (left box of the photographed pair)
 const TOP = "0106938370140238";
 const BOTTOM_WITH_SEPARATOR = "1728072910253113\u001D212531130376";
@@ -89,3 +91,6 @@ describe("GS1Parser field checks", () => {
     }
   });
 });
+
+// GS1, 2024. GS1 General Specifications, Release 24.0. [pdf] [s.l.]: GS1. Available at: <https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf> [Accessed 25 October 2026].
+// Vitest, n.d. Getting Started. [online] Available at: <https://vitest.dev/guide/> [Accessed 25 October 2026].

@@ -46,15 +46,18 @@ import {
   updateReading,
 } from "../src/services/captureService";
 
+// Camera permissions, callbacks and format names use the Expo Camera API (Expo, n.d.)a.
 // The label barcodes are GS1-128 (Code 128); DataMatrix, QR and plain EAN barcodes are read too
 const BARCODE_TYPES = ["code128", "datamatrix", "qr", "ean13", "ean8"];
 
 // The server's answer when a reading's id is already used by a different record, so that reading needs a new id
 const ID_CLASH = "This scan id belongs to a different barcode record.";
 
+// Icon components use the Expo vector-icons integration (Expo, n.d.)c.
 // Saved with each scan record so a reading can be traced to the kind of phone that took it
 const DEVICE_NAME = `${Platform.OS} ${Platform.Version}`;
 
+// Screen-reader announcements use AccessibilityInfo (React Native, n.d.)a.
 // Reads the text aloud on iOS and Android screen readers
 function announce(text) {
   AccessibilityInfo.announceForAccessibility(text);
@@ -130,6 +133,7 @@ function SelectField({ label, placeholder, options, value, onChange, searchLabel
   );
 }
 
+// Native date-picker properties and events follow the component documentation (React Native Community, n.d.).
 // A date shown as YYYY-MM-DD that opens the native date picker, with a button to empty it
 function DateField({ label, value, open, onOpen, onClose, onChange, maximumDate, disabled }) {
   return (
@@ -189,15 +193,18 @@ function DateField({ label, value, open, onOpen, onClose, onChange, maximumDate,
 export default function CaptureScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
 
+  // Generated query and mutation hooks follow the Firebase SDK integration (Firebase, n.d.).
   const { data: manufacturerData } = useListManufacturers();
   const { data: supplierData } = useListSuppliers();
   const { data: locationData } = useListInventoryLocations();
   const { mutateAsync: recordCaptureScan } = useRecordCaptureScan();
   const { mutateAsync: createReceipt } = useCreateCapturedInventoryReceipt();
 
+  // Mutable refs retain values across renders without waiting for a state update (React, n.d.).
   // The form and scan session are also kept in refs, because camera frames can arrive before React re-renders
   const [form, setForm] = useState(EMPTY_CAPTURE_FORM);
   const formRef = useRef(EMPTY_CAPTURE_FORM);
+  // Session and reading UUIDs use Expo Crypto randomUUID (Expo, n.d.)b.
   // Each item's session has its own id, which groups that item's barcode history and changes on Clear Form and after a save
   const [session, setSession] = useState(() => newScanSession(randomUUID()));
   const sessionRef = useRef(session);
@@ -235,6 +242,8 @@ export default function CaptureScreen({ navigation }) {
     changeForm({ ...formRef.current, [field]: value });
   };
 
+  // Focus/blur subscriptions use navigation events (React Navigation, n.d.).
+  // Background subscriptions use AppState (React Native, n.d.)b.
   // The camera is released when the screen loses focus or the app goes into the background, and stays off on return
   useEffect(() => {
     const removeBlur = navigation?.addListener?.("blur", () => {
@@ -982,3 +991,13 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
 });
+
+// Expo, n.d.a. Camera (Expo SDK 57). [online] Available at: <https://docs.expo.dev/versions/v57.0.0/sdk/camera/> [Accessed 25 October 2026].
+// Expo, n.d.b. Crypto (Expo SDK 57). [online] Available at: <https://docs.expo.dev/versions/v57.0.0/sdk/crypto/> [Accessed 25 October 2026].
+// Expo, n.d.c. Expo Vector Icons. [online] Available at: <https://docs.expo.dev/guides/icons/> [Accessed 25 October 2026].
+// Firebase, n.d. Use generated web SDKs. [online] Available at: <https://firebase.google.com/docs/sql-connect/web-sdk> [Accessed 25 October 2026].
+// React, n.d. useRef. [online] Available at: <https://react.dev/reference/react/useRef> [Accessed 25 October 2026].
+// React Native, n.d.a. AccessibilityInfo. [online] Available at: <https://reactnative.dev/docs/0.86/accessibilityinfo> [Accessed 25 October 2026].
+// React Native, n.d.b. AppState. [online] Available at: <https://reactnative.dev/docs/0.86/appstate> [Accessed 25 October 2026].
+// React Native Community, n.d. React Native DateTimePicker. [online] Available at: <https://github.com/react-native-datetimepicker/datetimepicker> [Accessed 25 October 2026].
+// React Navigation, n.d. Navigation events. [online] Available at: <https://reactnavigation.org/docs/navigation-events/> [Accessed 25 October 2026].

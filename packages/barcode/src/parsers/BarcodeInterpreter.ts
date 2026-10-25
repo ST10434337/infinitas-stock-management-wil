@@ -2,6 +2,7 @@ import { normalizeGTIN } from "../identifiers/GTINNormalizer";
 import { BarcodeReading, GS1Data } from "../types";
 import { GS1Parser, GS1_SYMBOLOGY_PREFIXES } from "./GS1Parser";
 
+// Barcode type names use the camera API (Expo, n.d.); GTIN/GS1 interpretation follows the standard (GS1, 2024).
 // Plain product barcodes holding only a GTIN, and their digit counts (iOS drops a UPC-A's leading 0 and calls it an EAN-13)
 const GTIN_SYMBOLOGIES: Record<string, number[]> = {
   ean13: [12, 13],
@@ -104,3 +105,6 @@ export function interpretBarcode(text: string, symbology?: string | null): Barco
 
   return { status: "unsupported", error: `${symbology} barcodes can't be used to capture product details.` };
 }
+
+// Expo, n.d. Camera (Expo SDK 57). [online] Available at: <https://docs.expo.dev/versions/v57.0.0/sdk/camera/> [Accessed 25 October 2026].
+// GS1, 2024. GS1 General Specifications, Release 24.0. [pdf] [s.l.]: GS1. Available at: <https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf> [Accessed 25 October 2026].

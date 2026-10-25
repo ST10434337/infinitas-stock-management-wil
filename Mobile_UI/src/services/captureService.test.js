@@ -18,6 +18,7 @@ import {
   toDateOnly,
 } from './captureService'
 
+// Assertions use Jest matchers (Jest, n.d.).
 // The two barcodes on the left Ankura box, and the GTIN barcode from the right box
 const TOP = { data: '0106938370140238', symbology: 'code128' }
 const BOTTOM = { data: '1728072910253113\u001D212531130376', symbology: 'code128' }
@@ -466,3 +467,6 @@ describe('describeSaveError', () => {
     expect(describeSaveError(new Error(message))).toBe(explanation)
   })
 })
+
+// References (alphabetical; suffixes apply within this file)
+// Jest, n.d. Expect. [online] Available at: <https://jestjs.io/docs/29.7/expect> [Accessed 25 October 2026].
