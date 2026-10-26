@@ -7,29 +7,9 @@ const {
 const { getDataConnect, connectDataConnectEmulator, terminate, QueryFetchPolicy } = require('firebase/data-connect');
 const sdk = require('../../Mobile_UI/src/dataconnect-generated');
 
-const PROJECT = 'infinitas-health';
-const AUTH_ORIGIN = 'http://127.0.0.1:9099';
-const DATA_ORIGIN = 'http://127.0.0.1:9399';
+const { PROJECT, AUTH_ORIGIN, DATA_ORIGIN, BASE_IDS: IDS, localRequest } = require('./client.cjs');
 const EMAIL = 'emu@test.com';
 const PASSWORD = 'dev123';
-const IDS = {
-  manufacturer: 'a1000000-0000-4000-8000-000000000001',
-  supplier: 'a1000000-0000-4000-8000-000000000002',
-  warehouse: 'a1000000-0000-4000-8000-000000000003',
-};
-
-async function localRequest(url, options = {}) {
-  const target = new URL(url);
-  if (target.protocol !== 'http:' || target.hostname !== '127.0.0.1' || !['9099', '9399'].includes(target.port)) {
-    throw new Error('Refusing to contact a non-emulator endpoint.');
-  }
-  const response = await fetch(target, { ...options, redirect: 'error', signal: AbortSignal.timeout(15000) });
-  const body = await response.json();
-  if (!response.ok || body.errors?.length) {
-    throw new Error(JSON.stringify(body.error ?? body.errors ?? { status: response.status }));
-  }
-  return body;
-}
 
 async function main() {
   // Fail before creating a user if Data Connect is not available.
@@ -101,7 +81,7 @@ async function main() {
     console.log('Verified ADMIN                emu@test.com');
     console.log('Role: ADMIN (active)');
     console.log('Select: Emulator Test Manufacturer / Emulator Test Supplier / Emulator Test Warehouse');
-    console.log('No products were created. Rerun this script whenever the in-memory emulators restart.');
+    console.log('Simple seed creates no products. Use seed:emu-demo for configured Demo stock; rerun after emulator restarts.');
   } finally {
     if (dc) await terminate(dc);
     await deleteApp(app);

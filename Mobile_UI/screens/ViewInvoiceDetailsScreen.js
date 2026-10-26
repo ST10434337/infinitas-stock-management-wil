@@ -9,6 +9,7 @@ import {
   Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useUpdateInvoice } from "@dataconnect/generated/react";
 import { ACTIONS, can, useRole } from "../src/access";
 
@@ -46,10 +47,11 @@ export default function ViewInvoiceDetailsScreen({
   };
 
   return (
+    <SafeAreaView style={styles.container}>
     <ScrollView
-      style={styles.container}
+      style={styles.scrollView}
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingBottom: 40 }}
+      contentContainerStyle={styles.content}
     >
       {/* Header */}
       <View style={styles.header}>
@@ -180,6 +182,7 @@ export default function ViewInvoiceDetailsScreen({
         <Text style={styles.backButtonText}>Back to Invoices</Text>
       </TouchableOpacity>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -207,7 +210,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#111111",
+  },
+  scrollView: {
+    flex: 1,
+  },
+  content: {
     padding: 20,
+    paddingBottom: 40,
   },
   header: {
     flexDirection: "row",

@@ -129,9 +129,9 @@ The commands use Firebase CLI **15.31.0**. The `npx -y firebase-tools@15.31.0 ..
 | `Mobile_UI/src/firebase/firebase.ts` | Mobile Auth and Data Connect emulator opt-in (`EXPO_PUBLIC_FIREBASE_EMULATOR_HOST`) |
 | `Web_UI/src/firebase/firebase.ts` | Web Auth and Data Connect emulator opt-in (`VITE_FIREBASE_EMULATOR_HOST`) |
 | `scripts/emulator/seed-emulator.cjs` | Base administrator and reference-data seed; `npm run seed:emu-simple`. |
-| `scripts/emulator/seed-demo.cjs` | Five configurable Demo accounts, following the base seed. |
+| `scripts/emulator/seed-demo.cjs` | Five configurable Demo accounts, hospitals and stocked products, following the base seed. |
 | `scripts/emulator/.env.demo.example` / `.env.demo` | Central tracked template / ignored private account and host settings. |
-| `npm run seed:emu-demo` | Runs the base seed, then the five Demo accounts. |
+| `npm run seed:emu-demo` | Runs the base seed, then the Demo accounts, hospitals and products with stock. |
 | `npm run emu:start` | Starts web and mobile together using the central Demo host settings. |
 | `emulators.json` at the root | Remains beside Firebase configuration so its `dataconnect` source path stays correct. |
 
@@ -142,7 +142,10 @@ scripts/emulator/
   .env.demo.example       # tracked template
   .env.demo               # your private settings, ignored by Git
   seed-emulator.cjs       # base administrator and reference records
-  seed-demo.cjs           # five configured role accounts
+  seed-demo.cjs           # role accounts, fixtures and order-form verification
+  seed-data.cjs           # configurable hospitals, products, batches and stock
+  seed-data.test.cjs
+  client.cjs              # shared loopback-only emulator client
   start-apps.cjs          # combined web/mobile entry point
   start-app.cjs           # shared CLI launcher
   config.cjs              # settings reader and host validation
@@ -200,7 +203,7 @@ Seeding means **creating the initial local test accounts and reference records**
 | Command, run from the repository root | What it creates or reuses |
 | --- | --- |
 | `npm run seed:emu-simple` | Only the original `emu@test.com` administrator and the manufacturer, supplier and warehouse reference records. No settings file is required. |
-| `npm run seed:emu-demo` | Runs `seed:emu-simple` first, then adds the five configured Demo accounts. This is the normal presentation/rehearsal command. |
+| `npm run seed:emu-demo` | Runs `seed:emu-simple`, adds the five configured Demo accounts, then creates configured hospitals and products with batches, stock and intake history. This is the normal presentation/rehearsal command. |
 
 You do not need to run both commands separately for the Demo. Start Auth on `9099` and Data Connect on `9399` first.
 
@@ -215,7 +218,7 @@ You do not need to run both commands separately for the Demo. Start Auth on `909
 | `INVENTORY_CLERK` | `inventory.clerk@ihms.test` | `DEMO_INVENTORY_CLERK_PASSWORD` in the central settings file. |
 | `SUPPLIER_COORDINATOR` | `supplier.coordinator@ihms.test` | `DEMO_SUPPLIER_COORDINATOR_PASSWORD` in the central settings file. |
 
-The base seed supplies `Emulator Test Manufacturer`, `Emulator Test Supplier` and `Emulator Test Warehouse`. Neither seed creates products, batches, stock, orders, quotations or invoices. Add rehearsal records through the apps.
+
 
 ### Rerunning and safety
 

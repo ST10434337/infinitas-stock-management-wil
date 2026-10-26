@@ -10,6 +10,7 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { QueryFetchPolicy } from "firebase/data-connect";
 import { useListQuotes, useUpdateQuote } from "@dataconnect/generated/react";
 import { ACTIONS, can, useRole } from "../src/access";
@@ -88,7 +89,7 @@ export default function ViewQuotationScreen({ navigation, route }) {
 
   if (!quotation) {
     return (
-      <View style={styles.emptyContainer}>
+      <SafeAreaView style={styles.emptyContainer}>
         <Text style={styles.emptyText}>
           No quotation information available.
         </Text>
@@ -107,7 +108,7 @@ export default function ViewQuotationScreen({ navigation, route }) {
             Back to Quotations
           </Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -129,8 +130,10 @@ export default function ViewQuotationScreen({ navigation, route }) {
   const lines = quotation.items ?? [];
 
   return (
+    <SafeAreaView style={styles.container}>
     <ScrollView
-      style={styles.container}
+      style={styles.scrollView}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
@@ -330,8 +333,6 @@ export default function ViewQuotationScreen({ navigation, route }) {
         </>
       )}
 
-      <View style={{ height: 40 }} />
-
       {/* Status pop-up, the same pattern Order Details uses */}
       <Modal
         visible={statusPickerOpen}
@@ -368,6 +369,7 @@ export default function ViewQuotationScreen({ navigation, route }) {
         </TouchableOpacity>
       </Modal>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -385,7 +387,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#111111",
+  },
+
+  scrollView: {
+    flex: 1,
+  },
+
+  content: {
     padding: 20,
+    paddingBottom: 40,
   },
 
   header: {

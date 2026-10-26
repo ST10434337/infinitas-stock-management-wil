@@ -125,8 +125,9 @@ export default function HomeScreen({ navigation }) {
   ].filter(Boolean);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <ScrollView
+        style={styles.scrollView}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
@@ -252,7 +253,8 @@ export default function HomeScreen({ navigation }) {
         )}
       </ScrollView>
 
-      <BottomNavigation navigation={navigation} currentScreen="Home" />
+      {/* The footer owns the bottom safe area and reserves space below the scrolling body. */}
+      <BottomNavigation navigation={navigation} currentScreen="Home" overlay={false} />
     </SafeAreaView>
   );
 }
@@ -267,6 +269,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 20,
+  },
+
+  scrollView: {
+    flex: 1,
   },
 
   header: {

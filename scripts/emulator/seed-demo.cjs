@@ -1,7 +1,9 @@
 // Emulator connection APIs follow Firebase guidance (Firebase, n.d.)a (Firebase, n.d.)d
-// Provisions the Demo accounts after seed-emulator.cjs has seeded emu@test.com (ADMIN) and the reference records
+// Provisions Demo accounts, hospitals and stocked products after the base emulator seed
 // Local Auth + Data Connect only: no production endpoint or fallback is permitted
 const { SetupError, loadDemoValues } = require('./config.cjs');
+const { PROJECT, AUTH_ORIGIN, DATA_ORIGIN, BASE_IDS, localRequest } = require('./client.cjs');
+const { loadFixtures, seedFixtures, sameId } = require('./seed-data.cjs');
 const { initializeApp, deleteApp } = require('firebase/app');
 const {
   getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword,
@@ -10,9 +12,6 @@ const { getDataConnect, connectDataConnectEmulator, terminate, QueryFetchPolicy 
 const mobileSdk = require('../../Mobile_UI/src/dataconnect-generated');
 const webSdk = require('../../Web_UI/src/dataconnect-generated');
 
-const PROJECT = 'infinitas-health';
-const AUTH_ORIGIN = 'http://127.0.0.1:9099';
-const DATA_ORIGIN = 'http://127.0.0.1:9399';
 const ADMIN_EMAIL = 'emu@test.com';
 // DEMO_ADMIN is a second administrator; emu@test.com stays the seed-emulator.cjs account
 const ROLES = [
@@ -22,19 +21,6 @@ const ROLES = [
   { role: 'INVENTORY_CLERK', prefix: 'DEMO_INVENTORY_CLERK' },
   { role: 'SUPPLIER_COORDINATOR', prefix: 'DEMO_SUPPLIER_COORDINATOR' },
 ];
-
-async function localRequest(url, options = {}) {
-  const target = new URL(url);
-  if (target.protocol !== 'http:' || target.hostname !== '127.0.0.1' || !['9099', '9399'].includes(target.port)) {
-    throw new Error('Refusing to contact a non-emulator endpoint.');
-  }
-  const response = await fetch(target, { ...options, redirect: 'error', signal: AbortSignal.timeout(15000) });
-  const body = await response.json();
-  if (!response.ok || body.errors?.length) {
-    throw new Error(JSON.stringify(body.error ?? body.errors ?? { status: response.status }));
-  }
-  return body;
-}
 
 // Reads the ignored .env.demo file so passwords never live in source control or command history
 function loadAccounts(values = loadDemoValues()) {
@@ -136,8 +122,44 @@ async function verifyProfile(app, uid, account) {
   }
 }
 
+// Check the exact SDK queries the order forms use, signed in as the configured Sales Rep.
+async function verifyOrderData(account, fixtures) {
+  const app = initializeApp({ projectId: PROJECT, apiKey: 'emulator-only', appId: 'demo-data-check' }, 'demo-data-check');
+  let dc;
+  try {
+    const auth = getAuth(app);
+    connectAuthEmulator(auth, AUTH_ORIGIN, { disableWarnings: true });
+    const credential = await signInWithEmailAndPassword(auth, account.email, account.password);
+    dc = getDataConnect(app, mobileSdk.connectorConfig);
+    connectDataConnectEmulator(dc, '127.0.0.1', 9399);
+    const options = { fetchPolicy: QueryFetchPolicy.SERVER_ONLY };
+    for (const [label, sdk] of [['mobile', mobileSdk], ['web', webSdk]]) {
+      const [form, reps] = await Promise.all([sdk.getOrderFormData(dc, options), sdk.listSalesReps(dc, options)]);
+      if (!reps.data.users.some(user => user.id === credential.user.uid && user.active)) {
+        throw new Error(`The ${label} order form cannot select the configured active Sales Rep.`);
+      }
+      for (const hospital of fixtures.hospitals) {
+        if (!form.data.hospitals.some(row => sameId(row.id, hospital.id))) throw new Error(`The ${label} order form is missing a Demo hospital.`);
+      }
+      for (const product of fixtures.products) {
+        const row = form.data.products.find(entry => sameId(entry.id, product.id));
+        const batch = row?.productBatches.find(entry => sameId(entry.id, product.batchId));
+        const stock = batch?.inventory.find(entry => sameId(entry.location.id, BASE_IDS.warehouse));
+        if (!stock || !Number.isInteger(stock.quantity) || stock.quantity < 0) {
+          throw new Error(`The ${label} order form is missing the stock record for a Demo product.`);
+        }
+      }
+    }
+  } finally {
+    if (dc) await terminate(dc);
+    await deleteApp(app);
+  }
+}
+
 async function main() {
-  const accounts = loadAccounts();
+  const values = loadDemoValues();
+  const accounts = loadAccounts(values);
+  const fixtures = loadFixtures(values);
   // Fail before creating a user if Data Connect is not available
   await localRequest(`${DATA_ORIGIN}/emulator/info`);
 
@@ -158,6 +180,11 @@ async function main() {
     }
   }
 
+  const result = await seedFixtures(fixtures);
+  await verifyOrderData(accounts.find(account => account.role === 'SALES_REP'), fixtures);
+  console.log(`Demo data: ${result.hospitalsCreated} hospitals, ${result.productsCreated} products and ${result.batchesCreated} stocked batches created.`);
+  console.log(`Verified both order forms: ${fixtures.hospitals.length} configured hospitals, ${fixtures.products.length} products and the active Demo Sales Rep.`);
+  console.log('Existing Demo records and remaining stock were preserved. Fixture edits take effect on a fresh emulator or a new numbered slot.');
   console.log('The base administrator is provided by npm run seed:emu-simple.');
   console.log('Passwords: scripts/emulator/.env.demo (admin: Docs/FIREBASE-EMULATOR-GUIDE.md). Rerun after every emulator restart.');
 }

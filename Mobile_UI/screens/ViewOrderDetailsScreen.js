@@ -11,6 +11,7 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { QueryFetchPolicy } from "firebase/data-connect";
 import {
   useListOrders,
@@ -159,7 +160,7 @@ export default function ViewOrderDetailsScreen({
 
   if (!order) {
     return (
-      <View style={styles.emptyContainer}>
+      <SafeAreaView style={styles.emptyContainer}>
         <Text style={styles.emptyText}>
           No order information available.
         </Text>
@@ -178,7 +179,7 @@ export default function ViewOrderDetailsScreen({
             Back to Orders
           </Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -216,8 +217,10 @@ export default function ViewOrderDetailsScreen({
   const canChangeStatus = isEditing && order.status !== "CANCELLED";
 
   return (
+    <SafeAreaView style={styles.container}>
     <ScrollView
-      style={styles.container}
+      style={styles.scrollView}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
@@ -435,8 +438,6 @@ export default function ViewOrderDetailsScreen({
         </>
       )}
 
-      <View style={{ height: 40 }} />
-
       {/* Status pop-up */}
       <PickerModal
         visible={statusPickerOpen}
@@ -461,6 +462,7 @@ export default function ViewOrderDetailsScreen({
         }))}
       />
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -525,7 +527,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#111111",
+  },
+
+  scrollView: {
+    flex: 1,
+  },
+
+  content: {
     padding: 20,
+    paddingBottom: 40,
   },
 
   header: {

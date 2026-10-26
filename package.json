@@ -16,7 +16,7 @@
     "seed:emu-simple": "node scripts/emulator/seed-emulator.cjs",
     "seed:emu-demo": "npm run seed:emu-simple && node scripts/emulator/seed-demo.cjs",
     "emu:start": "node scripts/emulator/start-apps.cjs",
-    "test:emulator": "node --test scripts/emulator/config.test.cjs"
+    "test:emulator": "node --test scripts/emulator/config.test.cjs scripts/emulator/seed-data.test.cjs"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "^4.63.1"
