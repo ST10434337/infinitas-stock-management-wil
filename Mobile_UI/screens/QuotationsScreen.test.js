@@ -239,6 +239,19 @@ describe('QuotationsScreen', () => {
     expect(summaryCounts()).toEqual(before)
   })
 })
+// Managers look at quotations, while admins and sales reps also create them 
+describe('QuotationsScreen by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Add New Quote: %s', (role, offered) => {
+    mockQuery.current = { data: { quotes: QUOTES }, isPending: false, error: null }
+    renderWithProviders(<QuotationsScreen navigation={createNavigation()} />, { role })
+
+    expect(screen.queryByText('Add New Quote') !== null).toBe(offered)
+  })
+})
 /*
 Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
 Callstack. n.d. render function. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/render [Accessed 2 October 2026].

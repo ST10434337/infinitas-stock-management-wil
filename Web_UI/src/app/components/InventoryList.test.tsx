@@ -203,6 +203,22 @@ describe('InventoryList', () => {
     expect(productNames()).toEqual(['Panado 500mg', 'Betadine Antiseptic Solution', 'Surgical Gloves (Medium)'])
   })
 })
+// Everyone can look at inventory, but only admins and inventory clerks scan or add stock 
+describe('InventoryList by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['INVENTORY_CLERK', true],
+    ['MANAGER', false],
+    ['SALES_REP', false],
+    ['SUPPLIER_COORDINATOR', false],
+  ])('offers a %s Scan Barcode and Add Item: %s', (role, offered) => {
+    renderWithProviders(<InventoryList />, { role })
+
+    expect(!!screen.queryByRole('link', { name: /Scan Barcode/ })).toBe(offered)
+    expect(!!screen.queryByRole('link', { name: /Add Item/ })).toBe(offered)
+  })
+})
+
 /*
 Testing Library. 2023. Introduction. [Online]. Available at: https://testing-library.com/docs/user-event/intro/ [Accessed 2 October 2026].
 Testing Library. 2023. Querying Within Elements. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-within/ [Accessed 2 October 2026].

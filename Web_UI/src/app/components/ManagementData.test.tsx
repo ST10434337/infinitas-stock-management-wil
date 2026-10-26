@@ -44,6 +44,8 @@ const list = vi.hoisted(() => ({
   inventoryLocations: [] as unknown[],
   hospitals: [] as unknown[],
   users: [] as unknown[],
+  // Whether each list was allowed to load, which depends on the tabs the role can see
+  enabled: {} as Record<string, boolean | undefined>,
 }))
 
 // Stand-ins for each list's refetch, the fresh list loads and the mutations' mutateAsync
@@ -66,16 +68,30 @@ const mocks = vi.hoisted(() => ({
   deleteLocation: vi.fn(),
   createHospital: vi.fn(),
   deleteHospital: vi.fn(),
-  createSalesRep: vi.fn(),
   deleteUser: vi.fn(),
 }))
 
 vi.mock('@dataconnect/generated/react', () => ({
-  useListManufacturers: () => ({ data: { manufacturers: list.manufacturers }, refetch: mocks.refetchManufacturers }),
-  useListSuppliers: () => ({ data: { suppliers: list.suppliers }, refetch: mocks.refetchSuppliers }),
-  useListInventoryLocations: () => ({ data: { inventoryLocations: list.inventoryLocations }, refetch: mocks.refetchLocations }),
-  useListHospitals: () => ({ data: { hospitals: list.hospitals }, refetch: mocks.refetchHospitals }),
-  useListSalesReps: () => ({ data: { users: list.users }, refetch: mocks.refetchSalesReps }),
+  useListManufacturers: (options?: { enabled?: boolean }) => {
+    list.enabled.manufacturers = options?.enabled
+    return { data: { manufacturers: list.manufacturers }, refetch: mocks.refetchManufacturers }
+  },
+  useListSuppliers: (options?: { enabled?: boolean }) => {
+    list.enabled.suppliers = options?.enabled
+    return { data: { suppliers: list.suppliers }, refetch: mocks.refetchSuppliers }
+  },
+  useListInventoryLocations: (options?: { enabled?: boolean }) => {
+    list.enabled.locations = options?.enabled
+    return { data: { inventoryLocations: list.inventoryLocations }, refetch: mocks.refetchLocations }
+  },
+  useListHospitals: (options?: { enabled?: boolean }) => {
+    list.enabled.hospitals = options?.enabled
+    return { data: { hospitals: list.hospitals }, refetch: mocks.refetchHospitals }
+  },
+  useListSalesReps: (options?: { enabled?: boolean }) => {
+    list.enabled.salesReps = options?.enabled
+    return { data: { users: list.users }, refetch: mocks.refetchSalesReps }
+  },
   useCreateManufacturerRecord: () => ({ mutateAsync: mocks.createManufacturer }),
   useDeleteManufacturerRecord: () => ({ mutateAsync: mocks.deleteManufacturer }),
   useCreateSupplierRecord: () => ({ mutateAsync: mocks.createSupplier }),
@@ -84,7 +100,6 @@ vi.mock('@dataconnect/generated/react', () => ({
   useDeleteLocationRecord: () => ({ mutateAsync: mocks.deleteLocation }),
   useCreateHospitalRecord: () => ({ mutateAsync: mocks.createHospital }),
   useDeleteHospitalRecord: () => ({ mutateAsync: mocks.deleteHospital }),
-  useCreateSalesRepUser: () => ({ mutateAsync: mocks.createSalesRep }),
   useDeleteUserRecord: () => ({ mutateAsync: mocks.deleteUser }),
 }))
 
@@ -155,7 +170,6 @@ beforeEach(() => {
   mocks.deleteLocation.mockReset().mockResolvedValue({ inventoryLocation_delete: { id: LOCATION_ID } })
   mocks.createHospital.mockReset().mockResolvedValue({ hospital_insert: { id: HOSPITAL_ID } })
   mocks.deleteHospital.mockReset().mockResolvedValue({ hospital_delete: { id: HOSPITAL_ID } })
-  mocks.createSalesRep.mockReset().mockResolvedValue({ user_insert: { id: SALES_REP_ID } })
   mocks.deleteUser.mockReset().mockResolvedValue({ user_delete: { id: SALES_REP_ID } })
 
   // Deleting asks the browser to confirm first, which jsdom can't show, so it says yes unless a test says otherwise
@@ -179,6 +193,103 @@ describe('Manufacturers table', () => {
     expect(cells[headings.indexOf('Name')].textContent).toBe('Medtronic')
     expect(cells[headings.indexOf('Country')].textContent).toBe('Ireland')
     within(cells[headings.indexOf('Actions')]).getByRole('button', { name: 'Delete Manufacturer' })
+  })
+})
+
+describe('Refreshing tabs', () => {
+  it.each([
+    { tab: 'Suppliers', load: 'listSuppliers', refetch: 'refetchSuppliers' },
+    { tab: 'Locations', load: 'listInventoryLocations', refetch: 'refetchLocations' },
+    { tab: 'Hospitals', load: 'listHospitals', refetch: 'refetchHospitals' },
+    { tab: 'Sales Reps', load: 'listSalesReps', refetch: 'refetchSalesReps' },
+  ] as const)('loads the latest $tab records before refetching its table', async ({ tab, load, refetch }) => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<ManagementData />)
+
+    await user.click(screen.getByRole('button', { name: tab }))
+
+    await waitFor(() => expect(mocks[refetch]).toHaveBeenCalledOnce())
+    expect(mocks[load]).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(mocks[load].mock.invocationCallOrder[0]).toBeLessThan(mocks[refetch].mock.invocationCallOrder[0])
+    expect(mocks.createManufacturer).not.toHaveBeenCalled()
+    expect(mocks.deleteManufacturer).not.toHaveBeenCalled()
+  })
+
+  it('refreshes Manufacturers when returning to it, including changes made elsewhere', async () => {
+    const user = userEvent.setup({ delay: null })
+    const { rerender } = renderWithProviders(<ManagementData />)
+    await user.click(screen.getByRole('button', { name: 'Suppliers' }))
+    mocks.listManufacturers.mockImplementationOnce(async () => {
+      list.manufacturers = [...MANUFACTURERS, { id: 'another-manufacturer', name: 'New manufacturer', country: 'South Africa' }]
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Manufacturers' }))
+    await waitFor(() => expect(mocks.refetchManufacturers).toHaveBeenCalledOnce())
+    // Model the hook's update once the refreshed query result arrives.
+    rerender(<ManagementData />)
+
+    screen.getByText('New manufacturer')
+    expect(mocks.listManufacturers).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+  })
+
+  it('keeps the existing table, explains a failed refresh and allows retry', async () => {
+    const error = new Error('Network unavailable')
+    mocks.listSuppliers.mockRejectedValueOnce(error)
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<ManagementData />)
+
+    await user.click(screen.getByRole('button', { name: 'Suppliers' }))
+
+    await waitFor(() => expect(logged).toHaveBeenCalledWith('Failed to reload the list:', error))
+    screen.getByText('Surgical Supplies SA')
+    expect(mocks.refetchSuppliers).not.toHaveBeenCalled()
+    expect(screen.getByRole('alert').textContent).toContain('The displayed information may be outdated.')
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    await waitFor(() => expect(mocks.refetchSuppliers).toHaveBeenCalledOnce())
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})
+
+describe('Sales Rep status', () => {
+  it('shows each returned status and keeps inactive reps visible', async () => {
+    list.users = [
+      SALES_REPS[0],
+      { ...SALES_REPS[0], id: 'inactive-rep', firstName: 'Inactive', lastName: 'Rep', active: false },
+      { ...SALES_REPS[0], id: 'unknown-status', firstName: 'Unknown', lastName: 'Rep', active: undefined },
+    ]
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<ManagementData />)
+    await user.click(screen.getByRole('button', { name: 'Sales Reps' }))
+
+    const rowFor = (name: string) => within(screen.getByText(name).closest('tr')!)
+    expect(rowFor('Thandi Nkosi').getByText('Active').classList.contains('bg-emerald-50')).toBe(true)
+    expect(rowFor('Inactive Rep').getByText('Inactive').classList.contains('bg-slate-100')).toBe(true)
+    rowFor('Unknown Rep').getByText('Unknown')
+  })
+
+  it('shows deactivation and reactivation when returning to the Sales Reps tab', async () => {
+    const user = userEvent.setup({ delay: null })
+    const { rerender } = renderWithProviders(<ManagementData />)
+    await user.click(screen.getByRole('button', { name: 'Sales Reps' }))
+    screen.getByText('Active')
+
+    for (const active of [false, true]) {
+      await user.click(screen.getByRole('button', { name: 'Suppliers' }))
+      mocks.listSalesReps.mockClear().mockImplementationOnce(async () => {
+        list.users = [{ ...SALES_REPS[0], active }]
+      })
+      mocks.refetchSalesReps.mockClear()
+      await user.click(screen.getByRole('button', { name: 'Sales Reps' }))
+      await waitFor(() => expect(mocks.refetchSalesReps).toHaveBeenCalledOnce())
+      rerender(<ManagementData />)
+
+      screen.getByText(active ? 'Active' : 'Inactive')
+      expect(screen.queryByText(active ? 'Inactive' : 'Active')).toBeNull()
+      expect(mocks.listSalesReps).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+      expect(mocks.deleteUser).not.toHaveBeenCalled()
+    }
   })
 })
 
@@ -220,17 +331,14 @@ describe('Adding records', () => {
       load: 'listHospitals',
       refetch: 'refetchHospitals',
     },
-    {
-      tab: 'Sales Reps',
-      fields: { 'First Name *': 'Sipho', 'Last Name *': 'Dlamini', 'Email *': 'sipho@ihms.co.za' },
-      load: 'listSalesReps',
-      refetch: 'refetchSalesReps',
-    },
   ] as const)('loads a fresh $tab list from the server after adding one', async ({ tab, fields, load, refetch }) => {
     const user = userEvent.setup({ delay: null })
     renderWithProviders(<ManagementData />)
 
     await openAddForm(user, tab)
+    // Ignore the tab-entry refresh so this assertion checks the refresh after saving.
+    mocks[load].mockClear()
+    mocks[refetch].mockClear()
     for (const [label, value] of Object.entries(fields)) await user.type(field(label), value)
     await user.click(saveButton())
 
@@ -258,39 +366,6 @@ describe('Adding records', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Please fill in every field marked with *.')
     expect(mocks.createManufacturer).toHaveBeenCalledOnce()
     screen.getByRole('heading', { name: 'Add New Manufacturer' })
-  })
-
-  it('adds a sales rep with a generated id, and needs their first name, last name and email', async () => {
-    const user = userEvent.setup({ delay: null })
-    renderWithProviders(<ManagementData />)
-
-    // The list shows each rep by their full name
-    await user.click(screen.getByRole('button', { name: 'Sales Reps' }))
-    screen.getByText('Thandi Nkosi')
-
-    await openAddForm(user, 'Sales Reps')
-    await user.type(field('First Name *'), 'Sipho')
-    await user.type(field('Last Name *'), 'Dlamini')
-    await user.type(field('Email *'), 'sipho@ihms.co.za')
-    await user.type(field('Username'), 'sdlamini')
-    await user.click(saveButton())
-
-    // Reps don't sign in, so their id only has to be unique rather than come from a login
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Add New Sales Rep' })).toBeNull())
-    expect(mocks.createSalesRep).toHaveBeenCalledExactlyOnceWith({
-      id: expect.stringMatching(/^user-\d+$/),
-      firstName: 'Sipho',
-      lastName: 'Dlamini',
-      email: 'sipho@ihms.co.za',
-      username: 'sdlamini',
-    })
-
-    // Without an email the rep isn't saved
-    await openAddForm(user, 'Sales Reps')
-    await user.type(field('First Name *'), 'Lerato')
-    await user.type(field('Last Name *'), 'Mokoena')
-    await user.click(saveButton())
-    expect(mocks.createSalesRep).toHaveBeenCalledOnce()
   })
 
   it("won't add a hospital with a customer code that is already used, whatever its letter case or spacing", async () => {
@@ -432,5 +507,57 @@ describe('Deleting records', () => {
     // The user is told what happened, and the error's own text only goes to the console
     expect((await screen.findByRole('alert')).textContent).toBe('Could not delete the supplier. Please try again.')
     expect(consoleError).toHaveBeenCalledWith(expect.any(String), deleteError)
+  })
+})
+
+// Each role only sees
+describe('Access by role', () => {
+  const TAB_NAMES = ['Manufacturers', 'Suppliers', 'Locations', 'Hospitals', 'Sales Reps']
+
+  // The tab buttons shown, in order
+  function visibleTabs() {
+    return TAB_NAMES.filter((name) => screen.queryByRole('button', { name }))
+  }
+
+  it.each([
+    {
+      role: 'MANAGER',
+      tabs: TAB_NAMES,
+      loads: ['manufacturers', 'suppliers', 'locations', 'hospitals', 'salesReps'],
+      add: null,
+      remove: null,
+    },
+    {
+      role: 'SUPPLIER_COORDINATOR',
+      tabs: ['Manufacturers', 'Suppliers'],
+      loads: ['manufacturers', 'suppliers'],
+      add: 'Add New Manufacturer',
+      remove: 'Delete Manufacturer',
+    },
+    { role: 'INVENTORY_CLERK', tabs: ['Locations'], loads: ['locations'], add: 'Add New Location', remove: 'Delete Location' },
+    { role: 'SALES_REP', tabs: ['Hospitals'], loads: ['hospitals'], add: null, remove: null },
+  ])('shows a $role only their tabs, opens on the first, and offers add/delete only where they manage', ({ role, tabs, loads, add, remove }) => {
+    renderWithProviders(<ManagementData />, { role })
+
+    expect(visibleTabs()).toEqual(tabs)
+    // Lists for hidden tabs are never requested, as the server would refuse them
+    expect(Object.entries(list.enabled).filter(([, enabled]) => enabled).map(([name]) => name)).toEqual(loads)
+
+    if (add) screen.getByRole('button', { name: add })
+    else expect(screen.queryByRole('button', { name: /^Add New/ })).toBeNull()
+    if (remove) screen.getByRole('button', { name: remove })
+    else expect(screen.queryByRole('button', { name: /^Delete/ })).toBeNull()
+  })
+
+  it("doesn't offer to add sales reps, but lets an admin delete one", async () => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<ManagementData />)
+
+    await user.click(screen.getByRole('button', { name: 'Sales Reps' }))
+    screen.getByText('Thandi Nkosi')
+    expect(screen.queryByRole('button', { name: 'Add New Sales Rep' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Delete Sales Rep' }))
+    await waitFor(() => expect(mocks.deleteUser).toHaveBeenCalledExactlyOnceWith({ id: SALES_REP_ID }))
   })
 })

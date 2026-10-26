@@ -15,7 +15,7 @@ import {
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { signOut } from "firebase/auth";
 import { auth } from "../src/firebase/firebase";
-import { useGetCurrentUser } from "@dataconnect/generated/react";
+import { canOpen, useRole } from "../src/access";
 
 // React Navigation provides DrawerContentScrollView and DrawerItem components for the side navigation drawer menu.
 // Section icons are used throughout the drawer to indicate different sections.
@@ -33,7 +33,7 @@ const handleLogout = async () => {
 // (React Navigation, 2026a)
 
 // Define's the drawer's navigation groups.
-// Navigation options are grouped into logical sections and filtered according to the authenticated user's role.
+// Navigation options are grouped into logical sections and filtered with the shared rules in src/access.js.
 // This keeps the navigation menu organised while filtering the navigation options according to the 
 // authenticated user's role.
 // (Expo, 2026)
@@ -42,19 +42,16 @@ const SECTIONS = [
   {
     title: "OPERATIONS",
     icon: "briefcase-outline",
-    roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
     items: [
       {
         label: "Inventory",
         route: "Inventory",
         icon: "package-variant",
-        roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
       },
       {
         label: "Orders",
         route: "Orders",
         icon: "cart-outline",
-        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
     ],
   },
@@ -62,25 +59,21 @@ const SECTIONS = [
   {
     title: "FINANCIAL",
     icon: "cash-multiple",
-    roles: ["ADMIN", "MANAGER", "SALES_REP"],
     items: [
       {
         label: "Quotations",
         route: "Quotations",
         icon: "file-document-outline",
-        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
       {
         label: "Invoices",
         route: "Invoices",
         icon: "receipt",
-        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
       {
         label: "Exchange Rates",
         route: "Exchange Rates",
         icon: "currency-usd",
-        roles: ["ADMIN", "MANAGER", "SALES_REP"],
       },
     ],
   },
@@ -88,19 +81,11 @@ const SECTIONS = [
   {
     title: "TRACEABILITY",
     icon: "barcode-scan",
-    roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
     items: [
       {
         label: "Product Traceability",
         route: "Product Traceability",
         icon: "barcode-scan",
-        roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
-      },
-      {
-        label: "Shipment Tracking",
-        route: "Shipment Tracking",
-        icon: "truck-delivery",
-        roles: ["ADMIN", "MANAGER", "SALES_REP", "INVENTORY_CLERK", "SUPPLIER_COORDINATOR"],
       },
     ],
   },
@@ -108,47 +93,24 @@ const SECTIONS = [
   {
     title: "ANALYTICS",
     icon: "chart-line",
-    roles: ["ADMIN", "MANAGER", "SALES_REP"],
     items: [
       {
         label: "Analytics",
         route: "Analytics",
         icon: "chart-bar",
-        roles: ["ADMIN", "MANAGER"],
       },
       {
         label: "Valuation Report",
         route: "Valuation Report",
         icon: "chart-line",
-        roles: ["ADMIN", "MANAGER", "SALES_REP"],
-      },
-    ],
-  },
-
-  {
-    title: "ADMIN",
-    icon: "shield-account",
-    roles: ["ADMIN"],
-    items: [
-      {
-        label: "User Management",
-        route: "User Management",
-        icon: "account-group",
-        roles: ["ADMIN"],
-      },
-      {
-        label: "Roles",
-        route: "Roles",
-        icon: "shield-account",
-        roles: ["ADMIN"],
       },
     ],
   },
 ];
 
 export default function CustomDrawer(props) {
-  const { data: userData } = useGetCurrentUser();
-  const userRole = userData?.users?.[0]?.role ?? "SALES_REP";
+  // The role App.js checked, so nothing is offered while it is missing or unknown
+  const userRole = useRole();
 
 // Stores which navigation sections are currently expanded.
 // User can then open or collapse groups of related navigation options.
@@ -159,7 +121,6 @@ export default function CustomDrawer(props) {
     FINANCIAL: false,
     TRACEABILITY: false,
     ANALYTICS: false,
-    ADMIN: false,
   });
 
   const currentRoute =
@@ -220,8 +181,9 @@ export default function CustomDrawer(props) {
           }
         />
 
-        {/* CAPTURE */}
+        {/* CAPTURE, only for roles that can capture stock */}
 
+        {canOpen("Capture", userRole) && (
         <DrawerItem
           label="Capture"
           style={styles.drawerItem}
@@ -240,11 +202,12 @@ export default function CustomDrawer(props) {
             props.navigation.navigate("Capture")
           }
         />
+        )}
 
         <View style={styles.separator} />
 
-        {SECTIONS.filter((section) => section.roles.includes(userRole)).map((section) => {
-          const visibleItems = section.items.filter((item) => item.roles.includes(userRole));
+        {SECTIONS.map((section) => {
+          const visibleItems = section.items.filter((item) => canOpen(item.route, userRole));
           if (visibleItems.length === 0) return null;
 
           return (

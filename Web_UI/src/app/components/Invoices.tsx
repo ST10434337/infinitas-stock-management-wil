@@ -27,6 +27,7 @@ import {
   //useGetInvoiceByNumberLazy,
 } from "@dataconnect/generated/react";
 import type { ListInvoicesData } from "@dataconnect/generated";
+import { can, PERMISSIONS, useRole } from "../access";
 
 type InvoiceStatus =
   | "Paid"
@@ -127,6 +128,9 @@ const suggestInvoiceNumber = () =>
   `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
 export default function Invoices() {
+  // Managers can look at invoices, but only admins and sales reps create or edit them
+  const canManage = can(PERMISSIONS.manageInvoices, useRole());
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
@@ -151,7 +155,8 @@ export default function Invoices() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data: queryData, isLoading, error, refetch } = useListInvoices();
-  const { data: formData } = useGetInvoiceFormData();
+  // The form's lists are only loaded for roles that can create invoices
+  const { data: formData } = useGetInvoiceFormData({ enabled: canManage });
 
   const { mutateAsync: createInvoice } = useCreateInvoice();
   const { mutateAsync: createInvoiceItem } = useCreateInvoiceItem();
@@ -451,14 +456,16 @@ export default function Invoices() {
           </p>
         </div>
 
-        <button
-          onClick={openCreateModal}
-          className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer hover:opacity-90"
-          style={{ background: "var(--ih-blue)" }}
-        >
-          <Plus size={15} />
-          Create Invoice
-        </button>
+        {canManage && (
+          <button
+            onClick={openCreateModal}
+            className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer hover:opacity-90"
+            style={{ background: "var(--ih-blue)" }}
+          >
+            <Plus size={15} />
+            Create Invoice
+          </button>
+        )}
       </div>
 
       {/* Summary Cards */}
@@ -658,13 +665,15 @@ export default function Invoices() {
 
                     <td className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => handleOpenEditModal(invoice)}
-                          className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
-                          title="Edit Invoice"
-                        >
-                          <Edit2 size={15} />
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => handleOpenEditModal(invoice)}
+                            className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
+                            title="Edit Invoice"
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                        )}
                         <button
                           className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                           title="View Invoice"

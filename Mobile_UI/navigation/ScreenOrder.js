@@ -18,14 +18,8 @@ export const ScreenOrder = [
 
   "Product Traceability",
 
-  "Shipment Tracking",
-
   "Analytics",
 
   "Valuation Report",
-
-  "User Management",
-
-  "Roles",
 
 ];

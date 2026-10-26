@@ -24,6 +24,7 @@ import {
 } from "@dataconnect/generated/react";
 import type { ListQuotesData } from "@dataconnect/generated";
 import { listQuotes, QuoteStatus as DataConnectQuoteStatus } from "@dataconnect/generated";
+import { can, PERMISSIONS, useRole } from "../access";
 
 type QuoteStatus =
   | "Draft"
@@ -125,6 +126,9 @@ const formatZAR = (value: number) =>
   })}`;
 
 export default function Quotations() {
+  // Managers can look at quotations, but only admins and sales reps create or edit them
+  const canManage = can(PERMISSIONS.manageQuotations, useRole());
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
@@ -150,7 +154,8 @@ export default function Quotations() {
     refetch,
   } = useListQuotes();
 
-  const { data: formData } = useGetQuoteFormData();
+  // The form's lists are only loaded for roles that can create quotations
+  const { data: formData } = useGetQuoteFormData({ enabled: canManage });
   const { mutateAsync: createQuote } = useCreateQuote();
   const { mutateAsync: createQuoteItem } = useCreateQuoteItem();
   const { mutateAsync: deleteDraftQuote } = useDeleteDraftQuote();
@@ -444,16 +449,18 @@ export default function Quotations() {
           </p>
         </div>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer hover:opacity-90"
-          style={{
-            background: "var(--ih-blue)",
-          }}
-        >
-          <Plus size={15} />
-          Create Quotation
-        </button>
+        {canManage && (
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer hover:opacity-90"
+            style={{
+              background: "var(--ih-blue)",
+            }}
+          >
+            <Plus size={15} />
+            Create Quotation
+          </button>
+        )}
       </div>
 
       {/* Summary Cards */}
@@ -618,13 +625,15 @@ export default function Quotations() {
 
                     <td className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => openEditModal(quote)}
-                          className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
-                          title="Edit Quotation"
-                        >
-                          <Edit2 size={15} />
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => openEditModal(quote)}
+                            className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
+                            title="Edit Quotation"
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                        )}
                         <button
                           className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                           title="View Quotation"

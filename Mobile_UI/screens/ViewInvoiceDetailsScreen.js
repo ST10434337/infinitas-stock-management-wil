@@ -10,11 +10,15 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useUpdateInvoice } from "@dataconnect/generated/react";
+import { ACTIONS, can, useRole } from "../src/access";
 
 export default function ViewInvoiceDetailsScreen({
   route,
   navigation,
 }) {
+  // Managers can look at an invoice, but only admins and sales reps edit it
+  const canManage = can(ACTIONS.manageInvoices, useRole());
+
   const { invoice } = route.params;
 
   const [isEditing, setIsEditing] = useState(false);
@@ -136,13 +140,15 @@ export default function ViewInvoiceDetailsScreen({
 
       {/* Action Buttons */}
       {!isEditing ? (
-        <TouchableOpacity
-          style={styles.editButton}
-          onPress={() => setIsEditing(true)}
-        >
-          <Ionicons name="create-outline" size={20} color="#FFFFFF" />
-          <Text style={styles.buttonText}>Edit Status / Due Date</Text>
-        </TouchableOpacity>
+        canManage && (
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => setIsEditing(true)}
+          >
+            <Ionicons name="create-outline" size={20} color="#FFFFFF" />
+            <Text style={styles.buttonText}>Edit Status / Due Date</Text>
+          </TouchableOpacity>
+        )
       ) : (
         <View style={styles.buttonRow}>
           <TouchableOpacity

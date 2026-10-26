@@ -13,12 +13,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListInvoices } from "@dataconnect/generated/react";
+import { canOpen, useRole } from "../src/access";
 
 // Status filter options, All Status then the five invoice statuses Data Connect has
 const ALL_STATUS = "All Status";
 const STATUS_FILTERS = [ALL_STATUS, "Draft", "Pending", "Paid", "Overdue", "Cancelled"];
 
 export default function InvoicesScreen({ navigation }) {
+    // Managers can look at invoices, but only admins and sales reps create them
+    const canCreate = canOpen("Create Invoice", useRole());
+
     // Search text and status are kept separately, so changing one keeps the other
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
@@ -82,13 +86,15 @@ const invoices = data?.invoices ?? [];
                         <Text style={styles.subtitle}>Manage customer invoices</Text>
                     </View>
 
-                    <TouchableOpacity
-                        style={styles.addInvoiceButton}
-                        onPress={() => navigation.navigate("Create Invoice")}
-                    >
-                        <MaterialCommunityIcons name="plus-circle-outline" size={22} color="#FFFFFF" />
-                        <Text style={styles.addInvoiceText}>Add New Invoice</Text>
-                    </TouchableOpacity>
+                    {canCreate && (
+                      <TouchableOpacity
+                          style={styles.addInvoiceButton}
+                          onPress={() => navigation.navigate("Create Invoice")}
+                      >
+                          <MaterialCommunityIcons name="plus-circle-outline" size={22} color="#FFFFFF" />
+                          <Text style={styles.addInvoiceText}>Add New Invoice</Text>
+                      </TouchableOpacity>
+                    )}
                 </View>
 
                 {/* Dashboard Summary Cards, under Add New Invoice like the Orders and Quotations screens */}

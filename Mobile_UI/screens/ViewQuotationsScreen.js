@@ -12,6 +12,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { QueryFetchPolicy } from "firebase/data-connect";
 import { useListQuotes, useUpdateQuote } from "@dataconnect/generated/react";
+import { ACTIONS, can, useRole } from "../src/access";
 import { listQuotes } from "@dataconnect/generated";
 
 // Every status a quote can have, with no rule about which can follow which, as on Web
@@ -32,6 +33,9 @@ const formatDay = (value) =>
   });
 
 export default function ViewQuotationScreen({ navigation, route }) {
+  // Managers can look at a quotation, but only admins and sales reps edit it
+  const canManage = can(ACTIONS.manageQuotations, useRole());
+
   // Only the id is passed, so the quote is read from the quotations list, which is reloaded after a save
   const { data, refetch } = useListQuotes();
   const quotation = (data?.quotes ?? []).find(
@@ -292,20 +296,22 @@ export default function ViewQuotationScreen({ navigation, route }) {
         </>
       ) : (
         <>
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={startEditing}
-          >
-            <Ionicons
-              name="create-outline"
-              size={22}
-              color="#FFFFFF"
-            />
+          {canManage && (
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={startEditing}
+            >
+              <Ionicons
+                name="create-outline"
+                size={22}
+                color="#FFFFFF"
+              />
 
-            <Text style={styles.buttonText}>
-              Edit Quotation
-            </Text>
-          </TouchableOpacity>
+              <Text style={styles.buttonText}>
+                Edit Quotation
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={styles.backButton}

@@ -95,9 +95,15 @@ const mocks = vi.hoisted(() => ({
   deleteDraftInvoice: vi.fn(),
 }))
 
+// Whether the create form's lists were requested, which depends on the role
+const formData = vi.hoisted(() => ({ enabled: undefined as boolean | undefined }))
+
 vi.mock('@dataconnect/generated/react', () => ({
   useListInvoices: () => ({ data: { invoices: list.invoices }, isLoading: false, error: null, refetch: mocks.refetchInvoices }),
-  useGetInvoiceFormData: () => ({ data: INVOICE_FORM_DATA }),
+  useGetInvoiceFormData: (options?: { enabled?: boolean }) => {
+    formData.enabled = options?.enabled
+    return { data: INVOICE_FORM_DATA }
+  },
   useCreateInvoice: () => ({ mutateAsync: mocks.createInvoice }),
   useCreateInvoiceItem: () => ({ mutateAsync: mocks.createInvoiceItem }),
   useUpdateInvoice: () => ({ mutateAsync: mocks.updateInvoice }),
@@ -704,6 +710,21 @@ describe('Invoices list', () => {
     expect(footerText()).toBe('Showing 0 of 4 invoices')
   })
 })
+// Managers look at invoices, while admins and sales reps also create and edit them 
+describe('Invoices by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Create Invoice, Edit Invoice and the form lists: %s', (role, offered) => {
+    renderWithProviders(<Invoices />, { role })
+
+    expect(!!screen.queryByRole('button', { name: /Create Invoice/ })).toBe(offered)
+    expect(screen.queryAllByTitle('Edit Invoice').length > 0).toBe(offered)
+    expect(formData.enabled).toBe(offered)
+  })
+})
+
 /*
 Testing Library. 2023. Async Methods. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-async/ [Accessed 2 October 2026].
 Testing Library. 2023. Firing Events. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-events/ [Accessed 2 October 2026].

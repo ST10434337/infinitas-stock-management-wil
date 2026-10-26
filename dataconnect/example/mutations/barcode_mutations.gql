@@ -11,11 +11,13 @@ mutation CreateBarcodeScan(
   $userId: String @retired(reason: "Replaced by authenticated user identity via auth.uid.")
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create barcode scans."
-      )
+    # Only active administrators and inventory clerks can record barcode scans
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can record barcode scans."
+    ) {
+      role
+      active
     }
   }
 

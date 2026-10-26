@@ -19,6 +19,7 @@ import {
   useListOrders,
 } from "@dataconnect/generated/react";
 import{isBatchUsable} from "../../services/stockService";
+import { canAccess, useRole } from "../access";
 import {
   BarChart,
   Bar,
@@ -72,16 +73,22 @@ const formatOrderStatus = (status: string) => {
 };
 
 export default function Dashboard() {
+  // Every role sees the Dashboard, but only the parts for pages it can open
+  const role = useRole();
+  const showOrders = canAccess("/orders", role);
+  const showValues = canAccess("/valuation-report", role);
+
   const {
     data: inventoryQueryData,
     isLoading: isInventoryLoading,
     error: inventoryError,
   } = useListInventory();
+  // Orders are never loaded for a role the server would refuse them to
   const {
     data: ordersQueryData,
     isLoading: isOrdersLoading,
     error: ordersError,
-  } = useListOrders();
+  } = useListOrders({ enabled: showOrders });
 
   // The page shows a short message, so the real errors are logged
   useEffect(() => {
@@ -346,6 +353,7 @@ export default function Dashboard() {
       link: "/valuation-report",
       trend: null,
       trendUp: true,
+      visible: showValues,
     },
     {
       label: "Low Stock Alerts",
@@ -356,6 +364,7 @@ export default function Dashboard() {
       link: "/inventory",
       trend: null,
       trendUp: false,
+      visible: true,
     },
     {
       label: "Active Orders",
@@ -366,6 +375,7 @@ export default function Dashboard() {
       link: "/orders",
       trend: null,
       trendUp: true,
+      visible: showOrders,
     },
     {
       label: "Revenue This Month",
@@ -377,8 +387,9 @@ export default function Dashboard() {
       link: "/orders",
       trend: null,
       trendUp: true,
+      visible: showOrders,
     },
-  ];
+  ].filter((stat) => stat.visible);
 
   const categoryData = inventoryData
     .reduce(
@@ -512,19 +523,23 @@ export default function Dashboard() {
         </p>
       </div>
       <div className="flex gap-2">
-        <Link
-          to="/inventory/add"
-          className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
-          style={{ background: "var(--ih-blue)" }}
-        >
-          Add Inventory
-        </Link>
-        <Link
-          to="/orders/create"
-          className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-blue-50/40 transition-colors"
-        >
-          New Order
-        </Link>
+        {canAccess("/inventory/add", role) && (
+          <Link
+            to="/inventory/add"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
+            style={{ background: "var(--ih-blue)" }}
+          >
+            Add Inventory
+          </Link>
+        )}
+        {canAccess("/orders/create", role) && (
+          <Link
+            to="/orders/create"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-blue-50/40 transition-colors"
+          >
+            New Order
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -575,9 +590,11 @@ export default function Dashboard() {
         })}
       </div>
 
-      {/* Charts Row */}
+      {/* Charts Row, for roles that can see orders or stock values */}
+      {(showOrders || showValues) && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Revenue Chart */}
+        {showOrders && (
         <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-50 p-5">
           <div className="flex items-center justify-between mb-5">
             <div>
@@ -618,8 +635,10 @@ export default function Dashboard() {
             </ResponsiveContainer>
           )}
         </div>
+        )}
 
         {/* Inventory by Category Pie */}
+        {showValues && (
         <div className="bg-white rounded-xl border border-slate-200 p-5">
           <div className="mb-4">
             <h3 className="text-base font-semibold text-slate-900">Inventory by Category</h3>
@@ -662,11 +681,14 @@ export default function Dashboard() {
             ))}
           </div>
         </div>
+        )}
       </div>
+      )}
 
-      {/* Tables Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Tables Row, where the stock alerts fill the row when there are no orders to show */}
+      <div className={`grid grid-cols-1 ${showOrders ? "lg:grid-cols-2" : ""} gap-4`}>
         {/* Recent Orders */}
+        {showOrders && (
         <div className="bg-white rounded-xl border border-slate-200">
           <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 className="text-base font-semibold text-slate-900">Recent Orders</h3>
@@ -700,6 +722,7 @@ export default function Dashboard() {
             ))}
           </div>
         </div>
+        )}
 
         {/* Low Stock & Expiry Alerts */}
         <div className="bg-white rounded-xl border border-slate-200">

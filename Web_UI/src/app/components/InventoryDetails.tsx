@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { canAccess, useRole } from "../access";
 import {
   ArrowLeft,
   Package,
@@ -48,6 +49,9 @@ function InfoField({
 }
 
 export default function InventoryDetails() {
+  // Create Order is only offered to roles that can create orders
+  const role = useRole();
+
   const { id } = useParams();
 
   const {
@@ -570,12 +574,14 @@ export default function InventoryDetails() {
                 View Traceability
               </Link>
 
-              <Link
-                to="/orders/create"
-                className="block w-full py-2.5 px-4 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-center"
-              >
-                Create Order
-              </Link>
+              {canAccess("/orders/create", role) && (
+                <Link
+                  to="/orders/create"
+                  className="block w-full py-2.5 px-4 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors text-center"
+                >
+                  Create Order
+                </Link>
+              )}
 
               <button className="w-full py-2.5 px-4 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
                 Generate Report

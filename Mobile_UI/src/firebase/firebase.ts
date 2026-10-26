@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth } from "firebase/auth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { connectDataConnectEmulator, getDataConnect } from "firebase/data-connect";
-import { connectorConfig } from "@dataconnect/generated";
+import { connectorConfig, dataConnectSettings } from "@dataconnect/generated";
 
 
 // Creates a Firebase application instance  that uses the project configuration.
@@ -33,7 +33,11 @@ export const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 
-export const dataConnect = getDataConnect(app, connectorConfig);
+// The generated cache settings keep a separate Data Connect cache per signed-in user, so one account's results are never served to the next
+// That cache hashes its key with Web Crypto, which phones (Hermes) and plain-http browsers lack, so there the plain cache is kept
+export const dataConnect = globalThis.crypto?.subtle
+  ? getDataConnect(app, connectorConfig, dataConnectSettings)
+  : getDataConnect(app, connectorConfig);
 
 // Expo exposes EXPO_PUBLIC_ environment variables to client code (Expo, n.d.).
 // Off by default: the host setting connects Auth and Data Connect locally (Firebase, n.d.)a (Firebase, n.d.)b.

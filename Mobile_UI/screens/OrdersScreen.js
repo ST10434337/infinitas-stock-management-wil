@@ -14,6 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { QueryFetchPolicy } from "firebase/data-connect";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListOrders } from "@dataconnect/generated/react";
+import { canOpen, useRole } from "../src/access";
 import { listOrders } from "@dataconnect/generated";
 
 // Status filter options, All Status then the five order statuses Data Connect has
@@ -30,6 +31,9 @@ function describeLines(lines = []) {
 }
 
 export default function OrdersScreen({ navigation }) {
+    // Managers can look at orders, but only admins and sales reps create them
+    const canCreate = canOpen("CreateOrders", useRole());
+
     const [refreshing, setRefreshing] = useState(false);
     // Search text and status are kept separately, so changing one keeps the other
     const [search, setSearch] = useState("");
@@ -176,13 +180,15 @@ export default function OrdersScreen({ navigation }) {
                                 <Text style={styles.subtitle}>Manage hospital orders and fulfilment</Text>
                             </View>
 
-                            <TouchableOpacity
-                                style={styles.addOrderButton}
-                                onPress={() => navigation.navigate("CreateOrders")}
-                            >
-                                <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
-                                <Text style={styles.addOrderText}>Add New Order</Text>
-                            </TouchableOpacity>
+                            {canCreate && (
+                              <TouchableOpacity
+                                  style={styles.addOrderButton}
+                                  onPress={() => navigation.navigate("CreateOrders")}
+                              >
+                                  <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
+                                  <Text style={styles.addOrderText}>Add New Order</Text>
+                              </TouchableOpacity>
+                            )}
                         </View>
 
                         {/* Dashboard Cards */}

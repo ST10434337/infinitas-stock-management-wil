@@ -4,7 +4,18 @@ mutation CreateManufacturer(
   $country: String
   $email: String
   $phone: String
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and supplier coordinators can change manufacturers
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SUPPLIER_COORDINATOR'])"
+      message: "Only active administrators and supplier coordinators can change manufacturers."
+    ) {
+      role
+      active
+    }
+  }
+
   manufacturer_insert(data: {
     name: $name
     country: $country
@@ -26,7 +37,18 @@ mutation CreateProduct(
   $unit:String
   $landedCost:Float
   $minimumStock: Int
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and inventory clerks can add inventory
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can add inventory."
+    ) {
+      role
+      active
+    }
+  }
+
   product_insert(data: {
     name: $name
     sku: $sku
@@ -53,7 +75,18 @@ mutation CreateProductBatch(
   $status: BatchStatus!
   $manufactureDate:Date
   $expiryDate:Date
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and inventory clerks can add inventory
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can add inventory."
+    ) {
+      role
+      active
+    }
+  }
+
   productBatch_insert(data: {
     productId: $productId
     supplierId: $supplierId
@@ -83,11 +116,13 @@ mutation CreateFullInventoryRecord(
   $inventoryQuantity: Int!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create inventory."
-      )
+    # Only active administrators and inventory clerks can add inventory
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can add inventory."
+    ) {
+      role
+      active
     }
   }
 
@@ -133,11 +168,13 @@ mutation CreateProductWithInventory(
   $locationId: UUID!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create inventory."
-      )
+    # Only active administrators and inventory clerks can add inventory
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can add inventory."
+    ) {
+      role
+      active
     }
   }
 
@@ -307,7 +344,18 @@ mutation CreateInventory(
   $batchId: UUID!
   $locationId: UUID!
   $quantity: Int!
-) @auth(level: PUBLIC) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and inventory clerks can add inventory
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can add inventory."
+    ) {
+      role
+      active
+    }
+  }
+
   inventory_insert(data: {
     batchId: $batchId
     locationId: $locationId

@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import Layout from "./components/Layout";
 import Login from "./components/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
+import RequireAccess from "./components/RequireAccess";
 
 import Dashboard from "./components/Dashboard";
 import InventoryList from "./components/InventoryList";
@@ -14,7 +15,6 @@ import CreateOrder from "./components/CreateOrder";
 import Quotations from "./components/Quotations";
 import Invoices from "./components/Invoices";
 import Traceability from "./components/Traceability";
-import ShipmentTracking from "./components/ShipmentTracking";
 import ExchangeRate from "./components/ExchangeRate";
 import ValuationReport from "./components/ValuationReport";
 import UserManagement from "./components/UserManagement";
@@ -33,21 +33,28 @@ export const router = createBrowserRouter([
         Component: Layout,
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
-          { path: "dashboard", Component: Dashboard },
-          { path: "inventory", Component: InventoryList },
-          { path: "inventory/:id", Component: InventoryDetails },
-          { path: "inventory/add", Component: AddInventory },
-          { path: "inventory/scan", Component: BarcodeScan },
-          { path: "orders", Component: OrdersList },
-          { path: "orders/create", Component: CreateOrder },
-          { path: "quotations", Component: Quotations },
-          { path: "invoices", Component: Invoices },
-          { path: "traceability", Component: Traceability },
-          { path: "shipment-tracking", Component: ShipmentTracking },
-          { path: "exchange-rate", Component: ExchangeRate },
-          { path: "valuation-report", Component: ValuationReport },
-          { path: "user-management", Component: UserManagement },
-          { path: "management-data", Component: ManagementData },
+          {
+            // Each page checks the signed-in user's role before it opens
+            Component: RequireAccess,
+            children: [
+              { path: "dashboard", Component: Dashboard },
+              { path: "inventory", Component: InventoryList },
+              { path: "inventory/:id", Component: InventoryDetails },
+              { path: "inventory/add", Component: AddInventory },
+              { path: "inventory/scan", Component: BarcodeScan },
+              { path: "orders", Component: OrdersList },
+              { path: "orders/create", Component: CreateOrder },
+              { path: "quotations", Component: Quotations },
+              { path: "invoices", Component: Invoices },
+              { path: "traceability", Component: Traceability },
+              { path: "exchange-rate", Component: ExchangeRate },
+              { path: "valuation-report", Component: ValuationReport },
+              { path: "user-management", Component: UserManagement },
+              { path: "management-data", Component: ManagementData },
+            ],
+          },
+          // Any other address, such as the removed Shipment Tracking page, goes to the Dashboard every role can open
+          { path: "*", element: <Navigate to="/dashboard" replace /> },
         ],
       },
     ],

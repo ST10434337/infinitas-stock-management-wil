@@ -1,4 +1,5 @@
-query GetCurrentUser @auth( level: PUBLIC, insecureReason: "Temporary UI development") {
+# Signed-in callers only read their own row, which may be missing or inactive so the apps can explain why access is denied
+query GetCurrentUser @auth(level: USER) {
   users(
     where: {
       id: { eq_expr: "auth.uid" }

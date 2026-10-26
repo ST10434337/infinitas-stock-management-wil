@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth } from "firebase/auth";
 import { connectDataConnectEmulator, getDataConnect } from "firebase/data-connect";
-import { connectorConfig } from "@dataconnect/generated";
+import { connectorConfig, dataConnectSettings } from "@dataconnect/generated";
 
 const firebaseConfig = {
 
@@ -18,8 +18,11 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 
+// The generated cache settings keep a separate Data Connect cache per signed-in user, so one account's results are never served to the next
+// That cache hashes its key with Web Crypto, which browsers only offer on https or localhost, so elsewhere the plain cache is kept
 export const dataConnect = getDataConnect(
-  connectorConfig
+  connectorConfig,
+  globalThis.crypto?.subtle ? dataConnectSettings : undefined
 );
 
 // Vite exposes VITE_ environment variables to client code (Vite, n.d.)

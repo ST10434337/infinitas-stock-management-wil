@@ -13,7 +13,6 @@ import BottomNavigation from "../components/BottomNavigation";
 import {
   useListInventory,
   useListOrders,
-  useListShipments,
 } from "@dataconnect/generated/react";
 
 export default function AnalyticsScreen({ navigation }) {
@@ -30,15 +29,8 @@ export default function AnalyticsScreen({ navigation }) {
     error: ordersError,
   } = useListOrders();
 
-  const {
-    data: shipmentsData,
-    isPending: shipmentsPending,
-    error: shipmentsError,
-  } = useListShipments();
-
   const inventory = inventoryData?.inventories ?? [];
   const orders = ordersData?.orders ?? [];
-  const shipments = shipmentsData?.shipments ?? [];
 
   const totalInventoryItems = inventory.reduce(
     (total, item) => total + (item?.quantity ?? 0),
@@ -81,11 +73,6 @@ export default function AnalyticsScreen({ navigation }) {
 
   const totalInventoryRecords = inventory.length;
 
-  const deliveredShipments = shipments.filter(
-    (shipment) =>
-      String(shipment?.status).toUpperCase() === "DELIVERED"
-  ).length;
-
   const totalOrderValue = orders.reduce(
     (total, order) => total + (order?.total ?? 0),
     0
@@ -111,13 +98,11 @@ export default function AnalyticsScreen({ navigation }) {
 
   const isPending =
     inventoryPending ||
-    ordersPending ||
-    shipmentsPending;
+    ordersPending;
 
   const error =
     inventoryError ||
-    ordersError ||
-    shipmentsError;
+    ordersError;
 
   if (isPending) {
     return (
@@ -319,18 +304,6 @@ export default function AnalyticsScreen({ navigation }) {
 
             <Text style={styles.infoValue}>
               {orders.length.toLocaleString()}
-            </Text>
-
-          </View>
-
-          <View style={styles.infoRow}>
-
-            <Text style={styles.infoLabel}>
-              Delivered Shipments
-            </Text>
-
-            <Text style={styles.infoValue}>
-              {deliveredShipments.toLocaleString()}
             </Text>
 
           </View>

@@ -9,6 +9,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ScreenOrder } from "../navigation/ScreenOrder";
+import { canOpen, useRole } from "../src/access";
 
 export default function BottomNavigation({
   navigation,
@@ -17,7 +18,9 @@ export default function BottomNavigation({
 
   const insets = useSafeAreaInsets() || { top: 0, right: 0, bottom: 0, left: 0 };
 
-  const pages = ScreenOrder;
+  // Previous and next only step through the pages this role may open
+  const role = useRole();
+  const pages = ScreenOrder.filter((page) => canOpen(page, role));
 
   const currentIndex = pages.indexOf(currentScreen);
 

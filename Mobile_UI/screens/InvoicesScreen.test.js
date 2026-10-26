@@ -226,6 +226,19 @@ describe('InvoicesScreen', () => {
     expect(summaryValues()).toEqual(before)
   })
 })
+// Managers look at invoices, while admins and sales reps also create them 
+describe('InvoicesScreen by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Add New Invoice: %s', (role, offered) => {
+    mockQuery.current = { data: { invoices: INVOICES }, isPending: false, error: null }
+    renderWithProviders(<InvoicesScreen navigation={createNavigation()} />, { role })
+
+    expect(screen.queryByText('Add New Invoice') !== null).toBe(offered)
+  })
+})
 /*
 Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
 Jest. 2026. Mock Functions. [Online]. Available at: https://jestjs.io/docs/mock-function-api [Accessed 2 October 2026].

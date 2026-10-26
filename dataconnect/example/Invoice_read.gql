@@ -1,9 +1,11 @@
 query ListInvoices @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot view invoices."
-    )
+  # Only active administrators, managers and sales reps can view invoices
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view invoices."
+  ) {
+    role
+    active
   }
 
   invoices {
@@ -46,11 +48,13 @@ query ListInvoices @auth(level: USER) {
 
 
 query GetInvoiceFormData @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot access invoice form data."
-    )
+  # Only active administrators and sales reps can use the invoice form
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+    message: "Only active administrators and sales reps can use the invoice form."
+  ) {
+    role
+    active
   }
 
   hospitals {
@@ -86,11 +90,13 @@ query GetInvoiceFormData @auth(level: USER) {
 query GetInvoiceByNumber(
   $invoiceNumber: String!
 ) @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot view invoices."
-    )
+  # Only active administrators and sales reps can look up invoice numbers
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+    message: "Only active administrators and sales reps can look up invoice numbers."
+  ) {
+    role
+    active
   }
 
   invoices(
@@ -107,11 +113,13 @@ query GetInvoiceByNumber(
 query GetInvoiceById(
   $id: UUID!
 ) @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot view invoices."
-    )
+  # Only active administrators, managers and sales reps can view invoices
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view invoices."
+  ) {
+    role
+    active
   }
 
   invoice(id: $id) {

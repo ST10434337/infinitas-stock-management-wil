@@ -95,6 +95,8 @@ const query = vi.hoisted(() => ({
   ordersLoading: false,
   inventoryError: null as Error | null,
   ordersError: null as Error | null,
+  // Whether the Dashboard asked for orders at all, which depends on the role
+  ordersEnabled: undefined as boolean | undefined,
 }))
 
 vi.mock('@dataconnect/generated/react', () => ({
@@ -103,11 +105,14 @@ vi.mock('@dataconnect/generated/react', () => ({
     isLoading: query.inventoryLoading,
     error: query.inventoryError,
   }),
-  useListOrders: () => ({
+  useListOrders: (options?: { enabled?: boolean }) => {
+    query.ordersEnabled = options?.enabled
+    return {
     data: query.ordersLoading || query.ordersError ? undefined : { orders: query.orders },
     isLoading: query.ordersLoading,
     error: query.ordersError,
-  }),
+    }
+  },
 }))
 
 // Recharts' ResponsiveContainer needs ResizeObserver, which jsdom doesn't have, and drawing the charts is out of scope
@@ -128,10 +133,10 @@ vi.mock('recharts', () => {
 })
 
 // Shows the dashboard with these inventory records and orders
-function renderDashboard({ inventories = [], orders = [] }: { inventories?: unknown[]; orders?: unknown[] } = {}) {
+function renderDashboard({ inventories = [], orders = [], role }: { inventories?: unknown[]; orders?: unknown[]; role?: string } = {}) {
   query.inventories = inventories
   query.orders = orders
-  return renderWithProviders(<Dashboard />)
+  return renderWithProviders(<Dashboard />, { role })
 }
 
 // An element's text with the non-breaking spaces en-ZA puts in numbers made ordinary, e.g. "R 1 234,50"
@@ -462,6 +467,44 @@ describe('Dashboard', () => {
     expect(revenue.value).toBe('R 3 800,50')
     // The figure comes from orders, not invoices
     expect(revenue.link).toBe('/orders')
+  })
+})
+// Every role opens the Dashboard, but only sees the parts for pages it can open 
+describe('Dashboard by role', () => {
+  it.each([
+    ['ADMIN', ['Add Inventory', 'New Order']],
+    ['MANAGER', []],
+    ['SALES_REP', ['New Order']],
+    ['INVENTORY_CLERK', ['Add Inventory']],
+    ['SUPPLIER_COORDINATOR', []],
+  ])('offers a %s only the shortcuts to pages they can open: %j', (role, shortcuts) => {
+    renderDashboard({ role })
+
+    const offered = ['Add Inventory', 'New Order'].filter((name) => screen.queryByRole('link', { name }))
+    expect(offered).toEqual(shortcuts)
+  })
+
+  it.each(['INVENTORY_CLERK', 'SUPPLIER_COORDINATOR'])(
+    'shows a %s stock alerts but no orders, revenue or stock values, and never asks for orders',
+    (role) => {
+      renderDashboard({ role, inventories: [inventoryRow({ product: product('Betadine'), quantity: 2 })] })
+
+      expect(query.ordersEnabled).toBe(false)
+      screen.getByText('Low Stock Alerts')
+      screen.getByRole('heading', { name: 'Stock & Expiry Alerts' })
+      for (const hidden of ['Total Inventory Value', 'Active Orders', 'Revenue This Month', 'Monthly Revenue', 'Inventory by Category', 'Recent Orders']) {
+        expect(screen.queryByText(hidden)).toBeNull()
+      }
+    },
+  )
+
+  it('shows a Manager every section, with orders loaded', () => {
+    renderDashboard({ role: 'MANAGER' })
+
+    expect(query.ordersEnabled).toBe(true)
+    for (const shown of ['Total Inventory Value', 'Low Stock Alerts', 'Active Orders', 'Revenue This Month', 'Monthly Revenue', 'Inventory by Category', 'Recent Orders']) {
+      screen.getByText(shown)
+    }
   })
 })
 /*

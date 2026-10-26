@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { can, PERMISSIONS, useRole } from "../access";
 import {
   Search,
   Plus,
@@ -125,6 +126,9 @@ const fmt = (v: number) =>
     : "—";
 
 export default function OrdersList() {
+  // Managers can look at orders, but only admins and sales reps create or edit them
+  const canManage = can(PERMISSIONS.manageOrders, useRole());
+
   const [searchTerm, setSearchTerm] =
     useState("");
 
@@ -331,14 +335,16 @@ export default function OrdersList() {
           </p>
         </div>
 
-        <Link
-          to="/orders/create"
-          className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
-          style={{ background: "var(--ih-blue)" }}
-        >
-          <Plus size={15} />
-          Create Order
-        </Link>
+        {canManage && (
+          <Link
+            to="/orders/create"
+            className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
+            style={{ background: "var(--ih-blue)" }}
+          >
+            <Plus size={15} />
+            Create Order
+          </Link>
+        )}
       </div>
 
       {/* Summary */}
@@ -530,13 +536,15 @@ export default function OrdersList() {
 
                     <td className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => openEditModal(order)}
-                          className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
-                          title="Edit Order"
-                        >
-                          <Edit2 size={15} />
-                        </button>
+                        {canManage && (
+                          <button
+                            onClick={() => openEditModal(order)}
+                            className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
+                            title="Edit Order"
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                        )}
                         <button className="flex items-center gap-1 p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors text-xs font-medium">
                           <Eye size={14} />
                           View

@@ -1,4 +1,13 @@
-query ListHospitals @auth(level: PUBLIC){
+query ListHospitals @auth(level: USER){
+  # Only active administrators, managers and sales reps can view hospitals
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view hospitals."
+  ) {
+    role
+    active
+  }
+
   hospitals {
     id
     customerCode

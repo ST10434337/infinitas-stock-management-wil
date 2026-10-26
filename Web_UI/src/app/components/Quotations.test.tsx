@@ -67,9 +67,15 @@ const mocks = vi.hoisted(() => ({
   updateQuote: vi.fn(),
 }))
 
+// Whether the create form's lists were requested, which depends on the role
+const formData = vi.hoisted(() => ({ enabled: undefined as boolean | undefined }))
+
 vi.mock('@dataconnect/generated/react', () => ({
   useListQuotes: () => ({ data: { quotes: list.quotes }, isLoading: false, error: null, refetch: mocks.refetchQuotes }),
-  useGetQuoteFormData: () => ({ data: QUOTE_FORM_DATA }),
+  useGetQuoteFormData: (options?: { enabled?: boolean }) => {
+    formData.enabled = options?.enabled
+    return { data: QUOTE_FORM_DATA }
+  },
   useCreateQuote: () => ({ mutateAsync: mocks.createQuote }),
   useCreateQuoteItem: () => ({ mutateAsync: mocks.createQuoteItem }),
   useDeleteDraftQuote: () => ({ mutateAsync: mocks.deleteDraftQuote }),
@@ -520,3 +526,20 @@ describe('Quotations list', () => {
     ])
   })
 })
+
+// Managers look at quotations, while admins and sales reps also create and edit them 
+describe('Quotations by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Create Quotation, Edit Quotation and the form lists: %s', (role, offered) => {
+    list.quotes = LISTED_QUOTES
+    renderWithProviders(<Quotations />, { role })
+
+    expect(!!screen.queryByRole('button', { name: /Create Quotation/ })).toBe(offered)
+    expect(screen.queryAllByTitle('Edit Quotation').length > 0).toBe(offered)
+    expect(formData.enabled).toBe(offered)
+  })
+})
+

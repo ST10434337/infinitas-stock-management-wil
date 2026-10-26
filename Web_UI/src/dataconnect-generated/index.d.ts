@@ -349,18 +349,6 @@ export interface CreateQuoteVariables {
   total: number;
 }
 
-export interface CreateSalesRepUserData {
-  user_insert: User_Key;
-}
-
-export interface CreateSalesRepUserVariables {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  username?: string | null;
-}
-
 export interface CreateSupplierRecordData {
   supplier_insert: Supplier_Key;
 }
@@ -1608,18 +1596,6 @@ export const deleteHospitalRecordRef: DeleteHospitalRecordRef;
 
 export function deleteHospitalRecord(vars: DeleteHospitalRecordVariables): MutationPromise<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
 export function deleteHospitalRecord(dc: DataConnect, vars: DeleteHospitalRecordVariables): MutationPromise<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
-
-interface CreateSalesRepUserRef {
-  /* Allow users to create refs without passing in DataConnect */
-  (vars: CreateSalesRepUserVariables): MutationRef<CreateSalesRepUserData, CreateSalesRepUserVariables>;
-  /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect, vars: CreateSalesRepUserVariables): MutationRef<CreateSalesRepUserData, CreateSalesRepUserVariables>;
-  operationName: string;
-}
-export const createSalesRepUserRef: CreateSalesRepUserRef;
-
-export function createSalesRepUser(vars: CreateSalesRepUserVariables): MutationPromise<CreateSalesRepUserData, CreateSalesRepUserVariables>;
-export function createSalesRepUser(dc: DataConnect, vars: CreateSalesRepUserVariables): MutationPromise<CreateSalesRepUserData, CreateSalesRepUserVariables>;
 
 interface DeleteUserRecordRef {
   /* Allow users to create refs without passing in DataConnect */

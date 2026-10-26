@@ -267,18 +267,6 @@ export function deleteHospitalRecord(dcOrVars, vars) {
   return executeMutation(deleteHospitalRecordRef(dcInstance, inputVars));
 }
 
-export const createSalesRepUserRef = (dcOrVars, vars) => {
-  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
-  dcInstance._useGeneratedSdk();
-  return mutationRef(dcInstance, 'CreateSalesRepUser', inputVars);
-}
-createSalesRepUserRef.operationName = 'CreateSalesRepUser';
-
-export function createSalesRepUser(dcOrVars, vars) {
-  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
-  return executeMutation(createSalesRepUserRef(dcInstance, inputVars));
-}
-
 export const deleteUserRecordRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();

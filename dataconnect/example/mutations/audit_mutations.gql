@@ -6,11 +6,13 @@ mutation CreateAuditLog(
   $userId: String @retired(reason: "Replaced by authenticated user identity via auth.uid.")
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create audit logs."
-      )
+    # Only active users can write audit records
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true)"
+      message: "Only active users can write audit records."
+    ) {
+      role
+      active
     }
   }
 

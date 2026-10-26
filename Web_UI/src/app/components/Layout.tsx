@@ -13,7 +13,6 @@ import {
   Menu,
   X,
   Activity,
-  Truck,
   RefreshCw,
   Bell,
   ChevronDown,
@@ -23,7 +22,7 @@ import {
 import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase/firebase";
-import { useGetCurrentUser } from "@dataconnect/generated/react";
+import { canAccess, useCurrentUser } from "../access";
 
 const navSections = [
   {
@@ -46,7 +45,6 @@ const navSections = [
     label: "TRACEABILITY",
     items: [
       { path: "/traceability", label: "Product Traceability", icon: Activity },
-      { path: "/shipment-tracking", label: "Shipment Tracking", icon: Truck },
     ],
   },
   {
@@ -65,16 +63,18 @@ const navSections = [
 ];
 
 export default function Layout() {
-  const { data: currentUserData, isLoading: isCurrentUserLoading } =
-    useGetCurrentUser();
-
-  const currentUser = currentUserData?.users?.[0];
+  // ProtectedRoute only shows the layout once this profile has been checked
+  const currentUser = useCurrentUser();
+  const role = currentUser?.role;
 
   const fullName = currentUser
     ? `${currentUser.firstName} ${currentUser.lastName}`
-    : isCurrentUserLoading
-      ? "Loading..."
-      : "Unknown User";
+    : "Unknown User";
+
+  // Only the pages this role can open are listed, and a section with none left is left out
+  const visibleSections = navSections
+    .map((section) => ({ ...section, items: section.items.filter((item) => canAccess(item.path, role)) }))
+    .filter((section) => section.items.length > 0);
 
   const roleLabel = currentUser?.role
     ? currentUser.role
@@ -134,23 +134,27 @@ export default function Layout() {
       </div>
 
       <div className="flex items-center gap-2">
-        {/* Quick Actions */}
-        <Link
-          to="/inventory/add"
-          className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white rounded-md transition-colors"
-          style={{ background: "var(--ih-blue)" }}
-        >
-          <Plus size={14} />
-          Add Item
-        </Link>
+        {/* Quick Actions, only for roles that can open their pages */}
+        {canAccess("/inventory/add", role) && (
+          <Link
+            to="/inventory/add"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white rounded-md transition-colors"
+            style={{ background: "var(--ih-blue)" }}
+          >
+            <Plus size={14} />
+            Add Item
+          </Link>
+        )}
 
-        <Link
-          to="/orders/create"
-          className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 transition-colors"
-        >
-          <Plus size={14} />
-          New Order
-        </Link>
+        {canAccess("/orders/create", role) && (
+          <Link
+            to="/orders/create"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 transition-colors"
+          >
+            <Plus size={14} />
+            New Order
+          </Link>
+        )}
 
         <div className="h-5 w-px bg-slate-200" />
 
@@ -250,7 +254,7 @@ export default function Layout() {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-4">
-          {navSections.map((section) => (
+          {visibleSections.map((section) => (
             <div key={section.label}>
               <p
                 className="px-2 mb-1.5 whitespace-nowrap overflow-hidden"

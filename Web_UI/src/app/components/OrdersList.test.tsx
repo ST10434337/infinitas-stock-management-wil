@@ -367,3 +367,18 @@ describe('Orders list', () => {
     ])
   })
 })
+
+// Managers look at orders, while admins and sales reps also create and edit them 
+describe('OrdersList by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Create Order and Edit Order: %s', (role, offered) => {
+    renderWithProviders(<OrdersList />, { role })
+
+    expect(!!screen.queryByRole('link', { name: /Create Order/ })).toBe(offered)
+    expect(screen.queryAllByTitle('Edit Order').length > 0).toBe(offered)
+  })
+})
+

@@ -11,31 +11,32 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons, Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
+import { canOpen, useRole } from "../src/access";
 
 import {
   useListOrders,
-  useListShipments,
   useListQuotes,
   useListInventory,
 } from "@dataconnect/generated/react";
 
 export default function HomeScreen({ navigation }) {
-  const { data: ordersData, isPending: loadingOrders } = useListOrders();
-  const { data: shipmentsData, isPending: loadingShipments } = useListShipments();
-  const { data: quotesData, isPending: loadingQuotes } = useListQuotes();
+  // Every role has Home, but only sees the cards, actions and lists for screens it can open
+  const role = useRole();
+  const showOrders = canOpen("Orders", role);
+  const showQuotes = canOpen("Quotations", role);
+
+  // Orders and quotations are never requested for a role the server would refuse them to
+  const { data: ordersData, isPending: loadingOrders } = useListOrders({ enabled: showOrders });
+  const { data: quotesData, isPending: loadingQuotes } = useListQuotes({ enabled: showQuotes });
   const { data: inventoryData, isPending: loadingInventory } = useListInventory();
 
   const orders = ordersData?.orders ?? [];
-  const shipments = shipmentsData?.shipments ?? [];
   const quotes = quotesData?.quotes ?? [];
   const inventories = inventoryData?.inventories ?? [];
 
   // Filter Active / Pending operational metrics
   const pendingOrders = orders.filter(
     (o) => o.status === "PENDING" || o.status === "CONFIRMED"
-  );
-  const activeShipments = shipments.filter(
-    (s) => s.status === "PREPARING" || s.status === "IN_TRANSIT"
   );
   const pendingQuotes = quotes.filter(
     (q) => q.status === "DRAFT" || q.status === "SENT"
@@ -46,17 +47,14 @@ export default function HomeScreen({ navigation }) {
   });
 
   const activeOrdersList = orders.slice(0, 4);
-  const activeShipmentsList = shipments.slice(0, 4);
 
   const getStatusColor = (status) => {
     switch (status) {
       case "PENDING":
-      case "PREPARING":
       case "DRAFT":
       case "SENT":
         return { bg: "#3E2723", text: "#FFB74D", border: "#5D4037" };
       case "CONFIRMED":
-      case "IN_TRANSIT":
       case "ACCEPTED":
         return { bg: "#0D47A1", text: "#64B5F6", border: "#1565C0" };
       case "DELIVERED":
@@ -69,6 +67,62 @@ export default function HomeScreen({ navigation }) {
         return { bg: "#212121", text: "#B0BEC5", border: "#37474F" };
     }
   };
+
+  // The summary cards this role can open, each linking to its screen
+  const kpiCards = [
+    showOrders && {
+      key: "orders",
+      screen: "Orders",
+      colour: "#FF9800",
+      icon: "cart-outline",
+      value: loadingOrders ? "..." : pendingOrders.length,
+      label: "Pending Orders",
+      sub: "Require Processing",
+    },
+    showQuotes && {
+      key: "quotes",
+      screen: "Quotations",
+      colour: "#9C27B0",
+      icon: "file-document-outline",
+      value: loadingQuotes ? "..." : pendingQuotes.length,
+      label: "Pending Quotations",
+      sub: "Awaiting action",
+    },
+    {
+      key: "inventory",
+      screen: "Inventory",
+      colour: "#E53935",
+      icon: "alert-circle-outline",
+      value: loadingInventory ? "..." : inventoryAlerts.length,
+      label: "Inventory Alerts",
+      sub: "Low stock / Expired",
+    },
+  ].filter(Boolean);
+
+  // The quick actions this role can use
+  const quickActions = [
+    canOpen("Capture", role) && {
+      key: "capture",
+      screen: "Capture",
+      colour: "#C62828",
+      icon: <MaterialCommunityIcons name="barcode-scan" size={18} color="#FFFFFF" />,
+      label: "Capture",
+    },
+    canOpen("CreateOrders", role) && {
+      key: "order",
+      screen: "CreateOrders",
+      colour: "#1565C0",
+      icon: <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />,
+      label: "New Order",
+    },
+    canOpen("Create Quotation", role) && {
+      key: "quotation",
+      screen: "Create Quotation",
+      colour: "#2E7D32",
+      icon: <Ionicons name="document-text-outline" size={18} color="#FFFFFF" />,
+      label: "New Quotation",
+    },
+  ].filter(Boolean);
 
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
@@ -92,218 +146,109 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         <View style={styles.kpiGrid}>
-          {/* Pending Orders */}
-          <TouchableOpacity
-            style={[styles.kpiCard, { borderColor: "#FF9800" }]}
-            onPress={() => navigation.navigate("Orders")}
-            activeOpacity={0.8}
-          >
-            <View style={styles.kpiHeaderRow}>
-              <Text style={styles.kpiValue}>
-                {loadingOrders ? "..." : pendingOrders.length}
-              </Text>
-              <MaterialCommunityIcons name="cart-outline" size={20} color="#FF9800" />
-            </View>
-            <Text style={styles.kpiLabel}>Pending Orders</Text>
-            <Text style={styles.kpiSub}>Require Processing</Text>
-          </TouchableOpacity>
-
-          {/* Active Shipments */}
-          <TouchableOpacity
-            style={[styles.kpiCard, { borderColor: "#2196F3" }]}
-            onPress={() => navigation.navigate("Shipment Tracking")}
-            activeOpacity={0.8}
-          >
-            <View style={styles.kpiHeaderRow}>
-              <Text style={styles.kpiValue}>
-                {loadingShipments ? "..." : activeShipments.length}
-              </Text>
-              <MaterialCommunityIcons name="truck-delivery-outline" size={20} color="#2196F3" />
-            </View>
-            <Text style={styles.kpiLabel}>Active Shipments</Text>
-            <Text style={styles.kpiSub}>In transit / Preparing</Text>
-          </TouchableOpacity>
-
-          {/* Pending Quotations */}
-          <TouchableOpacity
-            style={[styles.kpiCard, { borderColor: "#9C27B0" }]}
-            onPress={() => navigation.navigate("Quotations")}
-            activeOpacity={0.8}
-          >
-            <View style={styles.kpiHeaderRow}>
-              <Text style={styles.kpiValue}>
-                {loadingQuotes ? "..." : pendingQuotes.length}
-              </Text>
-              <MaterialCommunityIcons name="file-document-outline" size={20} color="#9C27B0" />
-            </View>
-            <Text style={styles.kpiLabel}>Pending Quotations</Text>
-            <Text style={styles.kpiSub}>Awaiting action</Text>
-          </TouchableOpacity>
-
-          {/* Inventory Alerts */}
-          <TouchableOpacity
-            style={[styles.kpiCard, { borderColor: "#E53935" }]}
-            onPress={() => navigation.navigate("Inventory")}
-            activeOpacity={0.8}
-          >
-            <View style={styles.kpiHeaderRow}>
-              <Text style={styles.kpiValue}>
-                {loadingInventory ? "..." : inventoryAlerts.length}
-              </Text>
-              <MaterialCommunityIcons name="alert-circle-outline" size={20} color="#E53935" />
-            </View>
-            <Text style={styles.kpiLabel}>Inventory Alerts</Text>
-            <Text style={styles.kpiSub}>Low stock / Expired</Text>
-          </TouchableOpacity>
+          {kpiCards.map((card, index) => (
+            <TouchableOpacity
+              key={card.key}
+              // A card left on its own in the last row fills it
+              style={[
+                styles.kpiCard,
+                { borderColor: card.colour },
+                kpiCards.length % 2 === 1 && index === kpiCards.length - 1 && { width: "100%" },
+              ]}
+              onPress={() => navigation.navigate(card.screen)}
+              activeOpacity={0.8}
+            >
+              <View style={styles.kpiHeaderRow}>
+                <Text style={styles.kpiValue}>{card.value}</Text>
+                <MaterialCommunityIcons name={card.icon} size={20} color={card.colour} />
+              </View>
+              <Text style={styles.kpiLabel}>{card.label}</Text>
+              <Text style={styles.kpiSub}>{card.sub}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
         {/* Quick Actions Bar */}
-        <View style={styles.quickActionsContainer}>
-          <Text style={styles.quickActionHeaderLabel}>QUICK ACTIONS</Text>
-          <View style={styles.quickActionRow}>
-            <TouchableOpacity
-              style={[styles.quickActionButton, { backgroundColor: "#C62828" }]}
-              onPress={() => navigation.navigate("Capture")}
-            >
-              <MaterialCommunityIcons name="barcode-scan" size={18} color="#FFFFFF" />
-              <Text style={styles.quickActionText}>Capture</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.quickActionButton, { backgroundColor: "#1565C0" }]}
-              onPress={() => navigation.navigate("CreateOrders")}
-            >
-              <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
-              <Text style={styles.quickActionText}>New Order</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.quickActionButton, { backgroundColor: "#2E7D32" }]}
-              onPress={() => navigation.navigate("Create Quotation")}
-            >
-              <Ionicons name="document-text-outline" size={18} color="#FFFFFF" />
-              <Text style={styles.quickActionText}>New Quotation</Text>
-            </TouchableOpacity>
+        {quickActions.length > 0 && (
+          <View style={styles.quickActionsContainer}>
+            <Text style={styles.quickActionHeaderLabel}>QUICK ACTIONS</Text>
+            <View style={styles.quickActionRow}>
+              {quickActions.map((action) => (
+                <TouchableOpacity
+                  key={action.key}
+                  style={[styles.quickActionButton, { backgroundColor: action.colour }]}
+                  onPress={() => navigation.navigate(action.screen)}
+                >
+                  {action.icon}
+                  <Text style={styles.quickActionText}>{action.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
-        </View>
-
-        {/* Active Orders List */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Active Orders Workflow</Text>
-          <TouchableOpacity onPress={() => navigation.navigate("Orders")}>
-            <Text style={styles.seeAllText}>View All ({orders.length})</Text>
-          </TouchableOpacity>
-        </View>
-
-        {loadingOrders ? (
-          <ActivityIndicator color="#1565C0" style={{ marginVertical: 15 }} />
-        ) : activeOrdersList.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No orders registered.</Text>
-          </View>
-        ) : (
-          activeOrdersList.map((order) => {
-            const statusTheme = getStatusColor(order.status);
-            return (
-              <TouchableOpacity
-                key={order.id}
-                style={styles.listItemCard}
-                onPress={() => navigation.navigate("Orders")}
-              >
-                <View style={styles.listCardTop}>
-                  <View style={styles.numberBadgeRow}>
-                    <MaterialCommunityIcons name="cart" size={16} color="#888888" />
-                    <Text style={styles.itemNumberText}>{order.orderNumber}</Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.statusPill,
-                      { backgroundColor: statusTheme.bg, borderColor: statusTheme.border },
-                    ]}
-                  >
-                    <Text style={[styles.statusPillText, { color: statusTheme.text }]}>
-                      {order.status}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={styles.destinationText}>
-                  {order.hospital?.name || "Hospital Customer"}
-                </Text>
-
-                <View style={styles.listCardBottom}>
-                  <Text style={styles.dateText}>
-                    Date:{" "}
-                    {order.createdAt
-                      ? new Date(order.createdAt).toLocaleDateString("en-ZA")
-                      : "N/A"}
-                  </Text>
-                  <Text style={styles.totalText}>
-                    R {order.total ? order.total.toFixed(2) : "0.00"}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })
         )}
 
-        {/* Active Shipments List */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Active Hospital Shipments</Text>
-          <TouchableOpacity onPress={() => navigation.navigate("Shipment Tracking")}>
-            <Text style={styles.seeAllText}>View All ({shipments.length})</Text>
-          </TouchableOpacity>
-        </View>
-
-        {loadingShipments ? (
-          <ActivityIndicator color="#1565C0" style={{ marginVertical: 15 }} />
-        ) : activeShipmentsList.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No shipments active.</Text>
-          </View>
-        ) : (
-          activeShipmentsList.map((shipment) => {
-            const statusTheme = getStatusColor(shipment.status);
-            return (
-              <TouchableOpacity
-                key={shipment.id}
-                style={styles.listItemCard}
-                onPress={() => navigation.navigate("Shipment Tracking")}
-              >
-                <View style={styles.listCardTop}>
-                  <View style={styles.numberBadgeRow}>
-                    <MaterialCommunityIcons name="truck-delivery" size={16} color="#888888" />
-                    <Text style={styles.itemNumberText}>
-                      {shipment.shipmentNumber}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.statusPill,
-                      { backgroundColor: statusTheme.bg, borderColor: statusTheme.border },
-                    ]}
-                  >
-                    <Text style={[styles.statusPillText, { color: statusTheme.text }]}>
-                      {shipment.status}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={styles.destinationText}>
-                  Destination: {shipment.hospital?.name || "Hospital Destination"}
-                </Text>
-
-                <View style={styles.listCardBottom}>
-                  <Text style={styles.dateText}>
-                    Carrier: {shipment.carrier || "Standard Dispatch"}
-                  </Text>
-                  <Text style={styles.dateText}>
-                    Est. Delivery: {shipment.estimatedDelivery || "Pending"}
-                  </Text>
-                </View>
+        {/* Active Orders List */}
+        {showOrders && (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Active Orders Workflow</Text>
+              <TouchableOpacity onPress={() => navigation.navigate("Orders")}>
+                <Text style={styles.seeAllText}>View All ({orders.length})</Text>
               </TouchableOpacity>
-            );
-          })
+            </View>
+
+            {loadingOrders ? (
+              <ActivityIndicator color="#1565C0" style={{ marginVertical: 15 }} />
+            ) : activeOrdersList.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No orders registered.</Text>
+              </View>
+            ) : (
+              activeOrdersList.map((order) => {
+                const statusTheme = getStatusColor(order.status);
+                return (
+                  <TouchableOpacity
+                    key={order.id}
+                    style={styles.listItemCard}
+                    onPress={() => navigation.navigate("Orders")}
+                  >
+                    <View style={styles.listCardTop}>
+                      <View style={styles.numberBadgeRow}>
+                        <MaterialCommunityIcons name="cart" size={16} color="#888888" />
+                        <Text style={styles.itemNumberText}>{order.orderNumber}</Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.statusPill,
+                          { backgroundColor: statusTheme.bg, borderColor: statusTheme.border },
+                        ]}
+                      >
+                        <Text style={[styles.statusPillText, { color: statusTheme.text }]}>
+                          {order.status}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text style={styles.destinationText}>
+                      {order.hospital?.name || "Hospital Customer"}
+                    </Text>
+
+                    <View style={styles.listCardBottom}>
+                      <Text style={styles.dateText}>
+                        Date:{" "}
+                        {order.createdAt
+                          ? new Date(order.createdAt).toLocaleDateString("en-ZA")
+                          : "N/A"}
+                      </Text>
+                      <Text style={styles.totalText}>
+                        R {order.total ? order.total.toFixed(2) : "0.00"}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })
+            )}
+          </>
         )}
       </ScrollView>
 

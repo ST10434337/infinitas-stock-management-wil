@@ -41,6 +41,7 @@ const list = vi.hoisted(() => ({
 const mocks = vi.hoisted(() => ({
   refetchUsers: vi.fn(),
   listUsers: vi.fn(),
+  listSalesReps: vi.fn(),
   updateUserStatus: vi.fn(),
   updateUserRole: vi.fn(),
   updateUser: vi.fn(),
@@ -63,6 +64,7 @@ vi.mock('@dataconnect/generated/react', () => ({
 vi.mock('@dataconnect/generated', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@dataconnect/generated')>()),
   listUsers: mocks.listUsers,
+  listSalesReps: mocks.listSalesReps,
 }))
 
 // Shows the page with these users
@@ -90,6 +92,7 @@ beforeEach(() => {
 
   mocks.refetchUsers.mockReset().mockResolvedValue({ data: { users: [ADA, SAM] } })
   mocks.listUsers.mockReset().mockResolvedValue({ data: { users: [ADA, SAM] } })
+  mocks.listSalesReps.mockReset().mockResolvedValue({ data: { users: [SAM] } })
   mocks.updateUserStatus.mockReset().mockResolvedValue({ user_update: { id: SAM.id } })
   mocks.updateUserRole.mockReset().mockResolvedValue({ user_update: { id: SAM.id } })
   mocks.updateUser.mockReset().mockResolvedValue({ user_update: { id: SAM.id } })
@@ -145,6 +148,47 @@ describe('UserManagement', () => {
 
     expect(mocks.updateUserStatus).toHaveBeenCalledExactlyOnceWith({ id: 'user-2', active: false })
     expect(screen.queryByRole('heading', { name: 'Deactivate User' })).toBeNull()
+  })
+
+  it.each([
+    { before: true, after: false, action: 'Deactivate' },
+    { before: false, after: true, action: 'Activate' },
+  ])('refreshes the cached Sales Reps status after $action succeeds', async ({ before, after, action }) => {
+    const user = userEvent.setup({ delay: null })
+    const { queryClient } = renderPage([ADA, { ...SAM, active: before }])
+    const key = ['ListSalesReps', null]
+    queryClient.setQueryData(key, { users: [{ ...SAM, active: before }] })
+    const fresh = { users: [{ ...SAM, active: after }] }
+    mocks.listSalesReps.mockResolvedValueOnce({ data: fresh })
+
+    await user.click(rowFor('Sam Sales').getByRole('button', { name: `${action} User` }))
+    await user.click(screen.getByRole('button', { name: action }))
+
+    await waitFor(() => expect(queryClient.getQueryData(key)).toEqual(fresh))
+    expect(mocks.updateUserStatus).toHaveBeenCalledExactlyOnceWith({ id: SAM.id, active: after })
+    expect(mocks.listSalesReps).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(mocks.updateUserStatus.mock.invocationCallOrder[0]).toBeLessThan(mocks.listSalesReps.mock.invocationCallOrder[0])
+    expect(mocks.listUsers).toHaveBeenCalledOnce()
+  })
+
+  it('reports a saved status separately from a failed Sales Reps refresh and marks its cached list stale', async () => {
+    const user = userEvent.setup({ delay: null })
+    const { queryClient } = renderPage()
+    const key = ['ListSalesReps', null]
+    queryClient.setQueryData(key, { users: [SAM] })
+    const failure = new Error('Network unavailable')
+    mocks.listSalesReps.mockRejectedValueOnce(failure)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await user.click(rowFor('Sam Sales').getByRole('button', { name: 'Deactivate User' }))
+    await user.click(screen.getByRole('button', { name: 'Deactivate' }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Status saved, but the Sales Reps list could not be refreshed.')
+    expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true)
+    expect(queryClient.getQueryData(key)).toEqual({ users: [SAM] })
+    expect(screen.queryByRole('heading', { name: 'Deactivate User' })).toBeNull()
+    expect(mocks.updateUserStatus).toHaveBeenCalledOnce()
+    expect(mocks.listUsers).toHaveBeenCalledOnce()
   })
 
   it('saves the trimmed details and a changed role on Save Changes, then reloads the list from the server', async () => {
@@ -330,5 +374,6 @@ describe('UserManagement', () => {
     screen.getByRole('heading', { name: 'Deactivate User' })
     expect(consoleError).toHaveBeenCalledWith(expect.any(String), logged)
     expect(mocks.listUsers).not.toHaveBeenCalled()
+    expect(mocks.listSalesReps).not.toHaveBeenCalled()
   })
 })

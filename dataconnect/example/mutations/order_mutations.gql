@@ -12,11 +12,13 @@ mutation CreateOrder(
   $notes: String
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create orders."
-      )
+    # Only active administrators and sales reps can change orders
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change orders."
+    ) {
+      role
+      active
     }
   }
 
@@ -46,11 +48,13 @@ mutation CreateOrderItem(
   $unitPrice: Float!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create order items."
-      )
+    # Only active administrators and sales reps can change orders
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change orders."
+    ) {
+      role
+      active
     }
   }
 
@@ -70,11 +74,13 @@ mutation UpdateInventoryQuantity(
   $quantity: Int!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot modify inventory."
-      )
+    # Only active administrators and inventory clerks can change stock quantities
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can change stock quantities."
+    ) {
+      role
+      active
     }
   }
 
@@ -99,11 +105,13 @@ mutation RecordStockMovement(
   $notes: String
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot record stock movements."
-      )
+    # Only active administrators and inventory clerks can record stock movements
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can record stock movements."
+    ) {
+      role
+      active
     }
   }
 
@@ -125,11 +133,13 @@ mutation UpdateOrderStatus(
   $status: OrderStatus!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot update orders."
-      )
+    # Only active administrators and sales reps can change orders
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change orders."
+    ) {
+      role
+      active
     }
   }
 
@@ -151,11 +161,13 @@ mutation UpdateOrder(
   $total: Float!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot update orders."
-      )
+    # Only active administrators and sales reps can change orders
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change orders."
+    ) {
+      role
+      active
     }
   }
 
@@ -180,16 +192,20 @@ mutation TakeStockForOrder(
   $notes: String
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot take stock for orders."
-      )
-      # A quantity of 0 or less would add stock instead of taking it
-      id @check(
-        expr: "vars.quantity > 0"
-        message: "The quantity to take must be more than 0."
-      )
+    # Only active administrators and sales reps can take stock for orders
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can take stock for orders."
+    ) {
+      role
+      active
+    }
+    # A quantity of 0 or less would add stock instead of taking it
+    quantityRule: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "vars.quantity > 0"
+      message: "The quantity to take must be more than 0."
+    ) {
+      id
     }
   }
 
@@ -230,11 +246,13 @@ mutation UpdateOrderDetails(
   $notes: String
 ) @auth(level: USER) @transaction {
   query @redact {
-    currentUser: user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot update orders."
-      )
+    # Only active administrators and sales reps can change orders
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change orders."
+    ) {
+      role
+      active
     }
     # The chosen rep must be a real user with the Sales Rep role
     chosenSalesRep: user(key: { id: $salesRepUserId }) @check(

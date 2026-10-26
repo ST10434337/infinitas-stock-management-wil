@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Search,
   Edit,
@@ -19,7 +20,8 @@ import {
 import type {
   ListUsersData
 } from "@dataconnect/generated";
-import { listUsers, UserRole } from "@dataconnect/generated";
+import { listUsers, listSalesReps, listSalesRepsRef, UserRole } from "@dataconnect/generated";
+import { can, canManageTab, canViewTab, MANAGEMENT_TABS, PERMISSIONS } from "../access";
 import { QueryFetchPolicy } from "firebase/data-connect";
 
 type User = ListUsersData["users"][number];
@@ -105,6 +107,8 @@ function getAvatarColor(name: string) {
 }
 
 export default function UserManagement() {
+  const queryClient = useQueryClient();
+  const [refreshWarning, setRefreshWarning] = useState("");
   const [searchTerm, setSearchTerm] =
     useState("");
 
@@ -274,6 +278,7 @@ export default function UserManagement() {
     if (!statusConfirm) return;
 
     setStatusError("");
+    setRefreshWarning("");
 
     try {
       const result = await updateUserStatus.mutateAsync({
@@ -293,7 +298,20 @@ export default function UserManagement() {
     }
 
     setStatusConfirm(null);
-    await reloadUsers();
+    // Management Data is a different query over the same users, so refresh its cache too.
+    const reloadSalesReps = async () => {
+      const queryKey = [listSalesRepsRef.operationName];
+      try {
+        const result = await listSalesReps({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+        // Update existing observers of the separate Sales Reps query (TanStack, n.d.).
+        queryClient.setQueriesData({ queryKey }, result.data);
+      } catch (err) {
+        console.error("Failed to reload sales reps:", err);
+        await queryClient.invalidateQueries({ queryKey, refetchType: "none" });
+        setRefreshWarning("Status saved, but the Sales Reps list could not be refreshed. Open Management Data and retry refreshing the list.");
+      }
+    };
+    await Promise.all([reloadUsers(), reloadSalesReps()]);
   };
 
   // Opens the Edit pop-up with the user's current role selected
@@ -405,6 +423,10 @@ export default function UserManagement() {
         background: "var(--ih-bg)",
       }}
     >
+      {refreshWarning && (
+        <div role="alert" className="p-3 rounded-lg bg-amber-50 text-amber-800 text-sm">{refreshWarning}</div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -716,161 +738,92 @@ export default function UserManagement() {
         </div>
       </div>
 
-      {/* Role Permissions */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
-        <h3 className="text-sm font-semibold text-slate-900 mb-4">
-          Role Permissions Matrix
-        </h3>
+      {/* Role Permissions, built from access.ts so the tables always show what is enforced */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-6">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900 mb-4">
+            Role Permissions Matrix
+          </h3>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-slate-100">
-                <th className="py-2 pr-4 text-left font-semibold text-slate-500">
-                  Permission
-                </th>
-
-                {[
-                  "Administrator",
-                  "Manager",
-                  "Sales Rep",
-                  "Inventory Clerk",
-                  "Supplier Coordinator",
-                ].map((role) => (
-                  <th
-                    key={role}
-                    className="py-2 px-4 text-center font-semibold text-slate-500"
-                  >
-                    {role}
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  <th className="py-2 pr-4 text-left font-semibold text-slate-500">
+                    Page / action
                   </th>
-                ))}
-              </tr>
-            </thead>
+                  {roleValues.map((role) => (
+                    <th key={role} className="py-2 px-4 text-center font-semibold text-slate-500">
+                      {roleLabels[role]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
 
-            <tbody className="divide-y divide-slate-50">
-              {[
-                [
-                  "Full System Access",
-                  true,
-                  false,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "User Management",
-                  true,
-                  false,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "Management Data",
-                  true,
-                  true,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "View All Data",
-                  true,
-                  true,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "Approve Orders",
-                  true,
-                  true,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "Create Orders",
-                  true,
-                  true,
-                  true,
-                  false,
-                  false,
-                ],
-                [
-                  "Manage Quotations",
-                  true,
-                  true,
-                  true,
-                  false,
-                  false,
-                ],
-                [
-                  "Update Inventory",
-                  true,
-                  true,
-                  false,
-                  true,
-                  false,
-                ],
-                [
-                  "Barcode Scanning",
-                  true,
-                  true,
-                  false,
-                  true,
-                  false,
-                ],
-                [
-                  "Manage Suppliers",
-                  true,
-                  true,
-                  false,
-                  false,
-                  true,
-                ],
-                [
-                  "View Reports",
-                  true,
-                  true,
-                  true,
-                  true,
-                  true,
-                ],
-              ].map(
-                ([label, ...perms]) => (
-                  <tr
-                    key={
-                      label as string
-                    }
-                  >
+              <tbody className="divide-y divide-slate-50">
+                {Object.values(PERMISSIONS).map((permission) => (
+                  <tr key={permission.label}>
                     <td className="py-2.5 pr-4 text-slate-700 font-medium">
-                      {label}
+                      {permission.label}
                     </td>
-
-                    {perms.map(
-                      (permission, index) => (
-                        <td
-                          key={index}
-                          className="py-2.5 px-4 text-center"
-                        >
-                          {permission ? (
-                            <span className="text-emerald-600 font-bold">
-                              ✓
-                            </span>
-                          ) : (
-                            <span className="text-slate-300">
-                              —
-                            </span>
-                          )}
-                        </td>
-                      )
-                    )}
+                    {roleValues.map((role) => (
+                      <td key={role} className="py-2.5 px-4 text-center">
+                        {can(permission, role) ? (
+                          <span className="text-emerald-600 font-bold">✓</span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                    ))}
                   </tr>
-                )
-              )}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900 mb-4">
+            Management Data Tabs
+          </h3>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  <th className="py-2 pr-4 text-left font-semibold text-slate-500">
+                    Tab
+                  </th>
+                  {roleValues.map((role) => (
+                    <th key={role} className="py-2 px-4 text-center font-semibold text-slate-500">
+                      {roleLabels[role]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-slate-50">
+                {MANAGEMENT_TABS.map((rule) => (
+                  <tr key={rule.tab}>
+                    <td className="py-2.5 pr-4 text-slate-700 font-medium">
+                      {rule.label}
+                    </td>
+                    {roleValues.map((role) => (
+                      <td key={role} className="py-2.5 px-4 text-center">
+                        {canManageTab(rule.tab, role) ? (
+                          <span className="text-emerald-600 font-semibold">Manage</span>
+                        ) : canViewTab(rule.tab, role) ? (
+                          <span className="text-slate-600">View</span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -1154,3 +1107,5 @@ export default function UserManagement() {
     </div>
   );
 }
+
+// TanStack, n.d. QueryClient. [online] Available at: <https://tanstack.com/query/latest/docs/framework/react/reference/classes/QueryClient> [Accessed 26 October 2026].
