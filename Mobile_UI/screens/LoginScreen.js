@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../src/firebase/firebase";
 import { createUser } from "@dataconnect/generated";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import {
   View,
@@ -9,9 +11,9 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   StatusBar,
   ScrollView,
+  KeyboardAvoidingView,
 } from "react-native";
 
 const ALLOWED_ROLES = [
@@ -33,6 +35,7 @@ export default function LoginScreen({ navigation }) {
   const [username, setUsername] = useState("");
   const [selectedRole, setSelectedRole] = useState("SALES_REP");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleAuth = async () => {
     if (!email || !password) {
@@ -95,7 +98,14 @@ export default function LoginScreen({ navigation }) {
         backgroundColor="#111111"
       />
 
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }} showsVerticalScrollIndicator={false}>
+      {/* Edge-to-edge Android no longer resizes the screen for the keyboard, so padding lifts the form above it */}
+      <KeyboardAvoidingView style={styles.keyboardArea} behavior="padding">
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        // Lets the first tap on Show password or the submit button work while the keyboard is open
+        keyboardShouldPersistTaps="handled"
+      >
         <View style={styles.card}>
           {/* Toggle Buttons */}
           <View style={styles.tabContainer}>
@@ -203,13 +213,29 @@ export default function LoginScreen({ navigation }) {
           </View>
 
           <TextInput
-            style={styles.input}
+            style={[styles.input, styles.passwordInput]}
             value={password}
             onChangeText={setPassword}
             placeholder="Password"
             placeholderTextColor="#888"
-            secureTextEntry
+            secureTextEntry={!showPassword}
           />
+
+          {/* Shows or hides the typed password without changing it */}
+          <TouchableOpacity
+            style={styles.showPasswordRow}
+            accessibilityRole="checkbox"
+            accessibilityLabel="Show password"
+            accessibilityState={{ checked: showPassword }}
+            onPress={() => setShowPassword((shown) => !shown)}
+          >
+            <MaterialCommunityIcons
+              name={showPassword ? "checkbox-marked" : "checkbox-blank-outline"}
+              size={24}
+              color={showPassword ? "#D32F2F" : "#888888"}
+            />
+            <Text style={styles.showPasswordText}>Show password</Text>
+          </TouchableOpacity>
 
           {/* Submit Button */}
           <TouchableOpacity
@@ -223,6 +249,7 @@ export default function LoginScreen({ navigation }) {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -232,6 +259,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#111111",
+  },
+
+  keyboardArea: {
+    flex: 1,
+  },
+
+  // Centred while it fits, scrollable once the keyboard or larger text makes it taller than the screen
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
     padding: 20,
   },
@@ -273,6 +309,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     fontSize: 16,
     marginBottom: 20,
+  },
+
+  passwordInput: {
+    marginBottom: 8,
+  },
+
+  showPasswordRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    minHeight: 48,
+    marginBottom: 12,
+  },
+
+  showPasswordText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    marginLeft: 10,
   },
 
   passwordHeader: {

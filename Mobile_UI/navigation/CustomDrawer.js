@@ -13,6 +13,7 @@ import {
 } from "react-native";
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOut } from "firebase/auth";
 import { auth } from "../src/firebase/firebase";
 import { canOpen, useRole } from "../src/access";
@@ -111,6 +112,7 @@ const SECTIONS = [
 export default function CustomDrawer(props) {
   // The role App.js checked, so nothing is offered while it is missing or unknown
   const userRole = useRole();
+  const insets = useSafeAreaInsets();
 
 // Stores which navigation sections are currently expanded.
 // User can then open or collapse groups of related navigation options.
@@ -136,9 +138,11 @@ export default function CustomDrawer(props) {
   return (
     <View style={styles.container}>
 
+      {/* The footer below meets the system bar, so the menu drops the bottom gap the library adds */}
       <DrawerContentScrollView
         {...props}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.menuContent}
       >
 
         {/* HEADER */}
@@ -277,7 +281,8 @@ export default function CustomDrawer(props) {
 
       {/* FOOTER */}
 
-      <View style={styles.logoutContainer}>
+      {/* Keeps Logout above the phone's navigation buttons or gesture bar */}
+      <View style={[styles.logoutContainer, { paddingBottom: insets.bottom + 12 }]}>
 
         <DrawerItem
           label="Logout"
@@ -294,9 +299,6 @@ export default function CustomDrawer(props) {
           onPress={handleLogout}
         />
 
-        <Text style={styles.version}>
-          Version 1.0
-        </Text>
 
       </View>
 
@@ -311,6 +313,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#121212",
+  },
+
+  menuContent: {
+    paddingBottom: 12,
   },
 
  // HEADER

@@ -96,11 +96,10 @@ const [exchangeRates, setExchangeRates] = useState([]);
 
 
 
+  // The bottom bar sits directly in the safe area like the other screens, so the system-bar gap isn't added twice
   return (
 
     <SafeAreaView style={styles.container}>
-
-  <View style={{ flex: 1 }}>
 
     <ScrollView
       contentContainerStyle={{
@@ -222,7 +221,6 @@ const [exchangeRates, setExchangeRates] = useState([]);
           navigation={navigation}
           currentScreen="Exchange Rates"
         />
-  </View>
 
 </SafeAreaView>
 
