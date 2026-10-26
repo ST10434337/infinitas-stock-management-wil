@@ -3,6 +3,9 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../../../test/utils'
 import UserManagement from './UserManagement'
+import { auth, dataConnect } from '../../firebase/firebase'
+import { UserRole } from '@dataconnect/generated'
+import { inMemoryPersistence } from 'firebase/auth'
 
 // The signed-in administrator
 const ADA = {
@@ -35,6 +38,7 @@ const list = vi.hoisted(() => ({
   users: [] as unknown[],
   isLoading: false,
   error: null as Error | null,
+  currentUser: null as unknown,
 }))
 
 // Stand-ins for the list's refetch, the fresh list load and each mutation's mutateAsync
@@ -45,10 +49,39 @@ const mocks = vi.hoisted(() => ({
   updateUserStatus: vi.fn(),
   updateUserRole: vi.fn(),
   updateUser: vi.fn(),
+  createUser: vi.fn(),
+  getCurrentUser: vi.fn(),
+  createProfile: vi.fn(),
+  initializeApp: vi.fn(),
+  deleteApp: vi.fn(),
+  initializeAuth: vi.fn(),
+  createAuthUser: vi.fn(),
+  deleteAuthUser: vi.fn(),
+  secondaryApp: { name: 'create-user' },
+  secondaryAuth: { name: 'separate-auth' },
+}))
+
+// Firebase is replaced so no test reaches a server; importOriginal keeps the other real exports (Vitest, n.d.)
+vi.mock('../../firebase/firebase', () => ({
+  auth: { app: { options: { projectId: 'test' } }, currentUser: { uid: 'admin-1' } },
+  dataConnect: {},
+}))
+
+vi.mock('firebase/app', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('firebase/app')>()),
+  initializeApp: mocks.initializeApp,
+  deleteApp: mocks.deleteApp,
+}))
+
+vi.mock('firebase/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('firebase/auth')>()),
+  initializeAuth: mocks.initializeAuth,
+  createUserWithEmailAndPassword: mocks.createAuthUser,
+  deleteUser: mocks.deleteAuthUser,
 }))
 
 vi.mock('@dataconnect/generated/react', () => ({
-  useGetCurrentUser: () => ({ data: { users: [ADA] } }),
+  useGetCurrentUser: () => ({ data: { users: list.currentUser ? [list.currentUser] : [] } }),
   useListUsers: () => ({
     data: list.isLoading || list.error ? undefined : { users: list.users },
     isLoading: list.isLoading,
@@ -60,11 +93,15 @@ vi.mock('@dataconnect/generated/react', () => ({
   useUpdateUser: () => ({ mutate: mocks.updateUser, mutateAsync: mocks.updateUser, isPending: false }),
 }))
 
-// The fresh list load is called directly rather than through a hook, so only it is replaced
+vi.mock('../../services/userService', () => ({ createUser: mocks.createUser }))
+
+// Direct Data Connect calls are mocked alongside the hooks above.
 vi.mock('@dataconnect/generated', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@dataconnect/generated')>()),
   listUsers: mocks.listUsers,
   listSalesReps: mocks.listSalesReps,
+  getCurrentUser: mocks.getCurrentUser,
+  createUser: mocks.createProfile,
 }))
 
 // Shows the page with these users
@@ -89,6 +126,7 @@ beforeEach(() => {
   list.users = []
   list.isLoading = false
   list.error = null
+  list.currentUser = { ...ADA }
 
   mocks.refetchUsers.mockReset().mockResolvedValue({ data: { users: [ADA, SAM] } })
   mocks.listUsers.mockReset().mockResolvedValue({ data: { users: [ADA, SAM] } })
@@ -96,6 +134,64 @@ beforeEach(() => {
   mocks.updateUserStatus.mockReset().mockResolvedValue({ user_update: { id: SAM.id } })
   mocks.updateUserRole.mockReset().mockResolvedValue({ user_update: { id: SAM.id } })
   mocks.updateUser.mockReset().mockResolvedValue({ user_update: { id: SAM.id } })
+  mocks.createUser.mockReset().mockResolvedValue({ id: 'new-user' })
+  mocks.getCurrentUser.mockReset().mockResolvedValue({ data: { users: [ADA] } })
+  mocks.createProfile.mockReset().mockResolvedValue({ data: { user_insert: { id: 'new-user' } } })
+  mocks.initializeApp.mockReset().mockReturnValue(mocks.secondaryApp)
+  mocks.deleteApp.mockReset().mockResolvedValue(undefined)
+  mocks.initializeAuth.mockReset().mockReturnValue(mocks.secondaryAuth)
+  mocks.createAuthUser.mockReset().mockResolvedValue({ user: { uid: 'new-user' } })
+  mocks.deleteAuthUser.mockReset().mockResolvedValue(undefined)
+})
+
+// The page tests mock this service, so these tests load the real one with vi.importActual (Vitest, n.d.)
+describe('createUser service', () => {
+  const input = {
+    firstName: 'New', lastName: 'User', username: null, email: 'new@example.com',
+    password: 'test-password', role: UserRole.MANAGER,
+  }
+
+  it('uses a separate Auth instance and saves the profile as the administrator without its password', async () => {
+    const { createUser } = await vi.importActual<typeof import('../../services/userService')>('../../services/userService')
+    await expect(createUser(input)).resolves.toEqual({ id: 'new-user' })
+
+    expect(mocks.getCurrentUser).toHaveBeenCalledExactlyOnceWith(dataConnect, { fetchPolicy: 'SERVER_ONLY' })
+    expect(mocks.initializeApp).toHaveBeenCalledExactlyOnceWith(auth.app.options, expect.stringMatching(/^create-user-/))
+    expect(mocks.initializeAuth).toHaveBeenCalledExactlyOnceWith(mocks.secondaryApp, { persistence: inMemoryPersistence })
+    expect(mocks.createAuthUser).toHaveBeenCalledExactlyOnceWith(mocks.secondaryAuth, input.email, input.password)
+    expect(mocks.createProfile).toHaveBeenCalledExactlyOnceWith(dataConnect, {
+      id: 'new-user', firstName: 'New', lastName: 'User', username: null, email: input.email, role: 'MANAGER',
+    })
+    expect(mocks.deleteApp).toHaveBeenCalledExactlyOnceWith(mocks.secondaryApp)
+    expect(auth.currentUser?.uid).toBe('admin-1')
+  })
+
+  it('refuses a non-admin before creating an account', async () => {
+    mocks.getCurrentUser.mockResolvedValueOnce({ data: { users: [SAM] } })
+    const { createUser } = await vi.importActual<typeof import('../../services/userService')>('../../services/userService')
+    await expect(createUser(input)).rejects.toThrow('Only active administrators can create users.')
+    expect(mocks.initializeApp).not.toHaveBeenCalled()
+    expect(mocks.createAuthUser).not.toHaveBeenCalled()
+    expect(mocks.createProfile).not.toHaveBeenCalled()
+  })
+
+  it('removes the new Auth account when profile creation fails', async () => {
+    mocks.createProfile.mockRejectedValueOnce(new Error('Profile save failed'))
+    const { createUser } = await vi.importActual<typeof import('../../services/userService')>('../../services/userService')
+    await expect(createUser(input)).rejects.toThrow('Could not create the user profile. Please try again.')
+    expect(mocks.deleteAuthUser).toHaveBeenCalledExactlyOnceWith({ uid: 'new-user' })
+    expect(mocks.deleteApp).toHaveBeenCalledExactlyOnceWith(mocks.secondaryApp)
+  })
+
+  it('cleans up the temporary app without saving a profile when Auth creation fails', async () => {
+    const failure = { code: 'auth/email-already-in-use' }
+    mocks.createAuthUser.mockRejectedValueOnce(failure)
+    const { createUser } = await vi.importActual<typeof import('../../services/userService')>('../../services/userService')
+    await expect(createUser(input)).rejects.toBe(failure)
+    expect(mocks.createProfile).not.toHaveBeenCalled()
+    expect(mocks.deleteAuthUser).not.toHaveBeenCalled()
+    expect(mocks.deleteApp).toHaveBeenCalledExactlyOnceWith(mocks.secondaryApp)
+  })
 })
 
 afterEach(() => {
@@ -116,12 +212,9 @@ describe('UserManagement', () => {
     expect(consoleError).toHaveBeenCalledWith(expect.any(String), failure)
   })
 
-  it("doesn't offer to create users, deactivate your own account or change your own role", async () => {
+  it("doesn't offer to deactivate your own account or change your own role", async () => {
     const user = userEvent.setup()
     renderPage()
-
-    // People create their own sign-in account on the Login page
-    expect(screen.queryByRole('button', { name: 'Create New User' })).toBeNull()
 
     expect(rowFor('Ada Admin').queryByRole('button', { name: 'Deactivate User' })).toBeNull()
     rowFor('Sam Sales').getByRole('button', { name: 'Deactivate User' })
@@ -132,6 +225,85 @@ describe('UserManagement', () => {
 
     await user.click(rowFor('Sam Sales').getByRole('button', { name: 'Edit User' }))
     expect(field('Role').disabled).toBe(false)
+  })
+
+  it('opens a simple create form with all five roles, and Cancel clears it', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Create User' }))
+    const popup = within(screen.getByRole('dialog', { name: 'Create User' }))
+
+    for (const label of ['Name', 'Surname', 'Email', 'Password']) {
+      expect(popup.getByLabelText(label)).toBeRequired()
+    }
+    expect(popup.getByLabelText('Username (optional)')).not.toBeRequired()
+    const roles = popup.getByLabelText('Role')
+    expect(within(roles).getAllByRole('option').map(option => option.textContent)).toEqual([
+      'Administrator', 'Manager', 'Sales Representative', 'Inventory Clerk', 'Supplier Coordinator',
+    ])
+    for (const role of ['ADMIN', 'MANAGER', 'SALES_REP', 'INVENTORY_CLERK', 'SUPPLIER_COORDINATOR']) {
+      await user.selectOptions(roles, role)
+      expect(roles).toHaveValue(role)
+    }
+    await user.type(popup.getByLabelText('Name'), 'Discard this')
+    await user.click(popup.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Create User' }))
+    expect(screen.getByLabelText('Name')).toHaveValue('')
+    expect(mocks.createUser).not.toHaveBeenCalled()
+  })
+
+  it.each([null, ' new-admin '])('creates a user with username %s, then closes and refreshes the lists', async (username) => {
+    const user = userEvent.setup()
+    const { queryClient } = renderPage()
+    const key = ['ListSalesReps', null]
+    queryClient.setQueryData(key, { users: [] })
+    await user.click(screen.getByRole('button', { name: 'Create User' }))
+    const popup = within(screen.getByRole('dialog', { name: 'Create User' }))
+    await user.type(popup.getByLabelText('Name'), '  New ')
+    await user.type(popup.getByLabelText('Surname'), '  Admin ')
+    await user.type(popup.getByLabelText('Email'), 'NEW@example.com')
+    await user.type(popup.getByLabelText('Password'), 'test-password')
+    if (username) await user.type(popup.getByLabelText('Username (optional)'), username)
+    await user.selectOptions(popup.getByLabelText('Role'), 'ADMIN')
+    await user.click(popup.getByRole('button', { name: 'Create User' }))
+
+    await waitFor(() => expect(mocks.refetchUsers).toHaveBeenCalledOnce())
+    expect(mocks.createUser).toHaveBeenCalledExactlyOnceWith({
+      firstName: 'New', lastName: 'Admin', email: 'new@example.com', password: 'test-password',
+      username: username?.trim() ?? null, role: 'ADMIN',
+    })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(mocks.listUsers).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(mocks.listSalesReps).toHaveBeenCalledExactlyOnceWith({ fetchPolicy: 'SERVER_ONLY' })
+    expect(queryClient.getQueryData(key)).toEqual({ users: [SAM] })
+  })
+
+  it.each([
+    { ...SAM, role: 'MANAGER' },
+    { ...ADA, active: false },
+    null,
+  ])('hides user creation without an active administrator profile: %j', (currentUser) => {
+    list.currentUser = currentUser
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Create User' })).toBeNull()
+  })
+
+  it('keeps the form open with a readable error when creation fails', async () => {
+    mocks.createUser.mockRejectedValueOnce({ code: 'auth/email-already-in-use' })
+    const user = userEvent.setup()
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Create User' }))
+    const popup = within(screen.getByRole('dialog'))
+    await user.type(popup.getByLabelText('Name'), 'New')
+    await user.type(popup.getByLabelText('Surname'), 'User')
+    await user.type(popup.getByLabelText('Email'), 'existing@example.com')
+    await user.type(popup.getByLabelText('Password'), 'test-password')
+    await user.click(popup.getByRole('button', { name: 'Create User' }))
+
+    expect(await popup.findByRole('alert')).toHaveTextContent('Email address is already in use.')
+    expect(popup.getByLabelText('Name')).toHaveValue('New')
+    expect(popup.getByRole('button', { name: 'Create User' })).toBeEnabled()
+    expect(mocks.listUsers).not.toHaveBeenCalled()
   })
 
   it('deactivates a user once confirmed, then reloads the list from the server and closes the pop-up', async () => {
@@ -377,3 +549,5 @@ describe('UserManagement', () => {
     expect(mocks.listSalesReps).not.toHaveBeenCalled()
   })
 })
+
+// Vitest, n.d. Vi. [online] Available at: <https://vitest.dev/api/vi> [Accessed 26 October 2026].

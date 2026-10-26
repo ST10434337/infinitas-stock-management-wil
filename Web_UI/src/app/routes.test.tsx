@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, render, screen } from '@testing-library/react' // (Testing Library. 2025).
 import userEvent from '@testing-library/user-event'
 import { RouterProvider } from 'react-router'
@@ -60,18 +60,24 @@ const NO_ACCESS = "You don't have access to this page."
 
 // Opens the app's real router at the given URL (plain render, as renderWithProviders adds its own router)
 async function openApp(path: string, queryClient: QueryClient = createTestQueryClient()) {
-  await router.navigate(path)
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
+  await act(async () => {
+    await router.navigate(path)
+    render(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    )
+  })
 }
 
 beforeEach(() => {
   auth.currentUser = null
   getCurrentUser.mockReset().mockResolvedValue(profile('ADMIN'))
   signOut.mockReset().mockResolvedValue(undefined)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
 })
 
 // FindByText waits asynchronously for routed page content to appear (Testing Library. 2023; Vitest, 2026).
@@ -141,7 +147,7 @@ describe('routes', () => {
       expect(getCurrentUser).toHaveBeenCalledWith(expect.anything(), { fetchPolicy: 'SERVER_ONLY' })
       screen.getByText('Authenticating...')
       expect(screen.queryByText('Dashboard page')).toBeNull()
-      finish()
+      await act(async () => { finish() })
       await screen.findByText('Dashboard page')
     })
 

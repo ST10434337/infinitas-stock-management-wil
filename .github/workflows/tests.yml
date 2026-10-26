@@ -48,8 +48,8 @@ jobs:
 
       - run: npm run test:mobile
 
-  barcode:
-    name: Barcode tests
+  packages:
+    name: Package tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -62,6 +62,6 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run test:barcode
+      - run: npm run test:packages
 
 # GitHub. n.d. Workflow syntax for GitHub Actions. [Online]. Available at: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax [Accessed 2 October 2026].

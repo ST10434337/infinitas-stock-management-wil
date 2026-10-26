@@ -306,7 +306,7 @@ Starting the emulator also generates SDKs, but explicitly regenerate after edits
 
 **SDK generation updates local client code. It does not deploy operations or migrate the live database.** Deploying backend operations also does not update an already built client SDK. [Data Connect CLI reference](https://firebase.google.com/docs/data-connect/cli-reference) (Firebase, n.d.)c.
 
-Run checks relevant to your change before handing it over. Existing root commands include `npm run test:mobile -- --runInBand`, `npm run test:barcode` and `npm run test:web`. For changes to the central Demo tooling, run `npm run test:emulator`.
+Run checks relevant to your change before handing it over. `npm test` runs every suite; the root commands `npm run test:web`, `npm run test:mobile -- --runInBand`, `npm run test:packages` and `npm run test:scripts` each run one. For changes to the central Demo tooling, run `npm run test:scripts`.
 
 ## Switch back to live Firebase
 
