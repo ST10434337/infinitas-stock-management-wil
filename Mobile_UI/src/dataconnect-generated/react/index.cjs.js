@@ -1,4 +1,4 @@
-const { listHospitalsRef, listInventoryLocationsRef, listInventoryRef, listInvoicesRef, getInvoiceFormDataRef, getInvoiceByNumberRef, getInvoiceByIdRef, createManufacturerRecordRef, deleteManufacturerRecordRef, createSupplierRecordRef, deleteSupplierRecordRef, createLocationRecordRef, deleteLocationRecordRef, createHospitalRecordRef, deleteHospitalRecordRef, createSalesRepUserRef, deleteUserRecordRef, listSalesRepsRef, listManufacturersRef, listOrdersRef, getOrderByOrderNumberRef, getOrderFormDataRef, listQuotesRef, getQuoteFormDataRef, getQuoteByIdRef, listShipmentsRef, listSuppliersRef, searchProductTraceabilityRef, getCurrentUserRef, listUsersRef, updateUserStatusRef, createUserRef, updateUserRoleRef, updateUserRef, createAuditLogRef, createBarcodeScanRef, createManufacturerRef, createProductRef, createProductBatchRef, createFullInventoryRecordRef, createProductWithInventoryRef, createInventoryRef, upsertInvoiceRef, createInvoiceRef, createInvoiceItemRef, updateInvoiceRef, deleteDraftInvoiceRef, createOrderRef, createOrderItemRef, updateInventoryQuantityRef, recordStockMovementRef, updateOrderStatusRef, updateOrderRef, takeStockForOrderRef, updateOrderDetailsRef, upsertQuoteRef, createQuoteRef, createQuoteItemRef, updateQuoteRef, deleteDraftQuoteRef, getProductByGtinRef, getProductBySkuRef, getProductByNappiRef, listProductsRef, getProductByBarcodeRef, connectorConfig } = require('../index.cjs.js');
+const { listHospitalsRef, listInventoryLocationsRef, listInventoryRef, listInvoicesRef, getInvoiceFormDataRef, getInvoiceByNumberRef, getInvoiceByIdRef, createManufacturerRecordRef, deleteManufacturerRecordRef, createSupplierRecordRef, deleteSupplierRecordRef, createLocationRecordRef, deleteLocationRecordRef, createHospitalRecordRef, deleteHospitalRecordRef, deleteUserRecordRef, listSalesRepsRef, listManufacturersRef, getOrderByIdRef, listOrdersRef, getOrderByOrderNumberRef, getOrderFormDataRef, listQuotesRef, getQuoteFormDataRef, getQuoteByIdRef, getQuoteByNumberRef, listShipmentsRef, listSuppliersRef, searchProductTraceabilityRef, getCurrentUserRef, listUsersRef, updateUserStatusRef, createUserRef, updateUserRoleRef, updateUserRef, createAuditLogRef, createBarcodeScanRef, recordCaptureScanRef, createManufacturerRef, createProductRef, createProductBatchRef, createFullInventoryRecordRef, createProductWithInventoryRef, createCapturedInventoryReceiptRef, createInventoryRef, updateInventoryProductRef, updateInventoryItemRef, upsertInvoiceRef, createInvoiceRef, createInvoiceItemRef, updateInvoiceRef, deleteDraftInvoiceRef, createOrderRef, createOrderItemRef, updateInventoryQuantityRef, recordStockMovementRef, updateOrderStatusRef, updateOrderRef, takeStockForOrderRef, updateOrderDetailsRef, upsertQuoteRef, createQuoteRef, createQuoteItemRef, updateQuoteRef, deleteDraftQuoteRef, getProductByGtinRef, getProductBySkuRef, getProductByNappiRef, listProductsRef, getProductByBarcodeRef, findCaptureDuplicatesRef, connectorConfig } = require('../index.cjs.js');
 const { validateArgs, CallerSdkTypeEnum } = require('firebase/data-connect');
 const { useDataConnectQuery, useDataConnectMutation, validateReactArgs } = require('@tanstack-query-firebase/react/data-connect');
 
@@ -108,14 +108,6 @@ exports.useDeleteHospitalRecord = function useDeleteHospitalRecord(dcOrOptions, 
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
-exports.useCreateSalesRepUser = function useCreateSalesRepUser(dcOrOptions, options) {
-  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
-  function refFactory(vars) {
-    return createSalesRepUserRef(dcInstance, vars);
-  }
-  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
-}
-
 exports.useDeleteUserRecord = function useDeleteUserRecord(dcOrOptions, options) {
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
@@ -134,6 +126,12 @@ exports.useListSalesReps = function useListSalesReps(dcOrOptions, options) {
 exports.useListManufacturers = function useListManufacturers(dcOrOptions, options) {
   const { dc: dcInstance, options: inputOpts } = validateReactArgs(connectorConfig, dcOrOptions, options);
   const ref = listManufacturersRef(dcInstance);
+  return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+exports.useGetOrderById = function useGetOrderById(dcOrVars, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateReactArgs(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  const ref = getOrderByIdRef(dcInstance, inputVars);
   return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
@@ -170,6 +168,12 @@ exports.useGetQuoteFormData = function useGetQuoteFormData(dcOrOptions, options)
 exports.useGetQuoteById = function useGetQuoteById(dcOrVars, varsOrOptions, options) {
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateReactArgs(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   const ref = getQuoteByIdRef(dcInstance, inputVars);
+  return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+exports.useGetQuoteByNumber = function useGetQuoteByNumber(dcOrVars, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateReactArgs(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  const ref = getQuoteByNumberRef(dcInstance, inputVars);
   return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
@@ -250,6 +254,14 @@ exports.useCreateBarcodeScan = function useCreateBarcodeScan(dcOrOptions, option
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
+exports.useRecordCaptureScan = function useRecordCaptureScan(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return recordCaptureScanRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
 exports.useCreateManufacturer = function useCreateManufacturer(dcOrOptions, options) {
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
@@ -290,10 +302,34 @@ exports.useCreateProductWithInventory = function useCreateProductWithInventory(d
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
 
+exports.useCreateCapturedInventoryReceipt = function useCreateCapturedInventoryReceipt(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return createCapturedInventoryReceiptRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
 exports.useCreateInventory = function useCreateInventory(dcOrOptions, options) {
   const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
   function refFactory(vars) {
     return createInventoryRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+exports.useUpdateInventoryProduct = function useUpdateInventoryProduct(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return updateInventoryProductRef(dcInstance, vars);
+  }
+  return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+exports.useUpdateInventoryItem = function useUpdateInventoryItem(dcOrOptions, options) {
+  const { dc: dcInstance, vars: inputOpts } = validateArgs(connectorConfig, dcOrOptions, options);
+  function refFactory(vars) {
+    return updateInventoryItemRef(dcInstance, vars);
   }
   return useDataConnectMutation(refFactory, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }
@@ -470,5 +506,11 @@ exports.useListProducts = function useListProducts(dcOrOptions, options) {
 exports.useGetProductByBarcode = function useGetProductByBarcode(dcOrVars, varsOrOptions, options) {
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateReactArgs(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   const ref = getProductByBarcodeRef(dcInstance, inputVars);
+  return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
+}
+
+exports.useFindCaptureDuplicates = function useFindCaptureDuplicates(dcOrVars, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateReactArgs(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  const ref = findCaptureDuplicatesRef(dcInstance, inputVars);
   return useDataConnectQuery(ref, inputOpts, CallerSdkTypeEnum.GeneratedReact);
 }

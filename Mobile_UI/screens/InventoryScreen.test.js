@@ -379,6 +379,21 @@ describe('InventoryScreen', () => {
     expect(navigation.navigate).toHaveBeenCalledWith('View Inventory', { batchId: 'batch-1', locationId: 'location-Clinic Store' })
   })
 })
+// Everyone can look at stock, but only admins and inventory clerks add it 
+describe('InventoryScreen by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['INVENTORY_CLERK', true],
+    ['MANAGER', false],
+    ['SALES_REP', false],
+    ['SUPPLIER_COORDINATOR', false],
+  ])('offers a %s Add Inventory Item: %s', (role, offered) => {
+    mockQuery.current = { data: { inventories: [] }, isPending: false, error: null }
+    renderWithProviders(<InventoryScreen navigation={createNavigation()} />, { role })
+
+    expect(screen.queryByText('Add Inventory Item') !== null).toBe(offered)
+  })
+})
 /*
 Jest. 2026. Expect. [Online]. Available at: https://jestjs.io/docs/expect [Accessed 2 October 2026].
 Jest. 2026. Globals. [Online]. Available at: https://jestjs.io/docs/api [Accessed 2 October 2026].

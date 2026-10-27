@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react' // (
 import userEvent, { type UserEvent } from '@testing-library/user-event' // (Testing Library. 2023)
 import { renderWithProviders } from '../../../test/utils'
 import Invoices from './Invoices'
+import { useLocation } from 'react-router'
 
 const HOSPITAL_ID = '1a3c5e7f-9b0d-4f2a-8c4e-6a8c0e2f4b21'
 const OTHER_HOSPITAL_ID = '2b4d6f8a-0c1e-4a3b-9d5f-7b9d1f3a5c22'
@@ -93,11 +94,20 @@ const mocks = vi.hoisted(() => ({
   createInvoiceItem: vi.fn(),
   updateInvoice: vi.fn(),
   deleteDraftInvoice: vi.fn(),
+  downloadInvoicePdf: vi.fn(),
 }))
+
+vi.mock('../../invoices/downloadInvoicePdf', () => ({ downloadInvoicePdf: mocks.downloadInvoicePdf }))
+
+// Whether the create form's lists were requested, which depends on the role
+const formData = vi.hoisted(() => ({ enabled: undefined as boolean | undefined }))
 
 vi.mock('@dataconnect/generated/react', () => ({
   useListInvoices: () => ({ data: { invoices: list.invoices }, isLoading: false, error: null, refetch: mocks.refetchInvoices }),
-  useGetInvoiceFormData: () => ({ data: INVOICE_FORM_DATA }),
+  useGetInvoiceFormData: (options?: { enabled?: boolean }) => {
+    formData.enabled = options?.enabled
+    return { data: INVOICE_FORM_DATA }
+  },
   useCreateInvoice: () => ({ mutateAsync: mocks.createInvoice }),
   useCreateInvoiceItem: () => ({ mutateAsync: mocks.createInvoiceItem }),
   useUpdateInvoice: () => ({ mutateAsync: mocks.updateInvoice }),
@@ -165,6 +175,7 @@ beforeEach(() => {
   mocks.createInvoiceItem.mockReset().mockResolvedValue({ invoiceItem_insert: { invoiceId: INVOICE_ID } })
   mocks.updateInvoice.mockReset().mockResolvedValue({ invoice_update: { id: INVOICE_ID } })
   mocks.deleteDraftInvoice.mockReset().mockResolvedValue({ invoiceItem_deleteMany: 1, invoice_deleteMany: 1 })
+  mocks.downloadInvoicePdf.mockReset().mockResolvedValue(undefined)
 })
 
 afterEach(() => {
@@ -623,6 +634,23 @@ describe('Edit Invoice', () => {
 })
 
 describe('Invoices list', () => {
+  it('opens the selected invoice from the existing View action', async () => {
+    function Location() { return <p>{useLocation().pathname}</p> }
+    const user = userEvent.setup()
+    renderWithProviders(<><Invoices /><Location /></>)
+    await user.click(screen.getAllByTitle('View Invoice')[0])
+    screen.getByText(`/invoices/${EXISTING_INVOICE.id}`)
+  })
+
+  it('downloads the selected invoice and reports a PDF error without modifying it', async () => {
+    mocks.downloadInvoicePdf.mockRejectedValueOnce(new Error('PDF failed'))
+    const user = userEvent.setup()
+    renderWithProviders(<Invoices />)
+    await user.click(screen.getAllByTitle('Download PDF')[0])
+    expect(mocks.downloadInvoicePdf).toHaveBeenCalledExactlyOnceWith(EXISTING_INVOICE.id)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not download the invoice PDF.')
+    expect(mocks.updateInvoice).not.toHaveBeenCalled()
+  })
   // The search box above the table
   const searchBox = () => screen.getByPlaceholderText('Search by invoice number or hospital…')
 
@@ -704,6 +732,21 @@ describe('Invoices list', () => {
     expect(footerText()).toBe('Showing 0 of 4 invoices')
   })
 })
+// Managers look at invoices, while admins and sales reps also create and edit them 
+describe('Invoices by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Create Invoice, Edit Invoice and the form lists: %s', (role, offered) => {
+    renderWithProviders(<Invoices />, { role })
+
+    expect(!!screen.queryByRole('button', { name: /Create Invoice/ })).toBe(offered)
+    expect(screen.queryAllByTitle('Edit Invoice').length > 0).toBe(offered)
+    expect(formData.enabled).toBe(offered)
+  })
+})
+
 /*
 Testing Library. 2023. Async Methods. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-async/ [Accessed 2 October 2026].
 Testing Library. 2023. Firing Events. [Online]. Available at: https://testing-library.com/docs/dom-testing-library/api-events/ [Accessed 2 October 2026].

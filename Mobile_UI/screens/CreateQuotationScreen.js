@@ -11,7 +11,7 @@ import {
     ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import BottomNavigation from "../components/BottomNavigation";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
     useGetQuoteFormData,
     useCreateQuote,
@@ -165,8 +165,8 @@ export default function CreateQuotationScreen({ navigation }) {
     };
 
     return (
-        <View style={styles.container}>
-            <ScrollView contentContainerStyle={styles.content}>
+        <SafeAreaView style={styles.container}>
+            <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                 {/* Header */}
                 <TouchableOpacity style={styles.backRow} onPress={() => navigation.goBack()}>
                     <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
@@ -357,13 +357,13 @@ export default function CreateQuotationScreen({ navigation }) {
                 </TouchableOpacity>
             </Modal>
 
-            <BottomNavigation navigation={navigation} currentScreen="Quotations" />
-        </View>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: "#111111" },
+    scrollView: { flex: 1 },
     content: { padding: 20, paddingBottom: 40 },
     backRow: { flexDirection: "row", alignItems: "center", marginTop: 10 },
     backText: { color: "#FFFFFF", fontSize: 28, fontWeight: "700", marginLeft: 12 },

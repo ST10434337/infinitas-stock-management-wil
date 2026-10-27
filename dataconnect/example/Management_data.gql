@@ -3,7 +3,18 @@ mutation CreateManufacturerRecord(
   $country: String
   $email: String
   $phone: String
-) @auth(level: USER) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and supplier coordinators can change manufacturers
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SUPPLIER_COORDINATOR'])"
+      message: "Only active administrators and supplier coordinators can change manufacturers."
+    ) {
+      role
+      active
+    }
+  }
+
   manufacturer_insert(data: {
     name: $name
     country: $country
@@ -16,6 +27,14 @@ mutation CreateManufacturerRecord(
 mutation DeleteManufacturerRecord($id: UUID!) @auth(level: USER) @transaction {
   # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
   query @redact {
+    # Only active administrators and supplier coordinators can change manufacturers
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SUPPLIER_COORDINATOR'])"
+      message: "Only active administrators and supplier coordinators can change manufacturers."
+    ) {
+      role
+      active
+    }
     products(where: { manufacturerId: { eq: $id } }, limit: 1) @check(
       expr: "this.size() == 0"
       message: "This manufacturer has records associated with it and cannot be deleted."
@@ -40,7 +59,18 @@ mutation CreateSupplierRecord(
   $email: String
   $phone: String
   $currency: String
-) @auth(level: USER) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and supplier coordinators can change suppliers
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SUPPLIER_COORDINATOR'])"
+      message: "Only active administrators and supplier coordinators can change suppliers."
+    ) {
+      role
+      active
+    }
+  }
+
   supplier_insert(data: {
     name: $name
     manufacturerId: $manufacturerId
@@ -54,6 +84,14 @@ mutation CreateSupplierRecord(
 mutation DeleteSupplierRecord($id: UUID!) @auth(level: USER) @transaction {
   # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
   query @redact {
+    # Only active administrators and supplier coordinators can change suppliers
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SUPPLIER_COORDINATOR'])"
+      message: "Only active administrators and supplier coordinators can change suppliers."
+    ) {
+      role
+      active
+    }
     productBatches(where: { supplierId: { eq: $id } }, limit: 1) @check(
       expr: "this.size() == 0"
       message: "This supplier has records associated with it and cannot be deleted."
@@ -69,7 +107,18 @@ mutation DeleteSupplierRecord($id: UUID!) @auth(level: USER) @transaction {
 mutation CreateLocationRecord(
   $name: String!
   $description: String
-) @auth(level: USER) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and inventory clerks can change locations
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can change locations."
+    ) {
+      role
+      active
+    }
+  }
+
   inventoryLocation_insert(data: {
     name: $name
     description: $description
@@ -79,6 +128,14 @@ mutation CreateLocationRecord(
 mutation DeleteLocationRecord($id: UUID!) @auth(level: USER) @transaction {
   # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
   query @redact {
+    # Only active administrators and inventory clerks can change locations
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can change locations."
+    ) {
+      role
+      active
+    }
     inventories(where: { locationId: { eq: $id } }, limit: 1) @check(
       expr: "this.size() == 0"
       message: "This location has records associated with it and cannot be deleted."
@@ -103,7 +160,18 @@ mutation CreateHospitalRecord(
   $address: String
   $phone: String
   $email: String
-) @auth(level: USER) {
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators can change hospitals
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN'])"
+      message: "Only active administrators can change hospitals."
+    ) {
+      role
+      active
+    }
+  }
+
   hospital_insert(data: {
     customerCode: $customerCode
     name: $name
@@ -116,6 +184,14 @@ mutation CreateHospitalRecord(
 mutation DeleteHospitalRecord($id: UUID!) @auth(level: USER) @transaction {
   # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
   query @redact {
+    # Only active administrators can change hospitals
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN'])"
+      message: "Only active administrators can change hospitals."
+    ) {
+      role
+      active
+    }
     quotes(where: { hospitalId: { eq: $id } }, limit: 1) @check(
       expr: "this.size() == 0"
       message: "This hospital has records associated with it and cannot be deleted."
@@ -146,28 +222,25 @@ mutation DeleteHospitalRecord($id: UUID!) @auth(level: USER) @transaction {
 }
 
 
-mutation CreateSalesRepUser(
-  $id: String!
-  $firstName: String!
-  $lastName: String!
-  $email: String!
-  $username: String
-) @auth(level: USER) {
-  user_insert(data: {
-    id: $id
-    firstName: $firstName
-    lastName: $lastName
-    email: $email
-    username: $username
-    role: SALES_REP
-    active: true
-    updatedAt_expr: "request.time"
-  })
-}
-
+# Sales reps are not added here: a profile alone has no sign-in account, and self-registration or administrator provisioning creates both
 mutation DeleteUserRecord($id: String!) @auth(level: USER) @transaction {
   # Stops before anything is deleted if other records still point at it, since the database would delete or unlink them too
   query @redact {
+    # Only active administrators can delete sales reps, and never their own profile
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role == 'ADMIN') && vars.id != auth.uid"
+      message: "Only active administrators can delete sales reps."
+    ) {
+      role
+      active
+    }
+    # This tab only manages sales reps, so no other kind of profile can be deleted through it
+    targetUser: users(where: { id: { eq: $id } }) @check(
+      expr: "this.size() == 1 && this.all(u, u.role == 'SALES_REP')"
+      message: "Only sales rep profiles can be deleted here."
+    ) {
+      role
+    }
     repOrders: orders(where: { salesRepUserId: { eq: $id } }, limit: 1) @check(
       expr: "this.size() == 0"
       message: "This sales rep has records associated with it and cannot be deleted."
@@ -217,6 +290,15 @@ mutation DeleteUserRecord($id: String!) @auth(level: USER) @transaction {
 
 
 query ListSalesReps @auth(level: USER) {
+  # Only active administrators, managers and sales reps can view sales reps
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view sales reps."
+  ) {
+    role
+    active
+  }
+
   users(where: { role: { eq: SALES_REP } }) {
     id
     firstName

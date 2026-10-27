@@ -1,4 +1,13 @@
 query ListManufacturers @auth(level: USER) {
+  # Only active administrators, managers, inventory clerks and supplier coordinators can view manufacturers
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'INVENTORY_CLERK', 'SUPPLIER_COORDINATOR'])"
+    message: "Only active administrators, managers, inventory clerks and supplier coordinators can view manufacturers."
+  ) {
+    role
+    active
+  }
+
   manufacturers {
     id
     name

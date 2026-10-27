@@ -118,6 +118,33 @@ export interface CreateBarcodeScanVariables {
   successful?: boolean | null;
 }
 
+export interface CreateCapturedInventoryReceiptData {
+  product_insert: Product_Key;
+  productBatch_insert: ProductBatch_Key;
+  inventory_insert: Inventory_Key;
+  stockMovement_insert: StockMovement_Key;
+  auditLog_insert: AuditLog_Key;
+  barcodeScan_updateMany: number;
+}
+
+export interface CreateCapturedInventoryReceiptVariables {
+  name: string;
+  sku: string;
+  manufacturerId: UUIDString;
+  gtin: string;
+  manufacturerReference?: string | null;
+  category?: string | null;
+  supplierId: UUIDString;
+  locationId: UUIDString;
+  batchNumber: string;
+  serialNumber?: string | null;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
+  quantityReceived: number;
+  purchasePrice: number;
+  scanIds: UUIDString[];
+}
+
 export interface CreateFullInventoryRecordData {
   productBatch_insert: ProductBatch_Key;
 }
@@ -293,6 +320,7 @@ export interface CreateProductWithInventoryVariables {
   minimumStock?: number | null;
   supplierId: UUIDString;
   batchNumber: string;
+  serialNumber?: string | null;
   quantityReceived: number;
   purchasePrice: number;
   expiryDate?: DateString | null;
@@ -315,23 +343,12 @@ export interface CreateQuoteItemVariables {
 }
 
 export interface CreateQuoteVariables {
+  quoteNumber?: string | null;
   hospitalId: UUIDString;
   status: QuoteStatus;
   subtotal: number;
   tax: number;
   total: number;
-}
-
-export interface CreateSalesRepUserData {
-  user_insert: User_Key;
-}
-
-export interface CreateSalesRepUserVariables {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  username?: string | null;
 }
 
 export interface CreateSupplierRecordData {
@@ -422,6 +439,36 @@ export interface ExchangeRate_Key {
   __typename?: 'ExchangeRate_Key';
 }
 
+export interface FindCaptureDuplicatesData {
+  gtinMatches: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+    gtin?: string | null;
+  } & Product_Key)[];
+  skuMatches: ({
+    id: UUIDString;
+    name: string;
+    sku: string;
+  } & Product_Key)[];
+  serialMatches: ({
+    id: UUIDString;
+    batchNumber: string;
+    serialNumber?: string | null;
+    product: {
+      id: UUIDString;
+      name: string;
+      sku: string;
+    } & Product_Key;
+  } & ProductBatch_Key)[];
+}
+
+export interface FindCaptureDuplicatesVariables {
+  gtins: string[];
+  skus: string[];
+  serialNumbers: string[];
+}
+
 export interface GetCurrentUserData {
   users: ({
     id: string;
@@ -453,6 +500,17 @@ export interface GetInvoiceByIdData {
     order?: {
       id: UUIDString;
       orderNumber: string;
+      items: ({
+        quantity: number;
+        batch: {
+          id: UUIDString;
+          serialNumber?: string | null;
+          expiryDate?: DateString | null;
+          product: {
+            id: UUIDString;
+          } & Product_Key;
+        } & ProductBatch_Key;
+      })[];
     } & Order_Key;
     createdBy: {
       id: string;
@@ -464,6 +522,7 @@ export interface GetInvoiceByIdData {
         id: UUIDString;
         name: string;
         sku: string;
+        nappiCode?: string | null;
       } & Product_Key;
       quantity: number;
       unitPrice: number;
@@ -510,6 +569,54 @@ export interface GetInvoiceFormDataData {
     unit?: string | null;
     landedCost?: number | null;
   } & Product_Key)[];
+}
+
+export interface GetOrderByIdData {
+  order?: {
+    id: UUIDString;
+    orderNumber: string;
+    status: OrderStatus;
+    createdAt: TimestampString;
+    deliveryDate?: DateString | null;
+    salesRep?: string | null;
+    notes?: string | null;
+    subtotal: number;
+    tax: number;
+    total: number;
+    hospital: {
+      id: UUIDString;
+      name: string;
+    } & Hospital_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    salesRepUser?: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
+    items: ({
+      quantity: number;
+      unitPrice: number;
+      batch: {
+        id: UUIDString;
+        serialNumber?: string | null;
+        expiryDate?: DateString | null;
+        product: {
+          id: UUIDString;
+          name: string;
+          sku: string;
+          nappiCode?: string | null;
+        } & Product_Key;
+      } & ProductBatch_Key;
+    })[];
+  } & Order_Key;
+}
+
+export interface GetOrderByIdVariables {
+  id: UUIDString;
 }
 
 export interface GetOrderByOrderNumberData {
@@ -708,6 +815,7 @@ export interface GetProductBySkuVariables {
 export interface GetQuoteByIdData {
   quote?: {
     id: UUIDString;
+    quoteNumber?: string | null;
     status: QuoteStatus;
     subtotal: number;
     tax: number;
@@ -718,11 +826,17 @@ export interface GetQuoteByIdData {
       id: UUIDString;
       name: string;
     } & Hospital_Key;
+    createdBy: {
+      id: string;
+      firstName: string;
+      lastName: string;
+    } & User_Key;
     items: ({
       product: {
         id: UUIDString;
         name: string;
         sku: string;
+        nappiCode?: string | null;
       } & Product_Key;
       quantity: number;
       unitPrice: number;
@@ -732,6 +846,17 @@ export interface GetQuoteByIdData {
 
 export interface GetQuoteByIdVariables {
   id: UUIDString;
+}
+
+export interface GetQuoteByNumberData {
+  quotes: ({
+    id: UUIDString;
+    quoteNumber?: string | null;
+  } & Quote_Key)[];
+}
+
+export interface GetQuoteByNumberVariables {
+  quoteNumber: string;
 }
 
 export interface GetQuoteFormDataData {
@@ -747,6 +872,13 @@ export interface GetQuoteFormDataData {
     nappiCode?: string | null;
     unit?: string | null;
     landedCost?: number | null;
+    productBatches: ({
+      landedCost?: number | null;
+      purchasePrice: number;
+      supplier: {
+        currency?: string | null;
+      };
+    })[];
   } & Product_Key)[];
 }
 
@@ -997,6 +1129,7 @@ export interface ListProductsData {
 export interface ListQuotesData {
   quotes: ({
     id: UUIDString;
+    quoteNumber?: string | null;
     status: QuoteStatus;
     subtotal: number;
     tax: number;
@@ -1113,6 +1246,25 @@ export interface Quote_Key {
   __typename?: 'Quote_Key';
 }
 
+export interface RecordCaptureScanData {
+  barcodeScan_upsert: BarcodeScan_Key;
+}
+
+export interface RecordCaptureScanVariables {
+  id: UUIDString;
+  captureSessionId: UUIDString;
+  rawBarcode: string;
+  rawValue?: string | null;
+  symbology?: string | null;
+  successful: boolean;
+  parseError?: string | null;
+  gtin?: string | null;
+  batchNumber?: string | null;
+  lotNumber?: string | null;
+  serialNumber?: string | null;
+  deviceName?: string | null;
+}
+
 export interface RecordStockMovementData {
   stockMovement_insert: StockMovement_Key;
 }
@@ -1224,6 +1376,66 @@ export interface TakeStockForOrderVariables {
   locationId: UUIDString;
   quantity: number;
   notes?: string | null;
+}
+
+export interface UpdateInventoryItemData {
+  product_update?: Product_Key | null;
+  productBatch_update?: ProductBatch_Key | null;
+  inventory_deleteMany: number;
+  inventory_upsert: Inventory_Key;
+  auditLog_insert: AuditLog_Key;
+}
+
+export interface UpdateInventoryItemVariables {
+  productId: UUIDString;
+  name: string;
+  sku: string;
+  manufacturerId: UUIDString;
+  gtin?: string | null;
+  nappiCode?: string | null;
+  manufacturerReference?: string | null;
+  description?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  minimumStock?: number | null;
+  productLandedCost?: number | null;
+  active: boolean;
+  batchId: UUIDString;
+  supplierId: UUIDString;
+  batchNumber: string;
+  lotNumber?: string | null;
+  serialNumber?: string | null;
+  status: BatchStatus;
+  manufactureDate?: DateString | null;
+  expiryDate?: DateString | null;
+  receivedDate: DateString;
+  quantityReceived: number;
+  purchasePrice: number;
+  batchLandedCost?: number | null;
+  originalLocationId?: UUIDString | null;
+  locationId: UUIDString;
+  quantity: number;
+  expectedQuantity: number;
+}
+
+export interface UpdateInventoryProductData {
+  product_update?: Product_Key | null;
+}
+
+export interface UpdateInventoryProductVariables {
+  productId: UUIDString;
+  name: string;
+  sku: string;
+  manufacturerId: UUIDString;
+  gtin?: string | null;
+  nappiCode?: string | null;
+  manufacturerReference?: string | null;
+  description?: string | null;
+  category?: string | null;
+  unit?: string | null;
+  minimumStock?: number | null;
+  productLandedCost?: number | null;
+  active: boolean;
 }
 
 export interface UpdateInventoryQuantityData {
@@ -1341,6 +1553,7 @@ export interface UpsertQuoteData {
 
 export interface UpsertQuoteVariables {
   id: UUIDString;
+  quoteNumber?: string | null;
   hospitalId: UUIDString;
   status: QuoteStatus;
   subtotal: number;
@@ -1533,18 +1746,6 @@ export const deleteHospitalRecordRef: DeleteHospitalRecordRef;
 export function deleteHospitalRecord(vars: DeleteHospitalRecordVariables): MutationPromise<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
 export function deleteHospitalRecord(dc: DataConnect, vars: DeleteHospitalRecordVariables): MutationPromise<DeleteHospitalRecordData, DeleteHospitalRecordVariables>;
 
-interface CreateSalesRepUserRef {
-  /* Allow users to create refs without passing in DataConnect */
-  (vars: CreateSalesRepUserVariables): MutationRef<CreateSalesRepUserData, CreateSalesRepUserVariables>;
-  /* Allow users to pass in custom DataConnect instances */
-  (dc: DataConnect, vars: CreateSalesRepUserVariables): MutationRef<CreateSalesRepUserData, CreateSalesRepUserVariables>;
-  operationName: string;
-}
-export const createSalesRepUserRef: CreateSalesRepUserRef;
-
-export function createSalesRepUser(vars: CreateSalesRepUserVariables): MutationPromise<CreateSalesRepUserData, CreateSalesRepUserVariables>;
-export function createSalesRepUser(dc: DataConnect, vars: CreateSalesRepUserVariables): MutationPromise<CreateSalesRepUserData, CreateSalesRepUserVariables>;
-
 interface DeleteUserRecordRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: DeleteUserRecordVariables): MutationRef<DeleteUserRecordData, DeleteUserRecordVariables>;
@@ -1580,6 +1781,18 @@ export const listManufacturersRef: ListManufacturersRef;
 
 export function listManufacturers(options?: ExecuteQueryOptions): QueryPromise<ListManufacturersData, undefined>;
 export function listManufacturers(dc: DataConnect, options?: ExecuteQueryOptions): QueryPromise<ListManufacturersData, undefined>;
+
+interface GetOrderByIdRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetOrderByIdVariables): QueryRef<GetOrderByIdData, GetOrderByIdVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetOrderByIdVariables): QueryRef<GetOrderByIdData, GetOrderByIdVariables>;
+  operationName: string;
+}
+export const getOrderByIdRef: GetOrderByIdRef;
+
+export function getOrderById(vars: GetOrderByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetOrderByIdData, GetOrderByIdVariables>;
+export function getOrderById(dc: DataConnect, vars: GetOrderByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetOrderByIdData, GetOrderByIdVariables>;
 
 interface ListOrdersRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1652,6 +1865,18 @@ export const getQuoteByIdRef: GetQuoteByIdRef;
 
 export function getQuoteById(vars: GetQuoteByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByIdData, GetQuoteByIdVariables>;
 export function getQuoteById(dc: DataConnect, vars: GetQuoteByIdVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByIdData, GetQuoteByIdVariables>;
+
+interface GetQuoteByNumberRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetQuoteByNumberVariables): QueryRef<GetQuoteByNumberData, GetQuoteByNumberVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetQuoteByNumberVariables): QueryRef<GetQuoteByNumberData, GetQuoteByNumberVariables>;
+  operationName: string;
+}
+export const getQuoteByNumberRef: GetQuoteByNumberRef;
+
+export function getQuoteByNumber(vars: GetQuoteByNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByNumberData, GetQuoteByNumberVariables>;
+export function getQuoteByNumber(dc: DataConnect, vars: GetQuoteByNumberVariables, options?: ExecuteQueryOptions): QueryPromise<GetQuoteByNumberData, GetQuoteByNumberVariables>;
 
 interface ListShipmentsRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -1785,6 +2010,18 @@ export const createBarcodeScanRef: CreateBarcodeScanRef;
 export function createBarcodeScan(vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 export function createBarcodeScan(dc: DataConnect, vars?: CreateBarcodeScanVariables): MutationPromise<CreateBarcodeScanData, CreateBarcodeScanVariables>;
 
+interface RecordCaptureScanRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: RecordCaptureScanVariables): MutationRef<RecordCaptureScanData, RecordCaptureScanVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: RecordCaptureScanVariables): MutationRef<RecordCaptureScanData, RecordCaptureScanVariables>;
+  operationName: string;
+}
+export const recordCaptureScanRef: RecordCaptureScanRef;
+
+export function recordCaptureScan(vars: RecordCaptureScanVariables): MutationPromise<RecordCaptureScanData, RecordCaptureScanVariables>;
+export function recordCaptureScan(dc: DataConnect, vars: RecordCaptureScanVariables): MutationPromise<RecordCaptureScanData, RecordCaptureScanVariables>;
+
 interface CreateManufacturerRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: CreateManufacturerVariables): MutationRef<CreateManufacturerData, CreateManufacturerVariables>;
@@ -1845,6 +2082,18 @@ export const createProductWithInventoryRef: CreateProductWithInventoryRef;
 export function createProductWithInventory(vars: CreateProductWithInventoryVariables): MutationPromise<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
 export function createProductWithInventory(dc: DataConnect, vars: CreateProductWithInventoryVariables): MutationPromise<CreateProductWithInventoryData, CreateProductWithInventoryVariables>;
 
+interface CreateCapturedInventoryReceiptRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateCapturedInventoryReceiptVariables): MutationRef<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateCapturedInventoryReceiptVariables): MutationRef<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+  operationName: string;
+}
+export const createCapturedInventoryReceiptRef: CreateCapturedInventoryReceiptRef;
+
+export function createCapturedInventoryReceipt(vars: CreateCapturedInventoryReceiptVariables): MutationPromise<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+export function createCapturedInventoryReceipt(dc: DataConnect, vars: CreateCapturedInventoryReceiptVariables): MutationPromise<CreateCapturedInventoryReceiptData, CreateCapturedInventoryReceiptVariables>;
+
 interface CreateInventoryRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars: CreateInventoryVariables): MutationRef<CreateInventoryData, CreateInventoryVariables>;
@@ -1856,6 +2105,30 @@ export const createInventoryRef: CreateInventoryRef;
 
 export function createInventory(vars: CreateInventoryVariables): MutationPromise<CreateInventoryData, CreateInventoryVariables>;
 export function createInventory(dc: DataConnect, vars: CreateInventoryVariables): MutationPromise<CreateInventoryData, CreateInventoryVariables>;
+
+interface UpdateInventoryProductRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateInventoryProductVariables): MutationRef<UpdateInventoryProductData, UpdateInventoryProductVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateInventoryProductVariables): MutationRef<UpdateInventoryProductData, UpdateInventoryProductVariables>;
+  operationName: string;
+}
+export const updateInventoryProductRef: UpdateInventoryProductRef;
+
+export function updateInventoryProduct(vars: UpdateInventoryProductVariables): MutationPromise<UpdateInventoryProductData, UpdateInventoryProductVariables>;
+export function updateInventoryProduct(dc: DataConnect, vars: UpdateInventoryProductVariables): MutationPromise<UpdateInventoryProductData, UpdateInventoryProductVariables>;
+
+interface UpdateInventoryItemRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpdateInventoryItemVariables): MutationRef<UpdateInventoryItemData, UpdateInventoryItemVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpdateInventoryItemVariables): MutationRef<UpdateInventoryItemData, UpdateInventoryItemVariables>;
+  operationName: string;
+}
+export const updateInventoryItemRef: UpdateInventoryItemRef;
+
+export function updateInventoryItem(vars: UpdateInventoryItemVariables): MutationPromise<UpdateInventoryItemData, UpdateInventoryItemVariables>;
+export function updateInventoryItem(dc: DataConnect, vars: UpdateInventoryItemVariables): MutationPromise<UpdateInventoryItemData, UpdateInventoryItemVariables>;
 
 interface UpsertInvoiceRef {
   /* Allow users to create refs without passing in DataConnect */
@@ -2132,4 +2405,16 @@ export const getProductByBarcodeRef: GetProductByBarcodeRef;
 
 export function getProductByBarcode(vars: GetProductByBarcodeVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByBarcodeData, GetProductByBarcodeVariables>;
 export function getProductByBarcode(dc: DataConnect, vars: GetProductByBarcodeVariables, options?: ExecuteQueryOptions): QueryPromise<GetProductByBarcodeData, GetProductByBarcodeVariables>;
+
+interface FindCaptureDuplicatesRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: FindCaptureDuplicatesVariables): QueryRef<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: FindCaptureDuplicatesVariables): QueryRef<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
+  operationName: string;
+}
+export const findCaptureDuplicatesRef: FindCaptureDuplicatesRef;
+
+export function findCaptureDuplicates(vars: FindCaptureDuplicatesVariables, options?: ExecuteQueryOptions): QueryPromise<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
+export function findCaptureDuplicates(dc: DataConnect, vars: FindCaptureDuplicatesVariables, options?: ExecuteQueryOptions): QueryPromise<FindCaptureDuplicatesData, FindCaptureDuplicatesVariables>;
 

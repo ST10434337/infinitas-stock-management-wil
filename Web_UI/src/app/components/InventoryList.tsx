@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { canAccess, useRole } from "../access";
 import {
   Search,
   Plus,
@@ -62,6 +63,9 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function InventoryList() {
+  // Scan Barcode and Add Item are only offered to roles that can open those pages
+  const role = useRole();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -340,22 +344,26 @@ export default function InventoryList() {
         </div>
 
         <div className="flex gap-2">
-          <Link
-            to="/inventory/scan"
-            className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors bg-white"
-          >
-            <ScanBarcode size={16} />
-            Scan Barcode
-          </Link>
+          {canAccess("/inventory/scan", role) && (
+            <Link
+              to="/inventory/scan"
+              className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors bg-white"
+            >
+              <ScanBarcode size={16} />
+              Scan Barcode
+            </Link>
+          )}
 
-          <Link
-            to="/inventory/add"
-            className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
-            style={{ background: "var(--ih-blue)" }}
-          >
-            <Plus size={16} />
-            Add Item
-          </Link>
+          {canAccess("/inventory/add", role) && (
+            <Link
+              to="/inventory/add"
+              className="flex items-center gap-2 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
+              style={{ background: "var(--ih-blue)" }}
+            >
+              <Plus size={16} />
+              Add Item
+            </Link>
+          )}
         </div>
       </div>
 

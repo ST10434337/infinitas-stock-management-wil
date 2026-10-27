@@ -11,11 +11,13 @@ mutation CreateBarcodeScan(
   $userId: String @retired(reason: "Replaced by authenticated user identity via auth.uid.")
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create barcode scans."
-      )
+    # Only active administrators and inventory clerks can record barcode scans
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can record barcode scans."
+    ) {
+      role
+      active
     }
   }
 
@@ -31,5 +33,70 @@ mutation CreateBarcodeScan(
     deviceName: $deviceName
     successful: $successful
     scannedAt_expr: "request.time"
+  })
+}
+
+# Mobile Capture: one distinct camera reading in the barcode history, read or not, with an app-chosen id so a retry rewrites its own row
+mutation RecordCaptureScan(
+  $id: UUID!
+  $captureSessionId: UUID!
+  $rawBarcode: String!
+  $rawValue: String
+  $symbology: String
+  $successful: Boolean!
+  $parseError: String
+  $gtin: String
+  $batchNumber: String
+  $lotNumber: String
+  $serialNumber: String
+  $deviceName: String
+) @auth(level: USER) @transaction {
+  query @redact {
+    # Only active administrators and inventory clerks capture inventory
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can record capture scans."
+    ) {
+      role
+      active
+    }
+    # An existing row with this id must be the user's own record of the same reading, so no other row is ever overwritten
+    sameReading: barcodeScans(where: { id: { eq: $id } }) @check(
+      expr: "this.all(s, s.user != null && s.user.id == auth.uid && s.captureSessionId == vars.captureSessionId && s.rawBarcode == vars.rawBarcode && s.rawValue == (has(vars.rawValue) ? vars.rawValue : null) && s.symbology == (has(vars.symbology) ? vars.symbology : null))"
+      message: "This scan id belongs to a different barcode record."
+    ) {
+      user {
+        id
+      }
+      captureSessionId
+      rawBarcode
+      rawValue
+      symbology
+    }
+    # A successful reading has no parse error, and a failed one says why it failed
+    parseStatus: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "vars.successful == (!has(vars.parseError) || vars.parseError == null)"
+      message: "A failed reading needs its parse error, and a successful one can't have one."
+    ) {
+      id
+    }
+  }
+
+  # Leaves out the batch link and scan time, so a retry keeps both from the first write
+  barcodeScan_upsert(data: {
+    id: $id
+    captureSessionId: $captureSessionId
+    userId_expr: "auth.uid"
+    rawBarcode: $rawBarcode
+    rawValue: $rawValue
+    symbology: $symbology
+    successful: $successful
+    parseError: $parseError
+    gtin: $gtin
+    batchNumber: $batchNumber
+    lotNumber: $lotNumber
+    serialNumber: $serialNumber
+    scanner: "MOBILE_CAMERA"
+    deviceName: $deviceName
   })
 }

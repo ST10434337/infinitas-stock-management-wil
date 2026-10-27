@@ -10,8 +10,10 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { QueryFetchPolicy } from "firebase/data-connect";
 import { useListQuotes, useUpdateQuote } from "@dataconnect/generated/react";
+import { ACTIONS, can, useRole } from "../src/access";
 import { listQuotes } from "@dataconnect/generated";
 
 // Every status a quote can have, with no rule about which can follow which, as on Web
@@ -32,6 +34,9 @@ const formatDay = (value) =>
   });
 
 export default function ViewQuotationScreen({ navigation, route }) {
+  // Managers can look at a quotation, but only admins and sales reps edit it
+  const canManage = can(ACTIONS.manageQuotations, useRole());
+
   // Only the id is passed, so the quote is read from the quotations list, which is reloaded after a save
   const { data, refetch } = useListQuotes();
   const quotation = (data?.quotes ?? []).find(
@@ -84,7 +89,7 @@ export default function ViewQuotationScreen({ navigation, route }) {
 
   if (!quotation) {
     return (
-      <View style={styles.emptyContainer}>
+      <SafeAreaView style={styles.emptyContainer}>
         <Text style={styles.emptyText}>
           No quotation information available.
         </Text>
@@ -103,7 +108,7 @@ export default function ViewQuotationScreen({ navigation, route }) {
             Back to Quotations
           </Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -125,8 +130,10 @@ export default function ViewQuotationScreen({ navigation, route }) {
   const lines = quotation.items ?? [];
 
   return (
+    <SafeAreaView style={styles.container}>
     <ScrollView
-      style={styles.container}
+      style={styles.scrollView}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
@@ -177,10 +184,10 @@ export default function ViewQuotationScreen({ navigation, route }) {
           Quotation Information
         </Text>
 
-        {/* Quotes have no number of their own, so the list's QT- and the first 8 characters of the id are shown */}
+        {/* Old quotations without a saved number retain their original reference. */}
         <DetailRow
           label="Quote Number"
-          value={`QT-${quotation.id.substring(0, 8).toUpperCase()}`}
+          value={quotation.quoteNumber || `QT-${quotation.id.substring(0, 8).toUpperCase()}`}
         />
 
         <DetailRow
@@ -292,20 +299,22 @@ export default function ViewQuotationScreen({ navigation, route }) {
         </>
       ) : (
         <>
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={startEditing}
-          >
-            <Ionicons
-              name="create-outline"
-              size={22}
-              color="#FFFFFF"
-            />
+          {canManage && (
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={startEditing}
+            >
+              <Ionicons
+                name="create-outline"
+                size={22}
+                color="#FFFFFF"
+              />
 
-            <Text style={styles.buttonText}>
-              Edit Quotation
-            </Text>
-          </TouchableOpacity>
+              <Text style={styles.buttonText}>
+                Edit Quotation
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={styles.backButton}
@@ -323,8 +332,6 @@ export default function ViewQuotationScreen({ navigation, route }) {
           </TouchableOpacity>
         </>
       )}
-
-      <View style={{ height: 40 }} />
 
       {/* Status pop-up, the same pattern Order Details uses */}
       <Modal
@@ -362,6 +369,7 @@ export default function ViewQuotationScreen({ navigation, route }) {
         </TouchableOpacity>
       </Modal>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -379,7 +387,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#111111",
+  },
+
+  scrollView: {
+    flex: 1,
+  },
+
+  content: {
     padding: 20,
+    paddingBottom: 40,
   },
 
   header: {

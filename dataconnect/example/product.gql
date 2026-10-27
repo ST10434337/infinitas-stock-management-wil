@@ -2,11 +2,13 @@
 query GetProductByGtin(
   $gtin: String!
 ) @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot search for products."
-    )
+  # Only active users can view products
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true)"
+    message: "Only active users can view products."
+  ) {
+    role
+    active
   }
 
   products(
@@ -53,11 +55,13 @@ query GetProductByGtin(
 query GetProductBySku(
   $sku: String!
 ) @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot search for products."
-    )
+  # Only active users can view products
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true)"
+    message: "Only active users can view products."
+  ) {
+    role
+    active
   }
 
   products(
@@ -104,11 +108,13 @@ query GetProductBySku(
 query GetProductByNappi(
   $nappiCode: String!
 ) @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot search for products."
-    )
+  # Only active users can view products
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true)"
+    message: "Only active users can view products."
+  ) {
+    role
+    active
   }
 
   products(
@@ -153,11 +159,13 @@ query GetProductByNappi(
 
 # 4. List Products
 query ListProducts @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot list products."
-    )
+  # Only active users can view products
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true)"
+    message: "Only active users can view products."
+  ) {
+    role
+    active
   }
 
   products {
@@ -221,11 +229,13 @@ query ListProducts @auth(level: USER) {
 query GetProductByBarcode(
   $barcode: String!
 ) @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot search for products."
-    )
+  # Only active users can view products
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true)"
+    message: "Only active users can view products."
+  ) {
+    role
+    active
   }
 
   products(
@@ -267,6 +277,47 @@ query GetProductByBarcode(
           name
         }
       }
+    }
+  }
+}
+
+# 6. Mobile Capture: products and serial numbers that would make a captured item a duplicate (an empty list finds nothing)
+query FindCaptureDuplicates(
+  $gtins: [String!]!
+  $skus: [String!]!
+  $serialNumbers: [String!]!
+) @auth(level: USER) {
+  # Only active administrators and inventory clerks can capture, so only they need this check
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+    message: "Only active administrators and inventory clerks can check capture duplicates."
+  ) {
+    role
+    active
+  }
+
+  gtinMatches: products(where: { gtin: { in: $gtins } }) {
+    id
+    name
+    sku
+    gtin
+  }
+
+  skuMatches: products(where: { sku: { in: $skus } }) {
+    id
+    name
+    sku
+  }
+
+  serialMatches: productBatches(where: { serialNumber: { in: $serialNumbers } }) {
+    id
+    batchNumber
+    serialNumber
+
+    product {
+      id
+      name
+      sku
     }
   }
 }

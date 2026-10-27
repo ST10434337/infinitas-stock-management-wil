@@ -11,6 +11,7 @@ const GAUZE_ID = '4a6c8d0f-2b3e-4f5a-9c7d-9e1a3c5d7f14'
 const QUOTE_ID = '5b7d9e1a-3c4f-4a6b-8d8e-0f2b4d6e8a15'
 const SENT_QUOTE_ID = 'a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c41'
 const DRAFT_QUOTE_ID = 'b2c3d4e5-6f7a-4b8c-9d0e-1f2a3b4c5d42'
+const QUOTE_NUMBER = 'QUO-2026-0042'
 
 // The quote form's data: hospitals, and the products that can be quoted with their landed cost
 const QUOTE_FORM_DATA = {
@@ -65,11 +66,18 @@ const mocks = vi.hoisted(() => ({
   createQuoteItem: vi.fn(),
   deleteDraftQuote: vi.fn(),
   updateQuote: vi.fn(),
+  getQuoteByNumber: vi.fn(), download: vi.fn(),
 }))
+
+// Whether the create form's lists were requested, which depends on the role
+const formData = vi.hoisted(() => ({ enabled: undefined as boolean | undefined, data: null as unknown }))
 
 vi.mock('@dataconnect/generated/react', () => ({
   useListQuotes: () => ({ data: { quotes: list.quotes }, isLoading: false, error: null, refetch: mocks.refetchQuotes }),
-  useGetQuoteFormData: () => ({ data: QUOTE_FORM_DATA }),
+  useGetQuoteFormData: (options?: { enabled?: boolean }) => {
+    formData.enabled = options?.enabled
+    return { data: formData.data ?? QUOTE_FORM_DATA }
+  },
   useCreateQuote: () => ({ mutateAsync: mocks.createQuote }),
   useCreateQuoteItem: () => ({ mutateAsync: mocks.createQuoteItem }),
   useDeleteDraftQuote: () => ({ mutateAsync: mocks.deleteDraftQuote }),
@@ -80,7 +88,9 @@ vi.mock('@dataconnect/generated/react', () => ({
 vi.mock('@dataconnect/generated', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@dataconnect/generated')>()),
   listQuotes: mocks.listQuotes,
+  getQuoteByNumber: mocks.getQuoteByNumber,
 }))
+vi.mock('../../quotations/downloadQuotationPdf', () => ({ downloadQuotationPdf: mocks.download }))
 
 // The form's labels aren't linked to their inputs, so find the visible label and take the field beside it
 function field(label: string) {
@@ -104,6 +114,8 @@ async function typeOver(user: UserEvent, input: HTMLInputElement | HTMLSelectEle
 // Opens the create form and chooses the hospital, which every complete quote needs
 async function openFormForHospital(user: UserEvent) {
   await user.click(screen.getByRole('button', { name: 'Create Quotation' }))
+  await user.clear(field('Quotation Number *'))
+  await user.type(field('Quotation Number *'), QUOTE_NUMBER)
   await user.selectOptions(field('Database Hospital Selector *'), 'Tygerberg Hospital (TYG-001)')
 }
 
@@ -113,6 +125,9 @@ function optionNames(select: HTMLSelectElement) {
 }
 
 beforeEach(() => {
+  formData.data = null
+  mocks.getQuoteByNumber.mockReset().mockResolvedValue({ data: { quotes: [] } })
+  mocks.download.mockReset().mockResolvedValue(undefined)
   // The create tests don't need any quotes in the list
   list.quotes = []
   mocks.refetchQuotes.mockReset().mockResolvedValue({ data: { quotes: [] } })
@@ -156,6 +171,7 @@ describe('Create Quotation', () => {
 
     // A new quote starts as a draft, and the server records who created it from the signed-in user
     expect(mocks.createQuote).toHaveBeenCalledExactlyOnceWith({
+      quoteNumber: QUOTE_NUMBER,
       hospitalId: HOSPITAL_ID,
       status: 'DRAFT',
       subtotal: 140,
@@ -174,37 +190,64 @@ describe('Create Quotation', () => {
     expect(mocks.refetchQuotes).toHaveBeenCalledOnce()
   })
 
-  it('puts the landed cost back when a price is set to 0, and quotes R0 for a product with no landed cost', async () => {
+  it('preserves an explicit zero and requires a manual price when cost is missing', async () => {
     const user = userEvent.setup({ delay: null })
     renderWithProviders(<Quotations />)
     await openFormForHospital(user)
-
-    // Panado's price is set to 0, then filled back in with its landed cost once the box is left
     await user.selectOptions(lineField('Product', 0), 'Panado 500mg (PAN-500)')
     await typeOver(user, lineField('Unit Price (R)', 0), '0')
     await user.tab()
-    expect(lineField('Unit Price (R)', 0).value).toBe('25')
-
-    // Gauze has no landed cost, so its price stays at R0
+    expect(lineField('Unit Price (R)', 0).value).toBe('0')
     await user.click(screen.getByRole('button', { name: 'Add Product' }))
     await user.selectOptions(lineField('Product', 1), 'Gauze Swabs (GAU-010)')
-    expect(lineField('Unit Price (R)', 1).value).toBe('0')
+    expect(lineField('Unit Price (R)', 1).value).toBe('')
     await user.click(screen.getByRole('button', { name: 'Create Quote' }))
-
+    expect(mocks.createQuote).not.toHaveBeenCalled()
+    await typeOver(user, lineField('Unit Price (R)', 1), '12')
+    await user.click(screen.getByRole('button', { name: 'Create Quote' }))
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'Create New Quotation' })).toBeNull())
-
-    // Only Panado adds to the totals, and Gauze is saved at R0
-    expect(mocks.createQuote).toHaveBeenCalledExactlyOnceWith({
-      hospitalId: HOSPITAL_ID,
-      status: 'DRAFT',
-      subtotal: 25,
-      tax: 3.75,
-      total: 28.75,
-    })
+    expect(mocks.createQuote).toHaveBeenCalledExactlyOnceWith({ quoteNumber: QUOTE_NUMBER, hospitalId: HOSPITAL_ID, status: 'DRAFT', subtotal: 12, tax: 1.8, total: 13.8 })
     expect(mocks.createQuoteItem.mock.calls).toEqual([
-      [{ quoteId: QUOTE_ID, productId: PANADO_ID, quantity: 1, unitPrice: 25 }],
-      [{ quoteId: QUOTE_ID, productId: GAUZE_ID, quantity: 1, unitPrice: 0 }],
+      [{ quoteId: QUOTE_ID, productId: PANADO_ID, quantity: 1, unitPrice: 0 }],
+      [{ quoteId: QUOTE_ID, productId: GAUZE_ID, quantity: 1, unitPrice: 12 }],
     ])
+  })
+
+  it('loads a recorded batch purchase price and clears the previous price when no cost can be suggested', async () => {
+    formData.data = { ...QUOTE_FORM_DATA, products: QUOTE_FORM_DATA.products.map(product => product.id === BETADINE_ID ? {
+      ...product, landedCost: null, productBatches: [{ landedCost: null, purchasePrice: 32.5, supplier: { currency: 'ZAR' } }],
+    } : product) }
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+    await openFormForHospital(user)
+    await user.selectOptions(lineField('Product', 0), BETADINE_ID)
+    expect(lineField('Unit Price (R)', 0).value).toBe('32.5')
+    await user.selectOptions(lineField('Product', 0), GAUZE_ID)
+    expect(lineField('Unit Price (R)', 0).value).toBe('')
+    screen.getByText('No single recorded rand cost is available. Enter a unit price.')
+  })
+
+  it('refuses an existing quotation number before creating any records', async () => {
+    mocks.getQuoteByNumber.mockResolvedValueOnce({ data: { quotes: [{ id: QUOTE_ID }] } })
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+    await openFormForHospital(user)
+    await user.selectOptions(lineField('Product', 0), PANADO_ID)
+    await user.click(screen.getByRole('button', { name: 'Create Quote' }))
+    await screen.findByText(`Quotation number ${QUOTE_NUMBER} already exists. Please use a different number.`)
+    expect(mocks.getQuoteByNumber).toHaveBeenCalledWith({ quoteNumber: QUOTE_NUMBER }, { fetchPolicy: 'SERVER_ONLY' })
+    expect(mocks.createQuote).not.toHaveBeenCalled()
+  })
+
+  it.each(['', '   '])('requires a quotation number (%j)', async number => {
+    const user = userEvent.setup({ delay: null })
+    renderWithProviders(<Quotations />)
+    await openFormForHospital(user)
+    await user.selectOptions(lineField('Product', 0), PANADO_ID)
+    await user.clear(field('Quotation Number *'))
+    if (number) await user.type(field('Quotation Number *'), number)
+    await user.click(screen.getByRole('button', { name: 'Create Quote' }))
+    expect(mocks.createQuote).not.toHaveBeenCalled()
   })
 
   it('does not save without a hospital', async () => {
@@ -507,6 +550,23 @@ describe('Edit Quotation', () => {
 })
 
 describe('Quotations list', () => {
+  it('uses the saved number, links to the detail page and downloads the chosen quotation', async () => {
+    list.quotes = [{ ...LISTED_QUOTES[0], quoteNumber: QUOTE_NUMBER }]
+    const user = userEvent.setup()
+    renderWithProviders(<Quotations />)
+    const row = screen.getByText(QUOTE_NUMBER).closest('tr')!
+    expect(within(row).getByRole('link', { name: 'View Quotation' })).toHaveAttribute('href', `/quotations/${SENT_QUOTE_ID}`)
+    await user.click(within(row).getByTitle('Download PDF'))
+    expect(mocks.download).toHaveBeenCalledExactlyOnceWith(SENT_QUOTE_ID)
+  })
+  it('shows a readable download failure', async () => {
+    list.quotes = LISTED_QUOTES
+    mocks.download.mockRejectedValueOnce(new Error('PDF failed'))
+    const user = userEvent.setup()
+    renderWithProviders(<Quotations />)
+    await user.click(screen.getAllByTitle('Download PDF')[0])
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not download the quotation PDF.')
+  })
   it('only offers the statuses a quote can have in the status filter', () => {
     renderWithProviders(<Quotations />)
 
@@ -520,3 +580,20 @@ describe('Quotations list', () => {
     ])
   })
 })
+
+// Managers look at quotations, while admins and sales reps also create and edit them 
+describe('Quotations by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Create Quotation, Edit Quotation and the form lists: %s', (role, offered) => {
+    list.quotes = LISTED_QUOTES
+    renderWithProviders(<Quotations />, { role })
+
+    expect(!!screen.queryByRole('button', { name: /Create Quotation/ })).toBe(offered)
+    expect(screen.queryAllByTitle('Edit Quotation').length > 0).toBe(offered)
+    expect(formData.enabled).toBe(offered)
+  })
+})
+

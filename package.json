@@ -9,10 +9,15 @@
   "scripts": {
     "dev": "npm run dev -w @ihms/web-ui",
     "build": "npm run build -w @ihms/web-ui",
-    "test": "vitest run && npm run test:mobile",
+    "test": "vitest run && npm run test:mobile && npm run test:scripts",
     "test:web": "vitest run --project web",
-    "test:barcode": "vitest run --project packages",
-    "test:mobile": "npm run test -w @ihms/mobile-ui --"
+    "test:mobile": "npm run test -w @ihms/mobile-ui --",
+    "test:packages": "vitest run --project packages",
+    "test:scripts": "node --test \"scripts/**/*.test.cjs\"",
+    "setup:admin": "node scripts/admin-setup/create-admin.cjs",
+    "seed:emu-simple": "node scripts/emulator/seed-emulator.cjs",
+    "seed:emu-demo": "npm run seed:emu-simple && node scripts/emulator/seed-demo.cjs",
+    "emu:start": "node scripts/emulator/start-apps.cjs"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "^4.63.1"
@@ -20,7 +25,19 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.1.12",
     "@vitejs/plugin-react": "4.7.0",
-    "vite": "^6.4.3",
-    "vitest": "^5.0.1"
+    "firebase-admin": "^13.10.0",
+    "vite": "^6.4.5",
+    "vitest": "^5.0.3",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6",
+    "@istanbuljs/load-nyc-config": {
+      "js-yaml": "^4.1.1"
+    },
+    "brace-expansion@^1": "^1.1.21",
+    "follow-redirects": "^1.16.1",
+    "shell-quote": "^1.11.0",
+    "source-map-js": "^1.2.2"
   }
 }

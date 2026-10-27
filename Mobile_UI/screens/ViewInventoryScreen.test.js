@@ -190,6 +190,14 @@ describe('ViewInventoryScreen', () => {
       'N/A',
     ])
   })
+
+  // The team removed Delete from mobile Product Details only, so Edit stays
+  it('offers Edit but no Delete', () => {
+    renderScreen()
+
+    expect(screen.getByText('Edit')).toBeOnTheScreen()
+    expect(screen.queryByText('Delete')).toBeNull()
+  })
 })
 /*
 Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].

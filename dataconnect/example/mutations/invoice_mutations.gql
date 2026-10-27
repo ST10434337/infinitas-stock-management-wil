@@ -12,11 +12,13 @@ mutation UpsertInvoice(
   $total: Float!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot perform invoice operations."
-      )
+    # Only active administrators and sales reps can change invoices
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change invoices."
+    ) {
+      role
+      active
     }
   }
 
@@ -49,11 +51,13 @@ mutation CreateInvoice(
   $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create invoices."
-      )
+    # Only active administrators and sales reps can change invoices
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change invoices."
+    ) {
+      role
+      active
     }
   }
 
@@ -80,11 +84,13 @@ mutation CreateInvoiceItem(
   $unitPrice: Float!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create invoice items."
-      )
+    # Only active administrators and sales reps can change invoices
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change invoices."
+    ) {
+      role
+      active
     }
   }
 
@@ -105,11 +111,13 @@ mutation UpdateInvoice(
   $orderId: UUID
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot update invoices."
-      )
+    # Only active administrators and sales reps can change invoices
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change invoices."
+    ) {
+      role
+      active
     }
   }
 
@@ -129,11 +137,13 @@ mutation UpdateInvoice(
 # Used to undo an invoice whose lines could not all be saved, so it only removes the signed-in user's own draft
 mutation DeleteDraftInvoice($id: UUID!) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot delete invoices."
-      )
+    # Only active administrators and sales reps can change invoices
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change invoices."
+    ) {
+      role
+      active
     }
     # Stops before anything is deleted unless this invoice is the signed-in user's own draft
     invoices(where: {

@@ -188,23 +188,6 @@ export default function ViewInventoryScreen({ route, navigation }) {
 
   </TouchableOpacity>
 
-  <TouchableOpacity
-    style={styles.deleteButton}
-    onPress={handleFeatureUnavailable}
-  >
-
-    <MaterialCommunityIcons
-      name="delete"
-      size={22}
-      color="#FFFFFF"
-    />
-
-    <Text style={styles.buttonText}>
-      Delete
-    </Text>
-
-  </TouchableOpacity>
-
 </View>
 
 <TouchableOpacity
@@ -321,20 +304,11 @@ statusBadge: {
     marginBottom: 40,
   },
 
+  // Edit fills the row now that Delete has been removed
   editButton: {
-    width: "48%",
+    width: "100%",
     height: 58,
     backgroundColor: "#1565C0",
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
-},
-
-  deleteButton: {
-    width: "48%",
-    height: 58,
-    backgroundColor: "#C62828",
     borderRadius: 14,
     justifyContent: "center",
     alignItems: "center",

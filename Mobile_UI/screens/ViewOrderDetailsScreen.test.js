@@ -387,6 +387,22 @@ describe('ViewOrderDetailsScreen', () => {
     })
   })
 })
+// Managers look at an order, while admins and sales reps also edit it
+describe('ViewOrderDetailsScreen by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Edit Order: %s', (role, offered) => {
+    renderWithProviders(
+      <ViewOrderDetailsScreen navigation={createNavigation()} route={{ params: { orderId: ORDER_ID } }} />,
+      { role },
+    )
+
+    screen.getByText('Back to Orders')
+    expect(screen.queryByText('Edit Order') !== null).toBe(offered)
+  })
+})
 /*
 Callstack. n.d. Queries. [Online]. Available at: https://oss.callstack.com/react-native-testing-library/12.x/docs/api/queries [Accessed 2 October 2026].
 Firebase. n.d. Use generated web SDKs. [Online]. Available at: https://firebase.google.com/docs/sql-connect/web-sdk [Accessed 2 October 2026].

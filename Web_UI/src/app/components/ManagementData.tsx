@@ -34,14 +34,23 @@ import {
   useDeleteLocationRecord,
   useCreateHospitalRecord,
   useDeleteHospitalRecord,
-  useCreateSalesRepUser,
   useDeleteUserRecord,
 } from "@dataconnect/generated/react";
+import { canManageTab, canViewTab, useRole, type ManagementTab } from "../access";
 
-type TabType = "manufacturers" | "suppliers" | "locations" | "hospitals" | "salesReps";
+type TabType = ManagementTab;
 
 // Loads a list straight from the server instead of Data Connect's stored copy
 const FROM_SERVER = { fetchPolicy: QueryFetchPolicy.SERVER_ONLY };
+
+// Every tab, of which each role only sees those access.ts allows
+const ALL_TABS: { id: TabType; label: string; icon: typeof Building2 }[] = [
+  { id: "manufacturers", label: "Manufacturers", icon: Building2 },
+  { id: "suppliers", label: "Suppliers", icon: Truck },
+  { id: "locations", label: "Locations", icon: MapPin },
+  { id: "hospitals", label: "Hospitals", icon: HospitalIcon },
+  { id: "salesReps", label: "Sales Reps", icon: UserCheck },
+];
 
 // What each tab's records are called in messages
 const RECORD_NAME: Record<TabType, string> = {
@@ -53,9 +62,13 @@ const RECORD_NAME: Record<TabType, string> = {
 };
 
 export default function ManagementData() {
-  const [activeTab, setActiveTab] = useState<TabType>("manufacturers");
+  // Each role only sees its own tabs, and the page opens on the first of them
+  const role = useRole();
+  const tabs = ALL_TABS.filter((tab) => canViewTab(tab.id, role));
+  const [activeTab, setActiveTab] = useState<TabType>(tabs[0]?.id ?? "manufacturers");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [refreshFailures, setRefreshFailures] = useState<Partial<Record<TabType, boolean>>>({});
 
   // Modal State
   const [showModal, setShowModal] = useState(false);
@@ -84,17 +97,16 @@ export default function ManagementData() {
   const [hPhone, setHPhone] = useState("");
   const [hEmail, setHEmail] = useState("");
 
-  const [uFirstName, setUFirstName] = useState("");
-  const [uLastName, setULastName] = useState("");
-  const [uEmail, setUEmail] = useState("");
-  const [uUsername, setUUsername] = useState("");
+  // Queries, only for the tabs this role can see (the supplier form's manufacturer list has the same viewers)
+  const { data: mData, refetch: refetchM } = useListManufacturers({ enabled: canViewTab("manufacturers", role) });
+  const { data: sData, refetch: refetchS } = useListSuppliers({ enabled: canViewTab("suppliers", role) });
+  const { data: lData, refetch: refetchL } = useListInventoryLocations({ enabled: canViewTab("locations", role) });
+  const { data: hData, refetch: refetchH } = useListHospitals({ enabled: canViewTab("hospitals", role) });
+  const { data: rData, refetch: refetchR } = useListSalesReps({ enabled: canViewTab("salesReps", role) });
 
-  // Queries
-  const { data: mData, refetch: refetchM } = useListManufacturers();
-  const { data: sData, refetch: refetchS } = useListSuppliers();
-  const { data: lData, refetch: refetchL } = useListInventoryLocations();
-  const { data: hData, refetch: refetchH } = useListHospitals();
-  const { data: rData, refetch: refetchR } = useListSalesReps();
+  // Sales reps can't be added here, as a profile on its own has no sign-in account
+  const canAdd = canManageTab(activeTab, role) && activeTab !== "salesReps";
+  const canDelete = canManageTab(activeTab, role);
 
   // Mutations
   const { mutateAsync: createManufacturer } = useCreateManufacturerRecord();
@@ -109,18 +121,39 @@ export default function ManagementData() {
   const { mutateAsync: createHospital } = useCreateHospitalRecord();
   const { mutateAsync: deleteHospital } = useDeleteHospitalRecord();
 
-  const { mutateAsync: createSalesRep } = useCreateSalesRepUser();
   const { mutateAsync: deleteUser } = useDeleteUserRecord();
 
   // Data Connect hands back its first copy of a list on every refetch, so load a fresh one from the server first
-  const reloadList = async (loadFromServer: () => Promise<unknown>, refetch: () => Promise<unknown>) => {
+  const reloadList = async (loadFromServer: () => Promise<unknown>, refetch: () => Promise<unknown>, tab?: TabType) => {
     try {
       await loadFromServer();
       await refetch();
     } catch (err) {
       // A failed reload keeps the current list, and must never look like the save itself failed
       console.error("Failed to reload the list:", err);
+      if (tab) setRefreshFailures((previous) => ({ ...previous, [tab]: true }));
     }
+  };
+
+  // Another user may have changed reference data since this tab was last opened.
+  // Refresh the selected allowed tab from the server before updating its query result.
+  const refreshTab = (tab: TabType) => {
+    if (!canViewTab(tab, role)) return;
+    setRefreshFailures((previous) => ({ ...previous, [tab]: false }));
+    const refresh = {
+      manufacturers: () => reloadList(() => listManufacturers(FROM_SERVER), refetchM, tab),
+      suppliers: () => reloadList(() => listSuppliers(FROM_SERVER), refetchS, tab),
+      locations: () => reloadList(() => listInventoryLocations(FROM_SERVER), refetchL, tab),
+      hospitals: () => reloadList(() => listHospitals(FROM_SERVER), refetchH, tab),
+      salesReps: () => reloadList(() => listSalesReps(FROM_SERVER), refetchR, tab),
+    };
+    void refresh[tab]();
+  };
+
+  const handleTabChange = (tab: TabType) => {
+    if (tab === activeTab || !canViewTab(tab, role)) return;
+    setActiveTab(tab);
+    refreshTab(tab);
   };
 
   const showToast = (msg: string) => {
@@ -145,16 +178,15 @@ export default function ManagementData() {
   // Handlers for Adding Entities
   const handleAddEntity = async (e: React.FormEvent) => {
     e.preventDefault();
-    // A second click while saving would add the same record twice
-    if (isSaving) return;
+    // A second click while saving would add the same record twice, and nothing is added where the role may not
+    if (isSaving || !canAdd) return;
 
     // A required field of only spaces passes the browser's own check, so it is caught here
-    const requiredFields: Record<TabType, string[]> = {
+    const requiredFields: Record<Exclude<TabType, "salesReps">, string[]> = {
       manufacturers: [mName],
       suppliers: [sName],
       locations: [lName],
       hospitals: [hCode, hName],
-      salesReps: [uFirstName, uLastName, uEmail],
     };
     if (requiredFields[activeTab].some((value) => !value.trim())) {
       setFormError("Please fill in every field marked with *.");
@@ -214,17 +246,6 @@ export default function ManagementData() {
         });
         showToast("Hospital added successfully!");
         reloadList(() => listHospitals(FROM_SERVER), refetchH);
-      } else if (activeTab === "salesReps") {
-        const id = `user-${Date.now()}`;
-        await createSalesRep({
-          id,
-          firstName: uFirstName.trim(),
-          lastName: uLastName.trim(),
-          email: uEmail.trim(),
-          username: clean(uUsername),
-        });
-        showToast("Sales Rep added successfully!");
-        reloadList(() => listSalesReps(FROM_SERVER), refetchR);
       }
 
       setShowModal(false);
@@ -243,7 +264,6 @@ export default function ManagementData() {
     setSName(""); setSManufacturerId(""); setSEmail(""); setSPhone(""); setSCurrency("ZAR");
     setLName(""); setLDescription("");
     setHCode(""); setHName(""); setHAddress(""); setHPhone(""); setHEmail("");
-    setUFirstName(""); setULastName(""); setUEmail(""); setUUsername("");
   };
 
   // Closing throws away what was entered, so the pop-up opens empty next time
@@ -255,7 +275,7 @@ export default function ManagementData() {
 
   // Handlers for Deleting Entities
   const handleDelete = async (id: string, name: string) => {
-    if (!window.confirm(`Are you sure you want to permanently delete "${name}"?`)) {
+    if (!canDelete || !window.confirm(`Are you sure you want to permanently delete "${name}"?`)) {
       return;
     }
     try {
@@ -284,14 +304,6 @@ export default function ManagementData() {
       handleDeleteError(err);
     }
   };
-
-  const tabs = [
-    { id: "manufacturers", label: "Manufacturers", icon: Building2 },
-    { id: "suppliers", label: "Suppliers", icon: Truck },
-    { id: "locations", label: "Locations", icon: MapPin },
-    { id: "hospitals", label: "Hospitals", icon: HospitalIcon },
-    { id: "salesReps", label: "Sales Reps", icon: UserCheck },
-  ];
 
   const inputClass =
     "w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-blue-400 text-slate-900 bg-slate-50";
@@ -325,14 +337,16 @@ export default function ManagementData() {
             Manage dropdown entities and database reference values
           </p>
         </div>
-        <button
-          onClick={() => setShowModal(true)}
-          className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white rounded-lg shadow-sm transition-colors"
-          style={{ background: "var(--ih-blue)" }}
-        >
-          <Plus size={16} />
-          Add New {tabs.find((t) => t.id === activeTab)?.label.slice(0, -1) || "Item"}
-        </button>
+        {canAdd && (
+          <button
+            onClick={() => setShowModal(true)}
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white rounded-lg shadow-sm transition-colors"
+            style={{ background: "var(--ih-blue)" }}
+          >
+            <Plus size={16} />
+            Add New {tabs.find((t) => t.id === activeTab)?.label.slice(0, -1) || "Item"}
+          </button>
+        )}
       </div>
 
       {/* Tabs */}
@@ -343,7 +357,7 @@ export default function ManagementData() {
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as TabType)}
+              onClick={() => handleTabChange(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 isActive
                   ? "border-blue-600 text-blue-600 bg-white/50 rounded-t-lg"
@@ -357,6 +371,13 @@ export default function ManagementData() {
         })}
       </div>
 
+      {refreshFailures[activeTab] && (
+        <div role="alert" className="flex items-center justify-between gap-3 p-3 rounded-lg bg-amber-50 text-amber-800 text-sm">
+          <span>Could not refresh this list. The displayed information may be outdated.</span>
+          <button onClick={() => refreshTab(activeTab)} className="font-semibold underline">Retry</button>
+        </div>
+      )}
+
       {/* Main Table / Grid */}
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
         {activeTab === "manufacturers" && (
@@ -365,7 +386,7 @@ export default function ManagementData() {
               <tr>
                 <th className="px-5 py-3">Name</th>
                 <th className="px-5 py-3">Country</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                {canDelete && <th className="px-5 py-3 text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -373,15 +394,17 @@ export default function ManagementData() {
                 <tr key={m.id} className="hover:bg-slate-50/50">
                   <td className="px-5 py-3.5 font-semibold text-slate-900">{m.name}</td>
                   <td className="px-5 py-3.5">{m.country || "-"}</td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      onClick={() => handleDelete(m.id, m.name)}
-                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete Manufacturer"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+                  {canDelete && (
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        onClick={() => handleDelete(m.id, m.name)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete Manufacturer"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {(mData?.manufacturers || []).length === 0 && (
@@ -403,7 +426,7 @@ export default function ManagementData() {
                 <th className="px-5 py-3">Manufacturer</th>
                 <th className="px-5 py-3">Currency</th>
                 <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                {canDelete && <th className="px-5 py-3 text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -413,15 +436,17 @@ export default function ManagementData() {
                   <td className="px-5 py-3.5">{s.manufacturer?.name || "-"}</td>
                   <td className="px-5 py-3.5">{s.currency || "ZAR"}</td>
                   <td className="px-5 py-3.5">{s.email || "-"}</td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      onClick={() => handleDelete(s.id, s.name)}
-                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete Supplier"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+                  {canDelete && (
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        onClick={() => handleDelete(s.id, s.name)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete Supplier"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {(sData?.suppliers || []).length === 0 && (
@@ -441,7 +466,7 @@ export default function ManagementData() {
               <tr>
                 <th className="px-5 py-3">Location Name</th>
                 <th className="px-5 py-3">Description</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                {canDelete && <th className="px-5 py-3 text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -449,15 +474,17 @@ export default function ManagementData() {
                 <tr key={l.id} className="hover:bg-slate-50/50">
                   <td className="px-5 py-3.5 font-semibold text-slate-900">{l.name}</td>
                   <td className="px-5 py-3.5">{l.description || "-"}</td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      onClick={() => handleDelete(l.id, l.name)}
-                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete Location"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+                  {canDelete && (
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        onClick={() => handleDelete(l.id, l.name)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete Location"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {(lData?.inventoryLocations || []).length === 0 && (
@@ -479,7 +506,7 @@ export default function ManagementData() {
                 <th className="px-5 py-3">Hospital Name</th>
                 <th className="px-5 py-3">Address</th>
                 <th className="px-5 py-3">Phone</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                {canDelete && <th className="px-5 py-3 text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -489,15 +516,17 @@ export default function ManagementData() {
                   <td className="px-5 py-3.5 font-semibold text-slate-900">{h.name}</td>
                   <td className="px-5 py-3.5">{h.address || "-"}</td>
                   <td className="px-5 py-3.5">{h.phone || "-"}</td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      onClick={() => handleDelete(h.id, h.name)}
-                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete Hospital"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+                  {canDelete && (
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        onClick={() => handleDelete(h.id, h.name)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete Hospital"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {(hData?.hospitals || []).length === 0 && (
@@ -519,7 +548,7 @@ export default function ManagementData() {
                 <th className="px-5 py-3">Email</th>
                 <th className="px-5 py-3">Username</th>
                 <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                {canDelete && <th className="px-5 py-3 text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -531,19 +560,21 @@ export default function ManagementData() {
                   <td className="px-5 py-3.5">{r.email}</td>
                   <td className="px-5 py-3.5">{r.username || "-"}</td>
                   <td className="px-5 py-3.5">
-                    <span className="px-2 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-full">
-                      Active
+                    <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${r.active === true ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                      {r.active === true ? "Active" : r.active === false ? "Inactive" : "Unknown"}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <button
-                      onClick={() => handleDelete(r.id, `${r.firstName} ${r.lastName}`)}
-                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete Sales Rep"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+                  {canDelete && (
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        onClick={() => handleDelete(r.id, `${r.firstName} ${r.lastName}`)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete Sales Rep"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {(rData?.users || []).length === 0 && (
@@ -753,50 +784,6 @@ export default function ManagementData() {
                       type="email"
                       value={hEmail}
                       onChange={(e) => setHEmail(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                </>
-              )}
-
-              {activeTab === "salesReps" && (
-                <>
-                  <div>
-                    <label className={labelClass}>First Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={uFirstName}
-                      onChange={(e) => setUFirstName(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Last Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={uLastName}
-                      onChange={(e) => setULastName(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Email *</label>
-                    <input
-                      type="email"
-                      required
-                      value={uEmail}
-                      onChange={(e) => setUEmail(e.target.value)}
-                      className={inputClass}
-                    />
-                  </div>
-                  <div>
-                    <label className={labelClass}>Username</label>
-                    <input
-                      type="text"
-                      value={uUsername}
-                      onChange={(e) => setUUsername(e.target.value)}
                       className={inputClass}
                     />
                   </div>

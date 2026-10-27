@@ -9,15 +9,19 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ScreenOrder } from "../navigation/ScreenOrder";
+import { canOpen, useRole } from "../src/access";
 
 export default function BottomNavigation({
   navigation,
   currentScreen,
+  overlay = true,
 }) {
 
   const insets = useSafeAreaInsets() || { top: 0, right: 0, bottom: 0, left: 0 };
 
-  const pages = ScreenOrder;
+  // Previous and next only step through the pages this role may open
+  const role = useRole();
+  const pages = ScreenOrder.filter((page) => canOpen(page, role));
 
   const currentIndex = pages.indexOf(currentScreen);
 
@@ -37,6 +41,7 @@ export default function BottomNavigation({
     <View
       style={[
         styles.container,
+        !overlay && styles.inFlow,
         {
           paddingBottom: insets.bottom + 10,
         },
@@ -90,6 +95,11 @@ export default function BottomNavigation({
 }
 
 const styles = StyleSheet.create({
+
+  // Screens with a scrolling body can reserve the footer's actual height instead of overlapping it.
+  inFlow: {
+    position: "relative",
+  },
 
   container: {
     position: "absolute",

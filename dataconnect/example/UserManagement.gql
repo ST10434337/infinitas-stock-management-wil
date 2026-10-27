@@ -1,4 +1,5 @@
-query GetCurrentUser @auth( level: PUBLIC, insecureReason: "Temporary UI development") {
+# Signed-in callers only read their own row, which may be missing or inactive so the apps can explain why access is denied
+query GetCurrentUser @auth(level: USER) {
   users(
     where: {
       id: { eq_expr: "auth.uid" }
@@ -73,7 +74,7 @@ mutation UpdateUserStatus(
   )
 }
 
-# A signed-in user creating their own profile when they sign up, with a non-administrative role
+# Self-registration stays limited to three roles; active administrators may create any role.
 mutation CreateUser(
   $id: String!
   $firstName: String!
@@ -85,10 +86,12 @@ mutation CreateUser(
   query @redact {
     users(where: { id: { eq_expr: "auth.uid" } })
       @check(
-        expr: "vars.id == auth.uid && vars.role in ['SALES_REP', 'INVENTORY_CLERK', 'SUPPLIER_COORDINATOR']"
-        message: "You can only register yourself, with a non-administrative role."
+        expr: "(vars.id == auth.uid && vars.role in ['SALES_REP', 'INVENTORY_CLERK', 'SUPPLIER_COORDINATOR']) || this.exists(u, u.active == true && u.role == 'ADMIN')"
+        message: "Only active administrators can create other users or assign administrative roles."
       ) {
       id
+      role
+      active
     }
   }
 

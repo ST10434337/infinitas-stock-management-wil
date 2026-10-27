@@ -13,12 +13,16 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListQuotes } from "@dataconnect/generated/react";
+import { canOpen, useRole } from "../src/access";
 
 // Status filter options, All Status then the four quote statuses Data Connect has
 const ALL_STATUS = "All Status";
 const STATUS_FILTERS = [ALL_STATUS, "Draft", "Sent", "Accepted", "Rejected"];
 
 export default function QuotationsScreen({ navigation }) {
+    // Managers can look at quotations, but only admins and sales reps create them
+    const canCreate = canOpen("Create Quotation", useRole());
+
     const [refreshing, setRefreshing] = useState(false);
     // Search text and status are kept separately, so changing one keeps the other
     const [search, setSearch] = useState("");
@@ -31,7 +35,7 @@ export default function QuotationsScreen({ navigation }) {
 
     const quotations = rawQuotes.map((q) => ({
         id: q.id,
-        quoteNumber: `QT-${q.id.substring(0, 8).toUpperCase()}`,
+        quoteNumber: q.quoteNumber || `QT-${q.id.substring(0, 8).toUpperCase()}`,
         status: q.status.charAt(0) + q.status.slice(1).toLowerCase(),
         hospital: q.hospital?.name ?? "Unknown Hospital",
         issued: new Date(q.createdAt).toLocaleDateString("en-GB", {
@@ -147,13 +151,15 @@ export default function QuotationsScreen({ navigation }) {
                             <Text style={styles.title}>Quotations</Text>
                             <Text style={styles.subtitle}>Manage customer quotations</Text>
 
-                            <TouchableOpacity
-                                style={styles.addQuotationButton}
-                                onPress={() => navigation.navigate("Create Quotation")}
-                            >
-                                <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
-                                <Text style={styles.addQuotationText}>Add New Quote</Text>
-                            </TouchableOpacity>
+                            {canCreate && (
+                              <TouchableOpacity
+                                  style={styles.addQuotationButton}
+                                  onPress={() => navigation.navigate("Create Quotation")}
+                              >
+                                  <Ionicons name="add-circle-outline" size={22} color="#FFFFFF" />
+                                  <Text style={styles.addQuotationText}>Add New Quote</Text>
+                              </TouchableOpacity>
+                            )}
                         </View>
 
                         {/* Dashboard Cards */}

@@ -308,20 +308,6 @@ exports.deleteHospitalRecord = function deleteHospitalRecord(dcOrVars, vars) {
 }
 ;
 
-const createSalesRepUserRef = (dcOrVars, vars) => {
-  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
-  dcInstance._useGeneratedSdk();
-  return mutationRef(dcInstance, 'CreateSalesRepUser', inputVars);
-}
-createSalesRepUserRef.operationName = 'CreateSalesRepUser';
-exports.createSalesRepUserRef = createSalesRepUserRef;
-
-exports.createSalesRepUser = function createSalesRepUser(dcOrVars, vars) {
-  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
-  return executeMutation(createSalesRepUserRef(dcInstance, inputVars));
-}
-;
-
 const deleteUserRecordRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -363,6 +349,21 @@ exports.listManufacturers = function listManufacturers(dcOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrOptions, options, undefined,false, false);
   return executeQuery(listManufacturersRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getOrderByIdRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetOrderById', inputVars);
+}
+getOrderByIdRef.operationName = 'GetOrderById';
+exports.getOrderByIdRef = getOrderByIdRef;
+
+exports.getOrderById = function getOrderById(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getOrderByIdRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 
@@ -453,6 +454,21 @@ exports.getQuoteById = function getQuoteById(dcOrVars, varsOrOptions, options) {
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   return executeQuery(getQuoteByIdRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getQuoteByNumberRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetQuoteByNumber', inputVars);
+}
+getQuoteByNumberRef.operationName = 'GetQuoteByNumber';
+exports.getQuoteByNumberRef = getQuoteByNumberRef;
+
+exports.getQuoteByNumber = function getQuoteByNumber(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getQuoteByNumberRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;
 
@@ -615,6 +631,20 @@ exports.createBarcodeScan = function createBarcodeScan(dcOrVars, vars) {
 }
 ;
 
+const recordCaptureScanRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'RecordCaptureScan', inputVars);
+}
+recordCaptureScanRef.operationName = 'RecordCaptureScan';
+exports.recordCaptureScanRef = recordCaptureScanRef;
+
+exports.recordCaptureScan = function recordCaptureScan(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(recordCaptureScanRef(dcInstance, inputVars));
+}
+;
+
 const createManufacturerRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -685,6 +715,20 @@ exports.createProductWithInventory = function createProductWithInventory(dcOrVar
 }
 ;
 
+const createCapturedInventoryReceiptRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateCapturedInventoryReceipt', inputVars);
+}
+createCapturedInventoryReceiptRef.operationName = 'CreateCapturedInventoryReceipt';
+exports.createCapturedInventoryReceiptRef = createCapturedInventoryReceiptRef;
+
+exports.createCapturedInventoryReceipt = function createCapturedInventoryReceipt(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createCapturedInventoryReceiptRef(dcInstance, inputVars));
+}
+;
+
 const createInventoryRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
   dcInstance._useGeneratedSdk();
@@ -696,6 +740,34 @@ exports.createInventoryRef = createInventoryRef;
 exports.createInventory = function createInventory(dcOrVars, vars) {
   const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
   return executeMutation(createInventoryRef(dcInstance, inputVars));
+}
+;
+
+const updateInventoryProductRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateInventoryProduct', inputVars);
+}
+updateInventoryProductRef.operationName = 'UpdateInventoryProduct';
+exports.updateInventoryProductRef = updateInventoryProductRef;
+
+exports.updateInventoryProduct = function updateInventoryProduct(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateInventoryProductRef(dcInstance, inputVars));
+}
+;
+
+const updateInventoryItemRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpdateInventoryItem', inputVars);
+}
+updateInventoryItemRef.operationName = 'UpdateInventoryItem';
+exports.updateInventoryItemRef = updateInventoryItemRef;
+
+exports.updateInventoryItem = function updateInventoryItem(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(updateInventoryItemRef(dcInstance, inputVars));
 }
 ;
 
@@ -1023,5 +1095,20 @@ exports.getProductByBarcode = function getProductByBarcode(dcOrVars, varsOrOptio
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
   return executeQuery(getProductByBarcodeRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const findCaptureDuplicatesRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'FindCaptureDuplicates', inputVars);
+}
+findCaptureDuplicatesRef.operationName = 'FindCaptureDuplicates';
+exports.findCaptureDuplicatesRef = findCaptureDuplicatesRef;
+
+exports.findCaptureDuplicates = function findCaptureDuplicates(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(findCaptureDuplicatesRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 ;

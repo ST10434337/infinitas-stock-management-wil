@@ -59,6 +59,10 @@ function summaryCounts() {
 }
 
 describe('QuotationsScreen', () => {
+  it('shows the saved quotation number when one exists', () => {
+    renderScreen([{ ...QUOTES[0], quoteNumber: 'QUO-2026-0042' }])
+    expect(screen.getByText('QUO-2026-0042')).toBeTruthy()
+  })
   it('opens Quotation Details with the id of the quote whose View Quote was pressed', async () => {
     const user = userEvent.setup()
     const { navigation } = renderScreen()
@@ -237,6 +241,19 @@ describe('QuotationsScreen', () => {
 
     expect(shownQuoteNumbers()).toEqual(['QT-5A0C73F9'])
     expect(summaryCounts()).toEqual(before)
+  })
+})
+// Managers look at quotations, while admins and sales reps also create them 
+describe('QuotationsScreen by role', () => {
+  it.each([
+    ['ADMIN', true],
+    ['SALES_REP', true],
+    ['MANAGER', false],
+  ])('offers a %s Add New Quote: %s', (role, offered) => {
+    mockQuery.current = { data: { quotes: QUOTES }, isPending: false, error: null }
+    renderWithProviders(<QuotationsScreen navigation={createNavigation()} />, { role })
+
+    expect(screen.queryByText('Add New Quote') !== null).toBe(offered)
   })
 })
 /*

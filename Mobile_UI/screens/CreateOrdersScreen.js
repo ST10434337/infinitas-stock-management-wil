@@ -11,6 +11,7 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { QueryFetchPolicy } from "firebase/data-connect";
 
 import {
@@ -312,7 +313,8 @@ export default function CreateOrdersScreen({ navigation }) {
     };
 
     return (
-        <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <SafeAreaView style={styles.container}>
+        <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -572,13 +574,15 @@ export default function CreateOrdersScreen({ navigation }) {
                 <Text style={styles.backButtonText}>Back to Orders</Text>
             </TouchableOpacity>
 
-            <View style={{ height: 40 }} />
         </ScrollView>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#121212", padding: 16 },
+    container: { flex: 1, backgroundColor: "#121212" },
+    scrollView: { flex: 1 },
+    content: { padding: 16, paddingBottom: 32 },
     header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 20 },
     title: { fontSize: 20, fontWeight: "bold", color: "#FFFFFF" },
     card: { backgroundColor: "#1E1E1E", borderRadius: 12, padding: 16, marginBottom: 16 },

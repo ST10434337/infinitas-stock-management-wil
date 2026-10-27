@@ -11,6 +11,7 @@ import {
     ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
     useGetInvoiceFormData,
     useCreateInvoice,
@@ -253,10 +254,12 @@ export default function CreateInvoiceScreen({ navigation }) {
     );
 
     return (
+        <SafeAreaView style={styles.container}>
         <ScrollView
-            style={styles.container}
+            style={styles.scrollView}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 40 }}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
         >
             {/* Header */}
             <View style={styles.header}>
@@ -489,11 +492,14 @@ export default function CreateInvoiceScreen({ navigation }) {
                 </TouchableOpacity>
             </Modal>
         </ScrollView>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: "#111111", padding: 20 },
+    container: { flex: 1, backgroundColor: "#111111" },
+    scrollView: { flex: 1 },
+    content: { padding: 20, paddingBottom: 32 },
     header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 20, marginBottom: 25 },
     title: { color: "#FFFFFF", fontSize: 26, fontWeight: "700" },
     card: { backgroundColor: "#1E1E1E", borderRadius: 18, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: "#2F2F2F" },

@@ -40,6 +40,8 @@ export function webUiConfig(appDir: string) {
     ],
 
     resolve: {
+      // Hoisted PDF dependencies must use the web app's React, not the mobile copy.
+      dedupe: ['react', 'react-dom'],
       alias: {
         // Alias @ to the src directory
         '@': path.resolve(appDir, 'src'),

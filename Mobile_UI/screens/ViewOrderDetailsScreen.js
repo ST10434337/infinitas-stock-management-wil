@@ -11,12 +11,14 @@ import {
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { QueryFetchPolicy } from "firebase/data-connect";
 import {
   useListOrders,
   useListSalesReps,
   useUpdateOrderDetails,
 } from "@dataconnect/generated/react";
+import { ACTIONS, can, useRole } from "../src/access";
 import { listOrders } from "@dataconnect/generated";
 
 // Cancelling here would leave the order's stock taken, so it isn't offered
@@ -63,6 +65,9 @@ export default function ViewOrderDetailsScreen({
   navigation,
   route,
 }) {
+  // Managers can look at an order, but only admins and sales reps edit it
+  const canManage = can(ACTIONS.manageOrders, useRole());
+
   // Only the id is passed, so the order is read from the orders list, which is reloaded after a save
   const { data, refetch } = useListOrders();
   const order = (data?.orders ?? []).find(
@@ -155,7 +160,7 @@ export default function ViewOrderDetailsScreen({
 
   if (!order) {
     return (
-      <View style={styles.emptyContainer}>
+      <SafeAreaView style={styles.emptyContainer}>
         <Text style={styles.emptyText}>
           No order information available.
         </Text>
@@ -174,7 +179,7 @@ export default function ViewOrderDetailsScreen({
             Back to Orders
           </Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     );
   }
 
@@ -212,8 +217,10 @@ export default function ViewOrderDetailsScreen({
   const canChangeStatus = isEditing && order.status !== "CANCELLED";
 
   return (
+    <SafeAreaView style={styles.container}>
     <ScrollView
-      style={styles.container}
+      style={styles.scrollView}
+      contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
@@ -397,20 +404,22 @@ export default function ViewOrderDetailsScreen({
         </>
       ) : (
         <>
-          <TouchableOpacity
-            style={styles.editButton}
-            onPress={startEditing}
-          >
-            <Ionicons
-              name="create-outline"
-              size={22}
-              color="#FFFFFF"
-            />
+          {canManage && (
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={startEditing}
+            >
+              <Ionicons
+                name="create-outline"
+                size={22}
+                color="#FFFFFF"
+              />
 
-            <Text style={styles.buttonText}>
-              Edit Order
-            </Text>
-          </TouchableOpacity>
+              <Text style={styles.buttonText}>
+                Edit Order
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={styles.backButton}
@@ -428,8 +437,6 @@ export default function ViewOrderDetailsScreen({
           </TouchableOpacity>
         </>
       )}
-
-      <View style={{ height: 40 }} />
 
       {/* Status pop-up */}
       <PickerModal
@@ -455,6 +462,7 @@ export default function ViewOrderDetailsScreen({
         }))}
       />
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -519,7 +527,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#111111",
+  },
+
+  scrollView: {
+    flex: 1,
+  },
+
+  content: {
     padding: 20,
+    paddingBottom: 40,
   },
 
   header: {

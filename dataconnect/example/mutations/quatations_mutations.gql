@@ -1,6 +1,7 @@
 # 1. Upsert Quote
 mutation UpsertQuote(
   $id: UUID!
+  $quoteNumber: String
   $hospitalId: UUID!
   $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
   $status: QuoteStatus!
@@ -9,16 +10,19 @@ mutation UpsertQuote(
   $total: Float!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot perform quote operations."
-      )
+    # Only active administrators and sales reps can change quotations
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change quotations."
+    ) {
+      role
+      active
     }
   }
 
   quote_upsert(data: {
     id: $id
+    quoteNumber: $quoteNumber
     hospitalId: $hospitalId
     createdById_expr: "auth.uid"
     status: $status
@@ -32,6 +36,7 @@ mutation UpsertQuote(
 
 # 2. Create Quote
 mutation CreateQuote(
+  $quoteNumber: String
   $hospitalId: UUID!
   $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
   $status: QuoteStatus!
@@ -40,15 +45,22 @@ mutation CreateQuote(
   $total: Float!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create quotes."
-      )
+    # Only active administrators and sales reps can change quotations
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change quotations."
+    ) @check(
+      expr: "!has(vars.quoteNumber) || vars.quoteNumber == null || vars.quoteNumber.matches('[[:graph:]]')"
+      message: "Quotation number cannot be blank."
+    ) {
+      role
+      active
     }
   }
 
   quote_insert(data: {
+    # Older clients omit the new argument and still get a unique stored number.
+    quoteNumber_expr: "has(vars.quoteNumber) && vars.quoteNumber != null ? vars.quoteNumber : 'QUO-' + uuidV4()"
     hospitalId: $hospitalId
     createdById_expr: "auth.uid"
     status: $status
@@ -68,11 +80,13 @@ mutation CreateQuoteItem(
   $unitPrice: Float!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot create quote items."
-      )
+    # Only active administrators and sales reps can change quotations
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change quotations."
+    ) {
+      role
+      active
     }
   }
 
@@ -91,11 +105,13 @@ mutation UpdateQuote(
   $status: QuoteStatus!
 ) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot update quotes."
-      )
+    # Only active administrators and sales reps can change quotations
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change quotations."
+    ) {
+      role
+      active
     }
   }
 
@@ -113,11 +129,13 @@ mutation UpdateQuote(
 # Used to undo a quote whose lines could not all be saved, so it only removes the signed-in user's own draft
 mutation DeleteDraftQuote($id: UUID!) @auth(level: USER) @transaction {
   query @redact {
-    user(key: { id_expr: "auth.uid" }) {
-      active @check(
-        expr: "this == true"
-        message: "Inactive users cannot delete quotes."
-      )
+    # Only active administrators and sales reps can change quotations
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+      message: "Only active administrators and sales reps can change quotations."
+    ) {
+      role
+      active
     }
     # Stops before anything is deleted unless this quote is the signed-in user's own draft
     quotes(where: {

@@ -25,6 +25,7 @@ export default function AddInventory() {
     minimumStock: "",
 
     batchNumber: "",
+    serialNumber: "",
     supplierId: "",
     expiryDate: "",
     receivedDate: "",
@@ -77,6 +78,7 @@ export default function AddInventory() {
         minimumStock,
         supplierId: formData.supplierId.trim(),
         batchNumber: formData.batchNumber.trim(),
+        serialNumber: formData.serialNumber.trim() || null,
         quantityReceived,
         purchasePrice,
         expiryDate: formData.expiryDate || null,
@@ -307,6 +309,18 @@ export default function AddInventory() {
                   onChange={handleChange}
                   className={inputClass}
                   required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="serialNumber" className={labelClass}>Serial Number</label>
+                <input
+                  id="serialNumber"
+                  type="text"
+                  name="serialNumber"
+                  value={formData.serialNumber}
+                  onChange={handleChange}
+                  className={`${inputClass} font-mono`}
                 />
               </div>
 

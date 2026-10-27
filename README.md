@@ -66,6 +66,8 @@ The project uses:
 * **Firebase SQL Connect** (PostgreSQL)
 * Firebase configuration is located within the relevant application     source files and generated Data Connect configuration.
 
+For local backend testing without effecting live Firebase SQL Connect, see the [Firebase emulator testing and live deployment guide](Docs/FIREBASE-EMULATOR-GUIDE.md).
+
 ## Installation
 
 Clone the repository and navigate to the project directory:

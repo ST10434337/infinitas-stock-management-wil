@@ -1,0 +1,11 @@
+{
+  "emulators": {
+    "auth": { "host": "0.0.0.0", "port": 9099 },
+    "dataconnect": { "host": "0.0.0.0", "port": 9399 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  },
+  "dataconnect": {
+    "source": "dataconnect"
+  }
+}

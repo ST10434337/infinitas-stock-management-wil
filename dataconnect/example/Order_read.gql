@@ -1,9 +1,52 @@
+query GetOrderById($id: UUID!) @auth(level: USER) {
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view orders."
+  ) {
+    role
+    active
+  }
+
+  order(id: $id) {
+    id
+    orderNumber
+    status
+    createdAt
+    deliveryDate
+    salesRep
+    notes
+    subtotal
+    tax
+    total
+    hospital { id name }
+    createdBy { id firstName lastName }
+    salesRepUser { id firstName lastName }
+    items: orderItems_on_order {
+      quantity
+      unitPrice
+      batch {
+        id
+        serialNumber
+        expiryDate
+        product {
+          id
+          name
+          sku
+          nappiCode
+        }
+      }
+    }
+  }
+}
+
 query ListOrders @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot view orders."
-    )
+  # Only active administrators, managers and sales reps can view orders
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view orders."
+  ) {
+    role
+    active
   }
 
   orders {
@@ -48,11 +91,13 @@ query ListOrders @auth(level: USER) {
 query GetOrderByOrderNumber(
   $orderNumber: String!
 ) @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot view orders."
-    )
+  # Only active administrators, managers and sales reps can view orders
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view orders."
+  ) {
+    role
+    active
   }
 
   orders(
@@ -77,11 +122,13 @@ query GetOrderByOrderNumber(
 
 
 query GetOrderFormData @auth(level: USER) {
-  currentUser: user(key: { id_expr: "auth.uid" }) @redact {
-    active @check(
-      expr: "this == true"
-      message: "Inactive users cannot access order form data."
-    )
+  # Only active administrators and sales reps can use the order form
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+    message: "Only active administrators and sales reps can use the order form."
+  ) {
+    role
+    active
   }
 
   hospitals {

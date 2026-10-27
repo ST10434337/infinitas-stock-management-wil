@@ -1,4 +1,13 @@
 query ListInventory @auth(level: USER) {
+  # Only active users can view inventory
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true)"
+    message: "Only active users can view inventory."
+  ) {
+    role
+    active
+  }
+
   inventories {
     batch {
       id

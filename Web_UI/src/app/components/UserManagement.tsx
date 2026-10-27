@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Search,
   Edit,
@@ -6,6 +7,7 @@ import {
   ChevronDown,
   Power,
   X,
+  UserPlus,
 } from "lucide-react";
 
 import {
@@ -19,8 +21,11 @@ import {
 import type {
   ListUsersData
 } from "@dataconnect/generated";
-import { listUsers, UserRole } from "@dataconnect/generated";
+import { listUsers, listSalesReps, listSalesRepsRef, UserRole } from "@dataconnect/generated";
+import { can, canManageTab, canViewTab, MANAGEMENT_TABS, PERMISSIONS } from "../access";
 import { QueryFetchPolicy } from "firebase/data-connect";
+import { createUser } from "../../services/userService";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "./ui/dialog";
 
 type User = ListUsersData["users"][number];
 
@@ -105,6 +110,11 @@ function getAvatarColor(name: string) {
 }
 
 export default function UserManagement() {
+  const queryClient = useQueryClient();
+  const [refreshWarning, setRefreshWarning] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [isCreating, setIsCreating] = useState(false);
   const [searchTerm, setSearchTerm] =
     useState("");
 
@@ -163,6 +173,7 @@ export default function UserManagement() {
 
   const currentUser =
     currentUserData?.users?.[0];
+  const canCreateUser = currentUser?.active && can(PERMISSIONS.userManagement, currentUser.role);
 
   const filteredData = users.filter((user) => {
     const firstName = user?.firstName ?? "";
@@ -264,16 +275,79 @@ export default function UserManagement() {
     try {
       await listUsers({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
       await refetch();
+      return true;
     } catch (err) {
       // A failed reload keeps the current list, and must never look like the save itself failed
       console.error("Failed to reload users:", err);
+      return false;
     }
+  };
+
+  const handleCreateUser = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canCreateUser || isCreating) return;
+
+    // Read the submitted fields by name from the form (MDN Web Docs, n.d.)b
+    const form = new FormData(event.currentTarget);
+    const firstName = String(form.get("firstName") ?? "").trim();
+    const lastName = String(form.get("lastName") ?? "").trim();
+    const email = String(form.get("email") ?? "").trim().toLowerCase();
+    const password = String(form.get("password") ?? "");
+    const role = String(form.get("role")) as UserRole;
+    if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        || password.length < 6 || !roleValues.includes(role)) {
+      setCreateError("Enter a name, surname, valid email, password of at least 6 characters, and a valid role.");
+      return;
+    }
+
+    setIsCreating(true);
+    setCreateError("");
+    setRefreshWarning("");
+    try {
+      await createUser({
+        firstName, lastName, email, password, role,
+        username: String(form.get("username") ?? "").trim() || null,
+      });
+    } catch (err) {
+      // Never log the form/password. Show familiar Auth errors (Firebase, n.d.) and clean service messages.
+      const error = err as { code?: string; message?: string };
+      const messages: Record<string, string> = {
+        "auth/email-already-in-use": "Email address is already in use.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/weak-password": "Password should be at least 6 characters.",
+        "auth/password-does-not-meet-requirements": "The password does not meet the password requirements.",
+        "auth/network-request-failed": "Check your internet connection and try again.",
+      };
+      setCreateError(messages[error.code ?? ""] ?? (!error.code && error.message ? error.message : "Could not create the user. Please try again."));
+      setIsCreating(false);
+      return;
+    }
+
+    setCreateOpen(false);
+    await Promise.all([
+      reloadUsers().then((refreshed) => {
+        if (!refreshed) setRefreshWarning("User created, but the user list could not be refreshed. Reload the page to see the new user.");
+      }),
+      (async () => {
+        // Refresh the separate Sales Reps query, or mark it stale if that fails (TanStack, n.d.)
+        const queryKey = [listSalesRepsRef.operationName];
+        try {
+          const result = await listSalesReps({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+          queryClient.setQueriesData({ queryKey }, result.data);
+        } catch {
+          await queryClient.invalidateQueries({ queryKey, refetchType: "none" });
+          setRefreshWarning("User created, but the Sales Reps list could not be refreshed. Open Management Data and retry refreshing the list.");
+        }
+      })(),
+    ]);
+    setIsCreating(false);
   };
 
   const handleStatusChange = async () => {
     if (!statusConfirm) return;
 
     setStatusError("");
+    setRefreshWarning("");
 
     try {
       const result = await updateUserStatus.mutateAsync({
@@ -293,7 +367,20 @@ export default function UserManagement() {
     }
 
     setStatusConfirm(null);
-    await reloadUsers();
+    // Management Data is a different query over the same users, so refresh its cache too.
+    const reloadSalesReps = async () => {
+      const queryKey = [listSalesRepsRef.operationName];
+      try {
+        const result = await listSalesReps({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+        // Update existing observers of the separate Sales Reps query (TanStack, n.d.).
+        queryClient.setQueriesData({ queryKey }, result.data);
+      } catch (err) {
+        console.error("Failed to reload sales reps:", err);
+        await queryClient.invalidateQueries({ queryKey, refetchType: "none" });
+        setRefreshWarning("Status saved, but the Sales Reps list could not be refreshed. Open Management Data and retry refreshing the list.");
+      }
+    };
+    await Promise.all([reloadUsers(), reloadSalesReps()]);
   };
 
   // Opens the Edit pop-up with the user's current role selected
@@ -405,6 +492,10 @@ export default function UserManagement() {
         background: "var(--ih-bg)",
       }}
     >
+      {refreshWarning && (
+        <div role="alert" className="p-3 rounded-lg bg-amber-50 text-amber-800 text-sm">{refreshWarning}</div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -417,8 +508,19 @@ export default function UserManagement() {
           </p>
         </div>
 
-        {/* Users create their own sign-in account on the Login page, so there is no Create New User here */}
         <div className="flex items-center gap-4">
+          {canCreateUser && (
+            <button
+              type="button"
+              disabled={isCreating}
+              onClick={() => { setCreateError(""); setCreateOpen(true); }}
+              className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white rounded-lg disabled:opacity-50"
+              style={{ background: "var(--ih-blue)" }}
+            >
+              <UserPlus size={16} />
+              Create User
+            </button>
+          )}
           {currentUser && (
             <div className="text-right border-l border-slate-200 pl-4">
               <p className="text-xs text-slate-500">
@@ -716,161 +818,92 @@ export default function UserManagement() {
         </div>
       </div>
 
-      {/* Role Permissions */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
-        <h3 className="text-sm font-semibold text-slate-900 mb-4">
-          Role Permissions Matrix
-        </h3>
+      {/* Role Permissions, built from access.ts so the tables always show what is enforced */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-6">
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900 mb-4">
+            Role Permissions Matrix
+          </h3>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-slate-100">
-                <th className="py-2 pr-4 text-left font-semibold text-slate-500">
-                  Permission
-                </th>
-
-                {[
-                  "Administrator",
-                  "Manager",
-                  "Sales Rep",
-                  "Inventory Clerk",
-                  "Supplier Coordinator",
-                ].map((role) => (
-                  <th
-                    key={role}
-                    className="py-2 px-4 text-center font-semibold text-slate-500"
-                  >
-                    {role}
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  <th className="py-2 pr-4 text-left font-semibold text-slate-500">
+                    Page / action
                   </th>
-                ))}
-              </tr>
-            </thead>
+                  {roleValues.map((role) => (
+                    <th key={role} className="py-2 px-4 text-center font-semibold text-slate-500">
+                      {roleLabels[role]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
 
-            <tbody className="divide-y divide-slate-50">
-              {[
-                [
-                  "Full System Access",
-                  true,
-                  false,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "User Management",
-                  true,
-                  false,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "Management Data",
-                  true,
-                  true,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "View All Data",
-                  true,
-                  true,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "Approve Orders",
-                  true,
-                  true,
-                  false,
-                  false,
-                  false,
-                ],
-                [
-                  "Create Orders",
-                  true,
-                  true,
-                  true,
-                  false,
-                  false,
-                ],
-                [
-                  "Manage Quotations",
-                  true,
-                  true,
-                  true,
-                  false,
-                  false,
-                ],
-                [
-                  "Update Inventory",
-                  true,
-                  true,
-                  false,
-                  true,
-                  false,
-                ],
-                [
-                  "Barcode Scanning",
-                  true,
-                  true,
-                  false,
-                  true,
-                  false,
-                ],
-                [
-                  "Manage Suppliers",
-                  true,
-                  true,
-                  false,
-                  false,
-                  true,
-                ],
-                [
-                  "View Reports",
-                  true,
-                  true,
-                  true,
-                  true,
-                  true,
-                ],
-              ].map(
-                ([label, ...perms]) => (
-                  <tr
-                    key={
-                      label as string
-                    }
-                  >
+              <tbody className="divide-y divide-slate-50">
+                {Object.values(PERMISSIONS).map((permission) => (
+                  <tr key={permission.label}>
                     <td className="py-2.5 pr-4 text-slate-700 font-medium">
-                      {label}
+                      {permission.label}
                     </td>
-
-                    {perms.map(
-                      (permission, index) => (
-                        <td
-                          key={index}
-                          className="py-2.5 px-4 text-center"
-                        >
-                          {permission ? (
-                            <span className="text-emerald-600 font-bold">
-                              ✓
-                            </span>
-                          ) : (
-                            <span className="text-slate-300">
-                              —
-                            </span>
-                          )}
-                        </td>
-                      )
-                    )}
+                    {roleValues.map((role) => (
+                      <td key={role} className="py-2.5 px-4 text-center">
+                        {can(permission, role) ? (
+                          <span className="text-emerald-600 font-bold">✓</span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                    ))}
                   </tr>
-                )
-              )}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900 mb-4">
+            Management Data Tabs
+          </h3>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  <th className="py-2 pr-4 text-left font-semibold text-slate-500">
+                    Tab
+                  </th>
+                  {roleValues.map((role) => (
+                    <th key={role} className="py-2 px-4 text-center font-semibold text-slate-500">
+                      {roleLabels[role]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-slate-50">
+                {MANAGEMENT_TABS.map((rule) => (
+                  <tr key={rule.tab}>
+                    <td className="py-2.5 pr-4 text-slate-700 font-medium">
+                      {rule.label}
+                    </td>
+                    {roleValues.map((role) => (
+                      <td key={role} className="py-2.5 px-4 text-center">
+                        {canManageTab(rule.tab, role) ? (
+                          <span className="text-emerald-600 font-semibold">Manage</span>
+                        ) : canViewTab(rule.tab, role) ? (
+                          <span className="text-slate-600">View</span>
+                        ) : (
+                          <span className="text-slate-300">—</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -981,6 +1014,55 @@ export default function UserManagement() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Create User Modal (Radix UI, n.d.) */}
+      {canCreateUser && (
+        <Dialog open={createOpen} onOpenChange={(open) => { if (!isCreating) setCreateOpen(open); }}>
+          <DialogContent className="bg-white rounded-2xl sm:max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogTitle className="text-base text-slate-900">Create User</DialogTitle>
+            <DialogDescription>Enter the new user's details and select their role.</DialogDescription>
+            <form onSubmit={handleCreateUser}>
+              {/* A disabled fieldset locks every field and button while saving (MDN Web Docs, n.d.)a */}
+              <fieldset disabled={isCreating} className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="create-firstName" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Name</label>
+                    <input id="create-firstName" name="firstName" autoComplete="given-name" required className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50" />
+                  </div>
+                  <div>
+                    <label htmlFor="create-lastName" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Surname</label>
+                    <input id="create-lastName" name="lastName" autoComplete="family-name" required className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50" />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="create-username" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Username (optional)</label>
+                  <input id="create-username" name="username" autoComplete="off" className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50" />
+                </div>
+                <div>
+                  <label htmlFor="create-email" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Email</label>
+                  <input id="create-email" name="email" type="email" autoComplete="off" required className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50" />
+                </div>
+                <div>
+                  <label htmlFor="create-password" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Password</label>
+                  <input id="create-password" name="password" type="password" autoComplete="new-password" minLength={6} required className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm bg-slate-50" />
+                  <p className="text-xs text-slate-500 mt-1">At least 6 characters.</p>
+                </div>
+                <div>
+                  <label htmlFor="create-role" className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Role</label>
+                  <select id="create-role" name="role" defaultValue={UserRole.SALES_REP} required className="w-full px-3.5 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-700 bg-slate-50">
+                    {roleValues.map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}
+                  </select>
+                </div>
+                {createError && <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">{createError}</div>}
+                <div className="flex gap-3 pt-2">
+                  <button type="button" onClick={() => setCreateOpen(false)} className="flex-1 py-2.5 px-4 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50">Cancel</button>
+                  <button type="submit" className="flex-1 py-2.5 px-4 text-white text-sm font-medium rounded-lg disabled:opacity-50" style={{ background: "var(--ih-blue)" }}>{isCreating ? "Creating..." : "Create User"}</button>
+                </div>
+              </fieldset>
+            </form>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Edit User Modal */}
@@ -1154,3 +1236,9 @@ export default function UserManagement() {
     </div>
   );
 }
+
+// Firebase, n.d. @firebase/auth: AuthErrorCodes. [online] Available at: <https://firebase.google.com/docs/reference/js/auth.md#autherrorcodes> [Accessed 26 October 2026].
+// MDN Web Docs, n.d.a. <fieldset> HTML field set element. [online] Available at: <https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset> [Accessed 26 October 2026].
+// MDN Web Docs, n.d.b. FormData: FormData() constructor. [online] Available at: <https://developer.mozilla.org/en-US/docs/Web/API/FormData/FormData> [Accessed 26 October 2026].
+// Radix UI, n.d. Dialog. [online] Available at: <https://www.radix-ui.com/primitives/docs/components/dialog> [Accessed 26 October 2026].
+// TanStack, n.d. QueryClient. [online] Available at: <https://tanstack.com/query/latest/docs/framework/react/reference/classes/QueryClient> [Accessed 26 October 2026].

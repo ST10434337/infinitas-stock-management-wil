@@ -33,3 +33,10 @@ export interface ApplicationIdentifier {
 export type ParseResult =
   | { success: true; data: GS1Data }
   | { success: false; error: string };
+
+// What a camera reading turned out to be: usable data (complete, or partial when some content wasn't recognised), or why it can't be used
+export type BarcodeReading =
+  | { status: "complete"; symbology: string | null; data: GS1Data }
+  | { status: "partial"; symbology: string | null; data: GS1Data }
+  | { status: "unsupported"; error: string }
+  | { status: "invalid"; error: string };

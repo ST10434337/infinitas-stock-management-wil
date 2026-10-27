@@ -4,13 +4,23 @@ import { normalizeGTIN } from "../identifiers/GTINNormalizer";
 import DateParser from "./DateParser";
 import { GS1Data, ParseResult } from "../types";
 
+// Symbology identifiers and Application Identifier formats follow the GS1 standard (GS1, 2024).
+// Symbology identifiers some scanners send before GS1 data: GS1-128, GS1 DataMatrix, GS1 QR and GS1 DataBar
+export const GS1_SYMBOLOGY_PREFIXES = ["]C1", "]d2", "]Q3", "]e0"];
+
 export class GS1Parser {
   static parse(raw: string): ParseResult {
     if (typeof raw !== "string" || raw.trim().length === 0) {
       return { success: false, error: "Input string is empty or invalid." };
     }
 
-    const cleanRaw = raw.replace(/\r|\n/g, "");
+    let cleanRaw = raw.replace(/\r|\n/g, "");
+
+    // The identifier only says the data is GS1, so it isn't part of the first field
+    const prefix = GS1_SYMBOLOGY_PREFIXES.find((p) => cleanRaw.startsWith(p));
+    if (prefix) {
+      cleanRaw = cleanRaw.slice(prefix.length);
+    }
 
     // Check if human-readable parenthesized format
     if (cleanRaw.startsWith("(")) {
@@ -54,6 +64,10 @@ export class GS1Parser {
       let value = cleanRaw.substring(token.startValIndex, endValIndex);
 
       if (!definition) {
+        // An unknown AI repeated with a different value is a conflict too
+        if (result.unknown[ai] !== undefined && result.unknown[ai] !== value) {
+          return { success: false, error: GS1Parser.conflictError(ai, result.unknown[ai], value) };
+        }
         result.unknown[ai] = value;
         continue;
       }
@@ -63,12 +77,16 @@ export class GS1Parser {
         return { success: false, error: valError.error };
       }
 
-      (result as any)[definition.field] = valError.formattedValue;
+      const conflict = GS1Parser.setField(result, ai, definition, valError.formattedValue!);
+      if (conflict) {
+        return { success: false, error: conflict };
+      }
     }
 
     return { success: true, data: result };
   }
 
+  // Variable-length GS1 fields use a separator before a following element string (GS1, 2024).
   // Helper to parse raw stream GS1 strings with FNC1 / ASCII 29 separators.
   private static parseRawStream(cleanRaw: string, originalRaw: string): ParseResult {
     const result: GS1Data = {
@@ -131,10 +149,35 @@ export class GS1Parser {
         return { success: false, error: valError.error };
       }
 
-      (result as any)[definition.field] = valError.formattedValue;
+      const conflict = GS1Parser.setField(result, ai, definition, valError.formattedValue!);
+      if (conflict) {
+        return { success: false, error: conflict };
+      }
     }
 
     return { success: true, data: result };
+  }
+
+  // Stores a field's value, or returns an error when the barcode already gave that field a different value
+  private static setField(
+    result: GS1Data,
+    ai: string,
+    definition: ExtendedApplicationIdentifier,
+    value: string
+  ): string | undefined {
+    const fields = result as unknown as Record<string, string | undefined>;
+    const existing = fields[definition.field];
+
+    if (existing !== undefined && existing !== value) {
+      return GS1Parser.conflictError(ai, existing, value);
+    }
+
+    fields[definition.field] = value;
+    return undefined;
+  }
+
+  private static conflictError(ai: string, first: string, second: string): string {
+    return `Conflicting values for AI (${ai}): '${first}' and '${second}'.`;
   }
 
    // Helper to validate and format AI value according to definition constraints.
@@ -144,6 +187,11 @@ export class GS1Parser {
     definition: ExtendedApplicationIdentifier,
     rawValue: string
   ): { formattedValue?: string; error?: string } {
+    // A recognised AI with nothing after it carries no data, so the barcode is malformed
+    if (rawValue.length === 0) {
+      return { error: `AI (${ai}) has no value.` };
+    }
+
     // Check ASCII printable characters
     if (!validatePrintableAscii(rawValue)) {
       return { error: `Invalid character set in AI (${ai}) value: '${rawValue}'. Must be printable ASCII.` };
@@ -188,3 +236,5 @@ export class GS1Parser {
 }
 
 export default GS1Parser;
+
+// GS1, 2024. GS1 General Specifications, Release 24.0. [pdf] [s.l.]: GS1. Available at: <https://www.gs1.org/docs/barcodes/GS1_General_Specifications.pdf> [Accessed 25 October 2026].

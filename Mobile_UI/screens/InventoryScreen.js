@@ -13,6 +13,7 @@ import {MaterialCommunityIcons,Ionicons,} from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import BottomNavigation from "../components/BottomNavigation";
 import { useListInventory } from "@dataconnect/generated/react";
+import { canOpen, useRole } from "../src/access";
 import {isBatchUsable} from "../src/services/stockService";
 import { getInventoryRowStatus, getCategoryLabel } from "../src/services/inventoryService";
 
@@ -86,6 +87,9 @@ function FilterPicker({ label, icon, options, value, onChange }) {
 }
 
 export default function InventoryScreen({ navigation }) {
+  // Everyone can look at stock, but only admins and inventory clerks add it
+  const canAdd = canOpen("Create Inventory", useRole());
+
  // Search text and the two filters are kept separately, so changing one keeps the others
  const [searchTerm, setSearchTerm] = useState("");
  const [statusFilter, setStatusFilter] = useState(ALL_STATUS);
@@ -212,21 +216,23 @@ export default function InventoryScreen({ navigation }) {
           Manage inventory items
         </Text>
 
-        <TouchableOpacity
-          style={styles.addInventoryButton}
-          onPress={() => navigation.navigate("Create Inventory")}
-        >
-          <Ionicons
-            name="add-circle-outline"
-            size={22}
-            color="#FFFFFF"
-          />
+        {canAdd && (
+          <TouchableOpacity
+            style={styles.addInventoryButton}
+            onPress={() => navigation.navigate("Create Inventory")}
+          >
+            <Ionicons
+              name="add-circle-outline"
+              size={22}
+              color="#FFFFFF"
+            />
 
-          <Text style={styles.addInventoryText}>
-            Add Inventory Item
-          </Text>
+            <Text style={styles.addInventoryText}>
+              Add Inventory Item
+            </Text>
 
-        </TouchableOpacity>
+          </TouchableOpacity>
+        )}
 
         {/* Search by product name, SKU, NAPPI code, barcode (GTIN) or batch number */}
 
@@ -449,6 +455,7 @@ export default function InventoryScreen({ navigation }) {
 
 ))}
 
+{canAdd && (
 <TouchableOpacity
     style={styles.fab}
     onPress={() => navigation.navigate("Create Inventory")}
@@ -461,6 +468,7 @@ export default function InventoryScreen({ navigation }) {
     />   
 
 </TouchableOpacity>
+)}
 
     </ScrollView>
 
