@@ -119,7 +119,7 @@ npm run web
 
 ## Expo Build
 
-The IHMS mobile application has an expo build available, through the Expo project page: **https://expo.dev/accounts/st10434247/projects/IHMS-JS/builds/57b6360e-a0c0-47c1-ac5a-830c40d65c39**
+The IHMS mobile application has an expo build available, through the Expo project page: ** https://expo.dev/accounts/st10434247/projects/IHMS-JS/builds/9ba75d80-aa67-4db0-9fa5-d34ea1e7dfe1**
 
 The Expo project can be used to view the available builds and build information for the IHMS mobile application.
 
