@@ -308,6 +308,14 @@ describe('Orders list', () => {
     list.orders = [PENDING_ORDER, CONFIRMED_ORDER, CANCELLED_ORDER]
   })
 
+  it('links each View action to that order detail page', () => {
+    renderWithProviders(<OrdersList />)
+    for (const order of [PENDING_ORDER, CONFIRMED_ORDER, CANCELLED_ORDER]) {
+      const row = screen.getByText(order.orderNumber).closest('tr')!
+      expect(within(row).getByRole('link', { name: 'View' })).toHaveAttribute('href', `/orders/${order.id}`)
+    }
+  })
+
   it('uses the real order statuses in the badges, the filter and the active orders count', async () => {
     const user = userEvent.setup({ delay: null })
     renderWithProviders(<OrdersList />)

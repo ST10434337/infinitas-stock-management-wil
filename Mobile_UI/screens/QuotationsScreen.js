@@ -35,7 +35,7 @@ export default function QuotationsScreen({ navigation }) {
 
     const quotations = rawQuotes.map((q) => ({
         id: q.id,
-        quoteNumber: `QT-${q.id.substring(0, 8).toUpperCase()}`,
+        quoteNumber: q.quoteNumber || `QT-${q.id.substring(0, 8).toUpperCase()}`,
         status: q.status.charAt(0) + q.status.slice(1).toLowerCase(),
         hospital: q.hospital?.name ?? "Unknown Hospital",
         issued: new Date(q.createdAt).toLocaleDateString("en-GB", {

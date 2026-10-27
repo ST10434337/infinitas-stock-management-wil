@@ -1,6 +1,7 @@
 # 1. Upsert Quote
 mutation UpsertQuote(
   $id: UUID!
+  $quoteNumber: String
   $hospitalId: UUID!
   $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
   $status: QuoteStatus!
@@ -21,6 +22,7 @@ mutation UpsertQuote(
 
   quote_upsert(data: {
     id: $id
+    quoteNumber: $quoteNumber
     hospitalId: $hospitalId
     createdById_expr: "auth.uid"
     status: $status
@@ -34,6 +36,7 @@ mutation UpsertQuote(
 
 # 2. Create Quote
 mutation CreateQuote(
+  $quoteNumber: String
   $hospitalId: UUID!
   $createdById: String @retired(reason: "No longer accepted from clients; createdById is derived from auth.uid.")
   $status: QuoteStatus!
@@ -46,6 +49,9 @@ mutation CreateQuote(
     currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
       expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
       message: "Only active administrators and sales reps can change quotations."
+    ) @check(
+      expr: "!has(vars.quoteNumber) || vars.quoteNumber == null || vars.quoteNumber.matches('[[:graph:]]')"
+      message: "Quotation number cannot be blank."
     ) {
       role
       active
@@ -53,6 +59,8 @@ mutation CreateQuote(
   }
 
   quote_insert(data: {
+    # Older clients omit the new argument and still get a unique stored number.
+    quoteNumber_expr: "has(vars.quoteNumber) && vars.quoteNumber != null ? vars.quoteNumber : 'QUO-' + uuidV4()"
     hospitalId: $hospitalId
     createdById_expr: "auth.uid"
     status: $status

@@ -10,6 +10,7 @@ query ListQuotes @auth(level: USER) {
 
   quotes {
     id
+    quoteNumber
     status
     subtotal
     tax
@@ -60,6 +61,11 @@ query GetQuoteFormData @auth(level: USER) {
     nappiCode
     unit
     landedCost
+    productBatches: productBatches_on_product {
+      landedCost
+      purchasePrice
+      supplier { currency }
+    }
   }
 }
 
@@ -74,6 +80,7 @@ query GetQuoteById($id: UUID!) @auth(level: USER) {
   }
   quote(id: $id) {
     id
+    quoteNumber
     status
     subtotal
     tax
@@ -84,14 +91,24 @@ query GetQuoteById($id: UUID!) @auth(level: USER) {
       id
       name
     }
+    createdBy { id firstName lastName }
     items: quoteItems_on_quote {
       product {
         id
         name
         sku
+        nappiCode
       }
       quantity
       unitPrice
     }
   }
+}
+
+query GetQuoteByNumber($quoteNumber: String!) @auth(level: USER) {
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'SALES_REP'])"
+    message: "Only active administrators and sales reps can look up quotation numbers."
+  ) { role active }
+  quotes(where: { quoteNumber: { eq: $quoteNumber } }) { id quoteNumber }
 }

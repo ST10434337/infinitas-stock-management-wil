@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import EditInvoiceDialog from "./EditInvoiceDialog";
+import { downloadInvoicePdf } from "../../invoices/downloadInvoicePdf";
 import {
   Search,
   FileText,
@@ -128,6 +131,9 @@ const suggestInvoiceNumber = () =>
   `INV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
 export default function Invoices() {
+  const navigate = useNavigate();
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState("");
   // Managers can look at invoices, but only admins and sales reps create or edit them
   const canManage = can(PERMISSIONS.manageInvoices, useRole());
 
@@ -146,10 +152,7 @@ export default function Invoices() {
   ]);
 
   // Edit Modal State
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
-  const [editStatus, setEditStatus] = useState("PENDING");
-  const [editDueDate, setEditDueDate] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -179,7 +182,7 @@ export default function Invoices() {
     orderNumber: invoice?.order?.orderNumber ?? "—",
     hospital: invoice?.hospital?.name ?? "Unknown Hospital",
     date: invoice?.createdAt ?? new Date().toISOString(),
-    dueDate: invoice?.dueDate ?? invoice?.createdAt ?? new Date().toISOString(),
+    dueDate: invoice?.dueDate ?? "",
     status: normalizeInvoiceStatus(invoice?.status),
     rawStatus: invoice?.status ?? "PENDING",
     amount: invoice?.total ?? 0,
@@ -400,36 +403,18 @@ export default function Invoices() {
     }
   };
 
-  const handleOpenEditModal = (inv: Invoice) => {
-    setEditingInvoice(inv);
-    setEditStatus(inv.rawStatus || "PENDING");
-    setEditDueDate(inv.dueDate ? inv.dueDate.split("T")[0] : "");
-    setIsEditModalOpen(true);
+  const handleOpenEditModal = (invoice: Invoice) => {
+    setErrorMessage(null);
+    setEditingInvoice(invoice);
   };
 
-  const handleUpdateInvoice = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingInvoice || isSubmitting) return;
-
-    setIsSubmitting(true);
-    setErrorMessage(null);
-
-    try {
-      await updateInvoice({
-        id: editingInvoice.id,
-        status: editStatus as any,
-        dueDate: editDueDate || undefined,
-      });
-
-      setIsEditModalOpen(false);
-      setEditingInvoice(null);
-      await reloadInvoices();
-    } catch (err: any) {
-      console.error("Failed to update invoice:", err);
-      setErrorMessage(err?.message || "Failed to update invoice.");
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleDownload = async (id: string) => {
+    if (downloadingId) return;
+    setDownloadingId(id);
+    setDownloadError("");
+    try { await downloadInvoicePdf(id); }
+    catch { setDownloadError("Could not download the invoice PDF. Please try again."); }
+    finally { setDownloadingId(null); }
   };
 
   if (isLoading) {
@@ -447,6 +432,7 @@ export default function Invoices() {
 
   return (
     <div className="p-6 space-y-5" style={{ background: "var(--ih-bg)" }}>
+      {downloadError && <p role="alert" className="p-3 bg-red-50 text-red-700 text-sm rounded-lg">{downloadError}</p>}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -676,12 +662,16 @@ export default function Invoices() {
                         )}
                         <button
                           className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                          onClick={() => navigate(`/invoices/${invoice.id}`)}
                           title="View Invoice"
                         >
                           <FileText size={15} />
                         </button>
                         <button
                           className="p-1.5 text-slate-500 hover:bg-slate-100 rounded-md transition-colors"
+                          onClick={() => handleDownload(invoice.id)}
+                          disabled={!!downloadingId}
+                          aria-label={downloadingId === invoice.id ? "Preparing PDF..." : "Download PDF"}
                           title="Download PDF"
                         >
                           <Download size={15} />
@@ -936,78 +926,12 @@ export default function Invoices() {
         </div>
       )}
 
-      {/* Edit Invoice Modal */}
-      {isEditModalOpen && editingInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Edit Invoice {editingInvoice.invoiceNumber}
-                </h2>
-                <p className="text-xs text-slate-500">Update invoice status and due date</p>
-              </div>
-              <button
-                onClick={() => setIsEditModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {errorMessage && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
-                {errorMessage}
-              </div>
-            )}
-
-            <form onSubmit={handleUpdateInvoice} className="space-y-4">
-              <div>
-                <label className={labelClass}>Status</label>
-                <select
-                  value={editStatus}
-                  onChange={(e) => setEditStatus(e.target.value)}
-                  className={inputClass}
-                >
-                  <option value="DRAFT">DRAFT</option>
-                  <option value="PENDING">PENDING</option>
-                  <option value="PAID">PAID</option>
-                  <option value="OVERDUE">OVERDUE</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                </select>
-              </div>
-
-              <div>
-                <label className={labelClass}>Due Date</label>
-                <input
-                  type="date"
-                  value={editDueDate}
-                  onChange={(e) => setEditDueDate(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="flex gap-3 pt-2 justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(false)}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-sm font-semibold transition-colors"
-                >
-                  <Save size={15} />
-                  {isSubmitting ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {editingInvoice && canManage && (
+        <EditInvoiceDialog
+          invoice={{ ...editingInvoice, status: editingInvoice.rawStatus as DataConnectInvoiceStatus }}
+          onClose={() => setEditingInvoice(null)}
+          onSaved={reloadInvoices}
+        />
       )}
     </div>
   );

@@ -1,3 +1,44 @@
+query GetOrderById($id: UUID!) @auth(level: USER) {
+  currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(
+    expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'MANAGER', 'SALES_REP'])"
+    message: "Only active administrators, managers and sales reps can view orders."
+  ) {
+    role
+    active
+  }
+
+  order(id: $id) {
+    id
+    orderNumber
+    status
+    createdAt
+    deliveryDate
+    salesRep
+    notes
+    subtotal
+    tax
+    total
+    hospital { id name }
+    createdBy { id firstName lastName }
+    salesRepUser { id firstName lastName }
+    items: orderItems_on_order {
+      quantity
+      unitPrice
+      batch {
+        id
+        serialNumber
+        expiryDate
+        product {
+          id
+          name
+          sku
+          nappiCode
+        }
+      }
+    }
+  }
+}
+
 query ListOrders @auth(level: USER) {
   # Only active administrators, managers and sales reps can view orders
   currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @redact @check(

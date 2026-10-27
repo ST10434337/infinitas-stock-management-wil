@@ -184,10 +184,10 @@ export default function ViewQuotationScreen({ navigation, route }) {
           Quotation Information
         </Text>
 
-        {/* Quotes have no number of their own, so the list's QT- and the first 8 characters of the id are shown */}
+        {/* Old quotations without a saved number retain their original reference. */}
         <DetailRow
           label="Quote Number"
-          value={`QT-${quotation.id.substring(0, 8).toUpperCase()}`}
+          value={quotation.quoteNumber || `QT-${quotation.id.substring(0, 8).toUpperCase()}`}
         />
 
         <DetailRow

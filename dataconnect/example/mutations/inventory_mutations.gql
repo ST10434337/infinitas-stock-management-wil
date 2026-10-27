@@ -162,6 +162,7 @@ mutation CreateProductWithInventory(
   $minimumStock: Int
   $supplierId: UUID!
   $batchNumber: String!
+  $serialNumber: String
   $quantityReceived: Int!
   $purchasePrice: Float!
   $expiryDate: Date
@@ -195,6 +196,7 @@ mutation CreateProductWithInventory(
     productId_expr: "response.product_insert.id"
     supplierId: $supplierId
     batchNumber: $batchNumber
+    serialNumber: $serialNumber
     quantityReceived: $quantityReceived
     purchasePrice: $purchasePrice
     status: AVAILABLE

@@ -43,8 +43,11 @@ vi.mock('./components/AddInventory', () => page('Add Inventory'))
 vi.mock('./components/BarcodeScan', () => page('Barcode Scan'))
 vi.mock('./components/OrdersList', () => page('Orders List'))
 vi.mock('./components/CreateOrder', () => page('Create Order'))
+vi.mock('./components/ViewOrder', () => page('View Order'))
 vi.mock('./components/Quotations', () => page('Quotations'))
+vi.mock('./components/ViewQuotation', () => page('View Quotation'))
 vi.mock('./components/Invoices', () => page('Invoices'))
+vi.mock('./components/ViewInvoice', () => page('View Invoice'))
 vi.mock('./components/Traceability', () => page('Traceability'))
 vi.mock('./components/ExchangeRate', () => page('Exchange Rate'))
 vi.mock('./components/ValuationReport', () => page('Valuation Report'))
@@ -91,8 +94,10 @@ describe('routes', () => {
     '/inventory/scan',
     '/orders',
     '/orders/create',
+    `/orders/${PRODUCT_ID}`,
     '/quotations',
-    '/invoices',
+    `/quotations/${PRODUCT_ID}`,
+    '/invoices', `/invoices/${PRODUCT_ID}`,
     '/traceability',
     '/exchange-rate',
     '/valuation-report',
@@ -216,8 +221,11 @@ describe('routes', () => {
       ['/inventory/scan', 'Barcode Scan page'],
       ['/orders', 'Orders List page'],
       ['/orders/create', 'Create Order page'],
+      [`/orders/${PRODUCT_ID}`, 'View Order page'],
       ['/quotations', 'Quotations page'],
+      [`/quotations/${PRODUCT_ID}`, 'View Quotation page'],
       ['/invoices', 'Invoices page'],
+      [`/invoices/${PRODUCT_ID}`, 'View Invoice page'],
       ['/traceability', 'Traceability page'],
       ['/exchange-rate', 'Exchange Rate page'],
       ['/valuation-report', 'Valuation Report page'],
@@ -228,8 +236,8 @@ describe('routes', () => {
     // The pages each role may open
     const ALLOWED: Record<string, string[]> = {
       ADMIN: PAGES.map(([path]) => path),
-      MANAGER: ['/dashboard', '/inventory', `/inventory/${PRODUCT_ID}`, '/orders', '/quotations', '/invoices', '/traceability', '/exchange-rate', '/valuation-report', '/management-data'],
-      SALES_REP: ['/dashboard', '/inventory', `/inventory/${PRODUCT_ID}`, '/orders', '/orders/create', '/quotations', '/invoices', '/traceability', '/exchange-rate', '/valuation-report', '/management-data'],
+      MANAGER: ['/dashboard', '/inventory', `/inventory/${PRODUCT_ID}`, '/orders', `/orders/${PRODUCT_ID}`, '/quotations', `/quotations/${PRODUCT_ID}`, '/invoices', `/invoices/${PRODUCT_ID}`, '/traceability', '/exchange-rate', '/valuation-report', '/management-data'],
+      SALES_REP: ['/dashboard', '/inventory', `/inventory/${PRODUCT_ID}`, '/orders', '/orders/create', `/orders/${PRODUCT_ID}`, '/quotations', `/quotations/${PRODUCT_ID}`, '/invoices', `/invoices/${PRODUCT_ID}`, '/traceability', '/exchange-rate', '/valuation-report', '/management-data'],
       INVENTORY_CLERK: ['/dashboard', '/inventory', `/inventory/${PRODUCT_ID}`, '/inventory/add', '/inventory/scan', '/traceability', '/management-data'],
       SUPPLIER_COORDINATOR: ['/dashboard', '/inventory', `/inventory/${PRODUCT_ID}`, '/traceability', '/management-data'],
     }

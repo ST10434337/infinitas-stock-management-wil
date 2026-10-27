@@ -1,5 +1,9 @@
 import { Link, useParams } from "react-router";
-import { canAccess, useRole } from "../access";
+import { can, canAccess, PERMISSIONS, useRole } from "../access";
+import { useQueryClient } from "@tanstack/react-query";
+import { listProducts, listProductsRef } from "@dataconnect/generated";
+import { QueryFetchPolicy } from "firebase/data-connect";
+import EditInventoryDialog from "./EditInventoryDialog";
 import {
   ArrowLeft,
   Package,
@@ -17,7 +21,7 @@ import {
 } from "lucide-react";
 import { useListProducts } from "@dataconnect/generated/react";
 import type { ListProductsData } from "@dataconnect/generated";
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 function InfoField({
   label,
@@ -51,6 +55,21 @@ function InfoField({
 export default function InventoryDetails() {
   // Create Order is only offered to roles that can create orders
   const role = useRole();
+  const canEdit = can(PERMISSIONS.addInventory, role);
+  const [editing, setEditing] = useState(false);
+  const [refreshMessage, setRefreshMessage] = useState("");
+  const queryClient = useQueryClient();
+
+  async function refreshInventory() {
+    try {
+      const result = await listProducts({ fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+      queryClient.setQueriesData({ queryKey: [listProductsRef.operationName] }, result.data);
+      await queryClient.invalidateQueries({ queryKey: ["ListInventory"] });
+      setRefreshMessage("");
+    } catch {
+      setRefreshMessage("Inventory saved, but the latest details could not be refreshed. Reload the page to see the changes.");
+    }
+  }
 
   const { id } = useParams();
 
@@ -222,16 +241,18 @@ export default function InventoryDetails() {
             Trace Batch
           </Link>
 
-          <button
+          {canEdit && <button
+            onClick={() => { setRefreshMessage(""); setEditing(true); }}
             className="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white rounded-lg transition-colors"
             style={{ background: "var(--ih-blue)" }}
           >
             <Edit size={15} />
             Edit Item
-          </button>
+          </button>}
         </div>
       </div>
 
+      {refreshMessage && <p role="alert" className="p-3 rounded-lg bg-amber-50 text-amber-900 text-sm">{refreshMessage}</p>}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
           {/* Product Information */}
@@ -483,7 +504,7 @@ export default function InventoryDetails() {
                   return (
                     <div
                       key={batch.id}
-                      className="p-5 grid grid-cols-1 md:grid-cols-4 gap-4"
+                      className="p-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4"
                     >
                       <InfoField
                         label="Batch Number"
@@ -494,6 +515,12 @@ export default function InventoryDetails() {
                       <InfoField
                         label="Lot Number"
                         value={batch.lotNumber ?? "—"}
+                        mono
+                      />
+
+                      <InfoField
+                        label="Serial Number"
+                        value={batch.serialNumber?.trim() || "Not recorded"}
                         mono
                       />
 
@@ -583,9 +610,6 @@ export default function InventoryDetails() {
                 </Link>
               )}
 
-              <button className="w-full py-2.5 px-4 text-sm font-medium border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors">
-                Generate Report
-              </button>
             </div>
           </div>
 
@@ -653,6 +677,7 @@ export default function InventoryDetails() {
           </div>
         </div>
       </div>
+      {editing && canEdit && <EditInventoryDialog product={product} onClose={() => setEditing(false)} onSaved={refreshInventory} />}
     </div>
   );
 }

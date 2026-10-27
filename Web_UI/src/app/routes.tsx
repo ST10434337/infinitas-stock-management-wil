@@ -12,8 +12,11 @@ import AddInventory from "./components/AddInventory";
 import BarcodeScan from "./components/BarcodeScan";
 import OrdersList from "./components/OrdersList";
 import CreateOrder from "./components/CreateOrder";
+import ViewOrder from "./components/ViewOrder";
 import Quotations from "./components/Quotations";
+import ViewQuotation from "./components/ViewQuotation";
 import Invoices from "./components/Invoices";
+import ViewInvoice from "./components/ViewInvoice";
 import Traceability from "./components/Traceability";
 import ExchangeRate from "./components/ExchangeRate";
 import ValuationReport from "./components/ValuationReport";
@@ -44,8 +47,11 @@ export const router = createBrowserRouter([
               { path: "inventory/scan", Component: BarcodeScan },
               { path: "orders", Component: OrdersList },
               { path: "orders/create", Component: CreateOrder },
+              { path: "orders/:id", Component: ViewOrder },
               { path: "quotations", Component: Quotations },
+              { path: "quotations/:id", Component: ViewQuotation },
               { path: "invoices", Component: Invoices },
+              { path: "invoices/:id", Component: ViewInvoice },
               { path: "traceability", Component: Traceability },
               { path: "exchange-rate", Component: ExchangeRate },
               { path: "valuation-report", Component: ValuationReport },

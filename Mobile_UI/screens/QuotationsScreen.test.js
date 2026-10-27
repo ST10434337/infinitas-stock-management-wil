@@ -59,6 +59,10 @@ function summaryCounts() {
 }
 
 describe('QuotationsScreen', () => {
+  it('shows the saved quotation number when one exists', () => {
+    renderScreen([{ ...QUOTES[0], quoteNumber: 'QUO-2026-0042' }])
+    expect(screen.getByText('QUO-2026-0042')).toBeTruthy()
+  })
   it('opens Quotation Details with the id of the quote whose View Quote was pressed', async () => {
     const user = userEvent.setup()
     const { navigation } = renderScreen()

@@ -2971,6 +2971,15 @@ extend type Quote {
     distinct: Boolean = false
   ): Int! @fdc_generated(from: "Quote.id", purpose: QUERY_COUNT)
   """
+  ✨ Count the number of rows in the `Quote` table where the `quoteNumber` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  quoteNumber_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Quote.quoteNumber", purpose: QUERY_COUNT)
+  """
   ✨ Count the number of rows in the `Quote` table where the `status` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
   """
   status_count(

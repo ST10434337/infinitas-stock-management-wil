@@ -129,10 +129,11 @@ describe('AddInventory', () => {
     await fill(user, 'Description', 'Paracetamol tablets')
     await fill(user, 'Minimum Stock', '20')
     await fill(user, 'Batch Number *', 'B-2026-001')
+    await fill(user, 'Serial Number', '  TEST-SN-001  ')
     await fill(user, 'Supplier *', 'MedSupply Co')
     await fill(user, 'Expiry Date', '2027-03-31')
     await fill(user, 'Received Date *', '2026-09-20')
-    await fill(user, 'Quantity Received *', '50')
+    await fill(user, 'Quantity Received *', '1')
     await fill(user, 'Purchase Price *', '12.50')
     await fill(user, 'Inventory Location *', 'Cold Room')
     await user.click(screen.getByRole('button', { name: 'Save to Inventory' }))
@@ -154,7 +155,8 @@ describe('AddInventory', () => {
       minimumStock: 20,
       supplierId: SUPPLIER_ID,
       batchNumber: 'B-2026-001',
-      quantityReceived: 50,
+      serialNumber: 'TEST-SN-001',
+      quantityReceived: 1,
       purchasePrice: 12.5,
       expiryDate: '2027-03-31',
       locationId: LOCATION_ID,
@@ -166,6 +168,7 @@ describe('AddInventory', () => {
     renderAddInventory()
 
     await fillRequiredFields(user)
+    await fill(user, 'Serial Number', '   ')
     await user.click(screen.getByRole('button', { name: 'Save to Inventory' }))
 
     await screen.findByRole('heading', { name: 'Inventory list' })
@@ -183,6 +186,7 @@ describe('AddInventory', () => {
       minimumStock: null,
       supplierId: SUPPLIER_ID,
       batchNumber: 'B-2026-001',
+      serialNumber: null,
       quantityReceived: 50,
       purchasePrice: 12.5,
       expiryDate: null,
@@ -216,11 +220,11 @@ describe('AddInventory', () => {
     screen.getByRole('heading', { name: 'Add New Inventory Item' })
   })
 
-  it('shows a clean error when a duplicate SKU is rejected, stays on the form and lets you try again', async () => {
+  it.each(['SKU', 'serial number'])('shows a clean error when a duplicate %s is rejected and keeps the form usable', async (duplicate) => {
     // SKU is @unique, so the database rejects a duplicate. The save is one transaction, so
     // nothing else (batch, stock) is saved either
     mocks.createProductWithInventory.mockRejectedValue(
-      new Error('duplicate key value violates unique constraint "product_sku_uidx"'),
+      new Error(`duplicate key value violates unique constraint for ${duplicate}`),
     )
     // The page logs the real error; keep it out of the test output.
     vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -228,6 +232,11 @@ describe('AddInventory', () => {
     renderAddInventory()
 
     await fillRequiredFields(user)
+    if (duplicate === 'serial number') {
+      await fill(user, 'Serial Number', 'EXISTING-SERIAL')
+      await user.clear(field('Quantity Received *'))
+      await fill(user, 'Quantity Received *', '1')
+    }
     await user.click(screen.getByRole('button', { name: 'Save to Inventory' }))
 
     // A fixed message, not the database's error text
@@ -236,6 +245,17 @@ describe('AddInventory', () => {
     screen.getByRole('heading', { name: 'Add New Inventory Item' })
     // Save is usable again, e.g. after correcting the SKU
     expect((screen.getByRole('button', { name: 'Save to Inventory' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it.each([0, 30])('allows quantity %s when a serial number is supplied', async (quantity) => {
+    const user = userEvent.setup({ delay: null })
+    renderAddInventory()
+    await fillRequiredFields(user, { except: 'Quantity Received *' })
+    await fill(user, 'Serial Number', 'TEST-SN-001')
+    await fill(user, 'Quantity Received *', String(quantity))
+    await user.click(screen.getByRole('button', { name: 'Save to Inventory' }))
+    await screen.findByRole('heading', { name: 'Inventory list' })
+    expect(mocks.createProductWithInventory).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ serialNumber: 'TEST-SN-001', quantityReceived: quantity }))
   })
 
   it('only saves once when Save is double-clicked', async () => {

@@ -6342,6 +6342,14 @@ input Quote_Data {
   """
   createdAt_update: [Timestamp_Update!] @fdc_forbiddenInVariables
   """
+  ✨ Generated from Field `Quote`.`quoteNumber` of type `String`
+  """
+  quoteNumber: String
+  """
+  ✨ `_expr` server value variant of `quoteNumber` (✨ Generated from Field `Quote`.`quoteNumber` of type `String`)
+  """
+  quoteNumber_expr: String_Expr @fdc_forbiddenInVariables
+  """
   ✨ Generated from Field `Quote`.`status` of type `QuoteStatus!`
   """
   status: QuoteStatus
@@ -6451,6 +6459,10 @@ input Quote_Filter {
   """
   createdAt: Timestamp_Filter
   """
+  ✨ Generated from Field `Quote`.`quoteNumber` of type `String`
+  """
+  quoteNumber: String_Filter
+  """
   ✨ Generated from Field `Quote`.`status` of type `QuoteStatus!`
   """
   status: QuoteStatus_Filter
@@ -6536,6 +6548,10 @@ input Quote_Having {
   ✨ Generated from Field `Quote`.`id_count` of type `Int!`
   """
   id_count: Int_Filter
+  """
+  ✨ Generated from Field `Quote`.`quoteNumber_count` of type `Int!`
+  """
+  quoteNumber_count: Int_Filter
   """
   ✨ Generated from Field `Quote`.`status_count` of type `Int!`
   """
@@ -6676,6 +6692,10 @@ input Quote_Order {
   """
   createdAt: OrderDirection
   """
+  ✨ Generated from Field `Quote`.`quoteNumber` of type `String`
+  """
+  quoteNumber: OrderDirection
+  """
   ✨ Generated from Field `Quote`.`status` of type `QuoteStatus!`
   """
   status: OrderDirection
@@ -6715,6 +6735,10 @@ input Quote_Order {
   ✨ Generated from Field `Quote`.`id_count` of type `Int!`
   """
   id_count: OrderDirection
+  """
+  ✨ Generated from Field `Quote`.`quoteNumber_count` of type `Int!`
+  """
+  quoteNumber_count: OrderDirection
   """
   ✨ Generated from Field `Quote`.`status_count` of type `Int!`
   """

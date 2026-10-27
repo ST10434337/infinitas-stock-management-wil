@@ -276,6 +276,9 @@ type Hospital @table(key: ["id"]) {
 type Quote @table(key: ["id"]) {
   id: UUID! @default(expr: "uuidV4()")
 
+  # Existing quotations can keep their original reference; new ones receive a number.
+  quoteNumber: String @unique @index
+
   hospital: Hospital!
 
   createdBy: User!

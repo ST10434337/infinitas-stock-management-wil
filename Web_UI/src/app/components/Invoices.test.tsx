@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react' // (
 import userEvent, { type UserEvent } from '@testing-library/user-event' // (Testing Library. 2023)
 import { renderWithProviders } from '../../../test/utils'
 import Invoices from './Invoices'
+import { useLocation } from 'react-router'
 
 const HOSPITAL_ID = '1a3c5e7f-9b0d-4f2a-8c4e-6a8c0e2f4b21'
 const OTHER_HOSPITAL_ID = '2b4d6f8a-0c1e-4a3b-9d5f-7b9d1f3a5c22'
@@ -93,7 +94,10 @@ const mocks = vi.hoisted(() => ({
   createInvoiceItem: vi.fn(),
   updateInvoice: vi.fn(),
   deleteDraftInvoice: vi.fn(),
+  downloadInvoicePdf: vi.fn(),
 }))
+
+vi.mock('../../invoices/downloadInvoicePdf', () => ({ downloadInvoicePdf: mocks.downloadInvoicePdf }))
 
 // Whether the create form's lists were requested, which depends on the role
 const formData = vi.hoisted(() => ({ enabled: undefined as boolean | undefined }))
@@ -171,6 +175,7 @@ beforeEach(() => {
   mocks.createInvoiceItem.mockReset().mockResolvedValue({ invoiceItem_insert: { invoiceId: INVOICE_ID } })
   mocks.updateInvoice.mockReset().mockResolvedValue({ invoice_update: { id: INVOICE_ID } })
   mocks.deleteDraftInvoice.mockReset().mockResolvedValue({ invoiceItem_deleteMany: 1, invoice_deleteMany: 1 })
+  mocks.downloadInvoicePdf.mockReset().mockResolvedValue(undefined)
 })
 
 afterEach(() => {
@@ -629,6 +634,23 @@ describe('Edit Invoice', () => {
 })
 
 describe('Invoices list', () => {
+  it('opens the selected invoice from the existing View action', async () => {
+    function Location() { return <p>{useLocation().pathname}</p> }
+    const user = userEvent.setup()
+    renderWithProviders(<><Invoices /><Location /></>)
+    await user.click(screen.getAllByTitle('View Invoice')[0])
+    screen.getByText(`/invoices/${EXISTING_INVOICE.id}`)
+  })
+
+  it('downloads the selected invoice and reports a PDF error without modifying it', async () => {
+    mocks.downloadInvoicePdf.mockRejectedValueOnce(new Error('PDF failed'))
+    const user = userEvent.setup()
+    renderWithProviders(<Invoices />)
+    await user.click(screen.getAllByTitle('Download PDF')[0])
+    expect(mocks.downloadInvoicePdf).toHaveBeenCalledExactlyOnceWith(EXISTING_INVOICE.id)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not download the invoice PDF.')
+    expect(mocks.updateInvoice).not.toHaveBeenCalled()
+  })
   // The search box above the table
   const searchBox = () => screen.getByPlaceholderText('Search by invoice number or hospital…')
 

@@ -140,6 +140,17 @@ query GetInvoiceById(
     order {
       id
       orderNumber
+      items: orderItems_on_order {
+        quantity
+        batch {
+          id
+          serialNumber
+          expiryDate
+          product {
+            id
+          }
+        }
+      }
     }
 
     createdBy {
@@ -153,6 +164,7 @@ query GetInvoiceById(
         id
         name
         sku
+        nappiCode
       }
       quantity
       unitPrice

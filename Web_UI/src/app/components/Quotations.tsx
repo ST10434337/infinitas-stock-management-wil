@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { Link } from "react-router";
+import EditQuotationDialog from "./EditQuotationDialog";
+import { downloadQuotationPdf } from "../../quotations/downloadQuotationPdf";
+import { quotationNumber, suggestQuotationNumber, suggestedQuotationPrice } from "../../quotations/quotation";
 import {
   Search,
   Plus,
@@ -20,10 +24,9 @@ import {
   useCreateQuote,
   useCreateQuoteItem,
   useDeleteDraftQuote,
-  useUpdateQuote,
 } from "@dataconnect/generated/react";
 import type { ListQuotesData } from "@dataconnect/generated";
-import { listQuotes, QuoteStatus as DataConnectQuoteStatus } from "@dataconnect/generated";
+import { getQuoteByNumber, listQuotes, QuoteStatus as DataConnectQuoteStatus } from "@dataconnect/generated";
 import { can, PERMISSIONS, useRole } from "../access";
 
 type QuoteStatus =
@@ -49,8 +52,8 @@ type Quote = {
 
 interface LineItem {
   productId: string;
-  quantity: number;
-  unitPrice: number;
+  quantity: string;
+  unitPrice: string;
 }
 
 function normalizeQuoteStatus(
@@ -128,24 +131,24 @@ const formatZAR = (value: number) =>
 export default function Quotations() {
   // Managers can look at quotations, but only admins and sales reps create or edit them
   const canManage = can(PERMISSIONS.manageQuotations, useRole());
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
   // Create Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [quoteNumber, setQuoteNumber] = useState(suggestQuotationNumber);
   const [hospitalId, setHospitalId] = useState("");
   const [lineItems, setLineItems] = useState<LineItem[]>([
-    { productId: "", quantity: 1, unitPrice: 0 },
+    { productId: "", quantity: "1", unitPrice: "" },
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Edit Modal State, kept apart from Create so their errors and saving never mix
   const [editingQuote, setEditingQuote] = useState<Quote | null>(null);
-  const [editStatus, setEditStatus] = useState<DataConnectQuoteStatus>(DataConnectQuoteStatus.DRAFT);
-  const [isSavingEdit, setIsSavingEdit] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
 
   const {
     data: queryData,
@@ -159,7 +162,6 @@ export default function Quotations() {
   const { mutateAsync: createQuote } = useCreateQuote();
   const { mutateAsync: createQuoteItem } = useCreateQuoteItem();
   const { mutateAsync: deleteDraftQuote } = useDeleteDraftQuote();
-  const { mutateAsync: updateQuote } = useUpdateQuote();
 
   const hospitals = formData?.hospitals ?? [];
   const products = formData?.products ?? [];
@@ -170,7 +172,7 @@ export default function Quotations() {
   const quotesData: Quote[] = quotes.map(
     (quote) => ({
       id: quote.id,
-      quoteNumber: `Quote ${quote.id.slice(0, 8)}`,
+      quoteNumber: quotationNumber(quote),
       hospital:
         quote.hospital?.name ??
         "Unknown Hospital",
@@ -244,15 +246,17 @@ export default function Quotations() {
   // Authoritative calculations for Modal
   const getItemPrice = (prodId: string) => {
     const p = products.find((prod) => prod.id === prodId);
-    return p?.landedCost ?? 0;
+    const cost = suggestedQuotationPrice(p);
+    return cost == null ? "" : String(cost);
   };
 
-  const modalSubtotal = lineItems.reduce(
-    (sum, item) => sum + (item.unitPrice || getItemPrice(item.productId)) * item.quantity,
+  const roundMoney = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+  const modalSubtotal = roundMoney(lineItems.reduce(
+    (sum, item) => sum + (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0),
     0
-  );
-  const modalTax = modalSubtotal * 0.15;
-  const modalTotal = modalSubtotal + modalTax;
+  ));
+  const modalTax = roundMoney(modalSubtotal * 0.15);
+  const modalTotal = roundMoney(modalSubtotal + modalTax);
 
   // Data Connect hands back its first copy of the list on every refetch, so load a fresh one from the server first
   const reloadQuotes = async () => {
@@ -265,50 +269,25 @@ export default function Quotations() {
     }
   };
 
-  // Opens on the quote's current status, with no error left from an earlier attempt
-  const openEditModal = (quote: Quote) => {
-    setEditingQuote(quote);
-    setEditStatus(quote.rawStatus);
-    setEditError(null);
-  };
-
-  const closeEditModal = () => {
-    setEditingQuote(null);
-    setEditError(null);
-  };
-
-  const handleUpdateQuote = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingQuote || isSavingEdit) return;
-
-    setIsSavingEdit(true);
-    setEditError(null);
-
-    try {
-      const result = await updateQuote({ id: editingQuote.id, status: editStatus });
-      // A quote deleted in the meantime updates nothing rather than failing, so treat that as a failed save
-      if (!result.quote_update) throw new Error(`Quote ${editingQuote.id} no longer exists`);
-      setEditingQuote(null);
-      await reloadQuotes();
-    } catch (err) {
-      // Log the real error, but only tell the user what happened, never the database's text
-      console.error("Failed to update quote:", err);
-      setEditError("Could not update the quote. Please try again.");
-    } finally {
-      setIsSavingEdit(false);
-    }
-  };
+  async function download(id: string) {
+    if (downloadingId) return;
+    setDownloadingId(id); setDownloadError("");
+    try { await downloadQuotationPdf(id); }
+    catch { setDownloadError("Could not download the quotation PDF. Please try again."); }
+    finally { setDownloadingId(null); }
+  }
 
   // Closing throws away what was entered, so the form opens empty next time
   const closeModal = () => {
     setIsModalOpen(false);
+    setQuoteNumber(suggestQuotationNumber());
     setHospitalId("");
-    setLineItems([{ productId: "", quantity: 1, unitPrice: 0 }]);
+    setLineItems([{ productId: "", quantity: "1", unitPrice: "" }]);
     setErrorMessage(null);
   };
 
   const handleAddLine = () => {
-    setLineItems([...lineItems, { productId: "", quantity: 1, unitPrice: 0 }]);
+    setLineItems([...lineItems, { productId: "", quantity: "1", unitPrice: "" }]);
   };
 
   const handleRemoveLine = (index: number) => {
@@ -318,7 +297,7 @@ export default function Quotations() {
   const handleLineChange = (
     index: number,
     field: keyof LineItem,
-    value: string | number
+    value: string
   ) => {
     const updated = [...lineItems];
     if (field === "productId") {
@@ -334,6 +313,11 @@ export default function Quotations() {
   const handleCreateQuote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+
+    if (!quoteNumber.trim()) {
+      setErrorMessage("Please enter a quotation number.");
+      return;
+    }
 
     if (!hospitalId) {
       setErrorMessage("Please select a hospital from the database list.");
@@ -351,6 +335,14 @@ export default function Quotations() {
       setErrorMessage("You can't select the same product twice.");
       return;
     }
+    if (lineItems.some(item => !Number.isInteger(Number(item.quantity)) || Number(item.quantity) <= 0)) {
+      setErrorMessage("Each quantity must be a whole number greater than zero.");
+      return;
+    }
+    if (lineItems.some(item => !/^\d+(\.\d{1,2})?$/.test(item.unitPrice.trim()) || !Number.isFinite(Number(item.unitPrice)))) {
+      setErrorMessage("Enter a unit price of zero or more, with at most two decimal places, for every product.");
+      return;
+    }
 
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -359,9 +351,15 @@ export default function Quotations() {
     let newQuoteId: string | null = null;
 
     try {
+      const existing = await getQuoteByNumber({ quoteNumber: quoteNumber.trim() }, { fetchPolicy: QueryFetchPolicy.SERVER_ONLY });
+      if (existing.data.quotes.length) {
+        setErrorMessage(`Quotation number ${quoteNumber.trim()} already exists. Please use a different number.`);
+        return;
+      }
       // 1. Create main Quote
       // The server records the signed-in user as the quote's creator
       const result = await createQuote({
+        quoteNumber: quoteNumber.trim(),
         hospitalId,
         status: DataConnectQuoteStatus.DRAFT,
         subtotal: modalSubtotal,
@@ -377,8 +375,8 @@ export default function Quotations() {
         await createQuoteItem({
           quoteId: newQuoteId,
           productId: item.productId,
-          quantity: item.quantity,
-          unitPrice: item.unitPrice || getItemPrice(item.productId),
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
         });
       }
 
@@ -437,6 +435,8 @@ export default function Quotations() {
         background: "var(--ih-bg)",
       }}
     >
+      {downloadError && <p role="alert" className="text-sm text-red-700">{downloadError}</p>}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -627,22 +627,23 @@ export default function Quotations() {
                       <div className="flex items-center justify-end gap-1.5">
                         {canManage && (
                           <button
-                            onClick={() => openEditModal(quote)}
+                            onClick={() => setEditingQuote(quote)}
                             className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
                             title="Edit Quotation"
                           >
                             <Edit2 size={15} />
                           </button>
                         )}
-                        <button
+                        <Link to={`/quotations/${quote.id}`}
                           className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
                           title="View Quotation"
                         >
                           <FileText size={15} />
-                        </button>
+                        </Link>
                         <button
                           className="p-1.5 text-slate-500 hover:bg-slate-100 rounded-md transition-colors"
-                          title="Download PDF"
+                          title={downloadingId === quote.id ? "Preparing PDF..." : "Download PDF"}
+                          disabled={!!downloadingId} onClick={() => download(quote.id)}
                         >
                           <Download size={15} />
                         </button>
@@ -677,7 +678,7 @@ export default function Quotations() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">Create New Quotation</h2>
-                <p className="text-xs text-slate-500">Create a transactional quotation with line items</p>
+                <p className="text-xs text-slate-500">Create a quotation with line items</p>
               </div>
               <button
                 onClick={closeModal}
@@ -697,6 +698,10 @@ export default function Quotations() {
             )}
 
             <form onSubmit={handleCreateQuote} className="space-y-4">
+              <div>
+                <label htmlFor="create-quote-number" className={labelClass}>Quotation Number *</label>
+                <input id="create-quote-number" value={quoteNumber} onChange={e => setQuoteNumber(e.target.value)} disabled={isSubmitting} required className={inputClass} />
+              </div>
               <div>
                 <label className={labelClass}>Database Hospital Selector *</label>
                 <select
@@ -751,7 +756,7 @@ export default function Quotations() {
                           type="number"
                           min="1"
                           value={item.quantity}
-                          onChange={(e) => handleLineChange(idx, "quantity", parseInt(e.target.value) || 1)}
+                          onChange={(e) => handleLineChange(idx, "quantity", e.target.value)}
                           className={inputClass}
                           required
                         />
@@ -763,11 +768,7 @@ export default function Quotations() {
                           step="0.01"
                           min="0"
                           value={item.unitPrice}
-                          onChange={(e) => handleLineChange(idx, "unitPrice", parseFloat(e.target.value) || 0)}
-                          // Done on leaving the box so prices like 0.50 can still be typed, and stays R0 without a landed cost
-                          onBlur={() => {
-                            if (!item.unitPrice) handleLineChange(idx, "unitPrice", getItemPrice(item.productId));
-                          }}
+                          onChange={(e) => handleLineChange(idx, "unitPrice", e.target.value)}
                           className={inputClass}
                           required
                         />
@@ -784,6 +785,7 @@ export default function Quotations() {
                         )}
                       </div>
                     </div>
+                    {item.productId && <p className="text-xs text-slate-500">{getItemPrice(item.productId) === "" ? "No single recorded rand cost is available. Enter a unit price." : "Recorded cost suggested; you can change the unit price."}</p>}
                   </div>
                 ))}
               </div>
@@ -827,70 +829,10 @@ export default function Quotations() {
         </div>
       )}
 
-      {/* Edit Quotation Modal */}
-      {editingQuote && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">Edit {editingQuote.quoteNumber}</h2>
-                <p className="text-xs text-slate-500">Update the quotation's status</p>
-              </div>
-              <button
-                onClick={closeEditModal}
-                aria-label="Close"
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {editError && (
-              // Announced by screen readers as soon as it appears
-              <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
-                {editError}
-              </div>
-            )}
-
-            <form onSubmit={handleUpdateQuote} className="space-y-4">
-              <div>
-                <label className={labelClass}>Status</label>
-                <select
-                  value={editStatus}
-                  onChange={(e) => setEditStatus(e.target.value as DataConnectQuoteStatus)}
-                  className={inputClass}
-                >
-                  {/* Every status a quote can have, worded like its badge */}
-                  {Object.values(DataConnectQuoteStatus).map((s) => (
-                    <option key={s} value={s}>
-                      {normalizeQuoteStatus(s)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex gap-3 pt-2 justify-end">
-                <button
-                  type="button"
-                  onClick={closeEditModal}
-                  disabled={isSavingEdit}
-                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSavingEdit}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-sm font-semibold transition-colors"
-                >
-                  <Save size={15} />
-                  {isSavingEdit ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {editingQuote && canManage && <EditQuotationDialog
+        quote={{ id: editingQuote.id, quoteNumber: editingQuote.quoteNumber, status: editingQuote.rawStatus }}
+        onClose={() => setEditingQuote(null)} onSaved={reloadQuotes}
+      />}
     </div>
   );
 }

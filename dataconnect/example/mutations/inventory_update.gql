@@ -1,0 +1,144 @@
+# Product-only editing is also available when a product has no batch yet.
+mutation UpdateInventoryProduct(
+  $productId: UUID!
+  $name: String!
+  $sku: String!
+  $manufacturerId: UUID!
+  $gtin: String
+  $nappiCode: String
+  $manufacturerReference: String
+  $description: String
+  $category: String
+  $unit: String
+  $minimumStock: Int
+  $productLandedCost: Float
+  $active: Boolean!
+) @auth(level: USER) @transaction {
+  query @redact {
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can edit inventory."
+    ) { id role active }
+    product(id: $productId) @check(
+      expr: "this != null && vars.name.matches('[[:graph:]]') && vars.sku.matches('[[:graph:]]') && (!has(vars.minimumStock) || vars.minimumStock == null || vars.minimumStock >= 0) && (!has(vars.productLandedCost) || vars.productLandedCost == null || vars.productLandedCost >= 0.0)"
+      message: "Product name and SKU are required, and stock levels and costs cannot be negative."
+    ) { id }
+  }
+  product_update(id: $productId, data: {
+    name: $name
+    sku: $sku
+    manufacturerId: $manufacturerId
+    gtin: $gtin
+    nappiCode: $nappiCode
+    manufacturerReference: $manufacturerReference
+    description: $description
+    category: $category
+    unit: $unit
+    minimumStock: $minimumStock
+    landedCost: $productLandedCost
+    active: $active
+    updatedAt_expr: "request.time"
+  }) @check(expr: "this != null", message: "This product no longer exists.")
+}
+
+# Product, selected batch and selected warehouse balance change together or not at all.
+mutation UpdateInventoryItem(
+  $productId: UUID!
+  $name: String!
+  $sku: String!
+  $manufacturerId: UUID!
+  $gtin: String
+  $nappiCode: String
+  $manufacturerReference: String
+  $description: String
+  $category: String
+  $unit: String
+  $minimumStock: Int
+  $productLandedCost: Float
+  $active: Boolean!
+  $batchId: UUID!
+  $supplierId: UUID!
+  $batchNumber: String!
+  $lotNumber: String
+  $serialNumber: String
+  $status: BatchStatus!
+  $manufactureDate: Date
+  $expiryDate: Date
+  $receivedDate: Date!
+  $quantityReceived: Int!
+  $purchasePrice: Float!
+  $batchLandedCost: Float
+  $originalLocationId: UUID
+  $locationId: UUID!
+  $quantity: Int!
+  $expectedQuantity: Int!
+) @auth(level: USER) @transaction {
+  query @redact {
+    currentUser: users(where: { id: { eq_expr: "auth.uid" } }) @check(
+      expr: "this.exists(u, u.active == true && u.role in ['ADMIN', 'INVENTORY_CLERK'])"
+      message: "Only active administrators and inventory clerks can edit inventory."
+    ) { id role active }
+    product(id: $productId) @check(
+      expr: "this != null && vars.name.matches('[[:graph:]]') && vars.sku.matches('[[:graph:]]') && (!has(vars.minimumStock) || vars.minimumStock == null || vars.minimumStock >= 0) && (!has(vars.productLandedCost) || vars.productLandedCost == null || vars.productLandedCost >= 0.0)"
+      message: "Product name and SKU are required, and stock levels and costs cannot be negative."
+    ) { id }
+    batch: productBatches(where: { id: { eq: $batchId }, productId: { eq: $productId } }) @check(
+      expr: "this.size() == 1 && vars.batchNumber.matches('[[:graph:]]') && vars.quantityReceived >= 0 && vars.purchasePrice >= 0.0 && (!has(vars.batchLandedCost) || vars.batchLandedCost == null || vars.batchLandedCost >= 0.0)"
+      message: "The batch must belong to this product; its number is required and quantities and costs cannot be negative."
+    ) @check(
+      expr: "!has(vars.manufactureDate) || vars.manufactureDate == null || !has(vars.expiryDate) || vars.expiryDate == null || vars.manufactureDate <= vars.expiryDate"
+      message: "Manufacture date cannot be after expiry date."
+    ) @check(
+      expr: "vars.quantity >= 0 && vars.expectedQuantity >= 0"
+      message: "Stock quantity cannot be negative."
+    ) { id }
+    # Do not overwrite an order's stock deduction made while the popup was open.
+    currentStock: inventories(where: { batchId: { eq: $batchId }, locationId: { eq: $originalLocationId } }) @check(
+      expr: "vars.originalLocationId == null ? this.size() == 0 : (this.size() == 1 && this[0].quantity == vars.expectedQuantity)"
+      message: "Stock changed while you were editing. Reload the inventory details and try again."
+    ) { quantity }
+    destination: inventories(where: { batchId: { eq: $batchId }, locationId: { eq: $locationId } }) @check(
+      expr: "vars.originalLocationId == vars.locationId || this.size() == 0"
+      message: "This batch already has stock at that location. Select its stock row to edit it."
+    ) { quantity }
+  }
+  product_update(id: $productId, data: {
+    name: $name
+    sku: $sku
+    manufacturerId: $manufacturerId
+    gtin: $gtin
+    nappiCode: $nappiCode
+    manufacturerReference: $manufacturerReference
+    description: $description
+    category: $category
+    unit: $unit
+    minimumStock: $minimumStock
+    landedCost: $productLandedCost
+    active: $active
+    updatedAt_expr: "request.time"
+  }) @check(expr: "this != null", message: "This product no longer exists.")
+  productBatch_update(id: $batchId, data: {
+    supplierId: $supplierId
+    batchNumber: $batchNumber
+    lotNumber: $lotNumber
+    serialNumber: $serialNumber
+    status: $status
+    manufactureDate: $manufactureDate
+    expiryDate: $expiryDate
+    receivedDate: $receivedDate
+    quantityReceived: $quantityReceived
+    purchasePrice: $purchasePrice
+    landedCost: $batchLandedCost
+    updatedAt_expr: "request.time"
+  }) @check(expr: "this != null", message: "This batch no longer exists.")
+  inventory_deleteMany(where: { batchId: { eq: $batchId }, locationId: { eq: $originalLocationId, ne: $locationId } })
+  inventory_upsert(data: { batchId: $batchId, locationId: $locationId, quantity: $quantity })
+  auditLog_insert(data: {
+    userId_expr: "auth.uid"
+    entity: INVENTORY
+    entityId: $batchId
+    action: "UPDATE"
+    details: "Product, batch and stock details edited from Web UI."
+  })
+}
+
