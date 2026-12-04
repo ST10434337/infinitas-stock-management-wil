@@ -29,7 +29,7 @@ The Firebase emulators run backend services on your PC. They are separate from a
 Install a supported Node.js version and Expo Go if needed. Open PowerShell in the project folder:
 
 ```powershell
-cd C:\Users\Chris\Desktop\insy7315-2026-poe-task-2-group-6
+cd infinitas-stock-management-wil
 npm install
 ```
 
